@@ -31,7 +31,7 @@ Spring Boot starter 依存関係の命名規則は次のとおりです：
  <dependency>
      <groupId>dev.langchain4j</groupId>
      <artifactId>langchain4j-open-ai-spring-boot-starter</artifactId>
-     <version>1.18.1-beta28</version>
+     <version>1.23.0-beta33</version>
  </dependency>
 ```
 
@@ -40,7 +40,7 @@ Spring Boot starter 依存関係の命名規則は次のとおりです：
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-open-ai-spring-boot4-starter</artifactId>
-    <version>1.18.1-beta28</version>
+    <version>1.23.0-beta33</version>
 </dependency>
 ```
 
@@ -93,7 +93,7 @@ LangChain4j は
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-spring-boot-starter</artifactId>
-    <version>1.18.1-beta28</version>
+    <version>1.23.0-beta33</version>
 </dependency>
 ```
 
@@ -102,7 +102,7 @@ LangChain4j は
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-spring-boot4-starter</artifactId>
-    <version>1.18.1-beta28</version>
+    <version>1.23.0-beta33</version>
 </dependency>
 ```
 
@@ -261,7 +261,7 @@ bean のオブザーバビリティを有効にするには、1 つ以上の `Ch
 ```java
 @Configuration
 class MyConfiguration {
-    
+
     @Bean
     ChatModelListener chatModelListener() {
         return new ChatModelListener() {
@@ -299,12 +299,12 @@ Maven の場合：
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-micrometer-metrics</artifactId>
-    <version>1.18.1-beta28</version>
+    <version>1.23.0-beta33</version>
 </dependency>
 ```
 Gradle の場合：
 ```gradle
-implementation 'dev.langchain4j:langchain4j-micrometer-metrics:1.18.1-beta28'
+implementation 'dev.langchain4j:langchain4j-micrometer-metrics:1.23.0-beta33'
 ```
 
 #### Micrometer（Actuator）の設定

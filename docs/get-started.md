@@ -19,7 +19,7 @@ LangChain4jは[多様なLLMプロバイダーとの統合](/integrations/languag
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-open-ai</artifactId>
-    <version>1.0.0-beta3</version>
+    <version>1.23.0-beta33</version>
 </dependency>
 ```
 
@@ -29,14 +29,14 @@ LangChain4jは[多様なLLMプロバイダーとの統合](/integrations/languag
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j</artifactId>
-    <version>1.0.0-beta3</version>
+    <version>1.23.0-beta33</version>
 </dependency>
 ```
 
 - Gradleの場合、`build.gradle`に：
 ```groovy
-implementation 'dev.langchain4j:langchain4j-open-ai:1.0.0-beta3'
-implementation 'dev.langchain4j:langchain4j:1.0.0-beta3'
+implementation 'dev.langchain4j:langchain4j-open-ai:1.23.0-beta33'
+implementation 'dev.langchain4j:langchain4j:1.23.0-beta33'
 ```
 
 <details>
@@ -48,7 +48,7 @@ implementation 'dev.langchain4j:langchain4j:1.0.0-beta3'
         <dependency>
             <groupId>dev.langchain4j</groupId>
             <artifactId>langchain4j-bom</artifactId>
-            <version>1.0.0-beta3</version>
+            <version>1.23.0-beta33</version>
             <type>pom</type>
             <scope>import</scope>
         </dependency>

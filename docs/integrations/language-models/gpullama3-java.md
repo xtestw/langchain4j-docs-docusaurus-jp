@@ -19,13 +19,13 @@ Maven プロジェクトの `pom.xml` 向け
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j</artifactId>
-    <version>1.18.1</version>
+    <version>1.23.0</version>
 </dependency>
 
 <dependency>
 <groupId>dev.langchain4j</groupId>
 <artifactId>langchain4j-gpu-llama3</artifactId>
-<version>1.18.1-beta28</version>
+<version>1.23.0-beta33</version>
 </dependency>
 
 ```
@@ -33,8 +33,8 @@ Maven プロジェクトの `pom.xml` 向け
 Gradle プロジェクトの `build.gradle` 向け
 
 ```groovy
-implementation 'dev.langchain4j:langchain4j:1.18.1'
-implementation 'dev.langchain4j:langchain4j-gpu-llama3:1.18.1-beta28'
+implementation 'dev.langchain4j:langchain4j:1.23.0'
+implementation 'dev.langchain4j:langchain4j-gpu-llama3:1.23.0-beta33'
 ```
 ---
 ## モデル互換性
@@ -175,7 +175,7 @@ mvn clean package
 
 メイン JAR の場所：
 ```bash
-target/gpullama3.java-example-1.18.1-beta28.jar
+target/gpullama3.java-example-1.23.0-beta33.jar
 ```
 
 #### **ステップ 4 — Java で直接プログラムを実行**
@@ -183,7 +183,7 @@ target/gpullama3.java-example-1.18.1-beta28.jar
 
 ```bash
 JAVA_BIN=/home/mikepapadim/.sdkman/candidates/java/current/bin/java
-CP="target/gpullama3.java-example-1.18.1-beta28.jar:$(cat cp.txt)"
+CP="target/gpullama3.java-example-1.23.0-beta33.jar:$(cat cp.txt)"
 
 $JAVA_BIN \
   -server \

@@ -42,7 +42,7 @@ sidebar_position: 14
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-milvus-v2</artifactId>
-    <version>1.19.0-beta29</version>
+    <version>1.23.0-beta33</version>
 </dependency>
 ```
 
@@ -168,7 +168,7 @@ Milvus Java SDK v1 上に構築されています。密ベクトル検索のみ�
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-milvus</artifactId>
-    <version>1.18.1-beta28</version>
+    <version>1.23.0-beta33</version>
 </dependency>
 ```
 

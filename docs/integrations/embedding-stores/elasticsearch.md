@@ -13,7 +13,7 @@ https://www.elastic.co/
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-elasticsearch</artifactId>
-    <version>1.18.1-beta28</version>
+    <version>1.23.0-beta33</version>
 </dependency>
 ```
 
@@ -245,8 +245,8 @@ public class MyElasticsearchConfiguration implements ElasticsearchConfiguration 
 
     @Override
     SearchResponse<Document> fullTextSearch(
-            ElasticsearchClient client, 
-            String indexName, 
+            ElasticsearchClient client,
+            String indexName,
             String textQuery) {
         // Your optional custom full text search implementation here
     }

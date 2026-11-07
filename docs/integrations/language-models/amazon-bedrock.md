@@ -10,7 +10,7 @@ sidebar_position: 1
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-bedrock</artifactId>
-    <version>1.18.1</version>
+    <version>1.23.0</version>
 </dependency>
 ```
 
@@ -154,7 +154,7 @@ AWS Bedrock は、類似したプロンプトで API を繰り返し呼び出す
 - Claude Sonnet 4
 - Claude 3.7 Sonnet
 - Claude 3.5 Sonnet
-- Claude 3.5 Haiku 
+- Claude 3.5 Haiku
 - Amazon Nova models
 
 ### 設定
@@ -243,7 +243,7 @@ ChatModel model = BedrockChatModel.builder()
 ### ベストプラクティス
 
 1. **安定したコンテンツをキャッシュする**：システムプロンプト、ツール定義、共通コンテキストなど、頻繁に変化しないコンテンツにキャッシュを使用します。
-2. **適切な配置を選ぶ**： 
+2. **適切な配置を選ぶ**：
    - システムプロンプトが会話間で一貫している場合は `AFTER_SYSTEM` を使用
    - 安定したツール定義セットがある場合は `AFTER_TOOLS` を使用
    - 繰り返されるユーザーコンテキストがあるシナリオでは `AFTER_USER_MESSAGE` を使用

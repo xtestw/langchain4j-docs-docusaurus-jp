@@ -13,7 +13,6 @@ LangChain4jはチャットモデルを使用するためのOpenAIとの4つの�
 - [OpenAI](/integrations/language-models/open-ai)は、OpenAI REST APIのカスタムJava実装を使用し、Quarkus（Quarkus RESTクライアントを使用）とSpring（SpringのRestClientを使用）で最適に動作します。
 - [OpenAI公式SDK](/integrations/language-models/open-ai-official)は、OpenAIの公式Java SDKを使用します。
 - [Azure OpenAI](/integrations/language-models/azure-open-ai)は、Microsoft Azure SDKを使用し、高度なAzure認証メカニズムを含むMicrosoft Javaスタックを使用している場合に最適です。
-- [GitHubモデル](/integrations/language-models/github-models)は、GitHub ModelsにアクセスするためにAzure AI推論APIを使用します。
 
 :::
 

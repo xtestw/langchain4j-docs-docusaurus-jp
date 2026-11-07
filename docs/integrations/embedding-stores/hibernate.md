@@ -13,13 +13,13 @@ LangChain4j は [Hibernate](https://github.com/hibernate/hibernate-orm) とシ�
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-hibernate</artifactId>
-    <version>1.18.1-beta28</version>
+    <version>1.23.0-beta33</version>
 </dependency>
 ```
 
 ## Gradle 依存関係
 
-```implementation 'dev.langchain4j:langchain4j-hibernate:1.18.1-beta28'```
+```implementation 'dev.langchain4j:langchain4j-hibernate:1.23.0-beta33'```
 
 ## API
 
@@ -487,7 +487,7 @@ create index if not exists my_entity_ivfflat_index
 
 ##### CockroachDB
 
-詳細については、[CockroachDB ドキュメント]([https://github.com/pgvector/pgvector?tab=readme-ov-file#indexing](https://www.cockroachlabs.com/docs/v26.2/vector-indexes)) を参照してください。
+詳細については、[CockroachDB ドキュメント](https://www.cockroachlabs.com/docs/v26.2/vector-indexes) を参照してください。
 
 ```sql
 create vector index if not exists my_entity_ivfflat_index
@@ -514,7 +514,7 @@ create vector index my_entity_vector_index
 
 ##### SAP HANA
 
-詳細については、[`create vector index` ステートメントのドキュメント]([https://learn.microsoft.com/en-us/sql/t-sql/statements/create-vector-index-transact-sql?view=sql-server-ver17](https://help.sap.com/docs/hana-cloud-database/sap-hana-cloud-sap-hana-database-sql-reference-guide/create-vector-index-statement-data-definition?locale=en-US)) を参照してください。
+詳細については、[`create vector index` ステートメントのドキュメント](https://help.sap.com/docs/hana-cloud-database/sap-hana-cloud-sap-hana-database-sql-reference-guide/create-vector-index-statement-data-definition?locale=en-US) を参照してください。
 
 ```sql
 create hnsw vector index my_entity_vector_index 
