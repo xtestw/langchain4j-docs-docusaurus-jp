@@ -13,7 +13,7 @@ sidebar_position: 8
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-community-clickhouse</artifactId>
-    <version>1.0.0-beta4</version>
+    <version>${latest version here}</version>
 </dependency>
 ```
 
@@ -22,7 +22,7 @@ sidebar_position: 8
 LangChain4jはClickHouseクライアントとして`client-v2`を使用します。`ClickHouseEmbeddingStore`インスタンスを作成するには、`ClickHouseSettings`を提供する必要があります：
 
 ```java
-// メタデータキーをClickHouseデータ型にマッピングします。
+// Mapping metadata key to ClickHouse data type.
 Map<String, ClickHouseDataType> metadataTypeMap = new HashMap<>();
 
 ClickHouseSettings settings = ClickHouseSettings.builder()

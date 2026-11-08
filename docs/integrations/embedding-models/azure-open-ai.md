@@ -26,7 +26,7 @@ Azure OpenAIはいくつかの埋め込みモデル（`text-embedding-3-small`�
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-azure-open-ai</artifactId>
-    <version>1.0.0-beta4</version>
+    <version>1.23.0</version>
 </dependency>
 ```
 
@@ -34,11 +34,10 @@ Azure OpenAIはいくつかの埋め込みモデル（`text-embedding-3-small`�
 ```xml
 <dependency>
     <groupId>dev.langchain4j</groupId>
-    <artifactId>langchain4j-azure-open-ai-spring-boot-starter</artifactId>
-    <version>1.0.0-beta4</version>
+    <artifactId>langchain4j-azure-open-ai-spring-boot4-starter</artifactId>
+    <version>1.23.0-beta33</version>
 </dependency>
 ```
-
 
 ## `AzureOpenAiEmbeddingModel`の作成
 

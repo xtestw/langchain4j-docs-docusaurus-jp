@@ -2,7 +2,7 @@
 sidebar_position: 2
 ---
 
-# OpenAI Dall·E
+# OpenAI 画像モデル
 
 :::note
 
@@ -25,7 +25,7 @@ LangChain4jは画像生成のためにOpenAIとの3つの異なる統合を提�
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-open-ai</artifactId>
-    <version>1.0.0-rc1</version>
+    <version>1.23.0</version>
 </dependency>
 ```
 
@@ -33,11 +33,26 @@ LangChain4jは画像生成のためにOpenAIとの3つの異なる統合を提�
 ```xml
 <dependency>
     <groupId>dev.langchain4j</groupId>
-    <artifactId>langchain4j-open-ai-spring-boot-starter</artifactId>
-    <version>1.0.0-beta4</version>
+    <artifactId>langchain4j-open-ai-spring-boot4-starter</artifactId>
+    <version>1.23.0-beta33</version>
 </dependency>
 ```
 
+:::note
+このスターターには **Spring Boot 4** が必要です。**Spring Boot 3** では、代わりに `langchain4j-open-ai-spring-boot-starter` を使用してください。
+詳細は[Spring Boot 統合](/tutorials/spring-boot-integration#supported-versions)を参照してください。
+:::
+
+
+:::note
+
+OpenAIは、DALL·E 2およびDALL·E 3モデルを非推奨とし、新しいGPT画像モデル
+（`gpt-image-1`、`gpt-image-1-mini`、`gpt-image-1.5`、`gpt-image-2`、`chatgpt-image-latest`）に移行しました。
+DALL·E固有のパラメータ`style`と`response-format`はAPIでサポートされなくなり、
+削除されました。代わりに、新しいパラメータ`background`、`output-format`、`output-compression`、`moderation`
+が利用できます。
+
+:::
 
 ## `OpenAiImageModel`の作成
 
@@ -45,32 +60,53 @@ LangChain4jは画像生成のためにOpenAIとの3つの異なる統合を提�
 ```java
 ImageModel model = OpenAiImageModel.builder()
         .apiKey(System.getenv("OPENAI_API_KEY"))
-        .modelName("dall-e-3")
+        .modelName("gpt-image-1")
         .build();
 ```
 
 ### Spring Boot
-`application.properties`に追加：
+`application.properties`に追加します：
 ```properties
-# 必須プロパティ：
+# Mandatory properties:
 langchain4j.open-ai.image-model.api-key=${OPENAI_API_KEY}
-langchain4j.open-ai.image-model.model-name=dall-e-3
+langchain4j.open-ai.image-model.model-name=gpt-image-1
 
-# オプションプロパティ：
+# Optional properties:
+langchain4j.open-ai.image-model.background=...
 langchain4j.open-ai.image-model.base-url=...
 langchain4j.open-ai.image-model.custom-headers=...
 langchain4j.open-ai.image-model.log-requests=...
 langchain4j.open-ai.image-model.log-responses=...
 langchain4j.open-ai.image-model.max-retries=...
+langchain4j.open-ai.image-model.moderation=...
 langchain4j.open-ai.image-model.organization-id=...
+langchain4j.open-ai.image-model.output-compression=...
+langchain4j.open-ai.image-model.output-format=...
 langchain4j.open-ai.image-model.project-id=...
 langchain4j.open-ai.image-model.quality=...
-langchain4j.open-ai.image-model.response-format=...
 langchain4j.open-ai.image-model.size=...
-langchain4j.open-ai.image-model.style=...
 langchain4j.open-ai.image-model.timeout=...
 langchain4j.open-ai.image-model.user=...
 ```
+
+## トークン使用量
+
+GPT画像モデルは、リクエストで使用されたトークン数を報告します。`OpenAiImageModel`はこれを
+`OpenAiImageTokenUsage`として返し、入力トークンと出力トークンを画像トークンとテキスト
+トークンにも分割します（OpenAIはそれぞれ異なる料金を設定しています）：
+
+```java
+Response<Image> response = model.generate("A watercolor painting of a lighthouse");
+
+OpenAiImageTokenUsage tokenUsage = (OpenAiImageTokenUsage) response.tokenUsage();
+tokenUsage.inputTokenCount();                    // all input tokens
+tokenUsage.inputTokensDetails().textTokens();    // input tokens from the prompt
+tokenUsage.inputTokensDetails().imageTokens();   // input tokens from input images (edits)
+tokenUsage.outputTokenCount();                   // all output tokens
+```
+
+OpenAIが詳細を報告しない場合、詳細は`null`になります。DALL·Eモデルは使用量をまったく報告しないため、
+それらでは`response.tokenUsage()`は`null`になります。
 
 ## 例
 

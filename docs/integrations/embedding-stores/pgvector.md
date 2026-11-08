@@ -23,59 +23,59 @@ RAG などのアプリケーションに最適です。
 
 ```implementation 'dev.langchain4j:langchain4j-pgvector:1.23.0-beta33'```
 
-## API
+## APIs
 
 - `PgVectorEmbeddingStore`
 
-## パラメータ概要
+## Parameter Summary
 
-| Plain Java プロパティ     | 説明                                                                                                                                                                                                                                                                                                                                                                                                                                                    | デフォルト値   | 必須/任意                                                                                                                                                                                                                                                                 |
+| Plain Java Property     | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                    | Default Value   | Required/Optional                                                                                                                                                                                                                                                                 |
 |-------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `datasource`            | データベース接続に使用する `DataSource` オブジェクト。`PgVectorEmbeddingStore.datasourceBuilder()` ビルダーバリアントでのみ利用可能です。指定しない場合、`PgVectorEmbeddingStore.builder()` ビルダーバリアントで `host`、`port`、`user`、`password`、`database` を個別に指定する必要があります。                                                                                                                                                        | なし            | `host`、`port`、`user`、`password`、`database` を個別に指定しない場合は必須。                                                                                                                                                                                     |
-| `host`                  | PostgreSQL サーバーのホスト名。`DataSource` を指定しない場合は必須。                                                                                                                                                                                                                                                                                                                                                                                   | なし            | `DataSource` を指定しない場合は必須                                                                                                                                                                                                                                          |
-| `port`                  | PostgreSQL サーバーのポート番号。`DataSource` を指定しない場合は必須。                                                                                                                                                                                                                                                                                                                                                                                | なし            | `DataSource` を指定しない場合は必須                                                                                                                                                                                                                                          |
-| `user`                  | データベース認証用のユーザー名。`DataSource` を指定しない場合は必須。                                                                                                                                                                                                                                                                                                                                                                                | なし            | `DataSource` を指定しない場合は必須                                                                                                                                                                                                                                          |
-| `password`              | データベース認証用のパスワード。`DataSource` を指定しない場合は必須。                                                                                                                                                                                                                                                                                                                                                                                | なし            | `DataSource` を指定しない場合は必須                                                                                                                                                                                                                                          |
-| `database`              | 接続するデータベース名。`DataSource` を指定しない場合は必須。                                                                                                                                                                                                                                                                                                                                                                                  | なし            | `DataSource` を指定しない場合は必須                                                                                                                                                                                                                                          |
-| `table`                 | 埋め込みの保存に使用するデータベーステーブル名。                                                                                                                                                                                                                                                                                                                                                                                                    | なし            | 必須                                                                                                                                                                                                                                                                          |
-| `dimension`             | 埋め込みベクトルの次元数。使用する埋め込みモデルと一致させる必要があります。動的に設定するには `embeddingModel.dimension()` を使用してください。                                                                                                                                                                                                                                                                                                         | なし            | 必須                                                                                                                                                                                                                                                                          |
-| `useIndex`              | IVFFlat インデックスはベクトルをリストに分割し、クエリベクトルに最も近い一部のリストだけを検索します。HNSW よりビルドが速くメモリ使用量も少ない一方、クエリ性能（速度と再現率のトレードオフ）は劣ります。[IVFFlat](https://github.com/pgvector/pgvector#ivfflat) インデックスを使用すべきです。                                                                                                                                    | `false`         | 任意                                                                                                                                                                                                                                                                          |
-| `indexListSize`         | IVFFlat インデックスのリスト数。                                                                                                                                                                                                                                                                                                                                                                                                                     | なし            | 必須になる場合: `useIndex` が `true` のとき、`indexListSize` を指定し、かつ 0 より大きい必要があります。そうでないとテーブル初期化時に例外が投げられます。任意の場合: `useIndex` が `false` ならこのプロパティは無視され、設定不要です。 |
-| `createTable`           | 埋め込みテーブルを自動作成するかどうか。                                                                                                                                                                                                                                                                                                                                                                                                | `true`          | 任意                                                                                                                                                                                                                                                                          |
-| `dropTableFirst`        | 再作成前にテーブルをドロップするかどうか（テスト向けに有用）。                                                                                                                                                                                                                                                                                                                                                                                   | `false`         | 任意                                                                                                                                                                                                                                                                          |
-| `searchMode`            | 使用する検索モード。選択肢: <ul><li>**VECTOR**: コサイン距離を用いた標準的なベクトル類似度検索。</li><li>**HYBRID**: Reciprocal Rank Fusion（RRF）によりベクトル検索と全文キーワード検索を組み合わせる。</li></ul>                                                                                                                                                                                                                               | `VECTOR`        | 任意                                                                                                                                                                                                                                                                          |
-| `rrfK`                  | RRF（Reciprocal Rank Fusion）アルゴリズムで使う定数 `k`: `Score = 1/(k + rank_vector) + 1/(k + rank_keyword)`。値が小さいほど（20–40）上位結果を強調し、大きいほど（80–100）よりバランスの取れたランキングになります。`searchMode` が `HYBRID` のときのみ意味があります。                                                                                                                                                                          | `60`            | 任意。HYBRID 検索モードでのみ使用。                                                                                                                                                                                                                                        |
-| `textSearchConfig`      | キーワード検索に使う PostgreSQL テキスト検索設定名（例: `simple`、`english`、`german`）。`searchMode` が `HYBRID` のときのみ適用されます。                                                                                                                                                                                                                                                                                                  | `simple`        | 任意。HYBRID 検索モードでのみ使用。                                                                                                                                                                                                                                        |
-| `metadataStorageConfig` | 埋め込みに関連するメタデータの扱いを設定するオブジェクト。3 つの保存モードをサポート: <ul><li>**COLUMN_PER_KEY**: メタデータキーが事前に分かる静的メタデータ向け。</li><li>**COMBINED_JSON**: キーが事前に分からない動的メタデータ向け。JSON として保存。（デフォルト）</li><li>**COMBINED_JSONB**: JSON と同様だが、大規模データセットでの照会を最適化するためバイナリ形式で保存。</li></ul> | `COMBINED_JSON` | 任意。未設定の場合、デフォルト設定として `COMBINED_JSON` が使われます。                                                                                                                                                                                                       |
+| `datasource`            | The `DataSource` object used for database connections. Available only in the `PgVectorEmbeddingStore.datasourceBuilder()` builder variant. If not provided, `host`, `port`, `user`, `password`, and `database` must be provided individually in the `PgVectorEmbeddingStore.builder()` builder variant.                                                                                                                                                        | None            | Required if `host`, `port`, `user`, `password`, and `database` are not provided individually.                                                                                                                                                                                     |
+| `host`                  | Hostname of the PostgreSQL server. Required if `DataSource` is not provided.                                                                                                                                                                                                                                                                                                                                                                                   | None            | Required if `DataSource` is not provided                                                                                                                                                                                                                                          |
+| `port`                  | Port number of the PostgreSQL server. Required if `DataSource` is not provided.                                                                                                                                                                                                                                                                                                                                                                                | None            | Required if `DataSource` is not provided                                                                                                                                                                                                                                          |
+| `user`                  | Username for database authentication. Required if `DataSource` is not provided.                                                                                                                                                                                                                                                                                                                                                                                | None            | Required if `DataSource` is not provided                                                                                                                                                                                                                                          |
+| `password`              | Password for database authentication. Required if `DataSource` is not provided.                                                                                                                                                                                                                                                                                                                                                                                | None            | Required if `DataSource` is not provided                                                                                                                                                                                                                                          |
+| `database`              | Name of the database to connect to. Required if `DataSource` is not provided.                                                                                                                                                                                                                                                                                                                                                                                  | None            | Required if `DataSource` is not provided                                                                                                                                                                                                                                          |
+| `table`                 | The name of the database table used for storing embeddings.                                                                                                                                                                                                                                                                                                                                                                                                    | None            | Required                                                                                                                                                                                                                                                                          |
+| `dimension`             | The dimensionality of the embedding vectors. This should match the embedding model being used. Use `embeddingModel.dimension()` to dynamically set it.                                                                                                                                                                                                                                                                                                         | None            | Required                                                                                                                                                                                                                                                                          |
+| `useIndex`              | An IVFFlat index divides vectors into lists, and then searches a subset of those lists closest to the query vector. It has faster build times and uses less memory than HNSW but has lower query performance (in terms of speed-recall tradeoff). Should use [IVFFlat](https://github.com/pgvector/pgvector#ivfflat) index.                                                                                                                                    | `false`         | Optional                                                                                                                                                                                                                                                                          |
+| `indexListSize`         | The number of lists for the IVFFlat index.                                                                                                                                                                                                                                                                                                                                                                                                                     | None            | When Required: If `useIndex` is `true`, `indexListSize` must be provided and must be greater than zero. Otherwise, the program will throw an exception during table initialization. When Optional: If `useIndex` is `false`, this property is ignored and doesn’t need to be set. |
+| `createTable`           | Specifies whether to automatically create the embeddings table.                                                                                                                                                                                                                                                                                                                                                                                                | `true`          | Optional                                                                                                                                                                                                                                                                          |
+| `dropTableFirst`        | Specifies whether to drop the table before recreating it (useful for tests).                                                                                                                                                                                                                                                                                                                                                                                   | `false`         | Optional                                                                                                                                                                                                                                                                          |
+| `searchMode`            | Search mode to use. Options: <ul><li>**VECTOR**: Standard vector similarity search using cosine distance.</li><li>**HYBRID**: Combines vector search with full-text keyword search using Reciprocal Rank Fusion (RRF).</li></ul>                                                                                                                                                                                                                               | `VECTOR`        | Optional                                                                                                                                                                                                                                                                          |
+| `rrfK`                  | The constant `k` used in the RRF (Reciprocal Rank Fusion) algorithm: `Score = 1/(k + rank_vector) + 1/(k + rank_keyword)`. Lower values (20-40) emphasize top results more; higher values (80-100) create more balanced rankings. Only relevant when `searchMode` is set to `HYBRID`.                                                                                                                                                                          | `60`            | Optional. Only used in HYBRID search mode.                                                                                                                                                                                                                                        |
+| `textSearchConfig`      | PostgreSQL text search configuration name used for keyword search (e.g., `simple`, `english`, `german`). Only applies when `searchMode` is `HYBRID`.                                                                                                                                                                                                                                                                                                  | `simple`        | Optional. Only used in HYBRID search mode.                                                                                                                                                                                                                                        |
+| `metadataStorageConfig` | Configuration object for handling metadata associated with embeddings. Supports three storage modes: <ul><li>**COLUMN_PER_KEY**: For static metadata when you know the metadata keys in advance.</li><li>**COMBINED_JSON**: For dynamic metadata when you don't know the metadata keys in advance. Stores data as JSON. (Default)</li><li>**COMBINED_JSONB**: Similar to JSON, but stored in binary format for optimized querying on large datasets.</li></ul> | `COMBINED_JSON` | Optional. If not set, a default configuration is used with `COMBINED_JSON`.                                                                                                                                                                                                       |
 
-## 例
+## Examples
 
-PGVector の機能を示すため、Docker 化された PostgreSQL 環境を使えます。Testcontainers を利用して
-PGVector 付き PostgreSQL を起動します。
+To demonstrate the capabilities of PGVector, you can use a Dockerized PostgreSQL setup. It leverages Testcontainers to
+run PostgreSQL with PGVector.
 
-#### Docker でのクイックスタート
+#### Quick Start with Docker
 
-PGVector 拡張入りの PostgreSQL インスタンスをすばやく立てるには、次の Docker コマンドを使えます:
+To quickly set up a PostgreSQL instance with the PGVector extension, you can use the following Docker command:
 
 ```
 docker run --rm --name langchain4j-postgres-test-container -p 5432:5432 -e POSTGRES_USER=my_user -e POSTGRES_PASSWORD=my_password pgvector/pgvector
 ```
 
-#### コマンドの説明:
+#### Explanation of the Command:
 
-- ```docker run```: 新しいコンテナを実行します。
-- ```--rm```: 停止後にコンテナを自動削除し、残データを残しません。
-- ```--name langchain4j-postgres-test-container```: 識別しやすいようコンテナ名を langchain4j-postgres-test-container に
-  します。
-- ```-p 5432:5432```: ローカルマシンのポート 5432 をコンテナの 5432 にマップします。
-- ```-e POSTGRES_USER=my_user```: PostgreSQL ユーザー名を my_user に設定します。
-- ```-e POSTGRES_PASSWORD=my_password```: PostgreSQL パスワードを my_password に設定します。
-- ```pgvector/pgvector```: PGVector 拡張があらかじめ設定された Docker イメージを指定します。
+- ```docker run```: Runs a new container.
+- ```--rm```: Automatically removes the container after it stops, ensuring no residual data.
+- ```--name langchain4j-postgres-test-container```: Names the container langchain4j-postgres-test-container for easy
+  identification.
+- ```-p 5432:5432```: Maps port 5432 on your local machine to port 5432 in the container.
+- ```-e POSTGRES_USER=my_user```: Sets the PostgreSQL username to my_user.
+- ```-e POSTGRES_PASSWORD=my_password```: Sets the PostgreSQL password to my_password.
+- ```pgvector/pgvector```: Specifies the Docker image to use, pre-configured with the PGVector extension.
 
-以下は `PgVectorEmbeddingStore` の作成例です。1 つ目は必須パラメータのみ、
-2 つ目は利用可能な全パラメータを設定します。
+Here are two code examples showing how to create a `PgVectorEmbeddingStore`. The first uses only the required parameters,
+while the second configures all available parameters.
 
-1. 必須パラメータのみ
+1. Only Required Parameters
 
 ```java
 EmbeddingStore<TextSegment> embeddingStore = PgVectorEmbeddingStore.builder()
@@ -115,26 +115,26 @@ EmbeddingStore<TextSegment> embeddingStore = PgVectorEmbeddingStore.builder()
         .build();
 ```
 
-すばやく始めたい場合は 1 つ目の例を使ってください。
-2 つ目の例は、より細かく制御・カスタマイズするために利用可能なビルダーパラメータをすべて活かす方法を示します。
+Use the first example if you just want the minimal configuration to get started quickly.
+The second example shows how you can leverage all available builder parameters for more control and customization.
 
-## PGVector を使った完全な RAG 例
+## Complete RAG Example with PGVector
 
-このセクションでは、セマンティック検索のために PGVector 拡張付き PostgreSQL を使い、完全な Retrieval-Augmented Generation（RAG）システムを構築する方法を示します。
+This section demonstrates how to build a complete Retrieval-Augmented Generation (RAG) system using PostgreSQL with the PGVector extension for semantic search.
 
-### 概要
+### Overview
 
-RAG システムは主に 2 つの段階から成ります:
-1. **インデックス段階（オフライン）**: ドキュメントを読み込み、チャンクに分割し、埋め込みを生成して pgvector に保存
-2. **検索段階（オンライン）**: ユーザークエリを埋め込み、類似チャンクを検索し、LLM プロンプトにコンテキストを注入
+A RAG system consists of two main stages:
+1. **Indexing Stage (Offline)**: Load documents, split into chunks, generate embeddings, and store in pgvector
+2. **Retrieval Stage (Online)**: Embed user query, search similar chunks, inject context into LLM prompt
 
-### 前提条件
+### Prerequisites
 
-PGVector 付き PostgreSQL インスタンスが起動していることを確認してください（上記の Docker セットアップを参照）。
+Ensure you have a PostgreSQL instance with PGVector running (see Docker setup above).
 
-### 1. ドキュメント取り込み（インデックス段階）
+### 1. Document Ingestion (Indexing Stage)
 
-ドキュメントを読み込み、チャンクに分割し、埋め込みを pgvector に保存する例です:
+This example shows how to load documents, split them into chunks, and store embeddings in pgvector:
 
 ```java
 import dev.langchain4j.data.document.Document;
@@ -193,6 +193,8 @@ import dev.langchain4j.data.message.AiMessage;
 import dev.langchain4j.model.chat.ChatModel;
 import dev.langchain4j.model.openai.OpenAiChatModel;
 import dev.langchain4j.store.embedding.EmbeddingMatch;
+import dev.langchain4j.store.embedding.EmbeddingSearchRequest;
+import dev.langchain4j.store.embedding.EmbeddingSearchResult;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -230,10 +232,10 @@ String promptWithContext = String.format("""
 // Send to LLM with context
 ChatModel chatModel = OpenAiChatModel.builder()
         .apiKey(System.getenv("OPENAI_API_KEY"))
-        .modelName("gpt-4")
+        .modelName("gpt-6.1-sol")
         .build();
 
-String answer = chatModel.generate(promptWithContext);
+String answer = chatModel.chat(promptWithContext);
 System.out.println("Answer: " + answer);
 ```
 

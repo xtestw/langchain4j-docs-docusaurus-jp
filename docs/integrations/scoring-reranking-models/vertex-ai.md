@@ -20,7 +20,7 @@ Google Cloud Vertex AI ランキングAPIは、特定のクエリに対して取
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-vertex-ai</artifactId>
-    <version>1.0.0-beta4</version>
+    <version>1.23.0-beta33</version>
 </dependency>
 ```
 
@@ -49,16 +49,16 @@ VertexAiScoringModel scoringModel = VertexAiScoringModel.builder()
     .build();
 
 Response<List<Double>> score = scoringModel.scoreAll(Stream.of(
-        "空が青く見えるのは、レイリー散乱と呼ばれる現象によるものです。" +
-            "太陽光は虹のすべての色で構成されています。青い光は他の色よりも波長が短く、" +
-            "そのため散乱しやすくなっています。",
+        "The sky appears blue due to a phenomenon called Rayleigh scattering. " +
+            "Sunlight is comprised of all the colors of the rainbow. Blue light has shorter " +
+            "wavelengths than other colors, and is thus scattered more easily.",
 
-        "一日を覆うキャンバス、\n" +
-            "太陽の光が踊り遊ぶ場所。\n" +
-            "青、散乱した光の色合い、\n" +
-            "優しいささやき、柔らかく明るい。"
+        "A canvas stretched across the day,\n" +
+            "Where sunlight learns to dance and play.\n" +
+            "Blue, a hue of scattered light,\n" +
+            "A gentle whisper, soft and bright."
         ).map(TextSegment::from).collect(Collectors.toList()),
-    "なぜ空は青いのですか？");
+    "Why is the sky blue?");
 
 // [0.8199999928474426, 0.4300000071525574]
 ```

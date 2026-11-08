@@ -53,7 +53,7 @@ LLM プロバイダーによっては、部分的な思考テキストは 1 つ�
 または `onPartialToolCall(PartialToolCall, PartialToolCallContext)` が呼び出されます（いずれかを実装すれば十分です）。
 - LLM が単一のツール呼び出しのストリーミングを完了したとき：`onCompleteToolCall(CompleteToolCall)` が呼び出されます。
 - プロバイダーが上記の型付きコールバックのいずれにもまだ公開されていない生のストリーミングイベントを発行したとき：
-`onUnmappedRawEvent(Object)` が呼び出されます。下記の[未マッピングの生イベント](#unmapped-raw-events)を参照してください。
+`onUnmappedRawEvent(Object)` が呼び出されます。下記の[未マッピングの生イベント](#未マッピングの生イベント)を参照してください。
 - LLM が生成を完了したとき：`onCompleteResponse(ChatResponse)` が呼び出されます。
 `ChatResponse` オブジェクトには完全なレスポンス（`AiMessage`）および `ChatResponseMetadata` が含まれます。
 - エラーが発生したとき：`onError(Throwable error)` が呼び出されます。
@@ -120,6 +120,47 @@ import static dev.langchain4j.model.LambdaStreamingResponseHandler.onPartialResp
 
 model.chat("Tell me a joke", onPartialResponseAndError(System.out::print, Throwable::printStackTrace));
 ```
+
+## リアクティブ API
+
+:::note
+実験的機能です。この API には `@Experimental` アノテーションが付いており、将来のリリースで変更される可能性があります。
+:::
+
+上記のハンドラーベースの API に加えて、`StreamingChatModel` は、呼び出しスレッドをブロックすることなく、
+同じレスポンスをイベントの `Flow.Publisher` として提供できます：
+
+```java
+Flow.Publisher<ChatModelStreamingEvent> publisher = model.chat(chatRequest);
+```
+
+ストリームは、`PartialThinking`、`PartialResponse`、`PartialToolCall`、`CompleteToolCall` の各イベントを到着し次第発行し、
+その間に `RawStreamingEvent` が挟まる場合があります（下記の[未マッピングの生イベント](#未マッピングの生イベント)を参照）。最後に、
+組み立て済みの `ChatResponse` を保持する単一の終端イベント `CompleteResponse` を発行します。テキストのみを発行する
+便利なオーバーロードもあります：
+
+```java
+Flow.Publisher<String> textOnly = model.chat("Tell me a joke");
+```
+
+この publisher は**コールド**です。サブスクライブするまで何も起こらず、サブスクリプションごとに新しいリクエストが送信されます。
+サブスクリプションをキャンセルすると、実行中の HTTP 呼び出しの中断をベストエフォートで試みます。
+
+新しいイベント型が今後追加される可能性があるため、デフォルト分岐のない網羅的な
+型 switch を書くのではなく、認識できないイベントを適切に処理してください。
+
+:::note
+イベントはモデル自身のスレッドで配信されます。HTTP モデルの場合は、レスポンスを読み取るトランスポートの I/O ワーカーです。
+`onNext` 内でブロックしたり重い処理を行ったりしないでください。ストリームが停滞し、同時実行下では
+実行中のすべての呼び出しのスループットが低下します。そのような処理は独自の executor にオフロードしてください。
+
+LLM のレスポンスは意味のある形でスロットリングできないため、実装はそれを積極的に消費し、
+あなたの要求（demand）をモデルに伝播させる代わりに、有界バッファを介してイベントを中継します。多めにリクエストしてください
+（例：`Long.MAX_VALUE`）。要求が少ないサブスクライバーはバッファを使い果たし、エラーで終了する可能性があります。
+:::
+
+ツール実行や RAG コンテンツも公開する AI Service レベルの同等機能については、
+[ノンブロッキングとリアクティブ](/tutorials/non-blocking)を参照してください。
 
 ## 未マッピングの生イベント
 

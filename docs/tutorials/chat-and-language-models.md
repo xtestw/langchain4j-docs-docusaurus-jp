@@ -119,6 +119,10 @@ ChatResponse chatResponse = chatModel.chat(chatRequest);
 LLMは他の種類のメッセージよりも`SystemMessage`に注意を払うよう訓練されているため、
 注意が必要であり、エンドユーザーに`SystemMessage`を自由に定義させたり、入力を注入させたりしない方がよいです。
 通常、会話の開始位置に配置されます。
+次の内容を含めることができます：
+    - `text()`：メッセージのテキスト。
+    - `attributes()`：追加属性：これらの属性はモデルには送信されませんが、
+      [`ChatMemory`](/tutorials/chat-memory)に保存されます。
 - `CustomMessage`：任意の属性を含むことができるカスタムメッセージです。このメッセージタイプは、
 それをサポートする`ChatModel`実装でのみ使用できます（現在はOllamaのみ）。
 
@@ -219,7 +223,51 @@ UserMessage userMessage = UserMessage.from(imageContent);
 #### PDFファイルコンテンツ
 `PdfFileContent`は`ImageContent`と似ていますが、PDFファイルのバイナリコンテンツを表します。
 
+### ノンブロッキング呼び出し
+
+:::note
+実験的機能です。この API には `@Experimental` アノテーションが付いており、将来のリリースで変更される可能性があります。
+:::
+
+`ChatModel` は、呼び出しスレッドをブロックすることなく応答することもできます：
+
+```java
+CompletableFuture<ChatResponse> future = model.chatAsync(chatRequest);
+```
+
+`chat(...)` と同様の便利なオーバーロードがあります。たとえば
+`CompletableFuture<String> chatAsync(String userMessage)` です。
+
+future をキャンセルすると、呼び出し元が解放され、実行中の HTTP 呼び出しの中断がベストエフォートで試みられます。
+future はモデルのトランスポートスレッド上で完了するため、明示的な executor なしでアタッチした継続処理は
+そのスレッド上で実行されます。ブロックしないようにするか、`thenApplyAsync(fn, executor)` を使用してください。
+
+ノンブロッキングパスを実装していないプロバイダーは、スレッドを黙ってブロックするのではなく、
+返される future に格納された `AsyncNotSupportedException` で明示的に失敗します。
+
+ストリーミングや AI Services を含む全体像については、[ノンブロッキングとリアクティブ](/tutorials/non-blocking)を参照してください。
+
 ### Kotlin拡張機能
+
+:::warning
+**Kotlinユーザー向けの破壊的変更。** `ChatModel`は、Javaメンバー
+`chatAsync(ChatRequest): CompletableFuture<ChatResponse>`を宣言するようになりました。Kotlinでは、同じシグネチャのメンバーが
+拡張関数よりも優先されるため、以前は`suspend`拡張関数（`ChatResponse`を返す）に解決されていた
+単一引数のみの呼び出しは、現在はメンバー（`CompletableFuture<ChatResponse>`を返す）に解決されます：
+
+```kotlin
+// Before - resolved to the suspend extension, returned ChatResponse:
+val response: ChatResponse = model.chatAsync(request)
+
+// After - the bare single-arg call resolves to the Java member (a CompletableFuture):
+val future: CompletableFuture<ChatResponse> = model.chatAsync(request)
+
+// Migration - await the future...
+val response: ChatResponse = model.chatAsync(request).await()
+// ...or supply a coroutineContext, which still selects the suspend extension:
+val response: ChatResponse = model.chatAsync(request, Dispatchers.IO)
+```
+:::
 
 `ChatModel`の[Kotlin拡張機能](https://github.com/langchain4j/langchain4j/blob/main/langchain4j-kotlin/src/main/kotlin/dev/langchain4j/kotlin/model/chat/ChatModelExtensions.kt)は、Kotlinの[コルーチン](https://kotlinlang.org/docs/coroutines-guide.html)機能を活用して、言語モデルとのチャット対話を処理する非同期メソッドを提供します。`chatAsync`メソッドは、`ChatRequest`または`ChatRequest.Builder`構成の非ブロッキング処理を可能にし、モデルの応答を含む`ChatResponse`を返します。同様に、`generateAsync`はチャットメッセージからの応答の非同期生成を処理します。これらの拡張機能は、Kotlinアプリケーションでチャットリクエストを構築し、会話を効率的に処理することを簡素化します。これらのメソッドは実験的としてマークされており、時間とともに進化する可能性があることに注意してください。
 

@@ -12,7 +12,7 @@ https://duckdb.org/
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-community-duckdb</artifactId>
-    <version>1.0.0-beta4</version>
+    <version>${latest version here}</version>
 </dependency>
 ```
 
@@ -29,8 +29,8 @@ var embeddingModel = new AllMiniLmL6V2QuantizedEmbeddingModel();
 
 //Create embeddings
 Stream.of(
-            "DuckDBは素晴らしいデータベースエンジンです！",
-            "Pythonは型付けが本当に不足しています :D")
+            "DuckDB is an amazing database engine!",
+            "Python really lack of typing :D")
     .forEach(text -> {
         var segment = TextSegment.from(text);
         var embedding = embeddingModel.embed(segment).content();
@@ -39,7 +39,7 @@ Stream.of(
 
 
 // Search request
-var queryEmbedding = embeddingModel.embed("最高のデータベースエンジンは何ですか").content();
+var queryEmbedding = embeddingModel.embed("What is the best database engine").content();
 var request = EmbeddingSearchRequest.builder()
                .queryEmbedding(queryEmbedding)
                .maxResults(1)
@@ -50,5 +50,5 @@ EmbeddingMatch<TextSegment> embeddingMatch = relevant.matches().get(0);
 
 // Show results
 System.out.println(embeddingMatch.score()); // 0.8416415629618381
-System.out.println(embeddingMatch.embedded().text()); // DuckDBは素晴らしいデータベースエンジンです！
+System.out.println(embeddingMatch.embedded().text()); //DuckDB is an amazing database engine!
 ```

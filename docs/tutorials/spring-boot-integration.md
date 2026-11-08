@@ -4,36 +4,27 @@ sidebar_position: 27
 
 # Spring Boot 統合
 
-LangChain4j は以下のために [Spring Boot starters](https://github.com/langchain4j/langchain4j-spring) を提供します：
-- 主要な統合
-- 宣言的な [AI サービス](/tutorials/ai-services)
+LangChain4j は、以下のための [Spring Boot starters](https://github.com/langchain4j/langchain4j-spring) を提供しています：
+- 人気のあるインテグレーション
+- 宣言的 [AI サービス](/tutorials/ai-services)
 
 
 ## Spring Boot Starters
 
-Spring Boot starters はプロパティを通じて
+Spring Boot starters は、プロパティを通じて
 [言語モデル](/category/language-models)、
 [埋め込みモデル](/category/embedding-models)、
 [埋め込みストア](/category/embedding-stores)、
-およびその他のコア LangChain4j コンポーネントの作成と設定を支援します。
+およびその他の LangChain4j のコアコンポーネントを作成・設定するのに役立ちます。
 
-いずれかの [Spring Boot starter](https://github.com/langchain4j/langchain4j-spring) を使用するには、
-対応する依存関係をインポートしてください。
+[Spring Boot starters](https://github.com/langchain4j/langchain4j-spring) のいずれかを使用するには、
+対応する依存関係をインポートします。
 
 Spring Boot starter 依存関係の命名規則は次のとおりです：
-- **Spring Boot 3** 向け：`langchain4j-{integration-name}-spring-boot-starter`
-- **Spring Boot 4** 向け：`langchain4j-{integration-name}-spring-boot4-starter`
+- **Spring Boot 4** の場合：`langchain4j-{integration-name}-spring-boot4-starter`
+- **Spring Boot 3** の場合：`langchain4j-{integration-name}-spring-boot-starter`
 
-例えば、OpenAI（`langchain4j-open-ai`）の場合：
-
-**Spring Boot 3：**
- ```xml
- <dependency>
-     <groupId>dev.langchain4j</groupId>
-     <artifactId>langchain4j-open-ai-spring-boot-starter</artifactId>
-     <version>1.23.0-beta33</version>
- </dependency>
-```
+たとえば、OpenAI（`langchain4j-open-ai`）の場合：
 
 **Spring Boot 4：**
 ```xml
@@ -44,7 +35,16 @@ Spring Boot starter 依存関係の命名規則は次のとおりです：
 </dependency>
 ```
 
-次に、`application.properties` ファイルでモデルパラメータを次のように設定できます：
+**Spring Boot 3：**
+```xml
+<dependency>
+    <groupId>dev.langchain4j</groupId>
+    <artifactId>langchain4j-open-ai-spring-boot-starter</artifactId>
+    <version>1.23.0-beta33</version>
+</dependency>
+```
+
+その後、`application.properties` ファイルで次のようにモデルパラメータを設定できます：
 ```
 langchain4j.open-ai.chat-model.api-key=${OPENAI_API_KEY}
 langchain4j.open-ai.chat-model.model-name=gpt-4o
@@ -54,7 +54,7 @@ langchain4j.open-ai.chat-model.log-responses=true
 ```
 
 この場合、`OpenAiChatModel`（`ChatModel` の実装）のインスタンスが自動的に作成され、
-必要な場所でオートワイヤできます：
+必要な場所で自動配線（autowire）できます：
 ```java
 @RestController
 public class ChatController {
@@ -73,7 +73,7 @@ public class ChatController {
 ```
 
 `StreamingChatModel` のインスタンスが必要な場合は、
-`chat-model` プロパティの代わりに `streaming-chat-model` を使用してください：
+`chat-model` の代わりに `streaming-chat-model` プロパティを使用します：
 ```
 langchain4j.open-ai.streaming-chat-model.api-key=${OPENAI_API_KEY}
 ...
@@ -82,20 +82,11 @@ langchain4j.open-ai.streaming-chat-model.api-key=${OPENAI_API_KEY}
 
 ## 宣言的 AI サービスの Spring Boot starter
 
-LangChain4j は
-[AI サービス](/tutorials/ai-services)、[RAG](/tutorials/rag)、[ツール](/tutorials/tools) などを自動構成するための Spring Boot starter を提供します。
+LangChain4j は、
+[AI サービス](/tutorials/ai-services)、[RAG](/tutorials/rag)、[ツール](/tutorials/tools) などを自動設定する Spring Boot starter を提供しています。
 
-すでにいずれかの統合 starter をインポート済みである場合（上記参照）、
-`langchain4j-spring-boot-starter`（Spring Boot 3）または `langchain4j-spring-boot4-starter`（Spring Boot 4）をインポートしてください：
-
-**Spring Boot 3：**
-```xml
-<dependency>
-    <groupId>dev.langchain4j</groupId>
-    <artifactId>langchain4j-spring-boot-starter</artifactId>
-    <version>1.23.0-beta33</version>
-</dependency>
-```
+インテグレーション starter のいずれかをすでにインポートしていると仮定して（上記参照）、
+`langchain4j-spring-boot4-starter`（Spring Boot 4）または `langchain4j-spring-boot-starter`（Spring Boot 3）をインポートします：
 
 **Spring Boot 4：**
 ```xml
@@ -106,7 +97,16 @@ LangChain4j は
 </dependency>
 ```
 
-これで AI サービスインターフェースを定義し、`@AiService` で注釈できます：
+**Spring Boot 3：**
+```xml
+<dependency>
+    <groupId>dev.langchain4j</groupId>
+    <artifactId>langchain4j-spring-boot-starter</artifactId>
+    <version>1.23.0-beta33</version>
+</dependency>
+```
+
+これで、AI サービスインターフェースを定義し、`@AiService` でアノテーションを付けられます：
 ```java
 @AiService
 interface Assistant {
@@ -116,13 +116,13 @@ interface Assistant {
 }
 ```
 
-標準の Spring Boot `@Service` だが AI 機能を持つものと考えてください。
+これは、AI 機能を備えた標準的な Spring Boot の `@Service` と考えてください。
 
-アプリケーション起動時、LangChain4j starter はクラスパスをスキャンし、
-`@AiService` で注釈されたすべてのインターフェースを見つけます。
+アプリケーションの起動時に、LangChain4j starter はクラスパスをスキャンし、
+`@AiService` でアノテーションされたすべてのインターフェースを見つけます。
 見つかった各 AI サービスについて、アプリケーションコンテキストで利用可能なすべての LangChain4j コンポーネントを使って
-このインターフェースの実装を作成し、bean として登録します。
-そのため、必要な場所でオートワイヤできます：
+このインターフェースの実装を作成し、Bean として登録します。
+そのため、必要な場所で自動配線できます：
 ```java
 @RestController
 class AssistantController {
@@ -138,7 +138,7 @@ class AssistantController {
 ```
 
 ### 自動コンポーネント配線
-アプリケーションコンテキストで利用可能な場合、次のコンポーネントが AI サービスに自動配線されます：
+アプリケーションコンテキストに以下のコンポーネントが存在する場合、AI サービスに自動的に配線されます：
 - `ChatModel`
 - `StreamingChatModel`
 - `ChatMemory`
@@ -146,7 +146,8 @@ class AssistantController {
 - `ContentRetriever`
 - `RetrievalAugmentor`
 - `ToolProvider`
-- `@Component` または `@Service` クラス内の `@Tool` で注釈されたすべてのメソッド
+- `ToolExecutionErrorHandler` と `ToolArgumentsErrorHandler`（[エラー処理](/tutorials/tools#error-handling)を参照）
+- `@Component` または `@Service` クラスの、`@Tool` でアノテーションされたすべてのメソッド
 例：
 ```java
 @Component
@@ -171,14 +172,14 @@ public class BookingTools {
 ```
 
 :::note
-アプリケーションコンテキストに同じ型のコンポーネントが複数存在する場合、アプリケーションは起動に失敗します。
-その場合は、明示的な配線モード（下記）を使用してください。
+同じタイプの複数のコンポーネントがアプリケーションコンテキストに存在する場合、アプリケーションは起動に失敗します。
+この場合は、明示的配線モード（後述）を使用してください。
 :::
 
 ### 明示的なコンポーネント配線
 
-複数の AI サービスがあり、それぞれに異なる LangChain4j コンポーネントを配線したい場合、
-明示的な配線モード（`@AiService(wiringMode = EXPLICIT)`）で使用するコンポーネントを指定できます。
+複数の AI サービスがあり、それぞれに異なる LangChain4j コンポーネントを配線したい場合は、
+明示的配線モード（`@AiService(wiringMode = EXPLICIT)`）を使用して、使用するコンポーネントを指定できます。
 
 2 つの `ChatModel` が設定されているとします：
 ```properties
@@ -211,17 +212,46 @@ interface OllamaAssistant {
 この場合、**すべての**コンポーネントを明示的に指定する必要があります。
 :::
 
-詳細は [こちら](https://github.com/langchain4j/langchain4j-spring/blob/main/langchain4j-spring-boot-starter/src/main/java/dev/langchain4j/service/spring/AiService.java)
-（Spring Boot 4 バリアントも同じ API）を参照してください。
+#### 設定によるコンポーネントの選択
+
+Bean 名をハードコードする代わりに、プロパティプレースホルダーを使用できます。
+これにより、AI サービスに配線されるコンポーネントを設定で変更できます（たとえば環境やプロファイルごと）：
+```properties
+my-app.assistant.chat-model-bean=ollamaChatModel
+my-app.assistant.tool-beans=weatherTools,calendarTools
+```
+
+```java
+@AiService(
+        wiringMode = EXPLICIT,
+        chatModel = "${my-app.assistant.chat-model-bean:openAiChatModel}",
+        tools = "${my-app.assistant.tool-beans}"
+)
+interface Assistant {
+
+    String chat(String userMessage);
+}
+```
+
+注意点がいくつかあります：
+- プレースホルダーは、LLM モデルの名前（例：`llama3.1`）ではなく、**Bean 名**（例：`ollamaChatModel`）に解決されなければなりません。
+モデル名は `ChatModel` Bean 自体で設定します（例：`langchain4j.ollama.chat-model.model-name`）。
+- デフォルト値はコロンの後に指定できます：`${my-app.assistant.chat-model-bean:openAiChatModel}`。
+- プレースホルダーが解決できず、デフォルト値もない場合、アプリケーションは起動に失敗します。
+- プレースホルダーが空の値に解決された場合、その属性は設定されていないものとして扱われます。
+- `tools` の場合、プレースホルダーはカンマ区切りの複数の Bean 名に解決できます。
+
+詳細は[こちら](https://github.com/langchain4j/langchain4j-spring/blob/main/langchain4j-spring-boot-starter/src/main/java/dev/langchain4j/service/spring/AiService.java)をご覧ください
+（Spring Boot 4 版でも同じ API です）。
 
 ### AI サービス登録イベントのリスニング
 
-宣言的な方法で AI サービスの開発を完了したら、
-`ApplicationListener<AiServiceRegisteredEvent>` インターフェースを実装して
+AI サービスを宣言的に開発し終えたら、
+`ApplicationListener<AiServiceRegisteredEvent>` インターフェースを実装することで
 `AiServiceRegisteredEvent` をリッスンできます。
-このイベントは AI サービスが Spring コンテキストに登録されたときに発火され、
-実行時に登録済みのすべての AI サービスとそのツールに関する情報を取得できます。
-例：
+このイベントは AI サービスが Spring コンテキストに登録されたときに発生し、
+登録されたすべての AI サービスとそのツールに関する情報を実行時に取得できます。
+次に例を示します：
 ```java
 @Component
 class AiServiceRegisteredEventListener implements ApplicationListener<AiServiceRegisteredEvent> {
@@ -240,7 +270,7 @@ class AiServiceRegisteredEventListener implements ApplicationListener<AiServiceR
 
 ## Flux
 
-ストリーミング時、AI サービスの戻り値型として `Flux<String>` を使用できます：
+ストリーミング時には、AI サービスの戻り値の型として `Flux<String>` を使用できます：
 ```java
 @AiService
 interface Assistant {
@@ -250,18 +280,138 @@ interface Assistant {
 }
 ```
 このためには、`langchain4j-reactor` モジュールをインポートしてください。
-詳細は [こちら](/tutorials/ai-services#flux) を参照してください。
+詳細は[こちら](/tutorials/ai-services#flux)をご覧ください。
 
+このモジュールは、[ノンブロッキングモード](/tutorials/non-blocking)向けの `Mono<T>` と `Flux<AiServiceStreamingEvent>` も提供します。
+また、starter は `langchain4j.executor.use-spring-task-executor=true` を指定することで、LangChain4j がオフロードする処理を
+Spring 自身のタスクエグゼキューター経由で実行でき、トレーシング、MDC、
+セキュリティコンテキストが非同期呼び出しにも引き継がれます。
+
+OpenAI、Mistral AI、Ollama の starter は、Spring の HTTP クライアントを使ってリクエストを送信します。ブロッキング
+呼び出しには `RestClient`、ノンブロッキングモードには `WebClient` を使用します。そのため、これらの starter のいずれかでノンブロッキングモードを使用し、
+かつそれをサポートするプロバイダーを使用する場合（[プロバイダーのサポート](/tutorials/non-blocking#provider-support)を参照）、クラスパスに `WebClient` が
+必要です。`Flux<String>` と `TokenStream` には不要です。
+
+- **Spring Boot 4：** `spring-boot-starter-webclient` を追加します。
+- **Spring Boot 3：** `org.springframework:spring-webflux` を追加します。アプリケーションが Web アプリケーションでない場合（
+  `spring-boot-starter-web` がない場合）は、`spring.main.web-application-type=none` も設定してください。Spring Boot は、
+  クラスパスに `spring-webflux` があるアプリケーションをリアクティブ Web アプリケーションとして扱うためです。
+
+アプリケーションが WebFlux アプリケーションでない限り、この目的で `spring-boot-starter-webflux` を使用するのは避けてください。Web サーバーも
+持ち込んでしまいます。`WebClient` がない場合、ノンブロッキング呼び出しは、何を追加すべきかを示す
+`AsyncNotSupportedException` で失敗します。
+これらのリクエストの設定方法については、[HTTP クライアント](#http-クライアント)を参照してください。
+
+## HTTP クライアント
+
+OpenAI、Mistral AI、Ollama の starter は、Spring Boot が自身のクライアントを設定するのと同じ方法で設定された Spring の HTTP クライアントを使ってリクエストを送信します。
+その他の starter は独自の HTTP クライアントを使用するため、このセクションは該当しません。
+たとえば `OpenAiChatModel.builder()` で自分で構築したモデルは、この方法では設定されません。
+[カスタマイズ可能な HTTP クライアント](/tutorials/customizable-http-client)に示されているように、HTTP
+クライアントビルダーを渡してください。
+
+- **ビルダー：** ブロッキングリクエストはアプリケーションの `RestClient.Builder` から、ノンブロッキングリクエストは
+  その `WebClient.Builder` から構築されます。そのため、各ビルダーに設定されたフィルター、デフォルトヘッダー、オブザーバビリティが適用され、
+  自分のサービス用の認証情報を追加するフィルターは、モデルプロバイダーへのリクエストでも実行されます。2 つのビルダー
+  は別々に設定されます。一方のカスタマイズは他方には適用されません。アプリケーションのビルダーが
+  `@LoadBalanced`（Spring Cloud）の場合は、通常の `@Primary` ビルダーも宣言するか、以下に示すようにモデルの HTTP クライアント
+  ビルダー Bean を宣言してください。ロードバランスされたビルダーは、モデルプロバイダーのホスト名をサービス名として解決してしまいます。
+- **HTTP クライアントと設定：** リクエストは、Spring Boot が使用するよう設定されている HTTP クライアントで送信されます。
+  そのカスタマイザー（たとえばプロキシ）も含まれ、リダイレクトや SSL バンドルなどの Spring Boot の HTTP クライアント設定も適用されます。
+  LangChain4j はタイムアウトを適用するためにリクエストファクトリーとコネクターを自身で構築するため、アプリケーションの
+  `ClientHttpRequestFactory` や `ClientHttpConnector` Bean は使用されません。代わりに
+  `ClientHttpRequestFactoryBuilderCustomizer` と `ClientHttpConnectorBuilderCustomizer` Bean でカスタマイズしてください。設定
+  は次のとおりです：
+  - Spring Boot 4：`spring.http.clients.*`（両方の種類のリクエストに適用）
+  - Spring Boot 3：ブロッキングリクエストには `spring.http.client.*`、ノンブロッキングリクエストには `spring.http.reactiveclient.*`
+    （Spring Boot 自身のクライアントと同じ）。リアクティブ Web アプリケーションでは、Spring Boot 3 は
+    `spring.http.client.*` を適用しないため、ブロッキングリクエストはデフォルトを使用します。
+- **複数の Bean：** アプリケーションにこれらの型の Bean が複数あり（ビルダー、Spring Boot の HTTP
+  クライアントビルダーとその設定）、そのいずれも `@Primary` でない場合、LangChain4j はそのいずれも使用しません。代わりに新しい
+  ビルダーまたはデフォルトを使用し、警告をログに記録します。
+- **タイムアウト**は常に LangChain4j から取得されます（例：`langchain4j.open-ai.chat-model.timeout`）。
+  設定されていない場合、接続タイムアウトは 15 秒、読み取りタイムアウトは 60 秒です。推論モデルや
+  初回使用時にロードされるローカルモデルなど、低速なモデルでは引き上げてください。Spring Boot の `connect-timeout` と `read-timeout` は、
+  これらのリクエストには影響しません。
+
+したがって、Spring Boot で設定した SSL バンドルはモデルプロバイダーの証明書も信頼する必要があり、その中のクライアント
+証明書もモデルプロバイダーに提示されます。別の設定でモデルのリクエストを送信するには、
+その HTTP クライアントビルダー Bean を自分で宣言します。その名前は、モデル Bean の名前に `HttpClientBuilder` を付けたものです。
+たとえば `openAiChatModelHttpClientBuilder` や `ollamaEmbeddingModelHttpClientBuilder` です。Spring Boot 4 の場合：
+
+```java
+import dev.langchain4j.http.client.HttpClientBuilder;
+import dev.langchain4j.http.client.spring.restclient.SpringRestClient;
+import org.springframework.boot.http.client.HttpClientSettings;
+import org.springframework.context.annotation.Bean;
+import org.springframework.web.client.RestClient;
+
+@Bean
+HttpClientBuilder openAiChatModelHttpClientBuilder() {
+    return SpringRestClient.builder()
+            .restClientBuilder(RestClient.builder())
+            // no SSL bundle, so the JVM's default trust store is used; the same as not setting it.
+            // To use another SSL bundle: HttpClientSettings.ofSslBundle(sslBundles.getBundle("..."))
+            .httpClientSettings(HttpClientSettings.defaults())
+            .createDefaultStreamingRequestExecutor(false); // a chat model does not stream
+}
+```
+
+Spring Boot 3 では、ブロッキングリクエストとノンブロッキングリクエストの設定は別々に設定します：
+
+```java
+import dev.langchain4j.http.client.HttpClientBuilder;
+import dev.langchain4j.http.client.spring.restclient.SpringRestClient;
+import org.springframework.boot.http.client.ClientHttpRequestFactorySettings;
+import org.springframework.boot.http.client.reactive.ClientHttpConnectorSettings;
+import org.springframework.context.annotation.Bean;
+import org.springframework.web.client.RestClient;
+
+@Bean
+HttpClientBuilder openAiChatModelHttpClientBuilder() {
+    return SpringRestClient.builder()
+            .restClientBuilder(RestClient.builder())
+            .clientHttpRequestFactorySettings(ClientHttpRequestFactorySettings.defaults())
+            .clientHttpConnectorSettings(ClientHttpConnectorSettings.defaults())
+            .createDefaultStreamingRequestExecutor(false);
+}
+```
+
+このような Bean は、設定だけでなく、starter がそのモデルの HTTP クライアントに対して構成するすべてを置き換えます。
+それ以外を維持するには、自分で渡してください：
+
+- アプリケーションの `RestClient.Builder` を `restClientBuilder(...)` で渡します。例では新しいものを渡しており、
+  アプリケーションのフィルターやインターセプターがモデルプロバイダーへのリクエストに適用されないようにしています。
+- ノンブロッキングリクエスト用に、アプリケーションの `WebClient.Builder` を
+  `webClientBuilder(WebClientBuilderHolder.of(webClientBuilder))` で渡します。渡さない場合は、新しい `WebClient.builder()` が使用されます。
+- Spring Boot が選択した HTTP クライアントとそのカスタマイザー：`ClientHttpRequestFactoryBuilder` と
+  `ClientHttpConnectorBuilder` Bean を `clientHttpRequestFactoryBuilder(...)` と `clientHttpConnectorBuilder(...)` に渡します。
+- ストリーミングモデルの場合、ストリームを読み取るスレッドにコンテキスト（たとえばトレーシング、MDC、セキュリティ）を引き継ぐタスクエグゼキューターを
+  `streamingRequestExecutor(...)` で渡します。starter はこれを、
+  モデル Bean の名前に `TaskExecutor` を付けた名前の Bean として宣言します。たとえば `openAiStreamingChatModelTaskExecutor` です。
+
+LangChain4j に専用の `WebClient.Builder` を与えるには、`WebClientBuilderHolder` Bean を宣言します：
+
+```java
+import dev.langchain4j.http.client.spring.restclient.WebClientBuilderHolder;
+import org.springframework.context.annotation.Bean;
+import org.springframework.web.reactive.function.client.WebClient;
+
+@Bean
+WebClientBuilderHolder langchain4jWebClientBuilder() {
+    return WebClientBuilderHolder.of(WebClient.builder());
+}
+```
 
 ## オブザーバビリティ
 
 `ChatModel` または `StreamingChatModel`
-bean のオブザーバビリティを有効にするには、1 つ以上の `ChatModelListener` bean を宣言する必要があります：
+Bean のオブザーバビリティを有効にするには、1 つ以上の `ChatModelListener` Bean を宣言する必要があります：
 
 ```java
 @Configuration
 class MyConfiguration {
-
+    
     @Bean
     ChatModelListener chatModelListener() {
         return new ChatModelListener() {
@@ -287,9 +437,9 @@ class MyConfiguration {
 }
 ```
 
-アプリケーションコンテキスト内のすべての `ChatModelListener` bean は、
-いずれかの Spring Boot starter によって作成された
-すべての `ChatModel` および `StreamingChatModel` bean に自動的に注入されます。
+アプリケーションコンテキスト内のすべての `ChatModelListener` Bean は、
+当社の Spring Boot starter によって作成されたすべての `ChatModel` および `StreamingChatModel` Bean に
+自動的に注入されます。
 
 ### Micrometer メトリクス
 プロジェクトに `langchain4j-micrometer-metrics` 依存関係を追加します：
@@ -308,8 +458,8 @@ implementation 'dev.langchain4j:langchain4j-micrometer-metrics:1.23.0-beta33'
 ```
 
 #### Micrometer（Actuator）の設定
-プロジェクトに必要な Actuator 依存関係も追加する必要があります。
-例えば Spring Boot を使用している場合、`pom.xml` に次の依存関係を追加できます：
+プロジェクトに必要な Actuator 依存関係も追加してください。
+たとえば Spring Boot を使用している場合、`pom.xml` に次の依存関係を追加できます：
 
 Maven の場合：
 ```xml
@@ -338,9 +488,9 @@ management:
         include: metrics
 ```
 
-#### `MicrometerMetricsChatModelListener` bean の設定
+#### `MicrometerMetricsChatModelListener` Bean の設定
 
-Spring Boot アプリケーションでは、リスナーを bean として定義し、`MeterRegistry` を注入できます：
+Spring Boot アプリケーションでは、リスナーを Bean として定義し、`MeterRegistry` を注入できます：
 
 ```java
 import dev.langchain4j.micrometer.metrics.listeners.MicrometerMetricsChatModelListener;
@@ -360,14 +510,14 @@ public class MetricsConfig {
 
 #### メトリクスの表示
 
-アプリケーションの `/actuator/metrics` エンドポイントにアクセスしてメトリクスを表示できます。
+アプリケーションの `/actuator/metrics` エンドポイントにアクセスすると、メトリクスを表示できます。
 
-例えば、アプリケーションが `localhost:8080` で動作している場合、
+たとえば、アプリケーションを `localhost:8080` で実行している場合は、
 http://localhost:8080/actuator/metrics にアクセスしてメトリクスを表示できます。
 
 ##### トークン使用量メトリクス
 
-次の URL でトークン使用量メトリクスを表示します：
+トークン使用量メトリクスは次の場所で表示できます：
 ```
 http://localhost:8080/actuator/metrics/gen_ai.client.token.usage
 ```
@@ -381,11 +531,11 @@ http://localhost:8080/actuator/metrics/gen_ai.client.token.usage
 | 入力トークン | `/actuator/metrics/gen_ai.client.token.usage?tag=gen_ai.token.type:input` |
 | 出力トークン | `/actuator/metrics/gen_ai.client.token.usage?tag=gen_ai.token.type:output` |
 
-> **注**：`gen_ai.client.token.usage` メトリクスはヒストグラム（DistributionSummary）です。タグなしのエンドポイントは、すべてのトークンタイプ、モデル、プロバイダーにわたる集計統計（count、total、max）を表示します。
+> **注意**：`gen_ai.client.token.usage` メトリクスはヒストグラム（DistributionSummary）です。タグなしのエンドポイントでは、すべてのトークンタイプ、モデル、プロバイダーにわたる集計統計（count、total、max）が表示されます。
 
 ### Micrometer Observation API
 
-これは [Micrometer Observation API](https://docs.micrometer.io/micrometer/reference/observation.html) を使用して `ChatModelListener` を実装し、次の依存関係を追加することでメトリクスとトレースを透過的に生成できます：
+これは [Micrometer Observation API](https://docs.micrometer.io/micrometer/reference/observation.html) を使用して `ChatModelListener` を実装したもので、次の依存関係を追加することで、メトリクスとトレースを透過的に生成できます：
 
 Maven の場合：
 ```xml
@@ -401,7 +551,7 @@ implementation 'dev.langchain4j:langchain4j-observation'
 
 Observation リスナーを次のようにインスタンス化する必要があります……
 
-#### ObservationChatModelListener bean の設定
+#### ObservationChatModelListener Bean の設定
 
 ```java
 @Configuration
@@ -414,27 +564,27 @@ public class ObservationConfig {
 }
 ```
 
-この依存関係には、上記で説明した [SpringBoot Actuator](spring-boot-integration.md#micrometer-actuator-configuration) の設定が必要です。
+この依存関係には、上記で説明したとおり、[SpringBoot Actuator](spring-boot-integration.md#micrometeractuatorの設定) の設定が必要です。
 
-SpringBoot アプリケーションにおける追加のオブザーバビリティ要件については、次を参照してください：
+SpringBoot アプリケーションにおけるその他のオブザーバビリティ要件については、次を参照してください：
 [Building Your First Observed Application](https://spring.io/blog/2022/10/12/observability-with-spring-boot-3#building-your-first-observed-application)
 
-`langchain4j-observation` ライブラリの詳細については、[オブザーバビリティドキュメント](observability.md#micrometer-observation-api) を確認してください。
+`langchain4j-observation` ライブラリの詳細については、[オブザーバビリティのドキュメント](observability.md#micrometer-observation-api)を参照してください。
 
 
 ## テスト
 
-- [カスタマーサポートエージェントの統合テスト例](https://github.com/langchain4j/langchain4j-examples/blob/main/customer-support-agent-example/src/test/java/dev/langchain4j/example/CustomerSupportAgentIT.java)
+- [カスタマーサポートエージェントの統合テストの例](https://github.com/langchain4j/langchain4j-examples/blob/main/customer-support-agent-example/src/test/java/dev/langchain4j/example/CustomerSupportAgentIT.java)
 
 ## サポートされているバージョン
 
-LangChain4j の Spring Boot 統合には Java 17 が必要で、次の両方をサポートします：
-- **Spring Boot 3**（3.5+）— [Spring Boot OSS サポートポリシー](https://spring.io/projects/spring-boot#support) に沿って `-spring-boot-starter` 接尾辞の starter を使用
-- **Spring Boot 4**（4.0+）— `-spring-boot4-starter` 接尾辞の starter を使用
+LangChain4j Spring Boot 統合には Java 17 が必要で、次の両方をサポートしています：
+- **Spring Boot 4**（4.0+）— `-spring-boot4-starter` サフィックスの付いた starter を使用します
+- **Spring Boot 3**（3.5+）— `-spring-boot-starter` サフィックスの付いた starter を使用します。これは [Spring Boot OSS サポートポリシー](https://spring.io/projects/spring-boot#support)に沿ったものです
 
-両系列は一緒にリリースされ、同じバージョン番号を共有します。プロジェクトの Spring Boot バージョンに一致する starter セットを選択してください。
+両方のファミリーは同時にリリースされ、同じバージョン番号を共有します。プロジェクトの Spring Boot バージョンに合った starter のセットを選択してください。
 
 ## 例
-- [ChatModel API](/tutorials/chat-and-language-models) を使用した [低レベル Spring Boot の例](https://github.com/langchain4j/langchain4j-examples/blob/main/spring-boot-example/src/main/java/dev/langchain4j/example/lowlevel/ChatModelController.java)
-- [AI サービス](/tutorials/ai-services) を使用した [高レベル Spring Boot の例](https://github.com/langchain4j/langchain4j-examples/blob/main/spring-boot-example/src/main/java/dev/langchain4j/example/aiservice/AssistantController.java)
+- [ChatModel API](/tutorials/chat-and-language-models) を使用した[低レベル Spring Boot の例](https://github.com/langchain4j/langchain4j-examples/blob/main/spring-boot-example/src/main/java/dev/langchain4j/example/lowlevel/ChatModelController.java)
+- [AI サービス](/tutorials/ai-services)を使用した[高レベル Spring Boot の例](https://github.com/langchain4j/langchain4j-examples/blob/main/spring-boot-example/src/main/java/dev/langchain4j/example/aiservice/AssistantController.java)
 - [Spring Boot を使用したカスタマーサポートエージェントの例](https://github.com/langchain4j/langchain4j-examples/blob/main/customer-support-agent-example/src/main/java/dev/langchain4j/example/CustomerSupportAgentApplication.java)

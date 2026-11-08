@@ -10,7 +10,7 @@
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artificatId>langchain4j-community-alloydb-pg</artificatId>
-    <version>1.0.0-beta4</version>
+    <version>${latest version here}</version>
 </dependency>
 ```
 
@@ -74,13 +74,13 @@ for (String text : testTexts) {
     embeddings.add(MyEmbeddingModel.embed(text).content());
 }
 List<String> ids = store.addAll(embeddings, textSegments);
-// "cat"を検索
+// search for "cat"
 EmbeddingSearchRequest request = EmbeddingSearchRequest.builder()
         .queryEmbedding(embeddings.get(0))
         .maxResults(10)
         .minScore(0.9)
         .build();
 List<EmbeddingMatch<TextSegment>> result = store.search(request).matches();
-// "cat"を削除
+// remove "cat"
 store.removeAll(singletonList(result.get(0).embeddingId()));
 ```

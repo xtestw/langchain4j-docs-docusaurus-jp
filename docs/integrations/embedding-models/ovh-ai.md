@@ -16,8 +16,8 @@ sidebar_position: 17
 ```xml
 <dependency>
     <groupId>dev.langchain4j</groupId>
-    <artifactId>langchain4j-ovh-ai</artifactId>
-    <version>1.0.0-beta4</version>
+    <artifactId>langchain4j-open-ai</artifactId>
+    <version>1.13.0</version>
 </dependency>
 ```
 
@@ -29,8 +29,8 @@ public static final String OVHAI_AI_API_KEY = System.getenv("OVHAI_AI_API_KEY");
 ```
 APIキーを環境変数として設定することを忘れないでください。
 ```shell
-export OVHAI_AI_API_KEY=your-api-key #Unix系OSの場合
-SET OVHAI_AI_API_KEY=your-api-key #Windows OSの場合
+export OVHAI_AI_API_KEY=your-api-key #For Unix OS based
+SET OVHAI_AI_API_KEY=your-api-key #For Windows OS
 ```
 OVHcloud AI APIキーの取得方法の詳細は[こちら](https://endpoints.ai.cloud.ovh.net/)で確認できます
 
@@ -53,23 +53,26 @@ import java.util.List;
 public class OvhAiEmbeddingSimpleExample {
 
     public static void main(String[] args) {
-        EmbeddingModel embeddingModel = OvhAiEmbeddingModel.builder()
-                .apiKey(System.getenv("OVH_AI_API_KEY"))
-                .baseUrl("https://multilingual-e5-base.endpoints.kepler.ai.cloud.ovh.net")
+        EmbeddingModel model = OpenAiEmbeddingModel.builder()
+                .baseUrl("https://oai.endpoints.kepler.ai.cloud.ovh.net/v1")
+                .apiKey(System.getenv("OVHAI_AI_API_KEY"))
+                .modelName("Qwen3-Embedding-8B")
+                .logRequests(true)
+                .logResponses(false) // embeddings are huge in logs
                 .build();
 
-        // 簡単にするために、この例ではインメモリストアを使用していますが、本番環境では任意の互換性のある外部ストアを選択できます。
+        // For simplicity, this example uses an in-memory store, but you can choose any external compatible store for production environments.
         EmbeddingStore<TextSegment> embeddingStore = new InMemoryEmbeddingStore<>();
 
-        TextSegment segment1 = TextSegment.from("サッカーが好きです。");
+        TextSegment segment1 = TextSegment.from("I like football.");
         Embedding embedding1 = embeddingModel.embed(segment1).content();
         embeddingStore.add(embedding1, segment1);
 
-        TextSegment segment2 = TextSegment.from("今日の天気は良いです。");
+        TextSegment segment2 = TextSegment.from("The weather is good today.");
         Embedding embedding2 = embeddingModel.embed(segment2).content();
         embeddingStore.add(embedding2, segment2);
 
-        String userQuery = "あなたの好きなスポーツは何ですか？";
+        String userQuery = "What is your favourite sport?";
         Embedding queryEmbedding = embeddingModel.embed(userQuery).content();
         EmbeddingSearchRequest searchRequest = EmbeddingSearchRequest.builder()
                 .queryEmbedding(queryEmbedding)
@@ -78,8 +81,8 @@ public class OvhAiEmbeddingSimpleExample {
         EmbeddingSearchResult<TextSegment> searchResult = embeddingStore.search(searchRequest);
         EmbeddingMatch<TextSegment> embeddingMatch = searchResult.matches().get(0);
 
-        System.out.println("質問: " + userQuery); // あなたの好きなスポーツは何ですか？
-        System.out.println("応答: " + embeddingMatch.embedded().text()); // サッカーが好きです。
+        System.out.println("Question: " + userQuery); // What is your favourite sport?
+        System.out.println("Response: " + embeddingMatch.embedded().text()); // I like football.
     }
 
 }
@@ -93,8 +96,8 @@ public class OvhAiEmbeddingSimpleExample {
 出力は以下のようになります：
 
 ```plaintext
-質問: あなたの好きなスポーツは何ですか？
-応答: サッカーが好きです。
+Question: What is your favourite sport?
+Response: I like football.
 ```
 
 もちろん、OVHCloud埋め込みをRAG（検索拡張生成）技術と組み合わせることもできます。

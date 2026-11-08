@@ -16,7 +16,7 @@ sidebar_position: 17
     ChatModel model = OpenAiChatModel.builder()
             .baseUrl("YOUR_API_BASE_URL") // e.g., "http://localhost:8000/v1"
             .apiKey("YOUR_API_KEY_OR_PLACEHOLDER") // e.g., "sk-yourkey" or "none"
-            .modelName("MODEL_NAME_AS_PER_PROVIDER_DOCS") // e.g., "gpt-3.5-turbo" or custom name
+            .modelName("MODEL_NAME_AS_PER_PROVIDER_DOCS") // e.g., "gpt-6.1-terra" or custom name
             // Add other configurations like temperature, timeout, etc. as needed
             .logRequests(true)
             .logResponses(true)
@@ -45,10 +45,11 @@ StreamingChatModel model = OpenAiStreamingChatModel.builder()
         .accumulateToolCallId(false) // Set to false for DeepSeek, Qwen, etc.
         .build();
     ```
-以下では、Tuning Engines、Groq、Docker Model Runner、GPT4All、Ollama、LM Studio を含む、人気の OpenAI 互換 API 向けの具体例を示します。
+以下では、OrcaRouter、Tuning Engines、Groq、Docker Model Runner、GPT4All、Ollama、LM Studio を含む、人気の OpenAI 互換 API 向けの具体例を示します。
 
 ### 目次：
 - [OpenAI 互換言語モデルを使う前提条件](#prerequisites-for-using-openai-compatible-language-models)
+- [OrcaRouter](#orcarouter)
 - [Tuning Engines](#tuning-engines)
 - [Groq](#groq)
 - [Docker Model Runner](#docker-model-runner)
@@ -58,7 +59,7 @@ StreamingChatModel model = OpenAiStreamingChatModel.builder()
 
 ## OpenAI 互換言語モデルを使う前提条件
 
-LangChain4j の OpenAI モジュールは、ローカルおよびクラウドベースのソリューションを含む、さまざまな OpenAI 互換 API で利用できます。以下の各モデルについて、[標準の OpenAI 例](https://github.com/langchain4j/langchain4j-examples/blob/main/open-ai-examples/src/main/java/OpenAiChatModelExamples.java) と同様にモデルとチャットできる `ChatModel` の作成方法を示します。
+LangChain4j の OpenAI モジュールは、ローカルおよびクラウドベースのソリューションを含む、さまざまな OpenAI 互換 API で使用できます。以下の各モデルについて、`ChatModel` の作成方法を示します。作成した `ChatModel` は、[標準の OpenAI の例](https://github.com/langchain4j/langchain4j-examples/blob/main/open-ai-examples/src/main/java/OpenAiChatModelExamples.java)と同じようにモデルとのチャットに使用できます。
 
 まず、`pom.xml` または Gradle ビルドファイルに OpenAI モジュールがあることを確認してください：
 
@@ -75,10 +76,34 @@ LangChain4j の OpenAI モジュールは、ローカルおよびクラウドベ
 ```xml
 <dependency>
     <groupId>dev.langchain4j</groupId>
-    <artifactId>langchain4j-open-ai-spring-boot-starter</artifactId>
+    <artifactId>langchain4j-open-ai-spring-boot4-starter</artifactId>
     <version>1.23.0-beta33</version>
 </dependency>
 ```
+
+:::note
+この starter には **Spring Boot 4** が必要です。**Spring Boot 3** では、代わりに `langchain4j-open-ai-spring-boot-starter` を使用してください。
+詳細は [Spring Boot 統合](/tutorials/spring-boot-integration#supported-versions)を参照してください。
+:::
+
+## OrcaRouter
+
+**デプロイ形態：** SaaS（キーが必要）
+
+**説明：** [OrcaRouter](https://www.orcarouter.ai) は、モデルとエージェントの両方のために構築された OpenAI 互換の AI ゲートウェイです。OpenRouter と同様に、多数のモデルにまたがる provider/model 名前空間を公開しますが、同じエンドポイントの背後で、適応型ルーティング、自動フェイルオーバー、マークアップなしの推論、可観測性、ガードレール、エージェントツールのガバナンスも組み合わせています。
+
+**セットアップ：**
+OrcaRouter を使用するには、[OrcaRouter](https://www.orcarouter.ai) の API キー（キーは `sk-orca-` で始まります）が必要です。
+
+LangChain4j の `OpenAiChatModel` または `OpenAiStreamingChatModel` を設定します：
+```java
+ChatModel model = OpenAiChatModel.builder()
+        .baseUrl("https://api.orcarouter.ai/v1")
+        .apiKey(System.getenv("ORCAROUTER_API_KEY")) // Your actual key, e.g. "sk-orca-..."
+        .modelName("deepseek/deepseek-v4-flash-0731") // Or any other model offered by OrcaRouter
+        .build();
+```
+[OrcaRouter のモデルページ](https://www.orcarouter.ai)で利用可能なモデル名を確認できます。
 
 ## Tuning Engines
 
@@ -192,31 +217,12 @@ ChatModel model = OpenAiChatModel.builder()
 2. LM Studio UI（Search タブ）から目的のモデルをダウンロードします。例：`smollm2-135m-instruct`。
 3. 「Developer」タブ（左側の `>_` のようなアイコン）に移動し、サーバー状態を 'running' に切り替えます
 4. サーバーが稼働すると、右上にアドレスが表示されます（例：`http://127.0.0.1:1234`）。あるいは cURL 呼び出しから完全な URL も確認できます。
-5. 現時点で LM Studio は HTTP2 をサポートしないため、HTTP1.1 の使用を強制する必要があります。そのために正しい maven または gradle 依存関係を追加します：
-```xml
-<dependency>
-    <groupId>dev.langchain4j</groupId>
-    <artifactId>langchain4j-http-client-jdk</artifactId>
-    <version>1.23.0</version>
-</dependency>
-```
-6. LangChain4j を設定し、`httpClientBuilder` を指定します
+5. サーバーアドレスで LangChain4j を設定します：
 ```java
-import java.net.http.HttpClient;
-import dev.langchain4j.http.client.jdk.JdkHttpClientBuilder;
-import dev.langchain4j.http.client.jdk.JdkHttpClient;
-
-...
-
-HttpClient.Builder httpClientBuilder = HttpClient.newBuilder()
-        .version(HttpClient.Version.HTTP_1_1) ;
-
-JdkHttpClientBuilder jdkHttpClientBuilder = JdkHttpClient.builder()
-        .httpClientBuilder(httpClientBuilder);
-
 ChatModel model = OpenAiChatModel.builder()
         .baseUrl("http://127.0.0.1:1234/v1")
         .modelName("smollm2-135m-instruct")
-        .httpClientBuilder(jdkHttpClientBuilder)
         .build();
 ```
+
+1.23.0 より前の LangChain4j バージョンでは、HTTP/1.1 を明示的に設定してください。[HTTP バージョン](/tutorials/customizable-http-client#http-version)を参照してください。

@@ -16,30 +16,30 @@ Mavenプロジェクトの`pom.xml`
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j</artifactId>
-    <version>1.0.0-rc1</version>
+    <version>1.23.0</version>
 </dependency>
 
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-jlama</artifactId>
-    <version>1.0.0-beta4</version>
+    <version>1.23.0-beta33</version>
 </dependency>
 
 <dependency>
     <groupId>com.github.tjake</groupId>
     <artifactId>jlama-native</artifactId>
-    <!-- より高速な推論のため。linux-x86_64、macos-x86_64/aarch_64、windows-x86_64をサポート
-        OSとアーキテクチャを検出するには https://github.com/trustin/os-maven-plugin を使用 -->
+    <!-- for faster inference. supports linux-x86_64, macos-x86_64/aarch_64, windows-x86_64 
+        Use https://github.com/trustin/os-maven-plugin to detect os and arch -->
     <classifier>${os.detected.name}-${os.detected.arch}</classifier>
-    <version>${jlama.version}</version> <!-- langchain4j-jlama pomからのバージョン -->
+    <version>${jlama.version}</version> <!-- Version from langchain4j-jlama pom -->
 </dependency>
 ```
 
 Gradleプロジェクトの`build.gradle`
 
 ```groovy
-implementation 'dev.langchain4j:langchain4j:1.0.0-beta4'
-implementation 'dev.langchain4j:langchain4j-jlama:1.0.0-beta4'
+implementation 'dev.langchain4j:langchain4j:1.23.0'
+implementation 'dev.langchain4j:langchain4j-jlama:1.23.0-beta33'
 ```
 
 ## 埋め込み
@@ -66,18 +66,18 @@ public class HelloWorld {
                                         .modelName("intfloat/e5-small-v2")
                                         .build();
 
-        // 簡略化のため、この例ではインメモリストアを使用していますが、本番環境では任意の互換性のある外部ストアを選択できます。
+        // For simplicity, this example uses an in-memory store, but you can choose any external compatible store for production environments.
         EmbeddingStore<TextSegment> embeddingStore = new InMemoryEmbeddingStore<>();
 
-        TextSegment segment1 = TextSegment.from("サッカーが好きです。");
+        TextSegment segment1 = TextSegment.from("I like football.");
         Embedding embedding1 = embeddingModel.embed(segment1).content();
         embeddingStore.add(embedding1, segment1);
         
-        TextSegment segment2 = TextSegment.from("今日は天気が良いです。");
+        TextSegment segment2 = TextSegment.from("The weather is good today.");
         Embedding embedding2 = embeddingModel.embed(segment2).content();
         embeddingStore.add(embedding2, segment2);
         
-        String userQuery = "あなたの好きなスポーツは何ですか？";
+        String userQuery = "What is your favourite sport?";
         Embedding queryEmbedding = embeddingModel.embed(userQuery).content();
         EmbeddingSearchRequest searchRequest = EmbeddingSearchRequest.builder()
                 .queryEmbedding(queryEmbedding)
@@ -86,8 +86,8 @@ public class HelloWorld {
         EmbeddingSearchResult<TextSegment> searchResult = embeddingStore.search(searchRequest);
         EmbeddingMatch<TextSegment> embeddingMatch = searchResult.matches().get(0);
 
-        System.out.println("質問: " + userQuery); // あなたの好きなスポーツは何ですか？
-        System.out.println("応答: " + embeddingMatch.embedded().text()); // サッカーが好きです。
+        System.out.println("Question: " + userQuery); // What is your favourite sport?
+        System.out.println("Response: " + embeddingMatch.embedded().text()); // I like football.
     }
 }
 ```
@@ -99,8 +99,8 @@ public class HelloWorld {
 出力は以下のようになります：
 
 ```plaintext
-質問: あなたの好きなスポーツは何ですか？
-応答: サッカーが好きです。
+Question: What is your favourite sport?
+Response: I like football.
 ```
 
 もちろん、Jlama埋め込みをRAG（検索拡張生成）技術と組み合わせることもできます。

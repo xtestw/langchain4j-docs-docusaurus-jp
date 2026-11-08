@@ -8,30 +8,32 @@ https://ai.google.dev/gemini-api/docs
 
 ## 目次
 
-- [Maven依存関係](#maven依存関係)
-- [APIキー](#apiキー)
-- [利用可能なモデル](#利用可能なモデル)
+- [Maven依存関係](#maven-dependency)
+- [APIキー](#api-key)
+- [利用可能なモデル](#models-available)
 - [GoogleAiGeminiChatModel](#googleaigeminichatmodel)
-    - [設定](#設定)
-    - [デフォルトリクエストパラメータ](#デフォルトリクエストパラメータ)
+    - [設定](#configuring)
+    - [デフォルトリクエストパラメータ](#default-request-parameters)
 - [GoogleAiGeminiStreamingChatModel](#googleaigeministreamingchatmodel)
-- [ツール](#ツール)
-- [構造化出力](#構造化出力)
-- [Pythonコード実行](#pythonコード実行)
-- [マルチモーダル](#マルチモーダル)
+- [セーフティ設定とセーフティ評価](#safety-settings-and-safety-ratings)
+- [ツール](#tools)
+- [構造化出力](#structured-outputs)
+- [Pythonコード実行](#python-code-execution)
+- [マルチモーダル](#multimodality)
 - [Thinking](#thinking)
     - [Gemini 3 Pro](#gemini-3-pro)
 - [Gemini Files API](#gemini-files-api)
-    - [ファイルのアップロード](#ファイルのアップロード)
-    - [ファイルの管理](#ファイルの管理)
-    - [ファイルの状態](#ファイルの状態)
-- [バッチ処理](#バッチ処理)
+    - [ファイルのアップロード](#uploading-files)
+    - [ファイルの管理](#managing-files)
+    - [ファイルの状態](#file-states)
+- [コンテキストキャッシュ（Context Caching）](#context-caching)
+- [バッチ処理](#batch-processing)
     - [GoogleAiBatchChatModel](#googleaibatchchatmodel)
-    - [バッチジョブの作成](#バッチジョブの作成)
-    - [バッチレスポンスの処理](#バッチレスポンスの処理)
-    - [結果のポーリング](#結果のポーリング)
-    - [バッチジョブの管理](#バッチジョブの管理)
-    - [ファイルベースのバッチ処理](#ファイルベースのバッチ処理)
+    - [バッチジョブの作成](#creating-batch-jobs)
+    - [バッチレスポンスの処理](#handling-batch-responses)
+    - [結果のポーリング](#polling-for-results)
+    - [バッチジョブの管理](#managing-batch-jobs)
+    - [ファイルベースのバッチ処理](#file-based-batch-processing)
 
 ## Maven依存関係
 
@@ -42,6 +44,7 @@ https://ai.google.dev/gemini-api/docs
     <version>1.23.0</version>
 </dependency>
 ```
+
 ## APIキー
 
 無料のAPIキーはこちらで取得できます：https://ai.google.dev/gemini-api/docs/api-key 。
@@ -70,6 +73,7 @@ ChatModel gemini = GoogleAiGeminiChatModel.builder()
 
 String response = gemini.chat("Hello Gemini!");
 ```
+
 また、`ChatResponse chat(ChatRequest req)`メソッドもあります：
 
 ```java
@@ -85,6 +89,7 @@ ChatResponse chatResponse = gemini.chat(ChatRequest.builder()
 
 String response = chatResponse.aiMessage().text();
 ```
+
 ### 設定
 
 ```java
@@ -123,10 +128,11 @@ ChatModel gemini = GoogleAiGeminiChatModel.builder()
     .supportedCapabilities(...)
     .build();
 ```
+
 ### デフォルトリクエストパラメータ
 
 上記の個別ビルダーメソッドの代わりに（またはそれに加えて）、
-`defaultRequestParameters(...)`経由で単一の`ChatRequestParameters`オブジェクトを指定できます。これらのパラメータは、
+`ChatRequestParameters`オブジェクトを`defaultRequestParameters(...)`経由で指定できます。これらのパラメータは、
 個々の`ChatRequest`のパラメータで上書きされない限り、モデルが発行するすべてのリクエストに適用されます。
 
 共通の`ChatRequestParameters`、またはGemini固有の`GoogleAiGeminiChatRequestParameters`を渡せます。
@@ -146,6 +152,7 @@ ChatModel gemini = GoogleAiGeminiChatModel.builder()
     .defaultRequestParameters(parameters)
     .build();
 ```
+
 同じパラメータが`defaultRequestParameters(...)`と個別のビルダーメソッド
 （例：`modelName(String)`）の両方で設定されている場合、個別のビルダーメソッドで設定された値が優先されます：
 
@@ -160,6 +167,7 @@ ChatModel gemini = GoogleAiGeminiChatModel.builder()
     .build();
 // effective parameters: modelName=gemini-2.5-flash, temperature=0.0
 ```
+
 ## GoogleAiGeminiStreamingChatModel
 `GoogleAiGeminiStreamingChatModel`は、レスポンスのテキストをトークン単位でストリーミングできます。
 レスポンスは`StreamingChatResponseHandler`で処理する必要があります。
@@ -191,11 +199,72 @@ gemini.chat("Tell me a joke about Java", new StreamingChatResponseHandler() {
 
         futureResponse.join();
 ```
+
+## セーフティ設定とセーフティ評価（Safety Settings and Safety Ratings）
+
+Geminiは、送信したプロンプトと生成したコンテンツの両方を、
+`HARM_CATEGORY_HARASSMENT`や`HARM_CATEGORY_DANGEROUS_CONTENT`などの有害カテゴリのセットに照らしてチェックします。
+
+これらのチェックの厳しさは、モデルビルダーの`safetySettings(...)`で制御できます：
+
+```java
+ChatModel model = GoogleAiGeminiChatModel.builder()
+    .apiKey(System.getenv("GEMINI_AI_KEY"))
+    .modelName("gemini-2.5-flash")
+    .safetySettings(Map.of(
+        GeminiHarmCategory.HARM_CATEGORY_HARASSMENT, GeminiHarmBlockThreshold.BLOCK_ONLY_HIGH,
+        GeminiHarmCategory.HARM_CATEGORY_DANGEROUS_CONTENT, GeminiHarmBlockThreshold.BLOCK_LOW_AND_ABOVE))
+    .build();
+```
+
+Geminiは、これらのチェックの結果をレスポンスで報告します。結果を読み取るには、`ChatResponse.metadata()`を
+`GoogleAiGeminiChatResponseMetadata`にキャストします：
+
+```java
+ChatResponse chatResponse = model.chat(ChatRequest.builder()
+    .messages(UserMessage.from("Hello!"))
+    .build());
+
+var metadata = (GoogleAiGeminiChatResponseMetadata) chatResponse.metadata();
+
+// how the generated content was rated
+for (GeminiSafetyRating rating : metadata.safetyRatings()) {
+    System.out.println(rating.category() + " -> " + rating.probability());
+}
+```
+
+次の3種類の情報を取得できます：
+
+| メソッド                | 意味                                                                                 |
+|-------------------------|------------------------------------------------------------------------------------|
+| `safetyRatings()`       | **生成されたコンテンツ**の評価。有害カテゴリごとに1エントリ。なければ空。 |
+| `promptSafetyRatings()` | **プロンプト**の評価。なければ空。                                        |
+| `blockReason()`         | Geminiがプロンプトを完全に拒否した理由。拒否されなかった場合は`null`。    |
+
+Geminiがプロンプトを拒否した場合、コンテンツはまったく返されません。その場合、`blockReason()`が設定され（例：
+`"SAFETY"`、`"PROHIBITED_CONTENT"`、`"BLOCKLIST"`）、`AiMessage`にはテキストが含まれず、`finishReason()`は
+`CONTENT_FILTER`になります：
+
+```java
+var metadata = (GoogleAiGeminiChatResponseMetadata) chatResponse.metadata();
+
+if (metadata.blockReason() != null) {
+    System.out.println("Prompt was rejected: " + metadata.blockReason());
+    metadata.promptSafetyRatings().forEach(rating ->
+            System.out.println("  " + rating.category() + ": " + rating.probability()));
+}
+```
+
+`GeminiSafetyRating.category()`と`probability()`は、APIの生の値を保持する単なる`String`であるため、Googleが後から導入する有害
+カテゴリも、アプリケーションを壊すことなくそのまま渡されます。
+
+同じデータは、`GoogleAiGeminiStreamingChatModel`（`onCompleteResponse`に渡される
+`ChatResponse`上）や`GoogleAiGeminiBatchChatModel`からも取得できます。
+
 ## ツール
 
 ツール（いわゆる関数呼び出し）がサポートされており、並列呼び出しも含みます。
-1つ以上の`ToolSpecification`で設定できる`ChatRequest`を受け取る`chat(ChatRequest)`メソッドを使用して、
-Geminiに関数呼び出しをリクエストできることを知らせることができます。
+`chat(ChatRequest)`メソッドを使用して、1つ以上の`ToolSpecification`を設定した`ChatRequest`を渡し、Geminiに関数の呼び出しをリクエストできることを知らせることができます。
 または、LangChain4jの`AiServices`を使用して定義することもできます。
 
 `AiServices`を使用した天気ツールの例は次のとおりです：
@@ -248,13 +317,59 @@ System.out.println("Gemini> " + tokyoWeather);
 // Gemini> The weather forecast for Tokyo is warm
 //         with a temperature of 32 degrees.
 ```
+
+### `$ref`、`$defs`、または生のJSON Schemaを使用するツールパラメータ
+
+ツールパラメータは通常、Geminiの`parameters`フィールドで記述されますが、このフィールドが理解できるのは固定のスキーマキーワードのセットだけです。
+標準のJSON Schemaはそれ以上のことができます。`$ref`と`$defs`でドキュメントの一部から別の部分を参照でき、
+`minimum`や`maximum`のように、`parameters`では表現できないキーワードもあります。
+
+ツールパラメータにそのような内容が含まれている場合、LangChain4jは代わりに`parametersJsonSchema`経由でそれらを送信します。
+これはプレーンなJSON Schemaを受け付けるGeminiのフィールドで、スキーマはそのままAPIに届きます。
+設定も切り替えも不要です：
+
+```java
+JsonObjectSchema priceRange = JsonObjectSchema.builder()
+        .addNumberProperty("min")
+        .addNumberProperty("max")
+        .build();
+
+ToolSpecification searchProducts = ToolSpecification.builder()
+        .name("search_products")
+        .description("Search the catalog")
+        .parameters(JsonObjectSchema.builder()
+                .definitions(Map.of("PriceRange", priceRange))
+                .addStringProperty("query")
+                // a reference to the definition above, resolved by Gemini
+                .addProperty("retail_price", JsonReferenceSchema.builder()
+                        .reference("PriceRange")
+                        .build())
+                // a fragment of JSON Schema, sent exactly as written
+                .addProperty("max_results", JsonRawSchema.from(
+                        "{\"type\":\"integer\",\"minimum\":1,\"maximum\":50}"))
+                .required("query")
+                .build())
+        .build();
+```
+
+これは手書きのスキーマに限られません。LangChain4jが自動で構築するツールにも適用されます。パラメータの型が自身を参照する`@Tool`
+メソッドや、スキーマで`$ref`を使用するMCPツールなどです。
+
+レスポンススキーマも同様に扱われます。[生のレスポンススキーマ](#raw-response-schema)を参照してください。
+
+:::note
+Geminiは`$schema`キーワードを拒否します。スキーマジェネレーターが出力するドキュメントは通常、
+`"$schema": "https://json-schema.org/draft/2020-12/schema"`で始まるため、ドキュメントを
+`JsonRawSchema`に渡す前にその行を削除してください。そうしないと、リクエストは`400`で失敗します。
+:::
+
 ## 構造化出力
 
 構造化出力の詳細は[こちら](/tutorials/structured-outputs)を参照してください。
 
 ### 自由形式テキストからの型安全なデータ抽出
 大規模言語モデルは、非構造化テキストから構造化情報を抽出することに優れています。
-次の例では、`AiServices`のおかげで、天気予報テキストから型安全な`WeatherForecast`オブジェクトを取得します：
+次の例では、`AiServices`を使用して、天気予報のテキストから型安全な`WeatherForecast`オブジェクトを取得します：
 ```java
 // A type-safe / strongly-typed object 
 // representing the weather forecast
@@ -308,6 +423,7 @@ WeatherForecast forecast = forecastAssistant.extract("""
     comfortable shoes for all the walking you'll be doing.
     """);
 ```
+
 ### レスポンス形式 / レスポンススキーマ
 `ResponseFormat`は、`GoogleAiGeminiChatModel`の作成時または呼び出し時に指定できます。
 
@@ -347,6 +463,7 @@ System.out.println(recipeResponse);
 ```java
 JsonSchema jsonSchema = JsonSchemas.jsonSchemaFrom(TripItinerary.class).get();
 ```
+
 `GoogleAiGeminiChatModel`呼び出し時にレシピのJSONスキーマを定義する例を見てみましょう：
 ```java
 ChatModel gemini = GoogleAiGeminiChatModel.builder()
@@ -365,9 +482,11 @@ ChatResponse chatResponse = gemini.chat(chatRequest);
 
 System.out.println(chatResponse.aiMessage().text());
 ```
+
 #### 生のレスポンススキーマ
 別の例では、Gemini APIの`responseJsonSchema`を使用して、`JsonRawSchema`クラスで生のJSONスキーマを提供する方法を示します。  
 Gemini APIの[サポートされている型](https://ai.google.dev/gemini-api/docs/structured-output?example=recipe#json_schema_support)のみを使用するよう注意してください。
+レスポンススキーマ内のどこかに`JsonRawSchema`または`JsonReferenceSchema`が含まれている場合も、同じフィールドが使用されるため、`$ref`と`$defs`はここでも機能します。
 ```
 String rawSchema = """
 {
@@ -462,6 +581,7 @@ String roll = gemini.chat("Roll a 6-sided dice");
 System.out.println(roll);
 // {"roll": "3"}
 ```
+
 システムプロンプトで、JSON出力がどのようにあるべきかをさらに記述できます。
 Geminiは通常、提案されたスキーマに従いますが、保証はされません。
 JSONスキーマの確実な適用が必要な場合は、前のセクションで説明したようにレスポンス形式を定義する必要があります。
@@ -480,6 +600,7 @@ ChatModel gemini = GoogleAiGeminiChatModel.builder()
     .includeCodeExecutionOutput(true)
     .build();
 ```
+
 ビルダーメソッドは2つあります：
 * `allowCodeExecution(true)`：GeminiにPythonコーディングができることを知らせる
 * `includeCodeExecutionOutput(true)`：実際に作成したPythonスクリプトとその実行出力を確認したい場合
@@ -498,6 +619,7 @@ ChatResponse mathQuizz = gemini.chat(
         """)
 );
 ```
+
 GeminiはPythonスクリプトを作成し、サーバー上で実行して結果を返します。
 コードと実行出力の確認を求めたため、回答は次のようになります：
 
@@ -529,6 +651,7 @@ The result of `fibonacci(22) - ackermann(3, 4)` is **17586**.
 I implemented the Fibonacci and Ackermann functions in Python.
 Then I called `fibonacci(22) - ackermann(3, 4)` and printed the result.
 ~~~
+
 コード/出力を要求しなかった場合、次のテキストのみを受け取ります：
 
 ```
@@ -537,6 +660,7 @@ The result of `fibonacci(22) - ackermann(3, 4)` is **17586**.
 I implemented the Fibonacci and Ackermann functions in Python.
 Then I called `fibonacci(22) - ackermann(3, 4)` and printed the result.
 ```
+
 ## マルチモーダル
 
 Geminiはマルチモーダルモデルであり、テキスト以外の異なる_モダリティ_を受け取り、生成できます。
@@ -571,6 +695,7 @@ ChatResponse response = gemini.chat(
     )
 );
 ```
+
 ### 画像生成出力
 
 一部のGeminiモデル（例：`gemini-2.5-flash-image`）は、レスポンスの一部として画像を生成できます。画像が生成されると、`AiMessage`の属性に保存され、`GeneratedImageHelper`ユーティリティクラスを使用してアクセスできます。
@@ -604,6 +729,7 @@ if (GeneratedImageHelper.hasGeneratedImages(aiMessage)) {
     System.out.println("Text response: " + aiMessage.text());
 }
 ```
+
 ### メディア解像度
 
 モデルに送信するメディア（画像、動画、PDF）の解像度を制御できます。グローバルまたはパートごと（画像ごと）に設定できます。
@@ -619,9 +745,10 @@ ChatModel gemini = GoogleAiGeminiChatModel.builder()
     .mediaResolution(GeminiMediaResolutionLevel.MEDIA_RESOLUTION_LOW) // or MEDIUM, HIGH, ULTRA_HIGH, UNSPECIFIED
     .build();
 ```
+
 #### パートごとのメディア解像度（Gemini 3）
 
-Gemini 3では、`ImageContent`の`DetailLevel`を使用して個々の画像の解像度を指定できます。
+Gemini 3では、`ImageContent`の`DetailLevel`を使用して、個々の画像の解像度を指定できます。
 まずビルダーでこの機能を有効にし、次に`ImageContent`で詳細レベルを設定します：
 
 ```java
@@ -639,6 +766,7 @@ ChatResponse response = gemini.chat(
     )
 );
 ```
+
 サポートされている`DetailLevel`の値とGeminiの解像度レベルへのマッピング：
 - `LOW` -> `MEDIA_RESOLUTION_LOW`
 - `MEDIUM` -> `MEDIA_RESOLUTION_MEDIUM`
@@ -654,8 +782,8 @@ ChatResponse response = gemini.chat(
 次のパラメータもthinkingの動作を制御します：
 - `GeminiThinkingConfig.includeThoughts`と`thinkingBudget`：thinkingを有効にします。詳細は[こちら](https://ai.google.dev/gemini-api/docs/thinking)。
 - `returnThinking`：利用可能な場合に`AiMessage.thinking()`内でthinkingを返すかどうか、
-  および`GoogleAiGeminiStreamingChatModel`使用時に`StreamingChatResponseHandler.onPartialThinking()`と`TokenStream.onPartialThinking()`
-  コールバックを呼び出すかどうかを制御します。
+  および`GoogleAiGeminiStreamingChatModel`使用時に`StreamingChatResponseHandler.onPartialThinking()`と`TokenStream.onPartialThinking()`の
+  コールバックを呼び出すかどうか。
   デフォルトでは無効です。有効にすると、thinkingシグネチャも`AiMessage.attributes()`内に保存および返されます。
 - `sendThinking`：`AiMessage`に保存されたthinkingとシグネチャを後続リクエストでLLMに送信するかどうかを制御します。
 - デフォルトでは無効です。
@@ -663,8 +791,8 @@ ChatResponse response = gemini.chat(
 :::note
 `returnThinking`が設定されていない（`null`）かつ`thinkingConfig`が設定されている場合、
 thinkingテキストは`AiMessage.text()`フィールド内の実際のレスポンスの前に付加され、
-`StreamingChatResponseHandler.onPartialThinking()`の代わりに
 `StreamingChatResponseHandler.onPartialResponse()`が呼び出されることに注意してください。
+`StreamingChatResponseHandler.onPartialThinking()`の代わりに呼び出されることに注意してください。
 :::
 
 thinkingを設定する例は次のとおりです：
@@ -682,6 +810,7 @@ ChatModel model = GoogleAiGeminiChatModel.builder()
         .sendThinking(true)
         .build();
 ```
+
 ### Gemini 3 Pro
 
 Gemini 3 Proでは、thinking設定に_thinking level_が導入され、`"low"`または`"high"`（デフォルトはhigh）のいずれかです。
@@ -697,11 +826,12 @@ GoogleAiGeminiChatModel modelHigh = GoogleAiGeminiChatModel.builder()
         .returnThinking(true)
         .build();
 ```
+
 文字列`"high"` / `"low"`、または`GeminiThinkingConfig.GeminiThinkingLevel.HIGH`
 / `GeminiThinkingConfig.GeminiThinkingLevel.LOW`列挙値を渡せます。
 
-Gemini 3 Proを使用する場合、[thought signatures](https://ai.google.dev/gemini-api/docs/thought-signatures)がモデルに正しく渡されるよう、
-`sendThinking()`と`returnThinking()`を`true`に設定することが必須です。
+Gemini 3 Pro を使用する場合は、`sendThinking()`と`returnThinking()`を`true`に設定することが必須です。
+これにより、[thought signatures](https://ai.google.dev/gemini-api/docs/thought-signatures)がモデルに正しく受け渡されます。
 
 ## Gemini Files API
 
@@ -716,7 +846,7 @@ Gemini Files APIを使用すると、Geminiモデルで使用するメディア�
 
 ### ファイルのアップロード
 
-ファイルは2つの方法でアップロードできます：
+ファイルは 2 つの方法でアップロードできます：
 
 **ファイルパスから：**
 
@@ -732,6 +862,7 @@ GeminiFile uploadedFile = filesApi.uploadFile(filePath, "My Document");
 System.out.println("File uploaded: " + uploadedFile.name());
 System.out.println("File URI: " + uploadedFile.uri());
 ```
+
 **バイト配列から：**
 
 ```java
@@ -742,6 +873,7 @@ GeminiFile uploadedFile = filesApi.uploadFile(
     "My Image"
 );
 ```
+
 ### ファイルの管理
 
 **アップロード済みの全ファイルを一覧表示：**
@@ -752,6 +884,7 @@ for (GeminiFile file : files) {
     System.out.println("File: " + file.displayName() + " (" + file.name() + ")");
 }
 ```
+
 **ファイルメタデータを取得：**
 
 ```java
@@ -761,12 +894,14 @@ System.out.println("MIME type: " + file.mimeType());
 System.out.println("Created: " + file.createTime());
 System.out.println("Expires: " + file.expirationTime());
 ```
+
 **ファイルを削除：**
 
 ```java
 filesApi.deleteFile("files/abc123");
 System.out.println("File deleted successfully");
 ```
+
 ### ファイルの状態
 
 ファイルはライフサイクル中に異なる状態になり得ます：
@@ -782,11 +917,50 @@ if (file.isActive()) {
     System.out.println("File processing failed");
 }
 ```
+
+## コンテキストキャッシュ（Context Caching）
+
+[コンテキストキャッシュ API](https://ai.google.dev/gemini-api/docs/generate-content/caching)は、大きく頻繁に再利用されるコンテキスト（システム指示、長いドキュメント）を Google のサーバーに一度だけ保存し、以降のリクエストでは再送せずに名前で参照できるようにすることで、入力トークンのコストとレイテンシを削減します。
+
+`GeminiCaches`はキャッシュのライフサイクル（作成 / 取得 / 一覧 / 削除）を管理します。メッセージはチャットモデルと同じメッセージマッピングを使ってキャッシュされるため、LangChain4jの`ChatMessage`の領域にとどまることができます：
+
+```java
+GeminiCaches caches = GeminiCaches.builder()
+    .apiKey(System.getenv("GEMINI_AI_KEY"))
+    .build();
+
+// Cache a large, reusable context (a system instruction plus a long document)
+GeminiCachedContent cache = caches.createCache(
+    "gemini-2.5-flash",
+    List.of(
+        SystemMessage.from("You are a precise assistant answering questions about the attached document."),
+        UserMessage.from(longDocumentText)),
+    Duration.ofHours(1));
+
+// Reuse it across many requests via cachedContentName
+ChatModel gemini = GoogleAiGeminiChatModel.builder()
+    .apiKey(System.getenv("GEMINI_AI_KEY"))
+    .modelName("gemini-2.5-flash")
+    .cachedContentName(cache.name())
+    .build();
+
+String answer = gemini.chat("Summarize the cached document in 3 bullet points.");
+
+// Manage the cache lifecycle
+caches.getCache(cache.name());
+caches.listCaches();
+caches.deleteCache(cache.name());
+```
+
+`createCache`には有効期限の指定方法が3つあります。有効期限の引数なしの場合は API のデフォルト（現在は 1 時間）が使用され、`Duration`を渡すと相対的な存続時間が設定され、`Instant`を渡すと絶対的な有効期限が設定されます。
+
+> 注：明示的なコンテキストキャッシュには有料プランが必要です。無料プランでは利用できません。
+
 ## バッチ処理
 
 ### GoogleAiBatchChatModel
 
-`GoogleAiBatchChatModel`は、大量のチャットリクエストを低コストで非同期処理するインターフェースを提供します[（標準価格の50%）](https://ai.google.dev/gemini-api/docs/batch-api)。非緊急の大規模タスクに理想的で、24時間のターンアラウンドSLOがあります。
+`GoogleAiBatchChatModel`は、大量のチャットリクエストを非同期かつ割引価格（[標準価格の50%](https://ai.google.dev/gemini-api/docs/batch-api)）で処理するためのインターフェースを提供します。緊急性のない大規模なタスクに最適で、ターンアラウンドの SLO は 24 時間です。
 
 ### バッチジョブの作成
 
@@ -821,6 +995,7 @@ BatchResponse<ChatResponse> response = batchModel.submit(GeminiBatchRequest.from
     0L                           // priority (optional, defaults to 0)
 ));
 ```
+
 **ファイルベースのバッチ作成：**
 
 より大きなバッチの場合、またはリクエスト形式をより細かく制御する必要がある場合、アップロード済みファイルからバッチを作成できます：
@@ -845,6 +1020,7 @@ while (uploadedFile.isProcessing()) {
 // Create batch from file
 BatchResponse<ChatResponse> response = batchModel.submit("My Batch Job", uploadedFile);
 ```
+
 ### バッチレスポンスの処理
 
 `BatchResponse`は現在の`state()`とともに、リクエストごとの`results()`と
@@ -876,6 +1052,7 @@ if (!response.state().isTerminal()) {
     System.err.println("Batch " + response.state() + ": " + response.errors());
 }
 ```
+
 **注：** `state() == SUCCEEDED`のバッチはバッチジョブが完了したことを示しますが、バッチ内の個別
 リクエストが失敗している可能性があります。`errors()`リストには個別リクエストの
 失敗（例：タイムアウト、レート制限）が含まれ、`responses()`には成功したレスポンスが含まれます。
@@ -885,8 +1062,8 @@ if (!response.state().isTerminal()) {
 ### 結果とリクエストの対応付け
 
 `responses()`と`errors()`はフラットなビューであり、どの入力がどの結果を生み出したかの追跡を失います。
-すべての結果を元のリクエストに対応付ける必要がある場合は、代わりに`results()`を使用します：
-リクエストごとに1つの`BatchItemResult`を返し、**提出されたリクエストと同じ順序**なので、
+すべての結果を元のリクエストに対応付ける必要がある場合は、代わりに`results()`を使用します。これは
+送信されたリクエストと**同じ順序で**、リクエストごとに 1 つの`BatchItemResult`を返すため、
 i番目の結果はi番目のリクエストに対応します。各結果は`BatchItemResult.Success`
 （`response()`を持つ）または`BatchItemResult.Failure`（`error()`を持つ）のいずれかです：
 
@@ -905,6 +1082,7 @@ for (int i = 0; i < results.size(); i++) {
     }
 }
 ```
+
 ### 結果のポーリング
 
 バッチ処理は非同期であるため、結果をポーリングする必要があります（結果の処理には最大24時間かかる場合があります）：
@@ -937,6 +1115,7 @@ if (result.state() == BatchState.SUCCEEDED) {
     System.err.println("Batch did not succeed: " + result.state());
 }
 ```
+
 ### バッチジョブの管理
 
 **バッチジョブをキャンセル：**
@@ -951,12 +1130,14 @@ try {
     System.err.println("Failed to cancel batch: " + e.getMessage());
 }
 ```
+
 **バッチジョブを削除：**
 
 ```java
 batchModel.deleteBatchJob(batchId);
 System.out.println("Batch deleted successfully");
 ```
+
 **バッチジョブを一覧表示：**
 
 ```java
@@ -972,6 +1153,7 @@ if (page.nextPageToken() != null) {
     BatchPage<ChatResponse> nextPage = batchModel.list(new BatchPagination(10, page.nextPageToken()));
 }
 ```
+
 ### ファイルベースのバッチ処理
 
 高度なユースケースでは、バッチリクエストをJSONLファイルに書き込んでアップロードできます：
@@ -1003,6 +1185,7 @@ GeminiFile uploadedFile = filesApi.uploadFile(batchFile, "Batch Chat Requests");
 // Create batch from file
 BatchResponse<ChatResponse> response = batchModel.submit("File-Based Chat Batch", uploadedFile);
 ```
+
 ### バッチジョブの状態
 
 `BatchState`列挙型は、バッチジョブの可能な状態を表します：
@@ -1015,7 +1198,7 @@ BatchResponse<ChatResponse> response = batchModel.submit("File-Based Chat Batch"
 - `EXPIRED`：完了前にバッチが期限切れ（終端）
 - `UNSPECIFIED`：状態が不明または未提供
 
-ポーリングを停止できるタイミングを検出するには、`BatchResponse.state()`に対して`BatchState.isTerminal()`を使用します。
+`BatchResponse.state()`の`BatchState.isTerminal()`を使用して、ポーリングを停止できるタイミングを判断します。
 
 ### バッチ優先度の設定
 
@@ -1030,6 +1213,7 @@ BatchResponse<ChatResponse> highPriority = batchModel.submit(GeminiBatchRequest.
 BatchResponse<ChatResponse> lowPriority = batchModel.submit(GeminiBatchRequest.from(
     backgroundRequests, "Background Batch", -50L));
 ```
+
 ### 設定
 
 `GoogleAiGeminiBatchChatModel`は、`GoogleAiGeminiChatModel`と同じ設定オプションをサポートします：
@@ -1047,6 +1231,7 @@ GoogleAiGeminiBatchChatModel batchModel = GoogleAiGeminiBatchChatModel.builder()
     .logRequestsAndResponses(true)
     .build();
 ```
+
 ### 重要な制約
 
 - **モデルの一貫性**：バッチ内のすべてのリクエストは同じモデルを使用する必要があります
@@ -1108,6 +1293,7 @@ if (result.state() == BatchState.SUCCEEDED) {
     System.err.println("Batch did not succeed: " + result.state());
 }
 ```
+
 ## 詳細情報
 
 Google AI Geminiモデルについてさらに知りたい場合は、その

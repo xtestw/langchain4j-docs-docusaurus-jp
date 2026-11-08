@@ -27,7 +27,6 @@ LangChain4j はチャットモデル用に 3 種類の OpenAI 連携を提供し
 ## Maven依存関係
 
 ### Plain Java
-
 ```xml
 <dependency>
     <groupId>dev.langchain4j</groupId>
@@ -37,45 +36,27 @@ LangChain4j はチャットモデル用に 3 種類の OpenAI 連携を提供し
 ```
 
 ### Spring Boot
-
 ```xml
 <dependency>
     <groupId>dev.langchain4j</groupId>
-    <artifactId>langchain4j-open-ai-spring-boot-starter</artifactId>
+    <artifactId>langchain4j-open-ai-spring-boot4-starter</artifactId>
     <version>1.23.0-beta33</version>
 </dependency>
 ```
+
+:::note
+この starter には **Spring Boot 4** が必要です。**Spring Boot 3** では、代わりに `langchain4j-open-ai-spring-boot-starter` を使用してください。
+詳細は [Spring Boot 統合](/tutorials/spring-boot-integration#supported-versions)を参照してください。
+:::
 
 ## API キー
 
 OpenAI モデルを使うには API キーが必要です。
 [こちら](https://platform.openai.com/api-keys) で作成できます。
 
-<details>
-<summary>API キーがない場合は？</summary>
-
-独自の OpenAI API キーがなくても問題ありません。
-デモ目的で無料提供している `demo` キーを一時的に使えます。
-`demo` キー使用時は、OpenAI API へのすべてのリクエストが当社プロキシ経由になり、
-OpenAI API に転送する前に実際のキーが注入されます。
-データを収集・利用することはありません。
-`demo` キーにはクォータがあり、`gpt-4o-mini` モデルに制限され、デモ目的でのみ使用してください。
-
-
-
-```java
-OpenAiChatModel model = OpenAiChatModel.builder()
-    .baseUrl("http://langchain4j.dev/demo/openai/v1")
-    .apiKey("demo")
-    .modelName("gpt-4o-mini")
-    .build();
-```
-</details>
-
 ## `OpenAiChatModel` の作成
 
 ### Plain Java
-
 ```java
 ChatModel model = OpenAiChatModel.builder()
         .apiKey(System.getenv("OPENAI_API_KEY"))
@@ -95,7 +76,6 @@ ChatModel model = OpenAiChatModel.builder()
 
 ### Spring Boot
 `application.properties` に追加：
-
 ```properties
 # Mandatory properties:
 langchain4j.open-ai.chat-model.api-key=${OPENAI_API_KEY}
@@ -165,7 +145,6 @@ Structured Outputs の詳細は [こちら](/tutorials/structured-outputs)。
 
 ### ツール向け Structured Outputs
 ツール向けに Structured Outputs を有効にするには、モデル構築時に `.strictTools(true)` を設定します：
-
 ```java
 OpenAiChatModel.builder()
     ...
@@ -173,12 +152,11 @@ OpenAiChatModel.builder()
     .build(),
 ```
 これにより、すべてのツールパラメータが自動的に必須（JSON スキーマの `required`）になり、
-JSON スキーマ内の各 `object` で `additionalProperties=false` が設定されます。これは現行の OpenAI の制限によるものです。
+JSON スキーマ内の各 `object` に `additionalProperties=false` が設定されます。これは現在の OpenAI の制限によるものです。
 
 ### レスポンス形式向け Structured Outputs
 AI Services 使用時にレスポンス形式向け Structured Outputs を有効にするには、
 モデル構築時に `.supportedCapabilities(RESPONSE_FORMAT_JSON_SCHEMA)` と `.strictJsonSchema(true)` を設定します：
-
 ```java
 OpenAiChatModel.builder()
     ...
@@ -191,17 +169,15 @@ OpenAiChatModel.builder()
 ### Thinking / Reasoning
 この設定は [DeepSeek](https://api-docs.deepseek.com/guides/reasoning_model) 向けです。
 
-`OpenAiChatModel` または `OpenAiStreamingChatModel` 構築時に `returnThinking` パラメータを有効にすると、
+`OpenAiChatModel` または `OpenAiStreamingChatModel` の構築時に `returnThinking` パラメータを有効にすると、
 DeepSeek API レスポンスの `reasoning_content` フィールドが解析され、
 `AiMessage.thinking()` 内に返されます。
 
-`OpenAiStreamingChatModel` で `returnThinking` を有効にすると、
-DeepSeek API が `reasoning_content` をストリームする際に
+`OpenAiStreamingChatModel` で `returnThinking` パラメータを有効にすると、
 `StreamingChatResponseHandler.onPartialThinking()` と `TokenStream.onPartialThinking()`
-コールバックが呼び出されます。
+のコールバックが、DeepSeek API が `reasoning_content` をストリーミングする際に呼び出されます。
 
 thinking の設定例：
-
 ```java
 ChatModel model = OpenAiChatModel.builder()
         .baseUrl("https://api.deepseek.com/v1")
@@ -211,7 +187,7 @@ ChatModel model = OpenAiChatModel.builder()
         .build();
 ```
 
-`OpenAiChatModel` または `OpenAiStreamingChatModel` 構築時に `sendThinking` パラメータを有効にすると、
+`OpenAiChatModel` または `OpenAiStreamingChatModel` の構築時に `sendThinking` パラメータを有効にすると、
 `AiMessage.thinking()` が DeepSeek API へのリクエストに送られます。
 フィールド名は `sendThinking(boolean, String)` ビルダーメソッドで設定できます。
 デフォルトでは `reasoning_content` フィールド名が使われます。
@@ -219,7 +195,6 @@ ChatModel model = OpenAiChatModel.builder()
 ## `OpenAiStreamingChatModel` の作成
 
 ### Plain Java
-
 ```java
 StreamingChatModel model = OpenAiStreamingChatModel.builder()
         .apiKey(System.getenv("OPENAI_API_KEY"))
@@ -237,7 +212,6 @@ StreamingChatModel model = OpenAiStreamingChatModel.builder()
 
 ### Spring Boot
 `application.properties` に追加：
-
 ```properties
 # Mandatory properties:
 langchain4j.open-ai.streaming-chat-model.api-key=${OPENAI_API_KEY}
@@ -280,7 +254,6 @@ langchain4j.open-ai.streaming-chat-model.custom-parameters.<key>=<value>
 ## `OpenAiModerationModel` の作成
 
 ### Plain Java
-
 ```java
 ModerationModel model = OpenAiModerationModel.builder()
         .apiKey(System.getenv("OPENAI_API_KEY"))
@@ -290,7 +263,6 @@ ModerationModel model = OpenAiModerationModel.builder()
 
 ### Spring Boot
 `application.properties` に追加：
-
 ```properties
 # Mandatory properties:
 langchain4j.open-ai.moderation-model.api-key=${OPENAI_API_KEY}
@@ -312,14 +284,12 @@ langchain4j.open-ai.moderation-model.timeout=...
 
 `OpenAiTextToSpeechModel` は
 [OpenAI Speech API](https://platform.openai.com/docs/api-reference/audio/createSpeech)
-を使ってテキスト読み上げ（TTS）を行います。
 生成された音声を生バイトとして `Audio` オブジェクトに包んで返します。
 
 サポートモデルは `tts-1`、`tts-1-hd`、`gpt-4o-mini-tts`、`gpt-4o-mini-tts-2025-12-15`
 （`OpenAiTextToSpeechModelName` を参照）。デフォルトの声は `alloy` です。
 
 ### Plain Java
-
 ```java
 import dev.langchain4j.model.audio.TextToSpeechModel;
 import dev.langchain4j.model.audio.TextToSpeechRequest;
@@ -354,14 +324,12 @@ String mimeType = response.audio().mimeType();      // e.g. "audio/mpeg"
 
 `OpenAiTextToSpeechModel` は
 [OpenAI Speech API](https://platform.openai.com/docs/api-reference/audio/createSpeech)
-を使ってテキスト読み上げ（TTS）を行います。
 生成された音声を生バイトとして `Audio` オブジェクトに包んで返します。
 
 サポートモデルは `tts-1`、`tts-1-hd`、`gpt-4o-mini-tts`、`gpt-4o-mini-tts-2025-12-15`
 （`OpenAiTextToSpeechModelName` を参照）。デフォルトの声は `alloy` です。
 
 ### Plain Java
-
 ```java
 import dev.langchain4j.model.audio.TextToSpeechModel;
 import dev.langchain4j.model.audio.TextToSpeechRequest;
@@ -394,7 +362,6 @@ String mimeType = response.audio().mimeType();      // e.g. "audio/mpeg"
 
 ## `OpenAiTokenCountEstimator` の作成
 
-
 ```java
 TokenCountEstimator tokenCountEstimator = new OpenAiTokenCountEstimator("gpt-4o-mini");
 ```
@@ -404,7 +371,6 @@ TokenCountEstimator tokenCountEstimator = new OpenAiTokenCountEstimator("gpt-4o-
 `OpenAiChatModel` と `OpenAiStreamingChatModel` を使うとき、
 HTTP リクエストの JSON ボディ内のチャットリクエストにカスタムパラメータを設定できます。
 ウェブ検索を有効にする例：
-
 ```java
 record ApproximateLocation(String city) {}
 record UserLocation(String type, ApproximateLocation approximate) {}
@@ -429,7 +395,6 @@ ChatResponse chatResponse = model.chat(chatRequest);
 ```
 
 次のボディを持つ HTTP リクエストが生成されます：
-
 ```json
 {
   "model" : "gpt-4o-mini-search-preview",
@@ -449,7 +414,6 @@ ChatResponse chatResponse = model.chat(chatRequest);
 ```
 
 あるいは、カスタムパラメータをネストした map 構造としても指定できます：
-
 ```java
 Map<String, Object> customParameters = Map.of(
     "web_search_options", Map.of(
@@ -461,10 +425,94 @@ Map<String, Object> customParameters = Map.of(
 );
 ```
 
+## プロンプトキャッシュ（Prompt Caching）
+
+OpenAI は、長く繰り返されるプロンプトのプレフィックスをキャッシュし、キャッシュの読み取りを入力料金のごく一部で課金します。
+以下の制御は、`OpenAiChatModel`/`OpenAiStreamingChatModel`（Chat Completions API）と `OpenAiResponsesChatModel`/`OpenAiResponsesStreamingChatModel`（Responses API）の両方で機能します。
+
+プロンプトキャッシュの詳細は[こちら](https://developers.openai.com/api/docs/guides/prompt-caching)を参照してください。
+
+### `promptCacheKey`
+
+`promptCacheKey` は任意の文字列で、ルーティングを誘導し、関連するリクエストがキャッシュエントリを保持するマシンに到達する可能性を高めます。リクエストを特定のマシンに固定するものではなく、キャッシュヒットを保証するものでもありません。
+
+```java
+OpenAiChatModel model = OpenAiChatModel.builder()
+        .apiKey(System.getenv("OPENAI_API_KEY"))
+        .modelName("gpt-5.6")
+        .promptCacheKey("satisfaction_judge_v1")
+        .build();
+```
+
+### `promptCacheOptions`
+
+`gpt-5.6` 以降は、*ブレークポイント*でキャッシュされたプレフィックスを完全一致で照合し、より短いマークされていないプレフィックスにはフォールバックしません。`promptCacheOptions` は、ブレークポイントの発生元を制御します：
+
+- `implicit` - OpenAI が、最新の対象メッセージの末尾にブレークポイントを置きます。
+- `explicit` - 設定したブレークポイントのみが使用されます。ブレークポイントがない場合、何もキャッシュされません。
+
+```java
+OpenAiChatModel model = OpenAiChatModel.builder()
+        .apiKey(System.getenv("OPENAI_API_KEY"))
+        .modelName("gpt-5.6")
+        .promptCacheOptions(OpenAiPromptCacheOptions.builder()
+                .mode(OpenAiPromptCacheOptions.MODE_EXPLICIT)
+                .ttl(OpenAiPromptCacheOptions.TTL_30M)
+                .build())
+        .build();
+```
+
+`OpenAiPromptCacheOptions.implicit()` と `OpenAiPromptCacheOptions.explicit()` は、モードのみを設定するオプションの省略形です。
+
+`promptCacheOptions.ttl` は `promptCacheRetention`（`gpt-5.6` より古いモデルに適用）より優先されます。
+OpenAI は、両方を含むリクエストを拒否します。
+
+### `promptCacheBreakpoint`
+
+`SystemMessage`、`UserMessage`、`ToolExecutionResultMessage` はそれぞれ、プロンプトキャッシュのブレークポイントとしてマークできます。プロンプトキャッシュはプレフィックスベースであるため、ブレークポイントはマークされたメッセージの**最後のコンテンツブロック**に適用され、そのメッセージまでのすべてがキャッシュされるプレフィックスになります。
+
+`OpenAiPromptCacheBreakpoint.mark()` は、元のメッセージには手を加えず、マークされたコピーを返します：
+
+```java
+SystemMessage systemMessage = OpenAiPromptCacheBreakpoint.mark(SystemMessage.from(SHARED_INSTRUCTIONS));
+
+UserMessage userMessage = OpenAiPromptCacheBreakpoint.mark(UserMessage.from(LONG_DOCUMENT));
+
+ToolExecutionResultMessage toolResult = OpenAiPromptCacheBreakpoint.mark(someToolExecutionResultMessage);
+```
+
+マークは実際にはメッセージの属性にすぎないため、手動で行うこともできます。たとえば、すでにメッセージを構築している場合などです：
+
+```java
+SystemMessage systemMessage = SystemMessage.builder()
+        .text(SHARED_INSTRUCTIONS)
+        .attributes(Map.of(OpenAiPromptCacheBreakpoint.ATTRIBUTE_KEY,
+                           OpenAiPromptCacheBreakpoint.MODE_EXPLICIT))
+        .build();
+```
+
+メッセージをマークすると、LangChain4j はそのメッセージの内容をコンテンツブロックのリストとして送信します。プレーンな文字列形式ではブレークポイントを持てないためです。
+
+`AiMessage` はブレークポイントを持てません。アシスタントの出力ブロックは、OpenAI がブレークポイントを受け付けるブロックタイプに含まれないためです。`AiMessage` をマークしたり、`explicit` 以外のモードを使用したりすると、HTTP 400 を発生させる代わりに、即座に失敗します。
+
+各リクエストは最大 4 回のキャッシュ書き込みをサポートし、そのうち 1 回は `implicit` モードで消費されます。
+
+### キャッシュのトークン数の読み取り
+
+`OpenAiTokenUsage.InputTokensDetails` は、プロンプトキャッシュから読み取られた入力トークン数と書き込まれた入力トークン数を報告します：
+
+```java
+OpenAiTokenUsage tokenUsage = (OpenAiTokenUsage) chatResponse.tokenUsage();
+
+tokenUsage.inputTokensDetails().cachedTokens();      // tokens read from the cache
+tokenUsage.inputTokensDetails().cacheWriteTokens();  // tokens written to the cache
+```
+
+モデルプロバイダーが報告しなかった場合、`cacheWriteTokens()` は `null` を返します。これは、報告されたゼロとは区別されます。
+
 ## 生の HTTP レスポンスと Server-Sent Events（SSE）へのアクセス
 
 `OpenAiChatModel` 使用時、生の HTTP レスポンスにアクセスできます：
-
 ```java
 SuccessfulHttpResponse rawHttpResponse = ((OpenAiChatResponseMetadata) chatResponse.metadata()).rawHttpResponse();
 System.out.println(rawHttpResponse.body());
@@ -473,7 +521,6 @@ System.out.println(rawHttpResponse.statusCode());
 ```
 
 `OpenAiStreamingChatModel` 使用時は、生の HTTP レスポンス（上記）と生の Server-Sent Events にアクセスできます：
-
 ```java
 List<ServerSentEvent> rawServerSentEvents = ((OpenAiChatResponseMetadata) chatResponse.metadata()).rawServerSentEvents();
 System.out.println(rawServerSentEvents.get(0).data());
@@ -490,8 +537,7 @@ System.out.println(rawServerSentEvents.get(0).event());
 詳細は [こちら](/tutorials/customizable-http-client)。
 
 ### Spring Boot
-`langchain4j-open-ai-spring-boot-starter` Spring Boot starter 使用時、
-デフォルトの HTTP クライアントは Spring の `RestClient` です。
+`langchain4j-open-ai-spring-boot4-starter`/`langchain4j-open-ai-spring-boot-starter` Spring Boot starter を使用する場合、Spring の `RestClient` がデフォルトの HTTP クライアントとして使用されます。これは Spring Boot の HTTP クライアント設定で構成されます。詳細は [Spring Boot 統合](/tutorials/spring-boot-integration#http-client)を参照してください。
 
 カスタマイズしたり、任意の他の HTTP クライアントを使ったりできます。
 詳細は [こちら](/tutorials/customizable-http-client)。
@@ -522,16 +568,40 @@ StreamingChatModel model = OpenAiResponsesStreamingChatModel.builder()
         .build();
 ```
 
+### カスタム HTTP ヘッダー（Custom HTTP headers）
+
+OpenAI API が、追加の HTTP ヘッダーを要求する認証付きプロキシやゲートウェイ経由でアクセスされる場合、これらのヘッダーをビルダーで設定できます。これらは、すべてのリクエストとともに送信されます：
+```java
+ChatModel model = OpenAiResponsesChatModel.builder()
+        .apiKey(System.getenv("OPENAI_API_KEY"))
+        .modelName("gpt-4o-mini")
+        .customHeaders(Map.of("Proxy-Authorization", "Basic dXNlcjpwYXNz"))
+        .build();
+```
+
+ヘッダーの値が一定でない場合（たとえば、有効期限が切れて更新が必要な OAuth2 トークン）は、代わりに `Supplier` を指定できます。これは各リクエストの前に呼び出されます：
+```java
+ChatModel model = OpenAiResponsesChatModel.builder()
+        .apiKey(System.getenv("OPENAI_API_KEY"))
+        .modelName("gpt-4o-mini")
+        .customHeaders(() -> Map.of("Authorization", "Bearer " + tokenProvider.currentToken()))
+        .build();
+```
+
+カスタムヘッダーは最後に適用されるため、LangChain4j がデフォルトで設定するヘッダー（たとえば `Authorization`）を上書きするためにも使用できます。
+
+`OpenAiResponsesStreamingChatModel` にも同様に適用されます。
+
 ### `OpenAiResponsesChatRequestParameters`
 
 `OpenAiResponsesChatRequestParameters` は `DefaultChatRequestParameters` を拡張し、Responses API 固有のフィールドを持ちます：
 `previousResponseId`、`maxToolCalls`、`parallelToolCalls`、`topLogprobs`、`truncation`、`include`、
-`serviceTier`、`safetyIdentifier`、`promptCacheKey`、`promptCacheRetention`、`reasoningEffort`、
-`reasoningSummary`、`textVerbosity`、`streamIncludeObfuscation`、`store`、`strictTools`、`strictJsonSchema`。
+`serviceTier`、`safetyIdentifier`、`promptCacheKey`、`promptCacheRetention`、`promptCacheOptions`、
+`reasoningEffort`、`reasoningSummary`、`textVerbosity`、`streamIncludeObfuscation`、`store`、`strictTools`、
+`strictJsonSchema`。
 
 これらのパラメータはモデル作成時にデフォルトとして設定でき（ビルダーの `defaultRequestParameters`）、
 または `ChatRequest` 経由でリクエスト単位に渡せます（リクエスト単位がデフォルトを上書き）：
-
 ```java
 ChatRequest chatRequest = ChatRequest.builder()
         .messages(UserMessage.from("Hello"))
@@ -549,8 +619,7 @@ OpenAI Responses API 連携は、`serverTools` 経由で OpenAI 組み込みツ�
 
 - `serverTools` は、生の OpenAI 形式の組み込みツールに使います
 
-`web_search`、`file_search`、その他の OpenAI Responses API ツールオブジェクトなど、
-追加の型付きラッパーなしで組み込みツールを送りたい場合に `serverTools` を使います：
+`web_search`、`file_search` などの組み込みツールや、その他の OpenAI Responses API のツールオブジェクトを、追加の型付きラッパーを導入せずに送信したい場合は、`serverTools` を使用します：
 
 ```java
 ChatModel model = OpenAiResponsesChatModel.builder()
@@ -596,12 +665,11 @@ ChatResponse response = model.chat(chatRequest);
 
 ### Thinking / Reasoning
 OpenAI の推論モデル（例: `gpt-5.4`、`gpt-5-mini`）は、
-モデル内部の推論の要約を公開する
 [reasoning summaries](https://developers.openai.com/api/docs/guides/reasoning#reasoning-summaries)
 をサポートします。
 
-推論要約を有効にするには、ビルダー上（または `OpenAiResponsesChatRequestParameters` 経由）で
-`reasoningSummary` を `"auto"` に設定します。
+推論サマリーを有効にするには、ビルダーで `reasoningSummary` を `"auto"` に設定します
+（または `OpenAiResponsesChatRequestParameters` 経由で）。
 `reasoningEffort` でモデルが推論にどれだけ努力するかを制御することもできます。
 
 ```java
@@ -617,8 +685,7 @@ response.aiMessage().text();     // "The capital of Germany is Berlin."
 response.aiMessage().thinking(); // reasoning summary text
 ```
 
-`OpenAiResponsesStreamingChatModel` で `reasoningSummary` を設定すると、
-推論要約トークンがストリームされる際に
+`OpenAiResponsesStreamingChatModel` に `reasoningSummary` が設定されている場合、推論サマリーのトークンがストリーミングされるのに合わせて
 `StreamingChatResponseHandler.onPartialThinking()` コールバックが呼び出されます：
 
 ```java
@@ -638,9 +705,7 @@ OpenAI はターン間で破棄します。ツール呼び出しの間など、�
 
 `store` が `false`（デフォルト）の場合、または組織がゼロデータ保持の場合、
 モデルの推論コンテキストはターン間で失われます。
-保持するには、`include` パラメータ経由で
-[暗号化された推論コンテンツ](https://developers.openai.com/api/docs/guides/reasoning#keeping-reasoning-items-in-context)
-を要求します：
+これを保持するには、`include` パラメータで[暗号化された推論コンテンツ](https://developers.openai.com/api/docs/guides/reasoning#keeping-reasoning-items-in-context)をリクエストします：
 
 ```java
 ChatModel model = OpenAiResponsesChatModel.builder()
@@ -695,7 +760,7 @@ OpenAiResponsesChatResponseMetadata metadata =
 
 metadata.id();               // Response ID (can be used as previousResponseId)
 metadata.modelName();        // Model name used for the request
-metadata.finishReason();     // Finish reason (STOP, LENGTH, TOOL_EXECUTION, OTHER)
+metadata.finishReason();     // Finish reason (STOP, LENGTH, TOOL_EXECUTION, CONTENT_FILTER, OTHER)
 metadata.tokenUsage();       // Returns OpenAiTokenUsage with detailed token counts
 metadata.createdAt();        // Timestamp when the response was created
 metadata.completedAt();      // Timestamp when the response was completed
@@ -708,4 +773,3 @@ metadata.rawServerSentEvents();
 
 ## 例
 - [OpenAI Examples](https://github.com/langchain4j/langchain4j-examples/tree/main/open-ai-examples/src/main/java)
-

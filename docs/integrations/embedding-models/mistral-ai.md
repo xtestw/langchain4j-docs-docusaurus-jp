@@ -16,21 +16,21 @@ Mavenプロジェクトの`pom.xml`
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j</artifactId>
-    <version>1.0.0-rc1</version>
+    <version>1.23.0</version>
 </dependency>
 
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-mistral-ai</artifactId>
-    <version>1.0.0-beta4</version>
+    <version>1.23.0</version>
 </dependency>
 ```
 
 Gradleプロジェクトの`build.gradle`
 
 ```groovy
-implementation 'dev.langchain4j:langchain4j:1.0.0-beta4'
-implementation 'dev.langchain4j:langchain4j-mistral-ai:1.0.0-beta4'
+implementation 'dev.langchain4j:langchain4j:1.23.0'
+implementation 'dev.langchain4j:langchain4j-mistral-ai:1.23.0'
 ```
 #### APIキーの設定
 MistralAI APIキーをプロジェクトに追加します。以下のコードで```ApiKeys.java```クラスを作成できます
@@ -42,8 +42,8 @@ public class ApiKeys {
 ```
 APIキーを環境変数として設定することを忘れないでください。
 ```shell
-export MISTRAL_AI_API_KEY=your-api-key #Unix系OSの場合
-SET MISTRAL_AI_API_KEY=your-api-key #Windows OSの場合
+export MISTRAL_AI_API_KEY=your-api-key #For Unix OS based
+SET MISTRAL_AI_API_KEY=your-api-key #For Windows OS
 ```
 MistralAI APIキーの取得方法の詳細は[こちら](https://docs.mistral.ai/#api-access)で確認できます
 
@@ -70,18 +70,18 @@ public class HelloWorld {
                 .modelName("mistral-embed")
                 .build();
 
-        // 簡略化のため、この例ではインメモリストアを使用していますが、本番環境では任意の互換性のある外部ストアを選択できます。
+        // For simplicity, this example uses an in-memory store, but you can choose any external compatible store for production environments.
         EmbeddingStore<TextSegment> embeddingStore = new InMemoryEmbeddingStore<>();
 
-        TextSegment segment1 = TextSegment.from("サッカーが好きです。");
+        TextSegment segment1 = TextSegment.from("I like football.");
         Embedding embedding1 = embeddingModel.embed(segment1).content();
         embeddingStore.add(embedding1, segment1);
         
-        TextSegment segment2 = TextSegment.from("今日は天気が良いです。");
+        TextSegment segment2 = TextSegment.from("The weather is good today.");
         Embedding embedding2 = embeddingModel.embed(segment2).content();
         embeddingStore.add(embedding2, segment2);
         
-        String userQuery = "あなたの好きなスポーツは何ですか？";
+        String userQuery = "What is your favourite sport?";
         Embedding queryEmbedding = embeddingModel.embed(userQuery).content();
         EmbeddingSearchRequest searchRequest = EmbeddingSearchRequest.builder()
                 .queryEmbedding(queryEmbedding)
@@ -90,8 +90,8 @@ public class HelloWorld {
         EmbeddingSearchResult<TextSegment> searchResult = embeddingStore.search(searchRequest);
         EmbeddingMatch<TextSegment> embeddingMatch = searchResult.matches().get(0);
 
-        System.out.println("質問: " + userQuery); // あなたの好きなスポーツは何ですか？
-        System.out.println("応答: " + embeddingMatch.embedded().text()); // サッカーが好きです。
+        System.out.println("Question: " + userQuery); // What is your favourite sport?
+        System.out.println("Response: " + embeddingMatch.embedded().text()); // I like football.
     }
 }
 ```
@@ -103,8 +103,8 @@ public class HelloWorld {
 出力は以下のようになります：
 
 ```plaintext
-質問: あなたの好きなスポーツは何ですか？
-応答: サッカーが好きです。
+Question: What is your favourite sport?
+Response: I like football.
 ```
 
 もちろん、MistralAI埋め込みをRAG（検索拡張生成）技術と組み合わせることもできます。

@@ -19,7 +19,7 @@ ONNX形式に既に変換された多くのモデルは[こちら](https://huggi
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-onnx-scoring</artifactId>
-    <version>1.0.0-beta4</version>
+    <version>1.23.0-beta33</version>
 </dependency>
 ```
 ```java
@@ -36,7 +36,7 @@ GPUを使用したい場合は、`onnxruntime_gpu`バージョンを[こちら](
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-onnx-scoring</artifactId>
-    <version>1.0.0-beta4</version>
+    <version>1.23.0-beta33</version>
     <exclusions>
         <exclusion>
             <groupId>com.microsoft.onnxruntime</groupId>
@@ -45,11 +45,11 @@ GPUを使用したい場合は、`onnxruntime_gpu`バージョンを[こちら](
     </exclusions>
 </dependency>
 
-<!-- 1.18.0はCUDA 12.xをサポート -->
+<!-- use the same version as the onnxruntime dependency of langchain4j-onnx-scoring; 1.23.2 needs CUDA 12.x (12.8 or newer) and cuDNN 9 -->
 <dependency>
     <groupId>com.microsoft.onnxruntime</groupId>
     <artifactId>onnxruntime_gpu</artifactId>
-    <version>1.18.0</version>
+    <version>1.23.2</version>
 </dependency>
 ```
 

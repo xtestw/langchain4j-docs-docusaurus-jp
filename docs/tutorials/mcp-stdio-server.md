@@ -2,13 +2,14 @@
 sidebar_position: 17
 ---
 
-# Java MCP stdio サーバーの構築
+# Java MCP サーバーの構築
 
 LangChain4j は MCP サーバーに接続するための MCP **クライアント**（`langchain4j-mcp`）を提供します。
 Java ベースの MCP **stdio サーバー**（MCP クライアントが起動するローカルサブプロセス）を構築したい場合は、
 コミュニティモジュール `langchain4j-community-mcp-server` を使用してください。
 
 このガイドでは、既存の `@Tool` アノテーション付きメソッドを stdio 経由で MCP（JSON-RPC）として公開する最小構成を示します。
+サーバーをネットワーク経由でアクセス可能なスタンドアロンサービスとして実行する場合は、[Streamable HTTP サーバー](#streamable-http-サーバー)を参照してください。
 
 ## 依存関係の追加
 
@@ -61,6 +62,24 @@ class Calculator {
 }
 ```
 
+MCP ツールのパラメータ名は Java メソッドのパラメータ名から取得されます。
+プロジェクトを [`-parameters`](https://docs.oracle.com/en/java/javase/17/docs/specs/man/javac.html#option-parameters)
+javac オプション付きでコンパイルしてください。そうしないと、MCP クライアントには `arg0`、`arg1` のような汎用的な名前が表示されます：
+
+```xml
+<build>
+    <plugins>
+        <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-compiler-plugin</artifactId>
+            <configuration>
+                <parameters>true</parameters>
+            </configuration>
+        </plugin>
+    </plugins>
+</build>
+```
+
 ## stdio サーバーの起動
 
 ```java
@@ -97,6 +116,22 @@ MCP クライアント（Claude Desktop など）は通常、ローカルサー�
 
 ## MCP クライアントの設定
 
+### .mcp.json
+
+多くの MCP クライアントは、サーバー定義を `.mcp.json` ファイルから読み込みます：
+
+```json
+{
+  "mcpServers": {
+    "my-java-tool": {
+      "type": "stdio",
+      "command": "java",
+      "args": ["-jar", "/absolute/path/to/my-java-mcp-server.jar"]
+    }
+  }
+}
+```
+
 ### Claude Desktop
 
 `claude_desktop_config.json` にサーバーエントリを追加します：
@@ -113,3 +148,48 @@ MCP クライアント（Claude Desktop など）は通常、ローカルサー�
 ```
 
 絶対パスを使用してください。Windows ではバックスラッシュをエスケープします。
+
+## Streamable HTTP サーバー
+
+stdio トランスポートは、1 プロセスにつき 1 つのローカルクライアントのみに対応します。
+MCP サーバーをスタンドアロンサービスとして実行し、複数の（ローカルまたはリモートの）クライアントで共有したい場合は、
+[Streamable HTTP](https://modelcontextprotocol.io/specification/2025-06-18/basic/transports#streamable-http) トランスポートを使用してください。
+`langchain4j-community-mcp-server` はこれを提供していませんが、次の Java ライブラリが提供しています（アルファベット順）：
+
+| ライブラリ                                                              | 説明                                                                              |
+|-------------------------------------------------------------------------|-----------------------------------------------------------------------------------|
+| [Helidon MCP](https://github.com/helidon-io/helidon-mcp)                | Helidon アプリケーション向けの MCP サーバーサポート                               |
+| [MCP Java SDK](https://github.com/modelcontextprotocol/java-sdk)        | Model Context Protocol の公式 Java SDK。特定のフレームワークに依存しません        |
+| [Micronaut MCP](https://github.com/micronaut-projects/micronaut-mcp)    | Micronaut アプリケーション向けの MCP サーバーサポート                             |
+| [Quarkus MCP Server](https://github.com/quarkiverse/quarkus-mcp-server) | Quarkus アプリケーション向けの MCP サーバーサポート                               |
+| [Tachyon](https://github.com/tachyonmcp/tachyon)                        | Java および Kotlin 向けの MCP サーバーライブラリ                                  |
+
+これらは独立したプロジェクトであり、LangChain4j チームによってメンテナンスされているものではありません。
+セットアップ、セキュリティ（認証、TLS）、デプロイについては、それぞれのドキュメントを参照してください。
+
+サーバーが起動したら、MCP クライアントをそのエンドポイント URL に向けます。たとえば `.mcp.json` では次のようにします：
+
+```json
+{
+  "mcpServers": {
+    "my-java-tool": {
+      "type": "http",
+      "url": "http://localhost:8080/mcp"
+    }
+  }
+}
+```
+
+Claude Desktop はローカルプロセスのみを起動するため、
+[`mcp-remote`](https://www.npmjs.com/package/mcp-remote) を使って Streamable HTTP サーバーに接続します：
+
+```json
+{
+  "mcpServers": {
+    "my-java-tool": {
+      "command": "npx",
+      "args": ["-y", "mcp-remote", "http://localhost:8080/mcp"]
+    }
+  }
+}
+```

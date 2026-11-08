@@ -59,7 +59,7 @@ double squareRoot(double x) {
     return Math.sqrt(x);
 }
 ```
-申し訳ありませんが、翻訳するための中国語のMarkdown断片が提供されていません。翻訳対象のテキストを入力してください。
+
 ```
 Request 1:
 - messages:
@@ -522,7 +522,7 @@ void process(@P(defaultValue = "[\"a\",\"b\"]") List<String> tags) {
 - `defaultValue` は LangChain4j が注入するパラメータ（`@ToolMemoryId`、
   `InvocationContext` など）には設定できません — これらは LLM から提供されるものではないためです。
 
-#### ポリモーフィックなツールパラメータ
+#### ポリモーフィックなツールパラメータ {#polymorphic-tool-parameters}
 
 ツールパラメータはポリモーフィック型にできます — つまり、具体的なサブタイプが
 呼び出し時に LLM によって決定される基本型です。sealed インターフェースと sealed クラスは
@@ -769,7 +769,7 @@ System.out.println(answer); // The square root of 475695037565 is 689706.486532.
 
 ### 継承とツールの発見
 
-具体的な `@Tool` アノテーション付きメソッドは、スーパークラスとインターフェースから継承されます。AI Service にツールオブジェクトを渡すと、LangChain4j はオブジェクトのクラス、そのすべてのスーパークラス（`Object` は除く）、および実装されたインターフェースの `default` メソッドと `static` メソッドから `@Tool` メソッドを発見します。
+AI Service にツールオブジェクトを渡すと、LangChain4j はオブジェクトのクラス、そのすべてのスーパークラス（`Object` は除く）、および実装されたインターフェースの `default` メソッドと `static` メソッドから `@Tool` メソッドを発見します。
 ```java
 class BaseMathTools {
 
@@ -815,6 +815,38 @@ class ChildTools extends ParentTools {
 ```
 
 ここで、LLM は `greet_formal` という名前で、「正式な挨拶を返す」と説明された単一のツールを参照します。
+
+メソッドが、アノテーションを繰り返さずに `@Tool` アノテーション付きのメソッドをオーバーライドまたは実装している場合も、そのメソッドはツールになります。
+ツールをインターフェースで宣言し、別の場所で実装する場合に便利です：
+
+```java
+interface WeatherTools {
+
+    @Tool("Returns the weather in the given city")
+    String weather(String city);
+}
+
+class OpenMeteoWeatherTools implements WeatherTools {
+
+    @Override
+    public String weather(String city) {
+        return ...;
+    }
+}
+
+Assistant assistant = AiServices.builder(Assistant.class)
+    .chatModel(model)
+    .tools(new OpenMeteoWeatherTools()) // "weather" is available, described as declared in the interface
+    .build();
+```
+
+LLM には、オーバーライドされたメソッドの `@Tool` アノテーションが見えます。ただし、オーバーライドするメソッドが独自のアノテーションを宣言している場合は、そちらが使われます。
+
+これは、ツールオブジェクトがプロキシでラップされている場合にもツールが機能する仕組みでもあります。
+たとえば、`@Aspect`、`@Transactional`、`@Async` が適用された Spring bean などです。
+このようなプロキシはツールメソッドをオーバーライドする生成されたサブクラスであり、Java はメソッドのアノテーションを
+オーバーライドするメソッドにコピーしないため、アノテーションはプロキシされるクラスから検索されます。
+ツールはプロキシ経由で呼び出されるため、インターセプターやアスペクトも引き続き実行されます。
 
 サブクラスが親メソッドと同じ名前だが異なるパラメータを持つメソッドを宣言する場合（オーバーライドではなくオーバーロード）、両方のメソッドが検出されます。ツール名は一意である必要があり、デフォルトではメソッド名になるため、少なくとも一方に明示的な名前を付ける必要があります。
 
@@ -902,7 +934,6 @@ Result executeQuery(Query query) {
 
 :::note
 `enum` 値に付与された `@Description` は **_効果がなく_**、生成される JSON スキーマには **_含まれない_** ことに注意してください：
-:::
 ```java
 enum Priority {
 
@@ -916,7 +947,7 @@ enum Priority {
     LOW
 }
 ```
-::: 
+:::
 
 ### `InvocationParameters`
 AI Service を呼び出す際にツールへ追加データを渡したい場合は、
@@ -976,6 +1007,10 @@ class Tools {
 この場合、LLM はこれらのパラメータを認識しません。
 それらは LangChain4j とユーザーコードにのみ表示されます。
 
+ツールが別の AI Service を呼び出す場合、その内側の呼び出しの `InvocationContext` は、
+`parentInvocationId()` から呼び出し元の呼び出しの `invocationId` を返します。
+[ネストされた呼び出しのリンク](/tutorials/observability#linking-nested-invocations)を参照してください。
+
 ### `@ToolMemoryId`
 
 AI Service メソッドに `@MemoryId` アノテーションが付いたパラメータがある場合、
@@ -1022,7 +1057,7 @@ AI Service の構築時に `executeToolsConcurrently()` または `executeToolsC
 この時点では LLM がいくつのツールを呼び出すかまだ不明なため、
 同じスレッド内で実行することはできません。
 
-### 実行済みツールへのアクセス
+### 実行済みツールへのアクセス {#accessing-executed-tools}
 AI Service の呼び出し中に実行されたツールにアクセスしたい場合は、
 戻り値の型を `Result` クラスでラップするだけで簡単に実現できます。
 ```java
@@ -1041,6 +1076,7 @@ ToolExecutionRequest request = toolExecution.request();
 String result = toolExecution.result(); // tool execution result as text
 List<Content> resultContents = toolExecution.resultContents(); // tool execution result as content list (may include images)
 Object resultObject = toolExecution.resultObject(); // actual value returned by the tool
+Map<String, Object> attributes = toolExecution.attributes(); // attributes of the tool execution result, see below
 ```
 
 ストリーミングモードでは、`onToolExecuted` コールバックを指定することで実現できます。
@@ -1059,6 +1095,37 @@ tokenStream
     .onError(...)
     .start();
 ```
+
+### ツール結果の属性
+
+ツールの実行結果は属性を持つことができます。属性は LLM に送信され**ない** `Map<String, Object>` です。
+属性は、アプリケーションだけが必要とするデータ、たとえばツールが作成したレコードの ID や、
+UI がレンダリングすべきウィジェットなどに役立ちます。
+
+属性は、カスタムの `ToolExecutor` で設定できます：
+```java
+ToolExecutor toolExecutor = (toolExecutionRequest, context) -> ToolExecutionResult.builder()
+        .resultText("Sunny, 22 degrees") // sent to the LLM
+        .attributes(Map.of("widget", weatherWidget)) // not sent to the LLM
+        .build();
+```
+[MCP](/tutorials/mcp) ツールの場合、属性はツール呼び出し応答の `_meta` フィールドに由来します。
+これらについては、ツールプロバイダーを
+[`returnToolResultAttributes(true)`](/tutorials/mcp#mcp-tool-result-metadata) で構成する必要があります。
+
+属性は `ToolExecution` から読み取れます（上記の[実行済みツールへのアクセス](#accessing-executed-tools)を参照）。
+また、`ToolExecutionResultMessage.attributes()` にも伝播されるため、
+メッセージとともに [`ChatMemory`](/tutorials/chat-memory) に保存されます。
+
+:::note
+メッセージを永続化する `ChatMemoryStore` を使用する場合、メッセージは JSON にシリアライズされます。
+すべての属性値が JSON にシリアライズでき、デシリアライズ後も有用であることを確認してください：
+- シリアライズできない値（たとえば `InputStream`）は、ストア操作全体を失敗させます。
+- 値はプレーンな JSON 型としてデシリアライズされるため、属性として保存されたカスタムオブジェクトは
+`Map` として戻ってきて、元の型にキャストできなくなります。
+
+属性はすべてのメッセージについても保存されるため、会話が永続化される場合は、そこに大きな値を入れないようにしてください。
+:::
 
 ### プログラムによるツールの指定
 
@@ -1108,7 +1175,7 @@ Method method = BookingTools.class.getMethod("getBookingDetails", String.class);
 ToolExecutor toolExecutor = new DefaultToolExecutor(tools, method);
 ```
 
-ToolSpecificationとToolExecutorのペアが1つ以上できたら、
+`ToolSpecification`と`ToolExecutor`のペアが1つ以上できたら、
 各ペアを`AiServiceTool`でラップし、そのリストをAIサービスに渡します：
 ```java
 AiServiceTool tool = AiServiceTool.builder()
@@ -1265,9 +1332,10 @@ public interface ToolSearchStrategy {
 - LLM が生成したツール検索リクエストを実行する
 - 一致したツール名を返し、その後解析されて公開される
 
-LangChain4j は現在、すぐに使える実装を2つ提供しています：
+LangChain4j は現在、すぐに使える実装を3つ提供しています：
 - `SimpleToolSearchStrategy` – キーワードベースのマッチング
 - `VectorToolSearchStrategy` – 埋め込みを使用したセマンティック検索
+- `DecisionModelToolSearchStrategy` – [決定モデル](/tutorials/decision-models#selecting-tools)が、どのツールが検索に一致するかを判断します
 
 詳細はこれらのクラスの Javadoc を参照してください。
 
@@ -1418,7 +1486,7 @@ Result<String> result = assistant.chat("How much is 37 plus 87?");
 実際の応答 `124` は `result.toolExecutions()` から取得する必要があります。
 
 即時返却がない場合、LLM は `add` ツール実行要求の結果を再処理する必要があり、
-`37 と 87 を足すと 124 になります。` のような応答を返すことになります。
+`The result of adding 37 and 87 is 124.` のような応答を返すことになります。
 
 #### 非 `Result` の AI Service メソッド戻り値型
 
@@ -1500,17 +1568,134 @@ LLM が終了ツールを最後以外の位置に置いた場合
 
 ### エラー処理
 
+:::note
+以下のデフォルトは、同期モードと `TokenStream` モードに適用されます。非同期モードとリアクティブモードは、
+すでにデフォルトが変更される予定の動作をしています。ツールの*実行*エラーは、例外が LLM に伝えてよい内容を示していない限り
+呼び出しを失敗させ、ツールの*引数解析*エラーは呼び出しを失敗させる代わりに LLM に送信されます。
+明示的に設定したハンドラーは、すべてのモードで使用されます。
+[ノンブロッキングとリアクティブ](/tutorials/non-blocking#tool-errors)を参照してください。
+:::
+
+#### 既製のハンドラー
+
+両方のハンドラーインターフェースには、最も一般的なケース向けの既製の実装が付属しているため、
+それらのケースでは自分でハンドラーを書く必要はありません：
+
+| ハンドラー | ツールが失敗したときに起こること |
+|---------|--------------------------------|
+| `ToolArgumentsErrorHandler.sendExceptionMessageToLlm()` | エラーのメッセージが LLM に送信され、LLM が引数を修正して再試行できます。AI Service の呼び出しは継続します。⚠️ 下記の警告を参照してください。 |
+| `ToolArgumentsErrorHandler.failInvocation()` | エラーが再スローされます。AI Service の呼び出しは失敗し、LLM には何も送信されません。 |
+| `ToolExecutionErrorHandler.sendExceptionMessageToLlm()` | ツールがスローした例外のメッセージ（例外が `ToolErrorVisibleToLlm` を実装している場合は `messageForLlm()` のテキスト）が LLM に送信され、LLM が対応できます。AI Service の呼び出しは継続します。⚠️ 下記の警告を参照してください。 |
+| `ToolExecutionErrorHandler.failInvocationUnlessVisibleToLlm()` | `ToolErrorVisibleToLlm` を実装する例外のみが、それらが提供するテキストを使って LLM に表示されます。それ以外のすべての例外は AI Service の呼び出しを失敗させます。[例外ごとに LLM に見せる内容を決める](#deciding-per-exception-what-the-llm-sees)を参照してください。 |
+| `ToolExecutionErrorHandler.sendGenericMessageToLlmUnlessVisibleToLlm(String)` | `ToolErrorVisibleToLlm` を実装する例外は、それらが提供するテキストを使って LLM に表示されます。それ以外のすべての例外では、指定された汎用メッセージが LLM に送信され、例外は WARN レベルでログに記録されます。AI Service の呼び出しは継続します。 |
+| `ToolExecutionErrorHandler.failInvocation()` | 例外が再スローされます。AI Service の呼び出しは失敗し、LLM には何も送信されません。 |
+
+```java
+Assistant assistant = AiServices.builder(Assistant.class)
+        .chatModel(chatModel)
+        .tools(tools)
+        .toolArgumentsErrorHandler(ToolArgumentsErrorHandler.sendExceptionMessageToLlm())
+        .toolExecutionErrorHandler(ToolExecutionErrorHandler.failInvocation())
+        .build();
+```
+
+それ以外のこと（LLM に見せる前にエラーをサニタイズする、エラーの種類に基づいて判断するなど）については、
+以下のセクションで説明するように、ハンドラーを自分で書いてください。
+
+:::warning 例外メッセージを LLM に送信すると機密データが漏洩する可能性があります
+例外のメッセージは通常、LLM ではなく開発者向けに書かれています。そこには、ファイルパス、SQL、エラー文字列に埋め込まれた認証情報、
+ダウンストリームサービスの応答、個人データなどの、内部のアプリケーションの詳細が含まれている可能性があります。
+LLM に送信されたものはすべて LLM プロバイダーに届き、チャットメモリに保存され、
+ユーザーが読む回答、ログ、可観測性パイプラインに現れる可能性があります。
+
+すべてのツールの例外メッセージがその点を考慮して書かれていることがわかっている場合にのみ、`sendExceptionMessageToLlm()` を使用してください。
+そうでない場合は、障害の汎用的な説明またはサニタイズされた説明を LLM に送信し、
+詳細はログに残してください。
+:::
+
+:::note
+AI Service にツールが設定されているのにエラーハンドラーが明示的に設定されていない場合、
+LangChain4j は JVM ごとに 1 回警告をログに記録します。ハンドラーを明示的に設定する（このページのいずれかのオプションを使う）と、
+その警告は消え、デフォルトの変更予定の影響を受けなくなります。
+警告は、`dev.langchain4j.service.ToolErrorHandlingNotice` ロガーのログレベルを `OFF` に設定することでも
+無効にできます。
+:::
+
+##### Quarkus でのハンドラーの設定
+
+このページの例では `AiServices.builder(...)` を使用しています。Quarkus では、AI Service は
+`@RegisterAiService` で宣言され、ハンドラーはインターフェースの静的メソッドで設定します：
+
+```java
+@RegisterAiService
+public interface Assistant {
+
+    String chat(String userMessage);
+
+    @HandleToolExecutionError
+    static ToolErrorHandlerResult onToolError(Throwable error, ToolErrorContext context) {
+        return ToolExecutionErrorHandler.failInvocationUnlessVisibleToLlm().handle(error, context);
+    }
+}
+```
+
+アプリケーション全体には、`ToolExecutionErrorHandler` を実装するクラスを宣言し、
+`@DefaultToolExecutionErrorHandler` でアノテーションを付けます（修飾子はプロデューサーメソッドではなく型に付けます）。
+
+Quarkus は AI Service を自身で構築するため、上記の警告はそこではログに記録されません。
+また、Quarkus は独自のデフォルトのツール実行エラーハンドラーを使用しており、これは例外のメッセージを
+LLM に送信し、`ToolErrorVisibleToLlm` を参照しません。そのインターフェースを尊重させるには、上記のように
+`failInvocationUnlessVisibleToLlm()` または `sendExceptionMessageToLlm()` を明示的に設定してください。
+
+##### Spring Boot でのハンドラーの設定
+
+Spring Boot スターターでは、AI Service は `@AiService` で宣言し、ハンドラーは bean として宣言します：
+
+```java
+@Configuration
+class ToolErrorHandlingConfig {
+
+    @Bean
+    ToolExecutionErrorHandler toolExecutionErrorHandler() {
+        return ToolExecutionErrorHandler.failInvocationUnlessVisibleToLlm();
+    }
+
+    @Bean
+    ToolArgumentsErrorHandler toolArgumentsErrorHandler() {
+        return ToolArgumentsErrorHandler.sendExceptionMessageToLlm();
+    }
+}
+```
+
+デフォルト（自動）のワイヤリングモードでは、これらの bean はすべての `@AiService` で使用されます。
+明示的なワイヤリングモードでは、各 AI Service が使用する bean を名前で指定します：
+
+```java
+@AiService(
+        wiringMode = EXPLICIT,
+        chatModel = "openAiChatModel",
+        tools = "bookingTools",
+        toolExecutionErrorHandler = "toolExecutionErrorHandler",
+        toolArgumentsErrorHandler = "toolArgumentsErrorHandler")
+interface Assistant {
+
+    String chat(String userMessage);
+}
+```
+
+ワイヤリングモードの詳細については、[Spring Boot 統合](/tutorials/spring-boot-integration#explicit-component-wiring)を参照してください。
+
+
 #### ツール名エラーの処理
 
-LLM はツール呼び出しに関して幻覚を起こす可能性があります。
-言い換えると、存在しない名前のツールを要求する可能性があります。
-この場合、デフォルトでは LangChain4j は問題を報告する例外をスローしますが、
-AI サービスに対して、この状況で使用する異なる戦略を設定することができます。
+LLM がツール呼び出しで幻覚を起こす、
+つまり存在しない名前のツールを使用するよう要求することがあります。
+この場合、LangChain4j はデフォルトで問題を報告する例外をスローしますが、
+この状況で使用する戦略を AI サービスに提供することで、
+別の動作を設定できます。
 
-この戦略は `Function<ToolExecutionRequest, ToolExecutionResultMessage>` の実装であり、
-利用できないツールを呼び出すリクエストを含む `ToolExecutionRequest` に対して、
-どの `ToolExecutionResultMessage` を結果として生成すべきかを定義します。例えば、AI サービスに、
-以前要求されたツールが存在しないため、異なるツール呼び出しを再試行するよう LLM に促すことを目的とした応答を返す戦略を設定できます。以下の例のとおりです。
+この戦略は `Function<ToolExecutionRequest, ToolExecutionResultMessage>` の実装であり、利用できないツールの呼び出しを求める `ToolExecutionRequest` に対する結果として、どの `ToolExecutionResultMessage` を生成するかを定義します。たとえば、以前に要求されたツールが存在しないことを LLM に伝え、別のツール呼び出しを再試行するよう促すことが期待される応答を返す戦略を AI サービスに設定できます。次の例を参照してください：
+
 ```java
 AssistantHallucinatedTool assistant = AiServices.builder(AssistantHallucinatedTool.class)
         .chatModel(chatModel)
@@ -1522,22 +1707,17 @@ AssistantHallucinatedTool assistant = AiServices.builder(AssistantHallucinatedTo
 
 #### ツール引数エラーの処理
 
-デフォルトでは、ツール引数に問題がある場合（例：LLMが無効なJSONを生成した、必須パラメータを省略したなど）、AIサービスはツールを実行できず、例外で失敗します。
+デフォルトでは、ツール引数に問題がある場合（例：LLM が無効な JSON を生成した、必須パラメータを省略したなど）、AI サービスはツールを実行できず、例外で失敗します。
 
-:::caution 推奨：引数エラーをLLMにフィードバックする
-
+:::caution 推奨：引数エラーを LLM にフィードバックする
 現在のデフォルト（例外をスローする）は、通常望ましい動作ではありません。
-引数エラーは通常LLMに起因するものであり、LLMは明確なエラーメッセージを与えれば、一般的に自己修正が可能です。
-エラーテキストを返す`ToolArgumentsErrorHandler`を設定し、LLMが修正された引数で再試行できるようにしてください。
+引数エラーは通常 LLM に起因するものであり、LLM は明確なエラーメッセージを与えれば、一般的に自己修正が可能です。
+エラーテキストを返す `ToolArgumentsErrorHandler` を設定し、LLM が修正された引数で再試行できるようにしてください。
 
-LangChain4j 2.0では、この動作をデフォルトに変更することを計画しています。この変更予定がお客様のユースケースに影響を与える場合は、[issueを開いて](https://github.com/langchain4j/langchain4j/issues)、変更が確定する前にフィードバックをお聞かせください。
+この動作を、今後のリリースでデフォルトに変更することを計画しています。この変更予定がお客様のユースケースに影響を与える場合は、[issue を開いて](https://github.com/langchain4j/langchain4j/issues)、変更が確定する前にフィードバックをお聞かせください。
 :::
 
-この動作は、AIサービスに`ToolArgumentsErrorHandler`を設定することでカスタマイズできます：
-
-
-
-
+この動作は、AI サービスに `ToolArgumentsErrorHandler` を設定することでカスタマイズできます：
 
 ```java
 Assistant assistant = AiServices.builder(Assistant.class)
@@ -1547,7 +1727,7 @@ Assistant assistant = AiServices.builder(Assistant.class)
         .build();
 ```
 
-現在、`ToolArgumentsErrorHandler` 内にはエラーを処理する2つの方法があります：
+現在、`ToolArgumentsErrorHandler` 内にはエラーを処理する 2 つの方法があります：
 
 - LLM に送り返すテキストメッセージ（例：エラーの説明）を返し、
   それに適切に対応させる（例：エラーを修正して再試行する）。
@@ -1559,11 +1739,21 @@ Assistant assistant = AiServices.builder(Assistant.class)
 Assistant assistant = AiServices.builder(Assistant.class)
         .chatModel(chatModel)
         .tools(tools)
-        .toolArgumentsErrorHandler((error, errorContext) -> ToolErrorHandlerResult.text(error.getMessage()))
+        .toolArgumentsErrorHandler(ToolArgumentsErrorHandler.sendExceptionMessageToLlm())
         .build();
 ```
 
-**厳格モード（いずれかのパラメータエラーでフローを停止）：**
+**厳格（引数エラーがあれば常にフローを停止する）：**
+
+```java
+Assistant assistant = AiServices.builder(Assistant.class)
+        .chatModel(chatModel)
+        .tools(tools)
+        .toolArgumentsErrorHandler(ToolArgumentsErrorHandler.failInvocation())
+        .build();
+```
+
+AI Service を独自の型の例外で失敗させたい場合は、ハンドラー内でその例外をスローします：
 
 ```java
 Assistant assistant = AiServices.builder(Assistant.class)
@@ -1581,10 +1771,10 @@ try {
 
 ##### 生の例外へのアクセス
 
-ツールが別の例外をラップした例外をスローする場合（例：`SecurityException` をラップする `ToolGuardrailException`）、
-LangChain4j は `getCause()` を使用して内部の原因を抽出し、それを `error` パラメータとして渡します。
-`errorContext.rawError()` を使用して、最初にスローされた外部例外にアクセスします——これは
-ラッパーの型（原因ではなく）がエラーの処理方法を決定する場合に役立ちます。
+ツールが別の例外をラップする例外（例：`SecurityException` をラップする `ToolGuardrailException`）をスローした場合、
+LangChain4j は `getCause()` を介して内部の原因を抽出し、それを `error` 引数として渡します。
+`errorContext.rawError()` を使用すると、最初にスローされた外側の例外にアクセスできます。
+これは、（原因ではなく）ラッパーの型によってエラーの処理方法が決まる場合に便利です。
 
 ```java
 Assistant assistant = AiServices.builder(Assistant.class)
@@ -1607,21 +1797,40 @@ Assistant assistant = AiServices.builder(Assistant.class)
 
 :::warning 推奨事項: 本番環境では生の例外メッセージを LLM に送信しないでください
 現在のデフォルトでは、生の例外メッセージが LLM に送信されます。本番環境では、これにより内部アプリケーションデータが漏洩する可能性があります：スタックトレース、ファイルパス、エラー文字列に埋め込まれた認証情報、ダウンストリーム API の応答、エラーメッセージに含まれる PII などです。
-
 LLM に取り込まれると、このコンテンツは応答、チャット履歴、可観測性パイプライン、および LLM プロバイダーのログに流れ込む可能性があります。
 
-汎用メッセージまたは精査・サニタイズされた障害の説明を返す `ToolExecutionErrorHandler` を設定し、根本的な詳細についてはログと可観測性イベントに依存してください。
+汎用メッセージまたは精査・サニタイズされた障害の説明を返す `ToolExecutionErrorHandler` を設定し、根本的な詳細については独自のログと可観測性イベントに依存してください。
+ハンドラーを設定すると、LangChain4j はツールの失敗をログに記録しなくなることに注意してください。そのログは、デフォルトの動作について警告するためだけに存在します。
 
-LangChain4j 2.0 では、デフォルトを「例外をスローして AI サービスの呼び出しを中止する」に変更する予定です。この変更がお客様のユースケースに影響を与える場合は、変更が適用される前にフィードバックをお聞かせいただくため、[issue を開いて](https://github.com/langchain4j/langchain4j/issues)ください。
+今後のリリースで、デフォルトを
+[`failInvocationUnlessVisibleToLlm()`](#deciding-per-exception-what-the-llm-sees) に変更する予定です。AI Service の呼び出しは失敗します。
+ただし、例外自体が LLM に伝えてよい内容を示している場合は除きます。この変更がお客様のユースケースに影響を与える場合は、
+変更が適用される前にフィードバックをお聞かせいただくため、[issue を開いて](https://github.com/langchain4j/langchain4j/issues)ください。
 :::
 
-AI サービスで `ToolExecutionErrorHandler` を設定することで、この動作をカスタマイズできます：
+AI サービスで `ToolExecutionErrorHandler` を設定することで、この動作をカスタマイズできます。
 
+**推奨（各例外に判断させる。[後述](#deciding-per-exception-what-the-llm-sees)を参照）：**
 
+```java
+Assistant assistant = AiServices.builder(Assistant.class)
+        .chatModel(chatModel)
+        .tools(tools)
+        .toolExecutionErrorHandler(ToolExecutionErrorHandler.failInvocationUnlessVisibleToLlm())
+        .build();
+```
 
+**厳格（どの失敗も LLM には届かない）：**
 
+```java
+Assistant assistant = AiServices.builder(Assistant.class)
+        .chatModel(chatModel)
+        .tools(tools)
+        .toolExecutionErrorHandler(ToolExecutionErrorHandler.failInvocation())
+        .build();
+```
 
-
+**例外メッセージを公開せずに、LLM に失敗へ対応させる：**
 
 ```java
 Assistant assistant = AiServices.builder(Assistant.class)
@@ -1631,8 +1840,101 @@ Assistant assistant = AiServices.builder(Assistant.class)
         .build();
 ```
 
-`ToolArgumentsErrorHandler`と同様に、`ToolExecutionErrorHandler`でエラーを処理する方法は2つあります：
-テキストメッセージを返すか、例外をスローするかです。エラーの処理方法を決定する際に、原因のアンラップ前に`errorContext.rawError()`を使用して生のエラーを検査できます。
+**現在のデフォルト（例外のメッセージを LLM に送信する）- ⚠️ 機密データの公開については上記の警告を参照してください：**
+
+```java
+Assistant assistant = AiServices.builder(Assistant.class)
+        .chatModel(chatModel)
+        .tools(tools)
+        .toolExecutionErrorHandler(ToolExecutionErrorHandler.sendExceptionMessageToLlm())
+        .build();
+```
+
+`ToolArgumentsErrorHandler` と同様に、`ToolExecutionErrorHandler` でエラーを処理する方法は 2 つあります。
+テキストメッセージを返すか、例外をスローするかです。エラーの処理方法を決定する際に、原因のアンラップ前に `errorContext.rawError()` を使用して生のエラーを検査できます。
+
+##### 例外ごとに LLM に見せる内容を決める {#deciding-per-exception-what-the-llm-sees}
+
+すべての例外を LLM に送信するのは危険ですが、すべての例外で失敗させると、LLM が回避できたはずの
+失敗から回復する能力が失われます。通常は、その中間が望ましいでしょう。
+LLM は、自分が作り出した ID の注文が存在しないことは知るべきですが、
+データベースの名前が `ORDERS_V2` であり、クエリを拒否したことまでは知るべきではありません。
+
+これを表現するには、例外に `ToolErrorVisibleToLlm` を実装させ、
+`messageForLlm()` に LLM に伝えるべき内容を正確に書きます：
+
+```java
+public class OrderNotFoundException extends RuntimeException implements ToolErrorVisibleToLlm {
+
+    private final String orderId;
+
+    public OrderNotFoundException(String orderId) {
+        super("Order " + orderId + " not found");
+        this.orderId = orderId;
+    }
+
+    @Override
+    public String messageForLlm() {
+        return "There is no order with ID " + orderId + ". Ask the user to check the order number.";
+    }
+}
+```
+
+例外クラスを宣言したくない場合は、代わりに既製のものをスローします。
+元のエラーが必要な場合は、自分でログに記録してください。元のエラーは原因として保持されますが、LLM には送信されません。
+
+```java
+@Tool("Returns the status of an order")
+String orderStatus(String orderId) {
+    try {
+        return orderService.status(orderId);
+    } catch (SQLException e) {
+        // the LLM is told only what it needs to know; the cause is not sent to it
+        log.warn("Could not read the order database", e);
+        throw ToolErrorVisibleToLlm.from("The order database is temporarily unavailable.", e);
+    }
+}
+```
+
+次に、それを尊重するハンドラーを設定します：
+
+```java
+Assistant assistant = AiServices.builder(Assistant.class)
+        .chatModel(chatModel)
+        .tools(tools)
+        .toolExecutionErrorHandler(ToolExecutionErrorHandler.failInvocationUnlessVisibleToLlm())
+        .build();
+```
+
+これで、`OrderNotFoundException` は「There is no order with ID ...」として LLM に届きます。一方、
+`NullPointerException` やデータベース接続の失敗は AI Service の呼び出しを失敗させるため、
+LLM がユーザーに静かに謝罪するのではなく、問題に気づくことができます。
+
+[スキル](/tutorials/skills)、ツール検索、[MCP](/tutorials/mcp) ツールなど、LangChain4j が提供するツールは、LLM が対処できるエラー（たとえば、
+引数の欠落や不明なスキル名）を `LlmVisibleToolExecutionException` で報告します。これは
+`ToolErrorVisibleToLlm` を実装しているため、このハンドラーでも LLM には引き続きそれらが見えます。
+
+変更できない例外（通常はライブラリがスローするもの）については、ハンドラーを自分で書き、
+そこで LLM に何を伝えるかを決めます：
+
+```java
+.toolExecutionErrorHandler((error, errorContext) -> {
+    if (error instanceof EntityNotFoundException) {
+        return ToolErrorHandlerResult.text("That record does not exist.");
+    }
+    throw new RuntimeException(error);
+})
+```
+
+:::warning
+ライブラリの例外のメッセージを、そのまま LLM に渡さないでください。それは開発者向けに書かれており、
+自分の例外のメッセージとまったく同様に、内部の詳細が含まれている可能性があります。
+:::
+
+:::note
+`failInvocationUnlessVisibleToLlm()` は、今後のリリースでデフォルトにすることを計画している動作です。
+今日それを明示的に設定しておけば、その変更がアプリケーションに影響することはありません。
+:::
 
 ### 補償ツールアクション
 
@@ -1783,6 +2085,14 @@ WARN レベルで記録され、残りの補償操作は実行を継続します
 
 [MCP サーバーからツールをインポート](https://modelcontextprotocol.io/docs/concepts/tools)することもできます。
 詳細については、[こちら](/tutorials/mcp/#creating-an-mcp-tool-provider)を参照してください。
+
+:::note
+非同期およびリアクティブの AI Service モードでは、ツールの動作が異なります。ツールは常に `Executor` 上で実行されるため、
+**デフォルトで並行実行されます**（直列化するには、単一スレッドの `Executor` を `executeToolsConcurrently(Executor)` に渡します）。
+ツールの**実行**エラーは呼び出しを失敗させますが、ツールの**引数解析**エラーは LLM に送り返されます。
+また、手書きの `ToolExecutor` は `executeAsync(...)` を実装する必要があります。実装しない場合、スレッドをブロックするのではなく、明示的に失敗します。
+[ノンブロッキングとリアクティブ](/tutorials/non-blocking)を参照してください。
+:::
 
 ## 関連チュートリアル
 

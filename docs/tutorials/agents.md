@@ -61,6 +61,42 @@ AI サービスとのもう 1 つの主な違いは、エージェント呼び�
 
 `AgenticServices` クラスは、`langchain4j-agentic` フレームワークで利用可能なあらゆる種類のエージェントを作成・定義するための静的ファクトリメソッド群を提供します。
 
+### ツール検索
+
+多数のツールを持つエージェントは、[ツール検索](/tutorials/tools#tool-search)を使用することで、すべてのツール仕様を最初から受け取る代わりに、LLM が必要なツールを自ら見つけられるようになります。AI サービスと同じ `ToolSearchStrategy` をエージェントビルダーに設定します。
+
+```java
+Assistant assistant = AgenticServices.agentBuilder(Assistant.class)
+        .chatModel(chatModel)
+        .tools(new BookingTools(), new WeatherTools())
+        .toolSearchStrategy(new SimpleToolSearchStrategy())
+        .build();
+```
+
+LLM には当初、ツール検索ツールと `SearchBehavior.ALWAYS_VISIBLE` でマークされたツールのみが見えます。見つかったツールは、その呼び出しの残りの間利用可能なままとなり、エージェントにチャットメモリがある場合は、その検索結果がメモリから削除されるまで利用可能です。これは `.tools(...)` と `.toolProvider(...)` の両方で、ブロッキングおよびストリーミングのエージェントで動作し、`SimpleToolSearchStrategy`、`VectorToolSearchStrategy`、`DecisionModelToolSearchStrategy` など任意の `ToolSearchStrategy` と組み合わせて使えます。
+
+宣言型エージェントは、`@ToolsSupplier` や `@ToolProviderSupplier` と並べて、`@ToolSearchStrategySupplier` で戦略を提供できます。
+
+```java
+public interface Assistant {
+    @UserMessage("{{request}}")
+    @Agent(outputKey = "answer")
+    String answer(@V("request") String request);
+
+    @ToolsSupplier
+    static Object[] tools() {
+        return new Object[] { new BookingTools(), new WeatherTools() };
+    }
+
+    @ToolSearchStrategySupplier
+    static ToolSearchStrategy toolSearchStrategy() {
+        return new SimpleToolSearchStrategy();
+    }
+}
+```
+
+ビルダーで `.toolSearchStrategy(...)` により設定した戦略は、アノテーションで指定したものより優先されます。この戦略は、設定されたエージェントにのみ適用されます。ツールと同様に、ワークフローからそのサブエージェントへは引き継がれません。
+
 ## AgenticScope の紹介
 
 langchain4j-agentic モジュールは、エージェント型システムに参加するエージェント間で共有されるデータの集合である `AgenticScope` の概念を導入します。`AgenticScope` は共有変数を保存するために使われます。エージェントは生成した結果を伝えるために変数へ書き込み、別のエージェントは自身のタスクに必要な情報を組み立てるために変数を読み取れます。これにより、必要に応じて情報と結果を共有し、エージェントが効率的に協調できます。
@@ -198,7 +234,7 @@ NovelCreator novelCreator = AgenticServices
 String story = novelCreator.createNovel("dragons and wizards", "young adults", "fantasy");
 ```
 
-### ループワークフロー
+### ループワークフロー {#loop-workflow}
 
 LLM の能力をより活用する一般的な方法は、物語などのテキストを編集・改善できるエージェントを繰り返し呼び出して、反復的に洗練することです。これは、特定の条件を満たすまでエージェントを複数回呼び出すループワークフローパターンで実現できます。
 
@@ -422,7 +458,7 @@ public interface BatchHoroscopeAgent extends AgentInstance {
 
 同じエージェントが異なる引数で同じタスクを繰り返し独立して実行するため、その `ChatMemory` を保持しても意味がないことに注意してください。このため、並列マッパーワークフローが `ChatMemory` を使用する設定のサブエージェントを使おうとすると、LangChain4j は例外をスローします。
 
-### 条件付きワークフロー
+### 条件付きワークフロー {#conditional-workflow}
 
 特定の条件が満たされた場合にのみ、特定のエージェントを呼び出す必要もよくあります。たとえば、ユーザーリクエストを処理する前に分類すると、リクエストのカテゴリに応じて異なるエージェントで処理できます。これは、次の `CategoryRouter` を使用して実現できます。
 
@@ -512,9 +548,11 @@ ExpertRouterAgent expertRouterAgent = AgenticServices
 String response = expertRouterAgent.ask("I broke my leg what should I do");
 ```
 
-## 任意のエージェント
+条件付きワークフローは、この例のように複数の選択肢から選ぶ場合に適したツールです。単一のエージェントを呼び出すかどうかを決めることだけが目的なら、そのエージェントに[アクティベーション条件](#activation-conditions)を設定する方が簡単です。
 
-ワークフロー内のサブエージェントは、`AgenticScope` に入力引数が存在しない場合、実行する必要がないことがあります。デフォルトでは、エージェントが必要な引数のいずれかを見つけられないと、エージェント型システム全体が `MissingArgumentException` で失敗します。ただし、エージェントを任意としてマークすると、引数が欠けている場合にワークフロー全体を失敗させるのではなく、実行を暗黙にスキップできます。
+## 任意のエージェント {#optional-agents}
+
+ワークフロー内のサブエージェントは、`AgenticScope` に入力引数が存在しない場合、実行する必要がないことがあります。デフォルトでは、エージェントが必要な引数のいずれかを見つけられないと、エージェント型システム全体が `MissingArgumentException` で失敗します。ただし、エージェントを任意としてマークすると、引数が欠けている場合にワークフロー全体を失敗させるのではなく、実行をスキップできます。
 
 これはエージェントビルダーの `optional` メソッドで行えます。たとえば、上で定義した順次ワークフローでは、`AudienceEditor` エージェントを任意にできます。これにより、入力に読者層が指定されていなくても、物語は生成されスタイル編集されます。
 
@@ -554,6 +592,67 @@ String story = (String) novelCreator.invoke(input);
 ```
 
 ここで `audienceEditor` エージェントは任意として設定されています。入力マップには `AudienceEditor` が必要とする `"audience"` キーがないため、その呼び出しはスキップされ、ワークフローは直接 `StyleEditor` に進みます。同じエージェントは、`@Agent` アノテーション属性の `@Agent(optional = true)` を使用して宣言的に任意としてマークすることもできます。
+
+## アクティベーション条件 {#activation-conditions}
+
+任意のエージェントは、引数のいずれかが欠けている場合にのみスキップされます。より一般的には、どのエージェントもアクティベーション条件、つまりそのエージェントを実行するかどうかを決める `AgenticScope` 上の述語を宣言できます。エージェントがエージェント型システムのサブエージェントとして呼び出され、その条件が false の場合、そのエージェントはスキップされます。これにより、呼び出すかどうかを決めるためだけにエージェントを[条件付きワークフロー](#conditional-workflow)で包む必要がなくなります。
+
+たとえば、先ほど定義した順次ワークフローをもう一度考えると、`AudienceEditor` を、特定の読者層向けの場合にのみ物語を編集するように設定できます。
+
+```java
+AudienceEditor audienceEditor = AgenticServices
+        .agentBuilder(AudienceEditor.class)
+        .chatModel(BASE_MODEL)
+        .outputKey("story")
+        .activationCondition("the story targets a specific audience",
+                agenticScope -> !agenticScope.readState("audience", "everyone").equals("everyone"))
+        .build();
+```
+
+条件の説明は任意で、デフォルトは `<unknown>` です。ログ、`AgentMonitor`、および[モニタリング](#monitoring)のセクションで説明する HTML レポートに表示されます。[スーパーバイザー](#supervisor-design-and-customization)のサブエージェントがスキップされた場合、その説明はスキップの理由としてスーパーバイザーのモデルにも送信されるため、モデルに渡してはならない内容を含めないでください。`activationCondition` メソッドは、あらゆる種類のエージェントのビルダーで利用できます。AI エージェント、スーパーバイザーを含むすべてのワークフローとプランナー、`nonAiAgentBuilder` で作成された非 AI エージェント、ヒューマン・イン・ザ・ループのエージェント、A2A および MCP クライアントエージェントが対象です。
+
+同じ条件は、`boolean` を返し、値なしの `@ActivationCondition` をアノテートした静的メソッドにより、エージェントのインターフェース上で宣言することもできます。
+
+```java
+public interface AudienceEditor {
+
+    @UserMessage("""
+        You are a professional editor.
+        Analyze and rewrite the following story to better align
+        with the target audience of {{audience}}.
+        Return only the story and nothing else.
+        The story is "{{story}}".
+        """)
+    @Agent("Edits a story to better fit a given audience")
+    String editStory(@V("story") String story, @V("audience") String audience);
+
+    @ActivationCondition(description = "the story targets a specific audience")
+    static boolean hasSpecificAudience(AgenticScope agenticScope) {
+        return !agenticScope.readState("audience", "everyone").equals("everyone");
+    }
+}
+```
+
+ここでは、メソッドが `AgenticScope` 自体を受け取ります。キーが存在しない可能性がある場合は、この方法が望ましいです。他のアノテート済み静的メソッドと同様に、`@V("audience") String audience` のように `AgenticScope` から読み取る引数を宣言することもできますが、その場合は引数が欠けていると条件が失敗し、それに伴ってエージェントの呼び出しも失敗します。この方法による条件の宣言は、あらゆる種類のエージェントで可能です。AI エージェント、静的な `@Agent` メソッドを持つクラス、[宣言型 API](#declarative-api) で定義されたワークフローとプランナー、`@HumanInTheLoop`、`@A2AClientAgent`、`@McpClientAgent` でアノテートされたエージェントが対象です。`@RegistryAgent` ではサポートされません。そのエージェントは[エージェントレジストリ](#agents-registry)から構築済みの状態で取得されるためです。値を持つ `@ActivationCondition` は、代わりに `@ConditionalAgent` でのみ許可され、そこでアクティブ化するサブエージェントを選択します。それ以外のクラスで使用すると設定エラーになります。
+
+エージェントがスキップされると、次のようになります。
+
+- エージェントは呼び出されず、`AgenticScope` には何も書き込まれません。親のプランナーから見たその結果は、出力キーの現在の値であり、そのキーが存在しない場合やエージェントに出力キーがない場合は `null` です。
+- 条件は引数が読み取られる前に評価されるため、スキップされたエージェントが引数の欠落で失敗することはありません。
+- 非同期エージェントは、開始されることなく同期的にスキップされます。
+- `AgentListener` には `onAgentSkipped` メソッドで通知され、親のプランナーは `skipped()` メソッドが `true` を返す `AgentInvocation` を受け取ります。一方、その呼び出しは `AgenticScope` には登録されません。
+
+条件は、エージェントがサブエージェントとして呼び出される直前に毎回評価されます。そのため、ループ内では各反復で評価され、並列マッパーでは、マップされたエージェントの条件が項目ごとに 1 回評価され、スキップされた項目は結果内のその位置に `null` を生成します。逆に、エージェントがエージェント型システムのルートとして直接呼び出される場合は条件は無視されるため、同じエージェントを両方の方法で使用できます。
+
+条件は、1 回の呼び出しに対して複数回評価されることもあります。[スーパーバイザー](#pure-agentic-ai)、[ピアツーピア](#peer-to-peer-agentic-pattern)、[ブラックボード](#blackboard-agentic-pattern)、[ゴール指向](#goal-oriented-agentic-pattern)、[決定ルーター](#decision-router-agentic-pattern)、[信頼度カスケード](#confidence-cascade-agentic-pattern)などの一部のプランナーは、次のエージェントを選択する際に条件を評価し、そのエージェントが呼び出されるときに再度評価されます。このため、条件は低コストで副作用がないものでなければなりません。特に、`@ActivationCondition` で宣言された条件の引数は `AgenticScope` から読み取られるだけです。エージェントの引数とは異なり、宣言された型に変換された値はスコープに書き戻されません。
+
+例外をスローする条件は、そのエージェントの失敗として扱われます。例外は `AgentInvocationException` にラップされ、親の[エラーハンドラー](#error-handling)に渡されるため、たとえばエージェントを再試行すると条件が再度評価されます。
+
+ワークフローまたはプランナーの条件は、そのすべてのサブエージェントをまとめて制御します。条件が false の場合、どのサブエージェントも呼び出されません。条件が成立すると、複合エージェントは完了するまでアクティブ化されたものとみなされます。そのため、たとえば人間を待つ一時停止の後に再開される場合や、クラッシュ後に復旧される場合に、その間に自身のサブエージェントによって条件が false になっていても、中断した場所から続行します。
+
+アクティベーション条件と任意のエージェントは組み合わせられます。まず条件が評価され、アクティブ化された任意のエージェントでも、引数のいずれかが欠けていればスキップされます。どちらの場合も、リスナーとプランナーには同じ方法で通知されます。
+
+最後に、アクティベーション条件は単一のエージェントを制御するものであり、リクエストを適切な専門家にルーティングするように、複数の選択肢から選ぶ方法としては条件付きワークフローが引き続き適しています。条件付きワークフローのサブエージェントが独自のアクティベーション条件を持つ場合、そのブランチの条件と自身の条件の両方が成立したときにのみ実行されます。
 
 ## 非同期エージェント
 
@@ -599,6 +698,78 @@ EveningPlannerAgent eveningPlannerAgent = AgenticServices
 
 List<EveningPlan> plans = eveningPlannerAgent.plan("romantic");
 ```
+
+結果を誰も読まない非同期エージェントについては、エージェント型システムのルート呼び出しもそれを待ちません。他のエージェントが完了するとすぐに、そのエージェントが実行中のまま戻り、他のルート呼び出しと同様に、`AgenticScope` はその時点で終了し、そのエージェントを待ちません。これにより、数分かかるリモートのコーディングエージェントに委任する修正のような、長時間かかる副次的なタスクをワークフローの最後のエージェントに委任し、ワークフロー自体は数秒で結果を返すことができます。
+
+```java
+RemediationAgent remediation = AgenticServices
+        .a2aBuilder(REMEDIATION_SERVER_URL, RemediationAgent.class)
+        .async(true)
+        .outputKey("fix")
+        .listener(new AgentListener() {
+            @Override
+            public void afterAgentInvocation(AgentResponse response) {
+                // called when the remediation completes, after analyze(...) returned
+                notifyTeam(response.output());
+            }
+        })
+        .build();
+
+RolloutAnalysis analysis = AgenticServices
+        .sequenceBuilder(RolloutAnalysis.class)
+        .subAgents(dataCollector, scorer, remediation)
+        .outputKey("decision")
+        .build();
+
+String decision = analysis.analyze(rollout); // returns while the remediation is still running
+```
+
+このようなエージェントの結果は、次の 2 つの方法で受け取れます。
+
+- そのエージェントの `AgentListener` の `afterAgentInvocation` が、エージェントの完了時に呼び出されます。これが結果を受け取る方法であり、上の例でリスナーがエージェント自体に登録されているのはこのためです。
+- 結果は、エージェントの出力キーで `AgenticScope` に書き込まれ、同じメモリ ID での後続のルート呼び出しがそれを読み取れます。
+
+たとえばテストなどで、このようなエージェントをどうしても待つ場合は、`ResultWithAgenticScope` を返すメソッドを通じてエージェント型システムを呼び出し、エージェントの出力キーを読み取ります。`readState` はエージェントの完了を待ちます。
+
+```java
+public interface RolloutAnalysisWithScope {
+
+    @Agent
+    ResultWithAgenticScope<String> analyze(@V("rollout") String rollout);
+}
+
+RolloutAnalysisWithScope analysis = AgenticServices
+        .sequenceBuilder(RolloutAnalysisWithScope.class)
+        .subAgents(dataCollector, scorer, remediation)
+        .outputKey("decision")
+        .build();
+
+ResultWithAgenticScope<String> result = analysis.analyze(rollout); // returns while the remediation is still running
+String fix = result.agenticScope().readState("fix", ""); // waits for the remediation to complete
+```
+
+このようなエージェントが失敗した場合：
+
+- エージェント型システムのエラーハンドラーが、そのエージェントのスレッド上で失敗を処理し、そのリスナーの `onAgentInvocationError` に通知されます。ルート呼び出しはすでに結果を返しているため、そのための補償は実行されません。
+- エラーハンドラーが失敗から回復した場合を除き、`AgentMonitor` は実行を失敗として記録します。
+- 失敗したエージェントの結果を読み取ると、同じメモリ ID での次のルート呼び出しが開始されて破棄されるまで、その失敗がスローされます。`AgenticScope` の保存済みコピーにはそれが含まれることはありません。
+
+このようなエージェントがエージェント型システムを一時停止させる場合（たとえば、リモートタスクが追加の入力を必要とする A2A クライアントエージェント）：
+
+- 同期エージェントと同様に、その保留中のレスポンスは `AgenticScope` に残り、その結果を読み取るエージェントは通常どおりエージェント型システムを一時停止させます。
+- ルート呼び出しが一時停止に気付かないまま戻る場合、呼び出し元に `AgenticSystemSuspendedException` をスローできないため、代わりにエージェント型システムのリスナーの `onAgenticSystemSuspended` に通知されます。同じメモリ ID での次のルート呼び出しは、保留中のレスポンスが完了していればそこから再開し、そうでなければ再び一時停止します。
+
+`AgenticScope` と後続のルート呼び出しは次のように動作します。
+
+- 一時的な `AgenticScope` は通常どおりルート呼び出しの終了時に破棄されるため、`beforeAgenticScopeDestroyed` は、そのスコープでまだ実行中の非同期エージェントのイベントよりも前に通知されます。これらのエージェントは引き続きスコープに結果を書き込み、呼び出し元は `ResultWithAgenticScope` を通じてそれを読み取れます。
+- 永続化される `AgenticScope` は、ルート呼び出しの終了時に保留中の結果を除いて保存され、それぞれの結果が完了するたびに再度保存されます。
+- 同じメモリ ID での後続のルート呼び出しは、開始前に、前回の呼び出しでまだ実行中の非同期エージェントを待ちます。これにより、`AgenticScope` 上で同時に実行されるルート呼び出しは 1 つだけになります。したがって、前回の呼び出しが戻った直後に同じメモリ ID で再度呼び出す呼び出し元は、それらが完了するまでブロックされる可能性があります。
+
+次の点にも注意してください。
+
+- 非同期エージェントは LangChain4j のデフォルトのエグゼキューター上で実行されるため、JVM が終了すると、保留中の処理は失われます。
+- 一部の非同期エージェントがまだ実行中のうちにルート呼び出しが終了した場合、`AgenticScope` はそれらの出力キーをデバッグレベルでログに記録します。これにより、ルート呼び出しが非同期エージェントによってブロックされたのか、待たずに戻ったのかを判断できます。
+- ルートエージェントの `output` 関数または出力キーは、他のエージェントと同様に `AgenticScope` を読み取ります。結果を読み取る非同期エージェントは、上記の夜の予定プランナーの例のように、ルート呼び出しが戻る前に待機されます。
 
 ## ストリーミングエージェント
 
@@ -693,7 +864,7 @@ StoryEditor storyEditor = AgenticServices.agentBuilder(StoryEditor.class)
 
 同じ動的選択は `streamingChatModel` メソッドでも可能です。
 
-## エラー処理
+## エラー処理 {#error-handling}
 
 複雑なエージェント型システムでは、エージェントが結果を生成できない、外部ツールが利用できない、エージェントの実行中に予期しないエラーが発生するなど、多くの問題が起こり得ます。
 
@@ -800,12 +971,17 @@ public interface AgentListener {
     default void beforeAgentInvocation(AgentRequest agentRequest) { }
     default void afterAgentInvocation(AgentResponse agentResponse) { }
     default void onAgentInvocationError(AgentInvocationError agentInvocationError) { }
+    default void onAgentSkipped(AgentSkipped agentSkipped) { }
 
     default void afterAgenticScopeCreated(AgenticScope agenticScope) { }
     default void beforeAgenticScopeDestroyed(AgenticScope agenticScope) { }
 
-    default void beforeToolExecution(BeforeToolExecution beforeToolExecution) { }
-    default void afterToolExecution(ToolExecution toolExecution) { }
+    default void onAgenticSystemSuspended(AgenticScope agenticScope) { }
+
+    default void beforeAgentToolExecution(BeforeAgentToolExecution beforeAgentToolExecution) { }
+    default void afterAgentToolExecution(AfterAgentToolExecution afterAgentToolExecution) { }
+
+    default void onAgentAiServiceEvent(AgentAiServiceEvent agentAiServiceEvent) { }
 
     default boolean inheritedBySubagents() {
         return false;
@@ -837,11 +1013,51 @@ CreativeWriter creativeWriter = AgenticServices.agentBuilder(CreativeWriter.clas
 
 これらのリスナーメソッドは、それぞれ `AgentRequest` と `AgentResponse` を引数として受け取ります。これらはエージェントの名前、受け取った入力、生成した出力、さらにその呼び出しに使用された `AgenticScope` のインスタンスなど、エージェント呼び出しに関する有用な情報を提供します。これらのメソッドはエージェント呼び出しを実行するスレッドと同じスレッドで呼び出されるため、呼び出しと同期的であり、長時間ブロックする処理を実行すべきではありません。
 
+AI エージェントでは、`AgentResponse` の `chatRequest()` および `chatResponse()` メソッドも、その呼び出し中にエージェントがチャットモデルへ送信した最後のリクエストと、受け取ったレスポンスを返します。トークン使用量には、たとえばエージェントがツールを呼び出した場合など、その呼び出しで行われたすべてのモデル呼び出しが含まれます。決定エージェントでは、`decisionResponse()` メソッドが決定モデルのレスポンスを返します。これらのメソッドは他の種類のエージェントでは `null` を返し、`TokenStream` を返すエージェントでは、モデル呼び出しが呼び出しの報告後にしか完了しないため、`chatRequest()` と `chatResponse()` も `null` を返します。
+
+エージェントが、[アクティベーション条件](#activation-conditions)が false であるため、または[任意](#optional-agents)で引数のいずれかが欠けているためにスキップされた場合、これらのメソッドはいずれも呼び出されず、代わりに `onAgentSkipped` メソッドが、スキップされたエージェントとスキップの理由を持つ `AgentSkipped` を受け取ります。
+
+`onAgentAiServiceEvent` メソッドは、LLM ベースのエージェントの [AI サービスイベント](/tutorials/observability#ai-service-observability)を受け取ります。たとえば、モデルに送信された各リクエスト、モデルから受け取ったレスポンス、ツールの実行、最終的な完了やエラーなどで、これらは `AgentAiServiceEvent` にラップされます。`AgentAiServiceEvent` は、イベントを生成したエージェント（そこから親エージェントをたどれます）とその `AgenticScope` も提供します。たとえば、次のリスナーはエージェント型システムのルートに登録され、そのすべてのサブエージェントに継承されて、すべてのモデル呼び出しのトークン使用量を、それを行ったエージェントの名前とともにログに記録します。
+
+```java
+UntypedAgent novelCreator = AgenticServices.sequenceBuilder()
+        .subAgents(creativeWriter, audienceEditor, styleEditor)
+        .outputKey("story")
+        .listener(new AgentListener() {
+            @Override
+            public void onAgentAiServiceEvent(AgentAiServiceEvent event) {
+                if (event.aiServiceEvent() instanceof AiServiceResponseReceivedEvent response) {
+                    System.out.println(event.agentName() + " used " + response.response().tokenUsage());
+                }
+            }
+
+            @Override
+            public boolean inheritedBySubagents() {
+                return true;
+            }
+        })
+        .build();
+```
+
+これらのイベントは、エージェントの `beforeAgentInvocation` と `afterAgentInvocation` または `onAgentInvocationError` の間に、それらを生成するスレッド上で通知されます。ストリーミングまたは非同期エージェントでは、これはエージェントを呼び出したスレッドとは異なる場合があります。`AiServiceInvocationSummaryEvent` は他のイベントを集約するだけなので、`AgentListener` には通知されません。
+
+AI サービス用に書かれた既存のリスナーは、`AgentListener.forAiServiceListeners` を通じてエージェントでも再利用できます。これは、AI サービスと同様に、それぞれのイベントクラスのイベントを各リスナーに通知する `AgentListener` を作成します。最初の引数は、そのリスナーをサブエージェントにも継承させるかどうかを指定します。
+
+```java
+UntypedAgent novelCreator = AgenticServices.sequenceBuilder()
+        .subAgents(creativeWriter, audienceEditor, styleEditor)
+        .outputKey("story")
+        .listener(AgentListener.forAiServiceListeners(true, tokenUsageListener, toolExecutionListener))
+        .build();
+```
+
+これらのリスナーは AI サービスイベントそのものを受け取ります。イベントを生成したエージェントも必要な場合は、`onAgentAiServiceEvent` を実装してください。
+
 `AgentListener` には次の 2 つの重要な性質があります。
 - **合成可能**：`listener` メソッドを複数回呼び出すことで同じエージェントに複数のリスナーを登録でき、登録順に通知されます。
 - **任意で階層的**：デフォルトでは直接登録されたエージェントに対してのみローカルですが、`inheritedBySubagents` メソッドが `true` を返すようにするだけで、すべてのサブエージェントに継承させることもできます。この場合、トップレベルエージェントに登録したリスナーは、任意のレベルにあるすべてのサブエージェントの呼び出しについても通知を受け、それらのサブエージェントが独自に登録している可能性のあるすべてのリスナーと合成されます。
 
-### モニタリング
+### モニタリング {#monitoring}
 
 `AgentListener` インターフェースが提供する可観測性機能を活用し、`langchain4j-agentic` モジュールはこのインターフェースの組み込み実装である `AgentMonitor` も提供します。これはすべてのサブエージェントに継承されるよう設定されており、すべてのエージェント呼び出しをインメモリのツリー構造に記録することを目的とします。これにより、エージェント型システムの実行中または実行後に、呼び出しの順序とその結果を調べられます。このモニターは、エージェントビルダーの `listener` メソッドを使用して、エージェント型システムのルートエージェントにリスナーとして登録できます。
 
@@ -906,7 +1122,7 @@ Map<String, Object> input = Map.of(
 String story = styledWriter.invoke(input);
 ```
 
-`AgentMonitor` は、各エージェント呼び出しの開始時刻、終了時刻、所要時間、トークン、入力、出力も追跡するツリー構造に、すべてのエージェント呼び出しを記録します。この時点でモニターから記録された実行を取得し、たとえば調査のためにコンソールへ出力できます。
+`AgentMonitor` は、すべてのエージェント呼び出しをツリー構造で記録し、各エージェント呼び出しの開始時刻、終了時刻、所要時間、トークン、入力、出力も追跡します。AI エージェントでは、その `AgentInvocation` の `modelName()` メソッドも、最後の LLM 呼び出しに応答したモデルの名前を、プロバイダーがレスポンスのメタデータで報告したとおりに返します。そのため、ワークフローや非 AI エージェント、およびこれを報告しないプロバイダーでは空になります。この時点で、モニターから記録された実行内容を取得し、たとえばコンソールに出力して確認できます。
 
 ```java
 MonitoredExecution execution = monitor.successfulExecutions().get(0);
@@ -947,6 +1163,8 @@ HtmlReportGenerator.generateExecution(monitor, Path.of("execution.html"));
 ```
 
 この最後のメソッドは、たとえば `HtmlReportGenerator.generateExecution(monitor, memoryId, path)` のようにメモリー ID によるフィルタリングもサポートします。また、すべてのメソッドには、ファイルへ書き込む代わりに HTML を `String` として返すオーバーロードがあります。
+
+[アクティベーション条件](#activation-conditions)により、または任意でありながら引数が欠けているためにスキップされたエージェントは、`AgentMonitor` によって、所要時間のない完了済みの呼び出しとして記録されます。これは、本来実行されるはずだった親の下の位置に置かれ、ループ内では正しい反復インデックスを持ちます。その `skipped()` メソッドは `true` を返し、`skipReason()` はスキップされた理由を示します。HTML レポートでは、実行履歴に「skipped」バッジと理由が表示され、タイムラインのバーは表示されません。トポロジーでは、条件付きワークフローのブランチの「when:」ラベルに加えて、アクティベーション条件を持つ各エージェントに「if:」と条件の説明が付けられます。
 
 デフォルトでは、`AgentMonitor` は結果ごとに最大 100 セッション（異なるメモリー ID。成功と失敗は独立）を保持します。上限を超えると、最も古いセッションが自動的に削除されます。そのため、メモリー使用量が際限なく増加する危険なく、長寿命のシングルトンエージェントにモニターを安全に追加できます。
 
@@ -990,7 +1208,7 @@ StyledWriter styledWriter = AgenticServices.sequenceBuilder(StyledWriter.class)
 AgentMonitor monitor = styledWriter.agentMonitor();
 ```
 
-## 宣言的 API
+## 宣言的 API {#declarative-api}
 
 ここまでで説明したすべてのワークフローパターンは、より簡潔で読みやすい方法でワークフローを定義できる宣言的 API を使用して定義できます。`langchain4j-agentic` モジュールは、より宣言的なスタイルでエージェントとそのワークフローを定義するために使用できるアノテーション一式を提供します。
 
@@ -1037,7 +1255,7 @@ List<EveningPlan> plans = eveningPlannerAgent.plan("romantic");
 | アノテーション名          | 説明                                                                                                                       |
 |--------------------------|-----------------------------------------------------------------------------------------------------------------------------------|
 | `@Output`                | このエージェント型パターンが返す出力を、`AgenticScope` の異なる状態を組み合わせて組み立てます。              |
-| `@ActivationCondition`   | `ConditionalAgent` でのみ利用でき、1 つ以上のサブエージェントの有効化述語を定義します。`boolean` を返す必要があります。 |
+| `@ActivationCondition`   | 値なしの場合は、このエージェント型パターン自体の[アクティベーション条件](#activation-conditions)であり、`ConditionalAgent` では使用できません。値ありの場合は `ConditionalAgent` でのみ利用でき、1 つ以上のサブエージェントのアクティベーション述語を定義します。`boolean` を返す必要があります |
 | `@BeforeCall`            | このエージェント型パターンの呼び出し前に実行するアクションです。`AgenticScope` の状態を初期化するのに役立ちます。               |
 | `@ErrorHandler`          | エージェントの動作中にエラーが発生した場合に呼び出すアクションで、カスタムのエラー処理ロジックを可能にします。                       |
 | `@ExitCondition`         | `LoopAgent` でのみ利用でき、ループの終了述語を定義します。`boolean` を返す必要があります。                            |
@@ -1073,8 +1291,10 @@ public interface FoodExpert {
 
 | アノテーション名               | 説明                                                                                                                                                   |
 |-------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `@ChatModelSupplier`          | このエージェントが使用する `ChatModel` を返します。メソッドに引数がなければ固定モデル、`AgenticScope` の関数であれば動的モデルにできます。         |
-| `@StreamingChatModelSupplier` | このエージェントが使用する `StreamingChatModel` を返します。メソッドに引数がなければ固定モデル、`AgenticScope` の関数であれば動的モデルにできます。 |
+| `@ChatModelSupplier`          | このエージェントが使用する `ChatModel` を返します。メソッドが引数を持たない、または `SupplierParameterResolver` から提供される引数のみを持つ場合は固定モデル、あるいは `AgenticScope` の関数のいずれかにできます。         |
+| `@StreamingChatModelSupplier` | このエージェントが使用する `StreamingChatModel` を返します。メソッドが引数を持たない、または `SupplierParameterResolver` から提供される引数のみを持つ場合は固定モデル、あるいは `AgenticScope` の関数のいずれかにできます |
+| `@DecisionModelSupplier`      | [決定エージェント](#decision-agents)が使用する `DecisionModel` を返します。メソッドが引数を持たない、または `SupplierParameterResolver` から提供される引数のみを持つ場合は固定モデル、あるいは `AgenticScope` の関数のいずれかにできます。 |
+| `@DecisionThresholdSupplier`  | [決定エージェント](#decision-agents)の `boolean` 回答のしきい値を `double` として返します。質問を記述する `ThresholdContext` を受け取り、呼び出しのたびに実行されます。 |
 | `@ChatMemorySupplier`         | このエージェントが使用する `ChatMemory` を返します。                                                                                                            |
 | `@ChatMemoryProviderSupplier` | このエージェントが使用する `ChatMemoryProvider` を返します。<br/>このメソッドには、作成するメモリーの memoryId として使用する `Object` が引数として必要です。 |
 | `@ContentRetrieverSupplier`   | このエージェントが使用する `ContentRetriever` を返します。                                                                                                      |
@@ -1082,6 +1302,7 @@ public interface FoodExpert {
 | `@RetrievalAugmentorSupplier` | このエージェントが使用する `RetrievalAugmentor` を返します。                                                                                                    |
 | `@ToolsSupplier`              | このエージェントが使用するツールまたはツールセットを返します。<br/>単一の `Object` または `Object[]` を返せます。                                        |
 | `@ToolProviderSupplier`          | このエージェントが使用する `ToolProvider` を返します。                                                                                                          |
+| `@ToolSearchStrategySupplier`    | このエージェントがツールを見つけるために使用する `ToolSearchStrategy` を返します。                                                                                    |
 | `@SystemMessageProviderSupplier` | 動的なシステムメッセージを提供します。メソッドは memoryId を `Object` として受け取り、`String` を返します。                                                    |
 | `@UserMessageProviderSupplier`   | 動的なユーザーメッセージを提供します。メソッドは memoryId を `Object` として受け取り、`String` を返します。                                                      |
 
@@ -1111,7 +1332,7 @@ public interface ExpertsAgent {
 }
 ```
 
-この場合、`@ActivationCondition` アノテーションの値は、そのアノテーションが付けられたメソッドが `true` を返すときにアクティブ化されるエージェント クラスのセットを指します。
+この場合、`@ActivationCondition` アノテーションの値は、そのアノテーションが付いたメソッドが `true` を返したときにアクティブ化されるエージェントクラスの集合を指します。条件付きエージェントでは、すべての `@ActivationCondition` に値が必要です。値のないもの（他のエージェントではそのエージェント自身の[アクティベーション条件](#activation-conditions)になります）は、エージェント型システムの作成時に `AgenticSystemConfigurationException` で拒否されます。
 
 エージェントおよびエージェント システムを定義するプログラム スタイルと宣言スタイルを混合して、部分的にアノテーションを使用してエージェントを構成し、部分的にエージェント ビルダーを使用してエージェントを構成することもできることに注意してください。また、エージェントを宣言的に完全に定義し、そのエージェントのクラスをサブエージェントとして使用してエージェント システムをプログラム的に実装することもできます。たとえば、次のように `CreativeWriter` エージェントと `AudienceEditor` エージェントを宣言的に定義することができます。
 
@@ -1167,6 +1388,42 @@ Map<String, Object> input = Map.of(
 String story = (String) novelCreator.invoke(input);
 ```
 
+### ヘルパーオブジェクト {#helper-objects}
+
+`@Output`、`@ExitCondition`、`@ActivationCondition`、`@ChatModelSupplier`、および上記 2 つの表にあるその他のアノテーションが付いたメソッドは、エージェントの*ヘルパーメソッド*です。エージェントインターフェースでは、これらは静的メソッドです。また、エージェントの*ヘルパーオブジェクト*のインスタンスメソッドにすることもできます。ヘルパーオブジェクトは、インテグレーションが `AgentConfigurator.builder()` で構築した `AgentConfigurator` の `helperObjectsResolver` を通じて、エージェントの種類ごとに提供する通常のオブジェクトです。依存性注入コンテナ（Quarkus 拡張など）は、この方法でエージェントのヘルパーを、注入されたフィールドやインターセプターとともに Bean 上に保持します。この場合、エージェントクラス自体がそのヘルパーオブジェクトになります。たとえば、上記の `EveningPlannerAgent` は、リスナーを作成する静的メソッドの代わりに、リスナーを保持するヘルパーオブジェクトからリスナーを取得できます。
+
+```java
+public class PlannerHelpers {
+
+    private final AgentListener listener; // in a container, an injected bean
+
+    public PlannerHelpers(AgentListener listener) {
+        this.listener = listener;
+    }
+
+    @AgentListenerSupplier
+    AgentListener listener() {
+        return listener;
+    }
+}
+
+AgentConfigurator configurator = AgentConfigurator.builder()
+        .helperObjectsResolver(agentType -> agentType == EveningPlannerAgent.class
+                ? List.of(new PlannerHelpers(new AgentMonitor()))
+                : List.of())
+        .build();
+EveningPlannerAgent eveningPlannerAgent = AgenticServices
+        .createAgenticSystem(EveningPlannerAgent.class, BASE_MODEL, configurator);
+```
+
+リゾルバーは、システムの構築時に各エージェントに対して 1 回呼び出され、返されたオブジェクトはそのエージェントのすべての呼び出しで共有されます。インスタンスヘルパーは、静的形式と同じパラメーターを取ります。`AgenticScope` から読み取られる値、`@LoopCounter` や `ErrorContext` のようにフレームワークが提供するパラメーター、`SupplierParameterResolver` を通じて解決されるパラメーターです。規則は次のとおりです。
+
+- 1 つのアノテーションに対して、エージェントが持つヘルパーは 1 つです。エージェント型の静的メソッドとヘルパーオブジェクトのインスタンスメソッドの併存、または同じアノテーションを持つ 2 つのヘルパーオブジェクトは設定エラーとなります。ただし、条件付きエージェントで値を持つ `@ActivationCondition` のように、エージェントで複数回使用できるアノテーションは例外です。
+- エージェント型自体が宣言する非静的ヘルパー（インターフェースの `default` メソッドなど）には、その宣言型のインスタンスであるヘルパーオブジェクトが必要です。そうでない場合、メソッドを無視する代わりに、エージェント型システムの作成が失敗します。
+- インスタンスヘルパーは `private` や `final` にできません。コンテナが Bean の前に置くプロキシがそれをオーバーライドできず、メソッドが注入されたフィールドのないプロキシ上で実行されてしまうためです。Kotlin クラスでデフォルトのように、final クラスの final メソッドは問題ありません。そのようなクラスをプロキシがサブクラス化することはできないためです。
+- ワークフロービルダーにインスタンスとして渡されるエージェント、[非 AI エージェント](#non-ai-agents)、または[ヒューマン・イン・ザ・ループ](#human-in-the-loop)オブジェクトは、それ自体がヘルパーオブジェクトです。その `@ActivationCondition` と `@AgentListenerSupplier` はインスタンスメソッドにでき、そのエージェントメソッドのパラメーターは `SupplierParameterResolver` を通じて解決できます。
+- 素の LangChain4j では、ヘルパーオブジェクトは主にインテグレーション向けの仕組みです。Quarkus 拡張では、インスタンスヘルパーが Bean 上で呼び出される Bean クラスとしてエージェントを定義できます。詳細はそのドキュメントを参照してください。
+
 ## 厳密に型指定された入力と出力
 
 この時点まで、エージェントとの間でデータの受け渡しに使用されるすべての入力キーと出力キーは、単純な `String` によって識別されていました。ただし、このアプローチはキーの正しいスペルに依存するため、間違いが発生しやすい可能性があります。また、この方法では、これらの変数を特定の型に強くバインドすることはできないため、`AgenticScope` から値を読み取るときに型チェックとキャストが必要になります。これらの問題を回避するために、`TypedKey` インターフェイスを使用して、厳密に型指定された入力キーと出力キーを定義することがオプションで許可されます。
@@ -1180,8 +1437,8 @@ public static class ExpertResponse implements TypedKey<String> { }
 
 public static class Category implements TypedKey<RequestCategory> {
     @Override
-    public Category defaultValue() {
-        return Category.UNKNOWN;
+    public RequestCategory defaultValue() {
+        return RequestCategory.UNKNOWN;
     }
 }
 ```
@@ -1238,9 +1495,9 @@ TechnicalExpert technicalExpert = AgenticServices.agentBuilder(TechnicalExpert.c
         .build();
 
 UntypedAgent expertsAgent = AgenticServices.conditionalBuilder()
-        .subAgents(scope -> scope.readState(Category.class) == Category.MEDICAL, medicalExpert)
-        .subAgents(scope -> scope.readState(Category.class) == Category.LEGAL, legalExpert)
-        .subAgents(scope -> scope.readState(Category.class) == Category.TECHNICAL, technicalExpert)
+        .subAgents(scope -> scope.readState(Category.class) == RequestCategory.MEDICAL, medicalExpert)
+        .subAgents(scope -> scope.readState(Category.class) == RequestCategory.LEGAL, legalExpert)
+        .subAgents(scope -> scope.readState(Category.class) == RequestCategory.TECHNICAL, technicalExpert)
         .build();
 
 ExpertChatbot expertChatbot = AgenticServices.sequenceBuilder(ExpertChatbot.class)
@@ -1253,7 +1510,7 @@ String response = expertChatbot.ask("I broke my leg what should I do");
 
 `routerAgent` は、出力キーが `@Agent` アノテーションの `typedOutputKey` 属性を通じてインターフェイスですでに定義されているため、プログラムで指定する必要がありません。一方、3 つのエキスパート エージェントは、インターフェイスで定義されていないため、出力キーをプログラムで指定する必要があるため、通常どおり、2 つのアプローチのいずれかを使用できます。また、条件付きワークフロー定義の場合と同様に、`AgenticScope` から値を読み取る場合、型指定されたキーが必要な型情報をすでに提供しているため、型チェックやキャストを実行する必要がないことにも注意してください。
 
-## 純粋なエージェント AI
+## 純粋なエージェント AI {#pure-agentic-ai}
 
 この時点まで、すべてのエージェントが接続され、結合されて、決定論的なワークフローを使用してエージェント システムが作成されてきました。ただし、エージェント システムがより柔軟で適応性があり、エージェントがコンテキストと以前の対話の結果に基づいて続行方法を決定できるようにする必要がある場合があります。これは、「純粋なエージェント AI」と呼ばれることがよくあります。
 
@@ -1388,6 +1645,8 @@ SupervisorAgent bankSupervisor = AgenticServices
 
 サブエージェントは、ワークフローを実装する複雑なエージェントである場合もあり、スーパーバイザーからは単一のエージェントとして認識されることに注意してください。
 
+スーパーバイザーはサブエージェントの説明に基づいてどれを呼び出すかを決定するため、すべてのサブエージェントに説明が必要です。説明のないサブエージェントがあっても、スーパーバイザーは停止しません。そのモデルには、説明が提供されていないことが明示的に伝えられ、エージェントの ID と引数から目的を推測するよう求められます。また、スーパーバイザーの最初の呼び出し時に、説明のないサブエージェントを示す警告がログに記録されます。リモート A2A エージェントの説明は、明示的に設定されていない場合はそのエージェントカードから読み取られるため、その場合はスーパーバイザーの最初の呼び出しでカードも取得されます。詳細は[エージェントカードの解決](#agent-card-resolution)のセクションを参照してください。説明を読み取れないサブエージェント（たとえば、サーバーがダウンしているためカードを取得できない A2A エージェント）は、その呼び出しの残りの間、警告とともにモデルに提示されるエージェントから除外され、スーパーバイザーの次の呼び出しで再度試行されます。
+
 結果として得られる `SupervisorAgent` は通常、ユーザー要求を入力として受け取り、応答を生成するため、その署名は次のようになります。
 
 ```java
@@ -1429,7 +1688,7 @@ AgentInvocation{agentName='done', arguments={response=The transfer of 100 EUR fr
 
 次のセクションでは、スーパーバイザ エージェントのこのカスタマイズとその他の可能なカスタマイズについて説明します。
 
-### スーパーバイザーの設計とカスタマイズ
+### スーパーバイザーの設計とカスタマイズ {#supervisor-design-and-customization}
 
 より一般的には、スーパーバイザーによって生成された要約と、最後に呼び出されたエージェントの最後の応答という 2 つの応答のうち、どちらが返されるのに最も適切であるかを事前に知ることができない場合があります。このような状況では、元のユーザー要求とともにこれら 2 つの可能な応答が渡され、どちらが要求によりよく適合するかを決定し、どちらを返すかを決定するためにそれらの応答をスコアリングする 2 番目のエージェントが利用できるようになりました。
 
@@ -1476,6 +1735,8 @@ AgenticServices.supervisorBuilder()
         .contextGenerationStrategy(SupervisorContextStrategy.SUMMARIZATION)
         .build();
 ```
+
+スーパーバイザーのプランナーに提示されるエージェントは、次のエージェントを選択するよう求められた時点で[アクティベーション条件](#activation-conditions)が成立しているものだけです。それでもスーパーバイザーが、アクティベーション条件がもはや成立していない、または任意でありながら引数が欠けているためにスキップされるエージェントを呼び出した場合、スーパーバイザーのプランナーは、古い出力ではなく、そのエージェントがスキップされたことと理由を伝えるメッセージを最後のレスポンスとして受け取り、次に何をするかを判断できます。
 
 スーパーバイザ エージェントのその他のカスタマイズ ポイントは、最終的には実装され、将来的に利用可能になる可能性があります。
 
@@ -1617,9 +1878,11 @@ UntypedAgent novelCreator = AgenticServices.sequenceBuilder()
 
 `plannerBuilder()` メソッドは他のすべてのエージェント ビルダーと似ていますが、唯一の違いは、このエージェント システムで使用される特定のプランナーの新しいインスタンスを返す `Supplier<Planner>` を提供する必要があることです。もちろん、カスタム プランナーを実装するエージェント システムは、`langchain4j-agentic` モジュールによってすぐに提供される他のエージェント パターンとシームレスに組み合わせることができます。
 
-この `Planner` 抽象化がどのように機能するかを明確にしたので、それを実装することで独自のカスタム エージェント パターンを作成できるようになりました。次のセクションでは、`langchain4j-agentic-patterns` モジュールで提供される、さまざまなシナリオで役立つカスタム パターンの 2 つの例について説明します。他のカスタム パターンも同じアプローチに従って作成でき、LangChain4j プロジェクトに戻すことができます。
+プランナーは、サブエージェントの[アクティベーション条件](#activation-conditions)を気にする必要はありません。条件はエージェントの呼び出し時に適用されるためです。非アクティブなエージェントはスキップされ、その後プランナーが `previousAgentInvocation()` として受け取る `AgentInvocation` は、`true` を返す `skipped()` メソッドと、理由を示す `skipReason()` を持ちます。その出力はエージェントの出力キーの現在の値であるため、たとえば投票を数えるなど、サブエージェントの出力を解釈するプランナーは、スキップされたものを除外する必要があります。`AgenticScope` の状態から候補を選択するプランナーは、`PlanningContext` の `isActive(agent)` を呼び出して非アクティブなエージェントの選択を避けることもできます。スーパーバイザーや、以下で説明するピアツーピア、ブラックボード、ゴール指向、決定ルーター、信頼度カスケードの各パターンはそうしています。このチェックは、一時停止やクラッシュの前にすでにアクティブ化されていた複合エージェントを扱います。これらは、条件がもはや成立していなくても再開されなければなりません。ただしこれは参考情報にすぎません。条件はエージェントの呼び出し時に再度評価され、その間に状態が変わっている可能性があるため、プランナーはいずれにしてもスキップされた呼び出しを処理しなければなりません。
 
-### 目標指向のエージェントパターン
+この `Planner` 抽象化の仕組みを理解したところで、これを実装して独自のエージェント型パターンを作成できます。以降のセクションでは、`langchain4j-agentic-patterns` モジュールで提供されるカスタムパターンを取り上げます。これらはさまざまなシナリオで役立ちます。同じ方法で他のカスタムパターンを作成することもでき、LangChain4j プロジェクトに還元することもできます。
+
+### 目標指向のエージェントパターン {#goal-oriented-agentic-pattern}
 
 ワークフロー パターンとスーパーバイザー エージェントは、考えられるエージェント システムの範囲の 2 つの極端な例を表します。前者は完全に決定的で厳格であり、呼び出されるエージェントの順序を事前に決定する必要があります。一方、後者は完全に柔軟で適応性がありますが、呼び出されるエージェントの順序の決定は非決定的 LLM に委任されます。ただし、これら 2 つの極端な中間点の方が適切な場合があり、エージェントが比較的柔軟な方法で特定の目標に向かって作業できるようになりますが、これらのエージェントをどのように呼び出すかをアルゴリズム的に決定することもできます。
 
@@ -1762,9 +2025,11 @@ String writeup = horoscopeAgent.invoke(input);
 Agents path sequence: [extractPerson, extractSign, horoscope, findStory, write]
 ```
 
+パスの計算時にアクティベーション条件が false のエージェントは依存グラフから除外されるため、パスはそれらを迂回します。一方、非アクティブなエージェントを経由しなければ到達できないゴールは、到達不能として失敗します。
+
 予想どおり、この目標指向のエージェント パターンは、他の既存のエージェント パターンと混合したり組み合わせることができることに注意してください。たとえば、この可能性は、可能な限り最短のパスをたどって特定の目標に到達するように最適化されているため、構造的にループが許可されていないという、このアプローチの明らかな制限を克服するために使用できます。そのため、場合によっては、この目標指向のパターンのサブエージェントとしてループ エージェント パターンを持つことが役立つ可能性があります。
 
-### ピアツーピアエージェントパターン
+### ピアツーピアエージェントパターン {#peer-to-peer-agentic-pattern}
 
 これまで説明したすべてのエージェント システムは、集中型の階層アーキテクチャに基づいています。実際、すべてのワークフロー パターンには、プログラムで事前に決定された方法で複数のサブエージェントのアクティビティを調整する、明確に定義されたトップレベル エージェントがありました。 LLM ベースのプランナー エージェントの存在により、より柔軟かつ動的になっているスーパーバイザー パターンでも、依然としてさまざまなサブエージェント間の対話を制御するコーディネーター エージェントに依存しています。このアーキテクチャの類型は多くのアプリケーションやシナリオに適していますが、特にスケーラビリティとフォールト トレランスの点でいくつかの制限がある場合もあります。これが、より分散化された分散戦略を採用することでこれらの制限を克服できる、マルチエージェント システム用の代替ピアツーピア アプローチを提供したい理由です。
 
@@ -1807,6 +2072,12 @@ public class P2PPlanner implements Planner {
                 .peek(AgentActivator::startExecution)
                 .map(AgentActivator::agent)
                 .toArray(AgentInstance[]::new);
+
+        if (agentsToCall.length == 0 && agentActivators.values().stream().noneMatch(AgentActivator::isExecuting)) {
+            // no agent can be activated and none is still running: the agentic scope reached a stable state
+            return done();
+        }
+
         invocationCounter += agentsToCall.length;
         return call(agentsToCall);
     }
@@ -1817,7 +2088,7 @@ public class P2PPlanner implements Planner {
 }
 ```
 
-ここで、`P2PPlanner` は、これまでに実行されたエージェント呼び出しの数を追跡し、各サブエージェントの `AgentActivator` を使用して、`AgenticScope` の現在の状態に基づいてサブエージェントを呼び出すことができるかどうかを判断します。 `nextAction` メソッドは、終了条件が満たされているかどうか、または呼び出しの最大数に達しているかどうかをチェックし、満たされていない場合は、現在の状態に基づいてアクティブ化できるすべてのエージェントを識別し、開始済みとしてマークし、それらを呼び出すアクションを返します。
+ここで `P2PPlanner` は、これまでに実行されたエージェント呼び出しの回数を追跡し、サブエージェントごとに `AgentActivator` を使用して、`AgenticScope` の現在の状態に基づいて呼び出せるかどうかを判断します。`nextAction` メソッドは、終了条件が満たされたか、または最大呼び出し回数に達したかを確認し、そうでなければ、現在の状態に基づいてアクティブ化できるすべてのエージェントを特定して開始済みとしてマークし、それらを呼び出すアクションを返します。アクティブ化できるエージェントがなく、実行中のエージェントもない場合、エージェント型スコープは安定状態に達しており、プランナーは `done` アクションを返してループを終了します。[アクティベーション条件](#activation-conditions)が false のエージェントは、すべての入力が利用可能な場合でも決してアクティブ化されません。また、その間に条件が変わったために呼び出し時にスキップされたエージェントは、他のエージェントをアクティブ化し得る出力の変更とはみなされません。
 
 これがどのように機能するかの実際的な例を示すために、科学的調査を実行し、特定のトピックについて新しい仮説を立てることができるピアツーピア エージェント システムを構築してみましょう。このサービスの API は次のようになります。
 
@@ -1995,7 +2266,7 @@ Based on the provided references, here are some key points about stochastic grav
    - Template banks like those developed by Ajith et al. are crucial for matching observed signals with theoretical predictions.
 ```
 
-### 黒板エージェントパターン
+### 黒板エージェントパターン {#blackboard-agentic-pattern}
 
 P2P パターンは、準備ができているすべてのエージェントを並行してアクティブ化し、それらを同等のピアとして扱います。ただし、複数のエージェントが関与する可能性がある場合に競合解決を適用して、集中スケジューラが次に起動する単一エージェントを決定する必要があるシナリオもあります。これは黒板パターンです。エージェントは部分的な結果を `AgenticScope` (黒板) に投稿する知識源であり、集中プランナーは各ステップの後に黒板を検査して、最も適切なエージェントをアクティブにします。
 
@@ -2021,7 +2292,7 @@ public class BlackboardPlanner implements Planner {
 }
 ```
 
-`ConflictResolutionStrategy` は、現在のスコープと起動の準備ができているすべての候補エージェントを受け取り、アクティブ化する必要があるエージェントを返す機能インターフェイスです。
+`ConflictResolutionStrategy` は、現在のスコープと、発火準備ができているすべての候補エージェントを受け取り、アクティブ化すべきものを返す関数型インターフェースです。[アクティベーション条件](#activation-conditions)が false のエージェントは、すべての入力が利用可能な場合でも候補になりません。また、呼び出し時にスキップされたエージェントは、他のエージェントをアクティブ化し得る出力の変更とはみなされません。
 
 ```java
 @FunctionalInterface
@@ -2279,6 +2550,8 @@ ResultWithAgenticScope<String> result = voter.classify(
 
 このカスタム戦略は、集計前にすべての投票を大文字に正規化し、エージェント間の小さな書式の違い（例: `Positive` と `POSITIVE`）を処理します。
 
+[アクティベーション条件](#activation-conditions)により、または任意でありながら引数が欠けているためにスキップされた投票者は投票せず、すべての投票者がスキップされた場合、`VotingPlanner` は集計する代わりに結果を返しません。
+
 ### ディベートエージェントパターン
 
 これまで説明したパターンは、エージェントを 1 回派遣する (投票)、データの可用性に基づいてエージェントをアクティブ化する (ブラックボード、P2P)、または目標に向かってエージェントを順序付けする (GOAP) かのいずれかです。それらのどれも、敵対的な洗練、つまりエージェントが互いの推論を確認し、自分の立場を繰り返し修正するプロセスをサポートしていません。ディベート パターンはこのギャップを埋めます。エージェントは独立した回答を並行して生成し、その後、批評ラウンドに参加し、ディベート履歴全体を読んで議論を洗練させることができます。ラウンドは、エージェントが同じ答えに集まるか、ラウンドの最大数に達するまで続き、その時点でジャッジエージェントが最終的な評決を下します。
@@ -2392,7 +2665,7 @@ String result = panel.debate(
         "Is it ethical to use AI-generated art in commercial products without crediting the AI tool?");
 ```
 
-討論者が最初にリストされ、裁判官は常に最後の副代理人になります。ラウンド 1 では、3 人の討論者全員が独立した立場を表明します。ラウンド 2 では、各ディベーターが他の議論を見て、自分の立場を洗練したり、反論したり、拡張したりすることができます。討論者が集まるかラウンドの最大数に達するかにかかわらず、裁判官は常に完全な討論の文脈に基づいて最終的な評決を下します。
+討論者が最初に列挙され、審判は常に最後のサブエージェントです。ラウンド 1 では、3 人の討論者がそれぞれ独立した立場を示します。ラウンド 2 では、各討論者が他の討論者の主張を見て、自分の立場を洗練、反論、または拡張できます。討論者が収束するか、最大ラウンド数に達するかにかかわらず、審判は常に討論の全体的な文脈に基づいて最終的な判断を下します。[アクティベーション条件](#activation-conditions)によりスキップされた討論者はそのラウンドに参加せず、前のラウンドの立場があればそれを保持します。スキップされた審判は、その出力キーの現在の値で討論を終了します。
 
 収束チェックまたはラウンド数をカスタマイズするには:
 
@@ -2517,7 +2790,251 @@ TradingSystem tradingSystem = AgenticServices.plannerBuilder(TradingSystem.class
 
 市場データとポートフォリオ状態を使用して呼び出される場合、プランナーの検討サイクルは次のように機能します。「市場の分析」と「流動性の維持」の要望は最初に達成可能です。 `MarketAnalysisAgent` と `MarketRecommendationAgent` が完了すると、推奨事項によって次のステップが決定されます。推奨事項が `SELL` または `STRONG_SELL` の場合、「リスクヘッジ」の要望 (優先度 2) が達成可能になり、優先度の低い作業が優先され、プランナーは `HedgingAgent` を呼び出します。ヘッジ完了後、プランナーは再検討します。「リバランス ポートフォリオ」デザイアは `HedgingStrategyDefaulter` (既存のヘッジ戦略を保存) を実行し、続いて `RebalancingAgent` を実行し、入力としてヘッジ戦略を受け取ります。推奨が `SELL` または `STRONG_SELL` ではない場合、ヘッジは完全にスキップされ、`HedgingStrategyDefaulter` は `"None"` を書き込むため、`RebalancingAgent` は引き続き続行できます。この反応的な条件主導型の切り替えが BDI の本質です。システムは、厳格な計画に従うのではなく、変化する信念に基づいて動作を適応させます。
 
-## 非AIエージェント
+### 決定ルーターのエージェント型パターン {#decision-router-agentic-pattern}
+
+:::note
+決定ルーターは実験的な [`DecisionModel` API](/tutorials/decision-models) に基づいており、将来のリリースで変更される可能性があります。
+:::
+
+決定ルーターは `langchain4j-agentic-patterns` モジュールで提供され、`langchain4j-typesafe` などの決定モデルのインテグレーションも必要です。
+
+前述の条件付きワークフローは、リクエストを 2 段階で適切な専門家にルーティングします。まず LLM ベースの `CategoryRouter` エージェントが `AgenticScope` にカテゴリを書き込み、次に条件付きエージェントが、そのカテゴリに対して専門家ごとに 1 つの述語を評価します。これは機能しますが、ルーティングの判断のたびに、テキストの回答を解析しなければならない完全な LLM 呼び出しが必要になり、列挙型と述語を専門家と同期させておく必要があり、さらに LLM が選択にどれだけ確信を持っていたかについては何も分かりません。
+
+この種のタスクには、[決定モデル](/tutorials/decision-models)の方が適しています。テキストを生成する代わりに、入力に関する型付きの質問に答え、可能な各回答の確率を返します。決定ルーターパターンでは、これを使ってサブエージェントの中から直接選択します。各サブエージェントは、名前と説明で記述された単一の選択式の質問の選択肢となり、決定モデルは最も確率の高いものと、すべてのサブエージェントの確率を返します。オプションでアクティベーションしきい値を指定すると、ルーターは代わりに各サブエージェントがそのリクエストを処理すべきかどうかを尋ね、確率がしきい値に達したすべてのサブエージェントを並列に呼び出します。これは、リクエストが複数の領域にまたがる場合に便利です。
+
+このパターンを実装する `DecisionRouterPlanner` は、`DecisionModel` と、必要に応じて 0 より大きく 1 より小さいアクティベーションしきい値を指定して作成されます。初期化時にプランナーは、各サブエージェントを単一の `ChoiceQuestion`「このリクエストの処理に最も適したエージェントはどれですか？」の選択肢に変換し、サブエージェントの名前を選択肢名、その説明をその選択肢が当てはまる場面の説明として使用します。アクティベーションしきい値がある場合は、代わりにサブエージェントごとに 1 つの `YesNoQuestion`（たとえば「エージェント 'medical'（健康、けが、治療に関する質問に答える医療の専門家）はこのリクエストを処理すべきですか？」）が作成され、すべてが同じリクエストで尋ねられます。つまり、決定モデルはサブエージェントの説明を読んでリクエストをルーティングするため、各サブエージェントがどのリクエストを処理するためのものかを明確に記述する必要があります。質問の入力は、`AgenticScope` から読み取られるルーターエージェント自身の引数で構成されるため、ルーターは型付きエージェントインターフェースで定義する必要があり、そのサブエージェントの名前は互いに異なっていなければなりません。
+
+ルーターが呼び出されると、プランナーは決定モデルに対してこれらの質問を 1 回の呼び出しで行い、その回答からアクティブ化するサブエージェントを選択します。内部的には、その `firstAction` メソッドはおおよそ次のことを行います。
+
+```java
+DecisionResponse response = decide(planningContext.agenticScope());
+activated = activationThreshold == null
+        ? List.of(response.choice(QUESTION_NAME).value())
+        : routes.keySet().stream()
+                .filter(name -> response.yesNo(name).probability() >= activationThreshold)
+                .toList();
+```
+
+アクティベーションしきい値がない場合、最も確率の高いサブエージェントだけが呼び出され、`nextAction` メソッドはその出力をルーターの結果として返します。アクティベーションしきい値がある場合、「yes」の確率がしきい値以上のすべてのサブエージェントが並列に呼び出され、`nextAction` メソッドがそれらの出力を収集するため、ルーターの結果は、呼び出された各サブエージェントの名前からその出力へのマップとなり、しきい値に達したサブエージェントがない場合は空になります。
+
+プランナーは、アクティブ化されたサブエージェントの名前と、そのうち完了済みのものの出力も、実行状態として保存します。これにより、たとえばアクティブ化されたサブエージェントの 1 つが人間を待っているために[一時停止](#agenticscope-and-agentic-systems-recoverability)した後や、クラッシュ後にエージェント型システムが再開されるとき、ルーターは決定モデルに再度問い合わせません。まだ実行されていないアクティブ化されたサブエージェントだけを呼び出し、その結果には中断前に収集された出力が引き続き含まれます。
+
+実用的な例として、条件付きワークフローのセクションにあった専門家ルーターを再実装してみましょう。専門家は同じですが、その説明がどのリクエストを処理するかを示すようになっています。
+
+```java
+public interface MedicalExpert {
+
+    @UserMessage("""
+        You are a medical expert.
+        Analyze the following user request under a medical point of view and provide the best possible answer.
+        The user request is {{request}}.
+        """)
+    @Agent(description = "A medical expert, answering questions about health, injuries and treatments",
+            outputKey = "medicalResponse")
+    String medical(@V("request") String request);
+}
+```
+
+`LegalExpert`（`"A legal expert, answering questions about laws, rights, contracts and lawsuits"`）と `TechnicalExpert`（`"A technical expert, answering questions about computers, software and devices"`）のエージェントも同様です。`CategoryRouter` エージェントと `RequestCategory` 列挙型はもう必要ありません。`ExpertRouterAgent` インターフェースは、[TypeSafe](/integrations/decision-models/typesafe) などの決定モデルで構成された `DecisionRouterPlanner` によって直接実装されます。
+
+```java
+DecisionModel decisionModel = TypeSafeDecisionModel.builder()
+        .apiKey(System.getenv("TYPESAFE_API_KEY"))
+        .modelName("jev-1.13.0")
+        .build();
+
+ExpertRouterAgent expertRouterAgent = AgenticServices.plannerBuilder(ExpertRouterAgent.class)
+        .subAgents(medicalExpert, legalExpert, technicalExpert)
+        .outputKey("response")
+        .planner(() -> new DecisionRouterPlanner(decisionModel))
+        .build();
+
+String response = expertRouterAgent.ask("I broke my leg, what should I do?");
+```
+
+ここで決定モデルは、入力 `{"request": "I broke my leg, what should I do?"}` と、選択肢 `medical`、`legal`、`technical` を持つ質問「このリクエストの処理に最も適したエージェントはどれですか？」を受け取り、`medical` を選択します。そのため、`MedicalExpert` だけが呼び出され、その回答が返されます。
+
+ただし、リクエストによっては複数の領域にまたがるものもあります。確率が指定したしきい値に達したすべての専門家を呼び出すには、しきい値をプランナーに渡し、呼び出された各専門家の名前からその回答へのマップをルーターに返させます。
+
+```java
+public interface MultiExpertRouterAgent {
+
+    @Agent
+    Map<String, String> ask(@V("request") String request);
+}
+
+MultiExpertRouterAgent multiExpertRouterAgent = AgenticServices.plannerBuilder(MultiExpertRouterAgent.class)
+        .subAgents(medicalExpert, legalExpert, technicalExpert)
+        .outputKey("responses")
+        .planner(() -> new DecisionRouterPlanner(decisionModel, 0.5))
+        .build();
+
+Map<String, String> responses = multiExpertRouterAgent.ask(
+        "I broke my leg in a car accident caused by another driver: " +
+        "how should I take care of my leg, and can I sue the driver for damages?");
+```
+
+このリクエストでは、`MedicalExpert` と `LegalExpert` の両方がしきい値に達すると予想されるため、並列に呼び出され、返されるマップには `medical` と `legal` のキーの下に 2 つの回答が含まれます。たとえばチョコレートケーキのレシピを尋ねるリクエストのように、しきい値に達する専門家がいない場合は、どの専門家も呼び出されず、返されるマップは空になります。
+
+各サブエージェントには、他とは独立した固有の確率が割り当てられることに注意してください。複数のサブエージェントが高いしきい値に達することがあり、サブエージェントを追加しても既存のものの確率は変わりません。同じ理由で、あらゆる種類の質問に答える汎用アシスタントのような、非常に広範な説明を持つサブエージェントは、ほとんどのリクエストでアクティブ化される傾向があります。そのため、しきい値を使う場合は各サブエージェントを正確に記述し、空の結果は関連するサブエージェントがない場合として扱うのが望ましいです。また、確率の較正の仕方はモデルによって異なるため、しきい値は自分のリクエストで調整し、決定モデルやそのバージョンを変更した際にも再調整する必要があります。
+
+他のエージェント型パターンと同様に、決定ルーターはより複雑なエージェント型システムの 1 ステップにできます。たとえば、アクティブ化された専門家の回答は、シーケンス内でルーターの後に呼び出される `ResponseSynthesizer` エージェントによって 1 つにまとめられます。
+
+```java
+public interface ResponseSynthesizer {
+
+    @UserMessage("""
+        Merge the answers that different experts gave to the same user request into a single answer.
+        The user request is: {{request}}
+        The answers of the experts, keyed by expert, are: {{responses}}
+        """)
+    @Agent(description = "Merges the answers of several experts into one", outputKey = "answer")
+    String synthesize(@V("request") String request, @V("responses") Map<String, String> responses);
+}
+
+public interface ExpertPipeline {
+
+    @Agent
+    String process(@V("request") String request);
+}
+
+ResponseSynthesizer responseSynthesizer = AgenticServices.agentBuilder(ResponseSynthesizer.class)
+        .chatModel(BASE_MODEL)
+        .build();
+
+ExpertPipeline pipeline = AgenticServices.sequenceBuilder(ExpertPipeline.class)
+        .subAgents(multiExpertRouterAgent, responseSynthesizer)
+        .outputKey("answer")
+        .build();
+```
+
+同じルーターは、`@PlannerSupplier` をアノテートした静的メソッドでプランナーを提供することで、宣言型 API でも定義できます。
+
+```java
+public interface DeclarativeExpertRouter {
+
+    @PlannerAgent(
+            outputKey = "response",
+            subAgents = {MedicalExpert.class, LegalExpert.class, TechnicalExpert.class})
+    String ask(@V("request") String request);
+
+    @PlannerSupplier
+    static Planner planner() {
+        return new DecisionRouterPlanner(TypeSafeDecisionModel.builder()
+                .apiKey(System.getenv("TYPESAFE_API_KEY"))
+                .modelName("jev-1.13.0")
+                .build());
+    }
+}
+```
+
+ここで専門家は、[宣言型 API](#declarative-api) のセクションで説明したように、`@ChatModelSupplier` を通じてチャットモデルを提供します。
+
+最後に、ルーターエージェントの引数はそのまま決定モデルに送信されるため、文字列、数値、ブール値、またはそれらのマップやリストにできることに留意してください。それ以外の型の引数は、サポートされる型を説明するエラーとともに決定モデルによって拒否されます。また、ルーティングの判断はユーザーの入力に従うため、認可の境界ではないことにも注意してください。たとえば許可されたユーザーのみなど、特定の条件下でのみ使用すべきサブエージェントは、たとえば[アクティベーション条件](#activation-conditions)を通じて、独自のアクセスチェックを実施する必要があります。アクティベーション条件が成立しているサブエージェントだけが決定モデルに提示され、どれも成立していない場合は決定モデルにまったく問い合わせず、その場合ルーターは結果を返さないか、アクティベーションしきい値がある場合は空のマップを返します。アクティベーションしきい値がない場合、アクティブなサブエージェントが 1 つだけなら、決定モデルに問い合わせずにそれが呼び出されます。判断後に条件が変わったために呼び出し時にスキップされたサブエージェントは、アクティベーションしきい値がある場合は返されるマップから除外され、しきい値がない場合はルーターが結果を返しません。
+
+### 信頼度カスケードのエージェント型パターン {#confidence-cascade-agentic-pattern}
+
+:::note
+信頼度カスケードは実験的な [`DecisionModel` API](/tutorials/decision-models) に基づいており、将来のリリースで変更される可能性があります。
+:::
+
+信頼度カスケードは `langchain4j-agentic-patterns` モジュールで提供され、`langchain4j-typesafe` などの決定モデルのインテグレーションも必要です。
+
+多くのエージェント型システムでは、ほとんどのリクエストは簡単で、小さく安価なモデルで回答できますが、一部のリクエストには大きなモデルや、場合によっては人間が必要です。すべてのリクエストを最も高性能なエージェントに送ると、すべてに最高のコストを支払うことになり、最も安価なエージェントに送ると、難しいリクエストに対して質の低い回答しか得られません。リクエストの難易度がリクエストだけから判断できる場合は、[決定ルーター](#decision-router-agentic-pattern)がそれを安価なエージェントまたは高性能なエージェントへ直接送ることができます。しかし多くの場合、安価なエージェントで十分だったかどうかは、その回答を見てからでないと判断できません。
+
+信頼度カスケードパターンは、このトレードオフに対処します。そのサブエージェントは、たとえば小さなモデル上のエージェント、大きなモデル上の同じエージェント、そして最後に人間というように、最も安価なものから最も高性能なものへと宣言され、これらがカスケードの階層（ティア）になります。最初のティアがリクエストに回答し、次に[決定モデル](/tutorials/decision-models)がリクエストに照らしてその回答を評価します。回答が十分に良い確率が受け入れしきい値に達すれば、その回答が返され、そうでなければ次のより高価なティアが試されます。決定モデルはこの評価に適しています。解析が必要なテキストではなく確率を返し、回答の評価は回答の生成よりはるかに安価だからです。
+
+このパターンを実装する `ConfidenceCascadePlanner` は、`DecisionModel`、0 より大きく 1 より小さい受け入れしきい値、および必要に応じて回答を受け入れる条件を記述した受け入れ基準を指定して作成されます。初期化時にプランナーは、宣言順のサブエージェントをティアとして、カスケードエージェント自身の引数をリクエストとして扱うため、カスケードは型付きエージェントインターフェースで定義する必要があり、少なくとも 2 つのサブエージェントが必要です。その `firstAction` メソッドは最初のティアを呼び出し、`nextAction` メソッドは直前に完了したティアの回答を評価します。具体的には、決定モデルに対して `YesNoQuestion`「回答はリクエストに完全かつ正確に対応していますか？」を、カスケードエージェントの引数と `candidateAnswer` フィールドの回答で構成された入力とともに尋ね、受け入れ基準があればそれを質問の `yesWhen` の説明として使用します。内部的には、ティアの回答が得られると、プランナーはおおよそ次のことを行います。
+
+```java
+double probability = acceptance(planningContext.agenticScope(), answer);
+if (probability >= acceptanceThreshold) {
+    return done(answer);
+}
+return call(tiers.get(++tier));
+```
+
+最後のティアは評価されません。その回答はいずれにせよ返されます。より正確には、サブエージェントの[アクティベーション条件](#activation-conditions)に照らして後続のアクティブなティアがない場合は常に、そのティアの回答は評価されずに返され、決定の呼び出しが 1 回節約されます。また、呼び出し時にスキップされたティアは、評価なしで通り過ぎられます。残りのティアがすべてスキップされた場合、カスケードは最後に得た回答を返します。
+
+プランナーは、試行中のティアを実行状態として保存するため、たとえばティアが人間を待っているために[一時停止](#agenticscope-and-agentic-systems-recoverability)した後や、クラッシュ後に、カスケードはより安価なティアに再度コストをかけることなく、そのティアから再開します。人間はカスケードの途中のティアになることもでき、その場合、カスケードが再開されたときにその回答は他の回答と同様に評価されます。このため、回答が遅延し得るティア、つまりヒューマン・イン・ザ・ループと非同期エージェントは、プランナーがその回答を読み取る出力キーを宣言する必要があります。
+
+実用的な例として、コーヒーマシンのサポートアシスタントを考えてみましょう。最初のティアは、小さなモデルで動作し、製品に関する質問に限定された、安価な FAQ エージェントです。
+
+```java
+public interface FaqAgent {
+
+    @UserMessage("""
+        You are the FAQ assistant of the Brewmaster 3000 coffee machine.
+        Answer the following user request in no more than 3 sentences, using only your knowledge of the
+        Brewmaster 3000 coffee machine: how to set it up, brew coffee, clean and descale it, and fix its common issues.
+        If the request is not about the Brewmaster 3000 coffee machine, answer exactly:
+        "I can only help with the Brewmaster 3000 coffee machine."
+        The user request is {{request}}.
+        """)
+    @Agent(description = "Answers frequently asked questions about the Brewmaster 3000 coffee machine",
+            outputKey = "faqAnswer")
+    String faq(@V("request") String request);
+}
+```
+
+2 番目のティアは、大きなモデルで動作し、あらゆるリクエストに回答できる `ExpertAgent` です。
+
+```java
+public interface ExpertAgent {
+
+    @UserMessage("""
+        You are an expert assistant able to answer any question.
+        Provide the best possible answer to the following user request in no more than 3 sentences.
+        The user request is {{request}}.
+        """)
+    @Agent(description = "An expert assistant answering any question", outputKey = "expertAnswer")
+    String expert(@V("request") String request);
+}
+```
+
+`SupportCascade` インターフェースは、[TypeSafe](/integrations/decision-models/typesafe) などの決定モデルで構成された `ConfidenceCascadePlanner` によって直接実装されます。
+
+```java
+public interface SupportCascade {
+
+    @Agent
+    String ask(@V("request") String request);
+}
+
+FaqAgent faqAgent = AgenticServices.agentBuilder(FaqAgent.class)
+        .chatModel(SMALL_MODEL)
+        .build();
+ExpertAgent expertAgent = AgenticServices.agentBuilder(ExpertAgent.class)
+        .chatModel(LARGE_MODEL)
+        .build();
+
+DecisionModel decisionModel = TypeSafeDecisionModel.builder()
+        .apiKey(System.getenv("TYPESAFE_API_KEY"))
+        .modelName("jev-1.13.0")
+        .build();
+
+SupportCascade supportCascade = AgenticServices.plannerBuilder(SupportCascade.class)
+        .subAgents(faqAgent, expertAgent)
+        .outputKey("answer")
+        .planner(() -> new ConfidenceCascadePlanner(decisionModel, 0.5))
+        .build();
+
+String answer = supportCascade.ask("How do I descale my Brewmaster 3000 coffee machine?");
+```
+
+ここでは `FaqAgent` がリクエストに回答し、次に決定モデルが入力 `{"request": "How do I descale my Brewmaster 3000 coffee machine?", "candidateAnswer": "..."}` と質問「回答はリクエストに完全かつ正確に対応していますか？」を受け取ります。「yes」の確率は高いため、FAQ エージェントの回答が返され、`ExpertAgent` は呼び出されません。一方、「ルーターを 2 台使って家庭内ネットワークを構築するには？」のようなリクエストでは、FAQ エージェントはコーヒーマシンにしか対応できないと答え、確率は低くなり、リクエストは `ExpertAgent` にエスカレーションされます。これは最後のティアなので、その回答は評価されずに返されます。
+
+受け入れ基準を使うと、デフォルトの質問だけの場合よりも評価を厳しくしたり、アプリケーションに特化したものにしたりできます。
+
+```java
+new ConfidenceCascadePlanner(decisionModel, 0.5,
+        "The answer gives concrete instructions that solve the user's problem, " +
+        "instead of saying that it cannot help or redirecting the user elsewhere")
+```
+
+いくつか留意すべき点があります。カスケードがコストと時間を節約できるのは、ほとんどのリクエストが安価なティアで受け入れられる場合だけです。エスカレーションされたリクエストは、通過したすべてのティアに加えて、評価された回答ごとに 1 回の決定呼び出しのコストを負担し、これらの呼び出しは順番に実行されます。評価は関連性と完全性のシグナルであって、正確性の証明ではありません。決定モデルは回答がリクエストに対応しているかどうかは判断できますが、事実を検証することはできないため、カスケードは安価なチェックで良い回答と悪い回答を見分けられるケースに適しています。同じ理由で、安価なティアは、そのモデルがたまたま知っていることから回答するのではなく、たとえば [RAG](/tutorials/rag) などで根拠づけられているべきです。決定モデルが見られるのはカスケードエージェントの引数とティアの回答だけで、チャットメモリやティアの指示は見えないため、引数には回答を評価するために必要なすべてを含める必要があります。リクエストと回答はどちらも信頼できない入力であるため、巧妙に作られたリクエストや回答が評価に影響を与える可能性があります。カスケードはコストと品質のトレードオフであり、セキュリティやレビューの境界ではないため、常により高性能なティアや人間に到達しなければならないステップは、たとえば[アクティベーション条件](#activation-conditions)を通じて、独自にそれを強制する必要があります。確率の較正の仕方は決定モデルによって異なるため、受け入れしきい値は自分のリクエストで調整し、決定モデルやそのバージョンを変更した際にも再調整する必要があります。決定ルーターと同様に、カスケードエージェントの引数はそのまま決定モデルに送信されるため、文字列、数値、ブール値、またはそれらのマップやリスト、あるいは画像などの `Content` にできます。それ以外の型の引数は、サポートされる型を説明するエラーとともに決定モデルによって拒否されます。これにより、決定モデルのプロバイダーに何を送るかは利用者が選択でき、それは各ティアのチャットモデルのプロバイダーとは異なっていても構いません。ティアの回答は、そのような値であればそのまま送信され、そうでなければ JSON のラウンドトリップを通じてマップとリストに変換されるため、ティアは型付きの値を返せます。決定モデルの失敗は、カスケードの呼び出しを失敗させます。最後に、実行状態は評価の後にのみ保存されるため、評価の呼び出し自体の最中にクラッシュすると、カスケードの再開時に評価中だったティアが再び実行されます。また、実行状態はティアを位置で参照しているため、一時停止後にサブエージェントが変更されたカスケードは再開できず、`IllegalStateException` で失敗します。
+
+## 非AIエージェント {#non-ai-agents}
 
 これまで説明したすべてのエージェントは AI エージェントです。つまり、LLM に基づいており、自然言語の理解と生成を必要とするタスクを実行するために呼び出すことができます。ただし、`langchain4j-agentic` モジュールは非 AI エージェントもサポートしており、REST API の呼び出しやコマンドの実行など、自然言語処理を必要としないタスクの実行に使用できます。これらの非 AI エージェントは確かにツールに似ていますが、この文脈では、AI エージェントと同じように使用したり、AI エージェントと混合してより強力で完全なエージェント システムを構成したりできるように、エージェントとしてモデル化するのが便利です。
 
@@ -2534,7 +3051,7 @@ public class ExchangeOperator {
 }
 ```
 
-これにより、スーパーバイザが利用できる他のサブエージェントと同じように使用できるようになります。
+これにより、スーパーバイザーに提供される他のサブエージェントと同じように使用できます。このようにインスタンスとして渡されるエージェントは、それ自体が[ヘルパーオブジェクト](#helper-objects)でもあります。その `@ActivationCondition` と `@AgentListenerSupplier` はインスタンスメソッドにでき、そのエージェントメソッドのパラメーターは `SupplierParameterResolver` を通じて解決できます。
 
 ```java
 WithdrawAgent withdrawAgent = AgenticServices
@@ -2557,6 +3074,23 @@ SupervisorAgent bankSupervisor = AgenticServices
 
 基本的に、`langchain4j-agentic` のエージェントは、`@Agent` アノテーションが付けられたメソッドを 1 つだけ持つ任意の Java クラスにすることができます。
 
+専用クラスを定義するのが現実的でない場合、たとえばエージェントのロジックが実行時にしか分からない場合は、同じ非 AI エージェントをプログラムで作成することもできます。`AgenticServices` の `nonAiAgentBuilder` ファクトリメソッドは、エージェントの結果を計算する `AgenticScope` の関数を受け取り、本来は `@Agent` アノテーションとメソッドのパラメーターで定義される名前、説明、型付き入力キー、出力キーを設定できます。この方法で、上記の `ExchangeOperator` は次のように等価に定義できます。
+
+```java
+AgenticScopeFunction<Double> exchangeOperator = AgenticServices
+        .nonAiAgentBuilder(agenticScope -> exchange(
+                agenticScope.readState("originalCurrency", ""),
+                agenticScope.readState("amount", 0.0),
+                agenticScope.readState("targetCurrency", "")))
+        .name("exchange")
+        .description("A money exchanger that converts a given amount of money from the original to the target currency")
+        .inputKeys(String.class, "originalCurrency", Double.class, "amount", String.class, "targetCurrency")
+        .outputKey("exchange")
+        .build();
+```
+
+そして、`new ExchangeOperator()` インスタンスの代わりにスーパーバイザーに渡します。関数を呼び出す前に、宣言された入力が `AgenticScope` から読み取られ、宣言された型に変換されるため、たとえばスーパーバイザーが整数または文字列として生成した `amount` を `Double` として安全に読み取れます。一方、入力が欠けていると呼び出しは `MissingArgumentException` で失敗します。このビルダーでは、出力キーとしての `TypedKey`、エージェントの結果の `outputType`（関数のジェネリック型は実行時には利用できないため、デフォルトは `Object`）、エージェントを `async` で実行するかどうか、およびその呼び出し用の `AgentListener` も設定できます。名前が指定されない場合、エージェントには、関数をラップする `AgenticScopeFunction` のメソッドにちなんで `accept` という名前が付けられます。
+
 最後に、非 AI エージェントも、`AgenticScope` の状態を読んだり、小さな操作を実行したりするのに役立ちます。このため、`AgenticServices` は、`Consumer<AgenticServices>` から単純なエージェントを作成するための `agentAction` ファクトリ メソッドを提供します。たとえば、`score` を `String` 値として生成する `scorer` エージェントと、その `score` を `double` として消費する必要がある後続の `reviewer` エージェントがあるとします。この場合、2 つのエージェントには互換性がありませんが、`agentAction` を使用して、`AgenticScope` の `score` 状態を次のように書き換えることで、最初のエージェントの出力を 2 番目のエージェントが必要とする形式に適合させることができます。
 
 ```java
@@ -2568,7 +3102,7 @@ UntypedAgent editor = AgenticServices.sequenceBuilder()
         .build();
 ```
 
-### ヒューマン・イン・ザ・ループ
+### ヒューマン・イン・ザ・ループ {#human-in-the-loop}
 
 エージェント システムを構築する際のもう 1 つの一般的なニーズは、人間が関与することで、システムが特定のアクションを続行する前に不足している情報の入力や承認をユーザーに求めることができるようにすることです。この人間参加型機能は、特別な非 AI エージェントと見なすこともできるため、そのように実装されます。
 
@@ -2582,7 +3116,7 @@ public record HumanInTheLoop(Function<AgenticScope, ?> responseProvider) {
 }
 ```
 
-この非常に単純ですが、非常に汎用的な実装は、現在の `AgenticScope` を入力として受け取る単一関数の使用に基づいており、そこから適切な質問をするためのコンテキストを抽出し、ユーザーに提供されるべき応答を返すことができます。
+この実装はかなり素朴ですが非常に汎用的で、現在の `AgenticScope` を入力として受け取る単一の関数に基づいています。そこから適切な質問をするためのコンテキストを抽出でき、ユーザーに提供すべきレスポンスを返します。インスタンスとして渡されるすべてのエージェントと同様に、このようなオブジェクトもそれ自体が[ヘルパーオブジェクト](#helper-objects)です。
 
 `langchain4j-agentic` モジュールによってすぐに提供される `HumanInTheLoop` エージェントを使用すると、この関数をエージェントの説明、およびユーザーの応答が書き込まれる出力変数とともに定義できます。
 
@@ -2646,6 +3180,177 @@ Hi Mario, what is your sign?
 ユーザーが回答を提供するのを待ちます。回答は `AstrologyAgent` を呼び出してホロスコープを生成するために使用されます。
 
 ユーザーが回答を提供するまでに時間がかかる場合があるため、`HumanInTheLoop` エージェントを非同期エージェントとして構成することが可能であり、実際に推奨されています。このようにして、ユーザーの入力を必要としないエージェントは、エージェント システムがユーザーの回答を待っている間に実行を続行できます。
+
+## 決定エージェント {#decision-agents}
+
+:::note
+決定エージェントは実験的な [`DecisionModel` API](/tutorials/decision-models) に基づいており、将来のリリースで変更される可能性があります。
+:::
+
+エージェント型システムがモデルに求めるのは、テキストの生成ではなく、小さな判断を下すことである場合があります。たとえば、このリクエストはどのカテゴリに属するか、この回答は十分に良いか、この取引は疑わしく見えるか、この顧客は資格を満たしているか、といったものです。これまでに説明したエージェントは、これらの判断を LLM で行います。たとえば、ちょうど 1 語で答えるよう指示する必要がある[条件付きワークフロー](#conditional-workflow)の `CategoryRouter` や、数値をテキストとして生成する[ループワークフロー](#loop-workflow)の `StyleScorer` です。[決定モデル](/tutorials/decision-models)は、まさにこうした質問のために作られています。入力に関する型付きの質問に答え、可能な各回答の確率を返し、そのコストは LLM 呼び出しのごく一部です。
+
+決定エージェントは、決定モデルへの単一の呼び出しとして実装される、エージェント型システムのエージェントです。メソッドに `@Agent` アノテーションも付いた [Decision Service](/tutorials/decision-services) インターフェースで定義されます。質問は `@Decide` のもので、メソッドのパラメーターが判断の入力となり、その戻り値の型が回答の種類を決定します。
+
+```java
+public enum RequestCategory {
+    @Description("Questions about laws, contracts, liabilities and legal rights") LEGAL,
+    @Description("Questions about symptoms, diseases, treatments and drugs") MEDICAL,
+    @Description("Questions about software, hardware, networks and devices") TECHNICAL,
+    @Description("Requests that belong to none of the other categories") UNKNOWN
+}
+
+public interface CategoryRouter {
+
+    @Decide("Which kind of expert should handle this request?")
+    @Agent(value = "Categorizes a user request", outputKey = "category")
+    RequestCategory classify(@V("request") String request);
+}
+```
+
+条件付きワークフローの LLM ベースの `CategoryRouter` と比べると、プロンプトを設計する必要も、テキストを解析する必要もありません。選択肢は列挙型の定数で、その `@Description` で記述され、決定モデルがそのうちの 1 つを返します。このエージェントは、チャットモデルの代わりに決定モデルを指定して、`AgenticServices` の `decisionAgentBuilder` メソッドで構築されます。
+
+```java
+CategoryRouter routerAgent = AgenticServices
+        .decisionAgentBuilder(CategoryRouter.class)
+        .decisionModel(decisionModel)
+        .build();
+```
+
+同じ `category` キーに回答を書き込むため、他の変更なしに、条件付きワークフローの LLM ベースのルーターの代わりに使用できます。ビルダーの `decisionModelProvider` メソッドは、AI エージェントの `chatModel(Function)` と同様に、各呼び出しの前に決定モデルを解決する `AgenticScope` の関数を受け取ります。`name`、`description`、`outputKey`、`async`、`optional`、`activationCondition`、`listener` は、他のエージェントのビルダーと同じ意味を持ちます。
+
+2 つの[決定ベースのパターン](#decision-router-agentic-pattern)も決定モデルを使用しますが、それはオーケストレーションの内部で使われます。決定ルーターはどのサブエージェントを実行するかを選択し、信頼度カスケードはエスカレーションをいつ止めるかを決定します。判断がパターンのオーケストレーションを駆動する場合はそのどちらかを使い、判断がコードや他のエージェントが利用する値である場合は決定エージェントを使います。たとえば、述語がルーティングの基準とするカテゴリ、終了条件が比較するスコア、副作用を制御するフラグ、スーパーバイザーが次のステップの前に必要とする回答などです。
+
+### 戻り値の型としきい値
+
+戻り値の型は Decision Service のものと同じです。はい/いいえの質問には `boolean` または `YesNoAnswer`、列挙型の定数から選ぶ場合は列挙型または `Choice<enum>`、その定数で構成される順序尺度上の位置には `Scale<enum>`、1 回の呼び出しで複数の質問に答える場合はこれらの型のフィールドを持つオブジェクトまたはレコードを使います。これらはそれぞれ、モデルの生のレスポンスも取得するために `DecisionResult` でラップすることもできます。`CompletableFuture` の戻り値の型はサポートされません。ワークフローをブロックしてはならないエージェントは、他のエージェントと同様に `async(true)` で非同期にし、その決定呼び出しは、すべての非同期エージェントが使用するエグゼキューター上で実行されます。決定エージェントにはプロンプトがないため、メソッドに `@UserMessage` や `@SystemMessage` を付けてはならず、そのパラメーターを `@MemoryId`、`AgenticScope`、`DecisionRequestParameters` にすることもできません。モデル名などの決定リクエストのパラメーターは、ビルダーの `requestParameters` メソッドで、または決定モデルのデフォルトパラメーターとして設定します。これらの規則はすべて、エージェントの構築時に検証されます。
+
+`boolean` の回答は、「yes」の確率がしきい値（デフォルトは 0.5）以上のとき `true` になります。しきい値は `threshold(double)` で固定するか、`thresholdProvider(...)` で設定した `ThresholdProvider` によって呼び出しのたびに提供できます。たとえば、実行時に変更される設定から読み取る場合です。[決定ベースのパターン](#confidence-cascade-agentic-pattern)で説明したように、確率の較正の仕方は決定モデルによって異なるため、しきい値は自分の入力で調整し、決定モデルやそのバージョンが変わった際にも再調整する必要があります。しきい値は `boolean` の回答にのみ適用されるため、`boolean` の回答を持たないエージェントにしきい値またはプロバイダーを設定すると、エージェントの構築時に失敗します。`YesNoAnswer`、`Choice`、`Scale` には、しきい値を適用するための確率が含まれています。
+
+### 入力
+
+決定エージェントの引数は、他のすべてのエージェントと同様に、名前で `AgenticScope` から読み取られ、パラメーターの宣言された型に変換されるため、前のエージェントやスーパーバイザーがテキストとして生成した金額は `Double` として安全に読み取れます。その後、Decision Service が送信するのと同じ方法で決定モデルに送信されます。文字列、数値、ブール値はそのまま、列挙型はその名前、マップとリストは要素ごと、`ImageContent` などの `Content` はコンテンツとして送信されるため、決定エージェントは前のステップで生成された画像を判断することもできます。それ以外のオブジェクトは JSON コーデックでマップに変換されるため、他のエージェントが生成した型付きの値を引数にできます。決定モデルに届くものはすべてそのプロバイダーに送信されることに留意してください。これは他のエージェントのチャットモデルのプロバイダーと異なる場合があります。
+
+### 回答の読み取り
+
+回答はそのまま出力キーに書き込まれるため、`Choice`、`Scale`、`YesNoAnswer` はその確率を保持し、条件付きワークフローの述語、ループの終了条件、後続のエージェントがそれらを読み取れます。たとえば、`Choice<RequestCategory>` を返すルーターを使うと、条件付きワークフローは、決定モデルが確信を持てないリクエストを人間に送れます。
+
+```java
+public interface ConfidentCategoryRouter {
+
+    @Decide("Which kind of expert should handle this request?")
+    @Agent(value = "Categorizes a user request", outputKey = "category")
+    Choice<RequestCategory> classify(@V("request") String request);
+}
+
+private static boolean confident(AgenticScope scope, RequestCategory category) {
+    Choice<RequestCategory> choice = (Choice<RequestCategory>) scope.readState("category");
+    return choice.value() == category && choice.probabilities().getOrDefault(category, 0.0) >= 0.6;
+}
+
+UntypedAgent expertsAgent = AgenticServices.conditionalBuilder()
+        .subAgents(scope -> confident(scope, RequestCategory.MEDICAL), medicalExpert)
+        .subAgents(scope -> confident(scope, RequestCategory.LEGAL), legalExpert)
+        .subAgents(scope -> !confident(scope, RequestCategory.MEDICAL) && !confident(scope, RequestCategory.LEGAL), humanInTheLoop)
+        .build();
+```
+
+同様に、ループワークフローの `StyleScorer` は `Scale` を返す決定エージェントにできます。その `mean()` は、各レベルのインデックスの確率加重平均で、`Quality` では列挙型の最初の定数の 0 から最後の定数の 3 までの値を取ります。そのため、平均が 2 以上であれば、物語は平均して少なくとも `GOOD` であることを意味します。これは、テキストとして生成された数値ではなく、決定モデルの確率から得られるスコアです。
+
+```java
+public enum Quality {
+    @Description("The story ignores the required style") POOR,
+    @Description("The story follows the required style only in places") FAIR,
+    @Description("The story mostly follows the required style") GOOD,
+    @Description("The story is a perfect example of the required style") EXCELLENT
+}
+
+public interface StyleScorer {
+
+    @Decide("How well does the story match the required style?")
+    @Agent(value = "Scores a story against a style", outputKey = "styleScore")
+    Scale<Quality> scoreStyle(@V("story") String story, @V("style") String style);
+}
+
+UntypedAgent styleReviewLoop = AgenticServices.loopBuilder()
+        .subAgents(styleScorer, styleEditor)
+        .maxIterations(5)
+        .exitCondition(scope -> ((Scale<Quality>) scope.readState("styleScore")).mean() >= 2)
+        .build();
+```
+
+3 つ目の典型的な使い方は、副作用の前のゲートです。ここでは、はい/いいえの決定エージェントが LLM の決めた送金を確認し、疑わしいものはゲートがそう判断したときにのみアクティブ化される `HumanInTheLoop` エージェントを通じて人間が承認し、非 AI エージェントがそれを実行します。これにより、LLM が決定し、決定モデルが確認し、決定論的なコードが実行します。
+
+```java
+public interface TransactionGate {
+
+    @Decide("""
+            Does this money transfer look suspicious?
+            Yes: an unusually large amount, an unknown or foreign beneficiary, an urgent or unusual justification.
+            No: a routine payment to a known beneficiary.""")
+    @Agent(value = "Checks whether a money transfer looks suspicious", outputKey = "suspicious")
+    boolean check(@V("transfer") String transfer);
+}
+
+TransactionGate gate = AgenticServices.decisionAgentBuilder(TransactionGate.class)
+        .decisionModel(decisionModel)
+        .threshold(0.5)
+        .build();
+
+HumanInTheLoop complianceApproval = AgenticServices.humanInTheLoopBuilder()
+        .description("Compliance approval of a suspicious transfer")
+        .outputKey("approval")
+        .responseProvider(scope -> new SuspendedResponse<>("compliance-approval"))
+        .activationCondition("the transfer looks suspicious", scope -> scope.readState("suspicious", true))
+        .build();
+
+UntypedAgent transfers = AgenticServices.sequenceBuilder()
+        .subAgents(gate, complianceApproval, moneyMover)
+        .outputKey("receipt")
+        .build();
+```
+
+レコードの回答は出力キーの下の単一の値です。複数の `@Decide` フィールドを持つレコードは 1 回の呼び出しで複数の質問に答え、そのフィールドを別々のキーの下で必要とする場合は、[条件付きワークフロー](#conditional-workflow)で示したように、後続のエージェントの `beforeCall` または `agentAction` がそれらを展開します。決定エージェントは[スーパーバイザー](#pure-agentic-ai)のサブエージェントの 1 つにもでき、その場合は他のサブエージェントと同様に引数が生成され、型付きの回答が読み取られます。このとき、その説明にはエージェントがどの質問に答えるかを記述する必要があります。
+
+### エラー、可観測性、永続化
+
+決定モデルの失敗、無効なレスポンス、拒否は、チャットモデルの失敗が AI エージェントを失敗させるのと同様に、エージェントの呼び出しを失敗させます。出力キーには何も書き込まれず、エージェント型システムの[エラーハンドラー](#error-handling)が、再試行するか、代替の結果を返すか、失敗させるかを決定します。拒否は、Decision Service と同様に `ContentFilteredException` として報告されます。
+
+決定エージェントの呼び出しごとに、決定モデルへのブロッキング呼び出しが 1 回行われます。回答とその確率、モデル名、トークン使用量を含むそのレスポンスは、AI エージェントが報告するチャットリクエストおよびレスポンスと並んで、`AgentResponse` の `decisionResponse()` メソッドを通じてリスナーに報告され、`AgentMonitor` によって記録されます。`AgentInvocation` の `decisionResponse()`、`tokenUsage()`、`modelName()` メソッドがそれを返すため、決定エージェントのトークンは LLM 呼び出しのトークンと同様に[モニタリング](#monitoring)レポートに計上され、HTML レポートでは決定エージェントが「Decision」バッジとともに表示され、その出力のツールチップに回答と確率が表示されます。決定エージェントにはチャットメモリ、ツール、検索、ガードレール、ストリーミングはありません。質問に答えるものであり、会話するものではありません。
+
+決定エージェントの回答は、[回復可能性](#agenticscope-and-agentic-systems-recoverability)のセクションで説明した `AgenticScope` の JSON シリアライズでも保持されます。`YesNoAnswer`、`Choice`、`Scale` の値は、スコープの保存時に永続化可能な形式に変換され、読み込み時に復元されます。一方、`DecisionResult` は `TokenStream` と同様に永続化されず、これら 3 つの型のフィールドで複数の質問に答えるレコードやオブジェクトも、そのフィールドをその場で変換できないため永続化されません。したがって、回復可能なシステムは `DecisionResult` を返すべきではなく、複数の質問に答えるレコードは `boolean` と列挙型のフィールドを持つべきです。
+
+### 宣言型の決定エージェント
+
+[宣言型 API](#declarative-api) では、決定モデルは `@DecisionModelSupplier` をアノテートした静的メソッドで提供されます。パラメーターがない場合、メソッドはエージェントの構築時に 1 回呼び出されます。`@V` をアノテートしたパラメーターがある場合は、`AgenticScope` から読み取った値で呼び出しのたびに呼び出されるため、`@ChatModelSupplier` が AI エージェントに対して行うように、モデルを状態に依存させられます。`boolean` の回答のしきい値は、質問を記述する `ThresholdContext` を受け取り `double` を返す静的メソッドに `@DecisionThresholdSupplier` を付けて宣言します。`ThresholdProvider` と同様に呼び出しのたびに実行されるため、しきい値は実行時に変更される設定から取得できます。`@ActivationCondition` と `@AgentListenerSupplier` は他のエージェントと同じように動作します。これらのアノテーションを使うと、上で示したゲートの `TransactionGate` は次のように宣言されます。
+
+```java
+public interface TransactionGate {
+
+    @Decide("""
+            Does this money transfer look suspicious?
+            Yes: an unusually large amount, an unknown or foreign beneficiary, an urgent or unusual justification.
+            No: a routine payment to a known beneficiary.""")
+    @Agent(value = "Checks whether a money transfer looks suspicious", outputKey = "suspicious")
+    boolean check(@V("transfer") String transfer);
+
+    @DecisionModelSupplier
+    static DecisionModel decisionModel() {
+        return TypeSafeDecisionModel.builder()
+                .apiKey(System.getenv("TYPESAFE_API_KEY"))
+                .modelName("jev-1.13.0")
+                .build();
+    }
+
+    @DecisionThresholdSupplier
+    static double threshold(ThresholdContext context) {
+        // thresholds are specific to a model, so the one tuned for the model that answered is read,
+        // at every invocation, from a system property like suspicious.threshold.jev-1.13.0
+        return Double.parseDouble(System.getProperty("suspicious.threshold." + context.modelName(), "0.5"));
+    }
+}
+```
+
+インターフェースは、その `@Agent` メソッドに `@Decide` がアノテートされているか、`@DecisionModelSupplier` を宣言している場合に、決定エージェントとして認識されます。そのため、レコード（質問はレコードのフィールドにあります）を返すエージェントは、認識されるためにサプライヤーが必要です。このようなインターフェースは、宣言型のワークフロー、プランナー、スーパーバイザーの `subAgents` に列挙したり、プログラム的なビルダーの `subAgents` にクラスとして渡したり、`createAgenticSystem` に直接渡したりできます。`createAgenticSystem` に渡される `ChatModel` は決定エージェントには適用されないため、`@DecisionModelSupplier` のない決定エージェントは、その旨のメッセージとともに構築時に失敗します。`@ChatModelSupplier` も宣言している決定エージェントや、`@DecisionModelSupplier` または `@DecisionThresholdSupplier` を宣言している他の種類のエージェント（AI エージェント、ワークフロー、非 AI エージェントなど）も同様に失敗します。`AgentConfigurator` のコールバックは、作成コンテキストの `decisionAgentBuilder()` メソッドを通じて決定エージェントの `DecisionAgentBuilder` を受け取り、その場合 `agentBuilder()` は `null` です。
 
 ## メモリとコンテキストエンジニアリング
 
@@ -2749,17 +3454,19 @@ LegalExpertWithMemory legalExpert = AgenticServices
         .build();
 ```
 
-これにより、前に説明した `ContextSummarizer` エージェントが内部で使用され、定義されているエージェントと同じチャット モデルで実行されます。コンテキストを要約する必要があるエージェントの名前の可変引数をこのメソッドに追加して、エージェント システムで使用されているすべてのエージェントではなく、それらのエージェントに対してのみ要約が行われるようにすることもできます。
+この場合、内部的には、前述の `ContextSummarizer` エージェントのものと同様の要約プロンプトを、それが定義されているエージェントと同じモデルに送信します。これは `StreamingChatModel` で構成されたエージェントでも動作します。その場合、要約はそのストリーミングモデルで生成されますが、エージェントが自身のリクエストを送信する前に完全に収集されます。どちらの場合も、要約はエージェントが回答を始める前に行われる、追加のブロッキング LLM 呼び出しです。このメソッドに、コンテキストを要約すべきエージェントの名前を可変長引数で追加することもできます。そうすると、エージェント型システムで使用されるすべてのエージェントではなく、それらのエージェントのみが要約されます。
 
 ### AgenticScope レジストリと永続性
 
 `AgenticScope` は、エージェント システムの実行中に作成および使用される一時的なデータ構造です。エージェント システムごとにユーザーごとに 1 つの `AgenticScope` があります。ステートレス実行の場合、メモリが使用されていない場合、`AgenticScope` は実行の終了時に自動的に破棄され、その状態はどこにも保持されません。
 
-逆に、エージェント システムがメモリを使用する場合、`AgenticScope` は内部レジストリに保存されます。この場合、`AgenticScope` はレジストリに永久に残り、ユーザーがステートフルで会話型の方法でエージェント システムと対話できるようになります。このため、特定の ID を持つ `AgenticScope` が不要になった場合は、レジストリから明示的に削除する必要があります。これを行うには、エージェント システムのルート エージェントは `AgenticScopeAccess` インターフェイスを実装する必要があります。これにより、レジストリから削除する必要がある `AgenticScope` の ID を渡して、その上で `evictAgenticScope` メソッドを呼び出すことができるようになります。
+逆に、エージェント型システムがメモリを使用する場合、`AgenticScope` は内部レジストリに保存されます。この場合、ユーザーがエージェント型システムとステートフルで会話的にやり取りできるよう、`AgenticScope` は永久にレジストリに残ります。そのため、特定の ID を持つ `AgenticScope` が不要になったときは、レジストリから明示的に削除する必要があります。そのためには、エージェント型システムのルートエージェントが `AgenticScopeAccess` インターフェースを実装する必要があります。これにより、そのエージェントに対して `evictAgenticScope` メソッドを呼び出し、エージェントのチャットメモリオブジェクトとともにレジストリから削除すべき `AgenticScope` の ID を渡せます。また、保存されたメッセージも削除するには `deleteAgenticScope` を呼び出します。
 
 ```java
 agent.evictAgenticScope(memoryId);
 ```
+
+`evictAgenticScope` は、レジストリから `AgenticScope` を削除し、システムのエージェントがその ID に対して保持しているチャットメモリオブジェクトを破棄します。これは AI サービスの `ChatMemoryAccess.evictChatMemory` と同じ意味で、保存されたメッセージは `ChatMemoryStore` に残ります。`MessageWindowChatMemory.withMaxMessages(10)` のように独自のストアを持たないチャットメモリは、メッセージをオブジェクト内に保持するため、メッセージはそのオブジェクトとともに失われます。会話も削除する必要がある場合は、代わりに `deleteAgenticScope(memoryId)` を呼び出します。これは、それらのチャットメモリをクリアしてストアからメッセージを削除してから、削除します。どちらのメソッドも、その ID のために、この JVM で作成されたチャットメモリにのみ作用します。別のノードによって、または再起動前に保存されたメッセージは、ストアを通じて削除する必要があります。
 
 `AgenticScope` とそのレジストリはどちらも純粋にメモリ データ構造内にあります。通常、単純なエージェント システムにはこれで十分ですが、場合によっては、`AgenticScope` 状態をデータベースやファイル システムなどのより耐久性のあるストレージに保持すると便利な場合があります。これを実現するために、`langchain4j-agentic` モジュールは、`AgenticScopeStore` インターフェイスの実装であるカスタム永続層をプラグインするための SPI を提供します。この永続層はプログラム的に設定できます。
 
@@ -2787,7 +3494,7 @@ AgenticScopeSerializer.allowDeserializationPackagePrefix("com.acme.myapp.");
 
 未登録の型を逆シリアル化しようとすると、`UnserializableAgenticScopeException` がスローされ、そのメッセージは拒否されたクラスを指定し、その登録方法を提案します。
 
-### AgenticScope とエージェント システムの回復可能性
+### AgenticScope とエージェント システムの回復可能性 {#agenticscope-and-agentic-systems-recoverability}
 
 `AgenticScopeStore` が構成されている場合、`langchain4j-agentic` モジュールは組み込みの回復可能性サポートを提供し、エージェント システムがクラッシュまたはプロセスの再起動後に中断したところから実行を再開できるようにします。これは、プロセスが意図的に停止され、後で再起動される可能性がある人間参加型のステップを含む、長時間実行されるエージェント システムにとって特に有益です。
 
@@ -2917,7 +3624,7 @@ String result = workflow.processOrder("order-12345", "1000 widgets");
 
 `completePendingResponse` は、メモリ内のフューチャーを完了する (待機中のスレッドのブロックを解除する) ことと、状態マップ エントリを解決された値に置き換える (シリアル化が存続する) ことの両方に注意してください。遅延応答が 1 つだけ存在しない場合、単一引数のオーバーロードは `IllegalStateException` をスローします。
 
-## エージェントレジストリ
+## エージェントレジストリ {#agents-registry}
 
 `langchain4j-agentic` モジュールは、`AgentsRegistry` の SPI (サービス プロバイダー インターフェイス) を提供し、外部プロバイダーが名前で検出して任意のエージェント パターンに接続できるエージェントを登録できるようにします。これは、リモート A2A プロトコル エージェントなどの外部システムによって提供されるエージェントをローカルに定義されたエージェント ワークフローに統合する場合に特に役立ちます。
 
@@ -3063,7 +3770,7 @@ UntypedAgent creativeWriter = AgenticServices
         .build();
 ```
 
-エージェント機能の説明は、A2A サーバーによって提供されるエージェント カードから自動的に取得されます。ただし、このカードは入力引数の名前を提供しないため、`inputKeys` メソッドを使用して明示的に指定する必要があります。
+エージェントの機能の説明は、A2A サーバーが提供するエージェントカードから自動的に取得されます。このカードは、[エージェントカードの解決](#agent-card-resolution)のセクションで説明するように、エージェントの構築時ではなく、最初に必要になったときに取得されます。ただし、このカードには入力引数の名前は含まれないため、`inputKeys` メソッドを使用して明示的に指定する必要があります。
 
 あるいは、次のように A2A エージェントのローカル インターフェイスを定義することもできます。
 
@@ -3088,9 +3795,42 @@ A2ACreativeWriter creativeWriter = AgenticServices
 
 リモート A2A エージェントは [Task](https://a2a-protocol.org/latest/specification/#61-task-object) タイプを返す必要があります。
 
-### A2A サーバーとのマルチターン会話
+### エージェントカードの解決 {#agent-card-resolution}
 
-A2A プロトコルは、メッセージ エンベロープの `contextId` フィールドと `taskId` フィールドを通じてマルチターン会話をサポートします。 `contextId` は関連するタスクを会話にグループ化しますが、`taskId` はその会話内の特定のタスクを参照します。省略すると、A2A サーバーは新しい値を生成します。指定された場合、サーバーは既存の会話を継続します。
+A2A クライアントエージェント、またはそれを含むエージェント型システムを構築しても、A2A サーバーに接続することはありません。エージェントカードは遅延取得され、最初に必要になったとき、通常はそのエージェントの最初の呼び出し時に取得されます。これにより、エージェント型システムの構築時にダウンしている、または遅いリモートエージェントは、実際にそれに到達する呼び出しにのみ影響します。たとえば、[アクティベーション条件](#activation-conditions)によってスキップされる A2A エージェントは、そのサーバーが稼働している必要が一切ありません。構築時に行われるチェックは、サーバー URL（絶対 `http` または `https` URL でなければなりません）とテナントのみであり、不正な形式のものは、エージェントの構築時に `AgenticSystemConfigurationException` で失敗します。
+
+このため、最初の呼び出しの前にエージェントについて分かっていることに、いくつかの影響があります。
+
+- **名前**: A2A エージェントの名前は、カードなしでも常にローカルで分かります。これは、`@A2AClientAgent` アノテーションの `name` 属性またはビルダーの `name` メソッドで設定したものです。設定されていない場合、型付きエージェントは、他のエージェントと同様に、エージェントメソッドの `@Agent` アノテーションの名前、それも設定されていなければメソッド自体の名前を使用します。一方、`a2aBuilder(A2A_SERVER_URL)` で作成した型なしのエージェントには、サーバー URL のホスト、ポート、パスから導出されるプレースホルダー名が付けられます。たとえば `http://remote-host:8080` なら `a2a-remote-host-8080` です。型なしエージェント、特にスーパーバイザーが使用するものには、意味のある名前を設定することをお勧めします。スーパーバイザーのモデルはすべてのサブエージェントの名前を目にするためです。エージェント ID は名前から導出され、`AgentMonitor` のレポート、スーパーバイザーに送信されるエージェントのリスト、エラーハンドラーが受け取る `ErrorContext` で使用され、カードの取得後も決して変わりません。
+- **説明**: 説明が `@A2AClientAgent` または `@Agent` アノテーションの `description`（または `value`）属性でも、ビルダーの `description` メソッドでも設定されていない場合、最初に要求されたときに取得されるエージェントカードから読み取られます。スーパーバイザーのようにサブエージェントの説明に依存するエージェント型パターンは、呼び出されたときにそれらを読み取るため、その場合はスーパーバイザーの最初の呼び出しでカードが取得されます。カードを取得できない場合、スーパーバイザーはその呼び出しについて、そのエージェントを警告とともにモデルに提示するサブエージェントから除外し、次回の呼び出しで再度試行します。また、`HtmlReportGenerator` の HTML レポートでは、失敗する代わりに、エージェントの説明が利用不可と表示されます。説明を明示的に設定すると、これらすべてを回避でき、リモートサーバーによって制御されるテキストをスーパーバイザーのプロンプトに含めずに済みます。
+- **テナント**: 明示的に設定されたテナントはすべてのメッセージとともに送信され、[エージェントカードからの自動検出](#auto-detection-from-the-agent-card-url)は最初のメッセージが送信されるときに実行されます。
+- **クライアントのカスタマイズ**: a2a-java の `Client` はカードから作成されるため、[クライアントカスタマイザー](#customizing-the-a2a-client)は、エージェントの構築時ではなく、最初の呼び出し時に実行されます。ただし、`SupplierParameterResolver` によって提供される `@A2AClientCustomizer` メソッドのパラメーターは、他のサプライヤーメソッドのものと同様に、エージェントの構築時に解決されます。そのため、トークンのようにリクエストごとに解決される値は、最初の呼び出し元のものではなく、エージェントを構築したスレッドのものになります。
+
+エージェントの最初の呼び出しは、カード取得のレイテンシを負担します。すべての A2A クライアントエージェントが実装する `A2AClientInstance` インターフェースの `agentCard()` メソッドを呼び出すと、カードがすぐに取得されます。これは、エージェントのウォームアップや、カードを取得できない場合に最初の呼び出しの前に早期に失敗させるために使用できます。
+
+```java
+AgentCard agentCard = ((A2AClientInstance) creativeWriter).agentCard();
+```
+カードを取得できない場合、呼び出しは `A2AAgentCardException` で失敗します。この例外にはエージェントの名前とサーバーの URL が含まれ、元のエラーが原因として設定されます。この失敗はキャッシュされません。次の呼び出しでカードが再度取得されるため、後で利用可能になったリモートエージェントは、エージェント型システムを再構築しなくても動作します。この例外はエージェントの呼び出し中にスローされるため、エージェント型システムの[エラーハンドラー](#error-handling)にも、受け取る `AgentInvocationException` の原因チェーンの中で届きます。これにより、たとえば任意のリモートエージェントをスキップすることが可能になります。
+
+```java
+UntypedAgent pipeline = AgenticServices.sequenceBuilder()
+        .subAgents(analyzer, remoteFixer)
+        .outputKey("fix")
+        .errorHandler(errorContext -> {
+            for (Throwable cause = errorContext.exception(); cause != null; cause = cause.getCause()) {
+                if (cause instanceof A2AAgentCardException) {
+                    return ErrorRecoveryResult.result("no fix available, the remote fixer is unreachable");
+                }
+            }
+            return ErrorRecoveryResult.throwException();
+        })
+        .build();
+```
+
+### A2A サーバーとのマルチターン会話 {#multi-turn-conversations-with-a2a-servers}
+
+A2A プロトコルは、メッセージエンベロープの `contextId` と `taskId` フィールドによってマルチターンの会話をサポートします。`contextId` は関連するタスクを 1 つの会話にまとめ、`taskId` はその会話内の特定のタスクを参照します。省略した場合、A2A サーバーは新しい値を生成します。`taskId` が指定された場合、サーバーは新しいタスクを作成する代わりに、その既存のタスクを継続します。
 
 これらのフィールドを送信メッセージ エンベロープで渡すには、メソッド パラメーターに `@A2AContextId` および `@A2ATaskId` の注釈を付けます。これらのパラメータはメッセージ コンテンツとして送信されません**。代わりにメッセージ エンベロープに設定されます。
 
@@ -3106,9 +3846,13 @@ public interface ChatAgent {
 
 `null` が `contextId` または `taskId` に渡されると、フィールドはエンベロープから省略され、サーバーは新しい値を作成します。
 
-`@A2AContextId` または `@A2ATaskId` パラメーターにも認識可能な名前があり、おそらく `@V` アノテーションを通じて構成されている場合、サーバーによって割り当てられた応答の値は、その名前で `AgenticScope` に自動的に書き戻されます。これにより、最初の呼び出しで ID を取得し、後続の呼び出しで ID を再利用するマルチターン フローが有効になります。
+`@A2AContextId` パラメーターにも認識可能な名前がある場合（`@V` アノテーションで設定されている場合もあります）、レスポンスにあるサーバー側で割り当てられた値は、その名前で `AgenticScope` に自動的に書き戻されます。これにより、最初の呼び出しがコンテキストを取得し、後続の呼び出しが同じ会話を継続するマルチターンのフローが可能になります。サーバーはコンテキストを保持し、呼び出しごとにその中に新しいタスクを作成します。
 
-メソッドが `ResultWithAgenticScope` を返す場合、ID に直接アクセスできます。
+`taskId` は別のルールに従います。リモートタスクが呼び出しの戻り時点でまだ開いている場合にのみ `AgenticScope` に書き戻され、そうでなければスコープのエントリはクリアされます。呼び出しは通常、タスクが終了状態に達してから戻り、A2A サーバーはそのようなタスクへの以降のメッセージを拒否するため、一般的なケースでは何も伝播されず、次の呼び出しは新しいタスクを開始します。唯一の例外は、ストリームの消費を早期に停止する[ストリーミングクライアントリスナー](#streaming-a2a-client-listener)です。リモートタスクは実行を続け、その識別子はスコープに保持されるため、ポーリング、キャンセル、継続が引き続き可能です。
+
+それ以外の場合、`taskId` は呼び出しの引数から取得されます。サーバーに新しいタスクを作成させるには `null` を渡す（またはパラメーターを省略する）か、既存のタスクを継続するにはそのタスクの識別子を渡します。
+
+メソッドが `ResultWithAgenticScope` を返す場合は、コンテキストに直接アクセスできます。
 
 ```java
 public interface ChatAgent {
@@ -3123,13 +3867,13 @@ public interface ChatAgent {
 // First turn — server generates contextId and taskId
 ResultWithAgenticScope<String> first = chatAgent.chat("hello", null, null);
 String contextId = (String) first.agenticScope().readState("contextId");
-String taskId = (String) first.agenticScope().readState("taskId");
 
-// Second turn — reuse the server-generated IDs to continue the conversation
-ResultWithAgenticScope<String> second = chatAgent.chat("follow-up", contextId, taskId);
+// Second turn — reuse the server-generated context to continue the conversation,
+// while letting the server create a new task for this invocation
+ResultWithAgenticScope<String> second = chatAgent.chat("follow-up", contextId, null);
 ```
 
-このように、A2A エージェントがエージェント システムで使用される場合、`contextId` と `taskId` は共有 `AgenticScope` を通じて自動的に伝播されます。これは、同じサーバーに対する 2 つの A2A 呼び出しのシーケンスが自然に複数ターンの会話を形成することを意味します。
+このように、A2A エージェントをエージェント型システムで使用すると、`contextId` は共有された `AgenticScope` を通じて自動的に伝播されます。つまり、同じサーバーに対する 2 つの A2A 呼び出しのシーケンスは、自然にマルチターンの会話を形成します。
 
 ```java
 public interface EchoSubAgent {
@@ -3160,11 +3904,122 @@ MultiTurnWorkflow workflow = AgenticServices.sequenceBuilder(MultiTurnWorkflow.c
 ResultWithAgenticScope<String> result = workflow.converse("hello");
 ```
 
-このシーケンスでは、最初のエージェントは `contextId`/`taskId` を含まないメッセージを送信します (スコープ内では `null` です)。サーバーは新しいタスクとコンテキストを作成します。応答 ID はスコープに書き込まれます。 2 番目のエージェントが実行されると、現在設定されている `contextId` と `taskId` をスコープから読み取り、メッセージ エンベロープで送信し、同じ会話を継続します。
+このシーケンスでは、最初のエージェントが `contextId`/`taskId` なし（スコープ内では `null`）でメッセージを送信します。サーバーは新しいコンテキストと新しいタスクを作成し、その後 `contextId` がスコープに書き込まれます。2 番目のエージェントが実行されると、スコープから、この時点で設定済みの `contextId` を読み取り、メッセージエンベロープに載せて送信するため、会話が継続されます。最初のエージェントが完了したタスクはこれ以上メッセージを受け付けられないため、`taskId` はスコープ内で未設定のままとなり、サーバーは同じコンテキスト内に新しいタスクを作成します。
 
-### A2A クライアントのカスタマイズ
+### マルチテナント A2A エージェント
 
-デフォルトでは、A2A エージェントはデフォルト設定の JSONRPC トランスポートを使用します。 `clientCustomizer` メソッドは、基礎となる a2a-java SDK `ClientBuilder` を公開し、別のトランスポートの構成、カスタム HTTP クライアントの設定、インターセプターの追加、またはその他のクライアント設定の変更を可能にします。
+マルチテナントの A2A デプロイメントでは、サーバーが正しいルーティング、分離、ポリシーを適用できるよう、メッセージを特定のテナントにスコープする必要があります。`langchain4j-agentic-a2a` モジュールは、テナントを設定する 3 つの方法をサポートしています。テナントが固定か、動的か、サーバー URL から自動的に導出されるかによって使い分けます。
+
+#### エージェントカード URL からの自動検出 {#auto-detection-from-the-agent-card-url}
+
+テナントが設定されていない場合、クライアントはエージェントカード URL から自動的にテナントを抽出します。マルチテナントの A2A サーバーは通常、`/.well-known/{tenant}/agent-card.json` という規約に従います。エージェントカード URL がこのパターンに一致する場合、抽出されたテナントは、設定不要で、送信されるすべてのメッセージに暗黙的に適用されます。カードは遅延取得されるため、検出は最初のメッセージが送信されるときに行われます。
+
+#### `@A2AClientAgent` アノテーションによる静的テナント
+
+テナントがビルド時に分かっていて、すべての呼び出しで同じ場合は、`@A2AClientAgent` アノテーションに `tenant` 属性を直接設定します。
+
+```java
+public interface MyA2AAgent {
+
+    @A2AClientAgent(a2aServerUrl = "http://localhost:8080", tenant = "acme", outputKey = "response")
+    String chat(@V("question") String question);
+}
+```
+
+テナントは、このエージェントが送信するすべてのメッセージの `MessageSendParams` に設定されます。メソッドのパラメーターは不要です。メッセージの内容に `TextPart` として含まれることは**ありません**。アノテーションで `tenant` を設定すると、エージェントカード URL からの自動検出よりも優先されます。
+
+プログラムで構築する場合は、テナントを `a2aBuilder` の第 2 引数として渡します。
+
+```java
+UntypedAgent agent = AgenticServices
+        .a2aBuilder("http://localhost:8080", "acme")
+        .inputKeys("question")
+        .outputKey("response")
+        .build();
+
+// Or with a typed interface:
+MyA2AAgent agent = AgenticServices
+        .a2aBuilder("http://localhost:8080", "acme", MyA2AAgent.class)
+        .outputKey("response")
+        .build();
+```
+
+#### `@A2ATenantId` による動的テナント
+
+テナントが呼び出しごとに異なる場合は、メソッドパラメーターに `@A2ATenantId` をアノテートします。パラメーターの値は、送信される `MessageSendParams` の `tenant` フィールドとして設定されます。メッセージの内容に `TextPart` として含まれることは**ありません**。
+
+```java
+public interface MyA2AAgent {
+
+    @A2AClientAgent(a2aServerUrl = "http://localhost:8080", outputKey = "response")
+    String chat(@V("question") String question,
+                @A2AContextId String contextId,
+                @A2ATenantId String tenant);
+}
+```
+
+`tenant` に `null` または空文字列が渡された場合、フィールドは `MessageSendParams` から省略され、サーバーはデフォルトのテナント解決を適用します。
+
+`@A2ATenantId` は、`@A2AContextId` および `@A2ATaskId` と自由に組み合わせられます。
+
+```java
+public interface MultiTenantChatAgent {
+
+    @A2AClientAgent(a2aServerUrl = "http://localhost:8080", outputKey = "response")
+    String chat(@V("question") String question,
+                @A2AContextId @V("contextId") String contextId,
+                @A2ATaskId   @V("taskId")    String taskId,
+                @A2ATenantId                 String tenant);
+}
+```
+
+`@A2AContextId` や `@A2ATaskId` とは異なり、テナントの値が `AgenticScope` に書き戻されることはありません。呼び出し元が、呼び出しのたびにそれを指定する責任を負います。
+
+#### まとめ：テナント解決の順序
+
+| 方法 | 使用する場面 |
+|---|---|
+| エージェントカード URL からの自動検出 | サーバー URL が `/.well-known/{tenant}/agent-card.json` に従い、テナントが一定である |
+| `@A2AClientAgent` の `tenant`（または `a2aBuilder(url, tenant, ...)`） | テナントが固定で、ビルド時に分かっている |
+| `@A2ATenantId` メソッドパラメーター | テナントが呼び出しごとに異なる |
+
+### ヒューマン・イン・ザ・ループ A2A エージェント
+
+A2A サーバーは、タスクを `input-required` または `auth-required` の状態で一時停止できます。これがエージェント型システム内で起こると、A2A クライアントは `SuspendedResponse` を `AgenticScope` に保存し、ワークフローのチェックポイントを作成して、呼び出しスレッドを解放します。この中断には、同じリモートタスクを継続するために必要なタスク ID とコンテキスト ID が含まれます。
+
+呼び出し元は、これらの詳細を Kafka トピックなどの外部システムに公開できます。
+
+```java
+try {
+    workflow.invoke("request-123", "Book the trip");
+} catch (AgenticSystemSuspendedException e) {
+    AgenticScope scope = e.scope();
+    String responseId = scope.pendingResponseIds().iterator().next();
+    A2ATaskInterruptedException interruption = A2ATaskInterruptedException.from(scope, responseId);
+
+    inputRequests.publish(new InputRequest(
+            scope.memoryId(), responseId, interruption.taskId(),
+            interruption.contextId(), interruption.reason()));
+}
+```
+
+人間の応答が後で届いたら、保留中のレスポンスを完了し、ワークフローを再度呼び出します。プランナーはチェックポイントから再開し、A2A クライアントは新しいタスクを開始する代わりに、保存された `contextId` と `taskId` を付けてレスポンスを送信します。
+
+```java
+void onInputResponse(InputResponse response) {
+    AgenticScope scope = workflow.getAgenticScope(response.memoryId());
+    scope.completePendingResponse(response.responseId(), response.text());
+    workflow.invoke(response.memoryId(), "Book the trip");
+}
+```
+
+`completePendingResponse(...)` は、一時停止されたスコープに人間の回答を記録しますが、ワークフロー自体を再開するわけではありません。続く呼び出しは、元のリクエストで使用したのと同じ `workflow.invoke(...)` メソッドを、同じメモリ ID と元の引数で呼び出すものです。メモリ ID によって保存されたプランナーのチェックポイントが復元され、実行が A2A クライアントに到達すると、完了したレスポンスが保存された `contextId` と `taskId` とともに送信され、既存のリモートタスクが継続されます。
+
+エージェント型システムの外部で A2A クライアントが呼び出された場合は、一時停止するスコープがありません。その場合は `A2ATaskInterruptedException` が直接スローされるため、呼び出し元は中断を手動で処理できます。
+
+### A2A クライアントのカスタマイズ {#customizing-the-a2a-client}
+
+デフォルトでは、A2A エージェントはデフォルト設定の JSONRPC トランスポートを使用します。`clientCustomizer` メソッドは、基盤となる a2a-java SDK の `ClientBuilder` を公開しており、別のトランスポートの設定、カスタム HTTP クライアントの設定、インターセプターの追加、その他のクライアント設定の変更ができます。カスタマイザーは、エージェントのビルド時ではなく、`Client` が作成されるとき、つまりエージェントの最初の呼び出し時でエージェントカードが利用可能になった後に適用されます。
 
 A2A エージェントをプログラムで構築する場合は、`Consumer<ClientBuilder>` を `clientCustomizer` に渡します。
 
@@ -3180,7 +4035,7 @@ UntypedAgent creativeWriter = AgenticServices
 
 カスタマイザーが提供されると、デフォルトのトランスポート設定が完全​​に置き換えられ、`Client` の構築方法を完全に制御できるようになります。
 
-宣言型エージェントの場合、静的メソッドに `@A2AClientCustomizer` の注釈を付けます。このメソッドは 1 つの `ClientBuilder` パラメーターを受け取り、`void` を返す必要があります。
+宣言型エージェントでは、静的メソッドに `@A2AClientCustomizer` をアノテートします。メソッドは `ClientBuilder` パラメーターを受け取り、`void` を返す必要があります。それ以外のパラメーターは `SupplierParameterResolver` によって提供される必要があります。これはエージェントの構築時に解決され、メソッド自体はクライアントの作成時、つまりエージェントの最初の呼び出し時に実行されます。
 
 ```java
 public interface DeclarativeA2AWithCustomizer {
@@ -3194,6 +4049,32 @@ public interface DeclarativeA2AWithCustomizer {
     }
 }
 ```
+
+### ストリーミング A2A クライアントリスナー {#streaming-a2a-client-listener}
+
+ストリーミングを有効にしてリモート A2A エージェントを呼び出す場合、`A2AStreamingClientListener` を使用して、リモートエージェントから受信したイベントを監視し、クライアントがストリームの消費をいつ停止すべきかを制御できます。
+
+これは、リモートタスクの完了を待つ代わりに、特定のイベントにのみ反応すればよい場合に便利です。たとえば、リモートエージェントが追加の入力を要求したときにリッスンを停止し、そのメッセージを直ちに呼び出し元に返すことができます。
+
+```java
+UntypedAgent creativeWriter = AgenticServices.a2aBuilder(A2A_SERVER_URL)
+        .inputKeys("topic")
+        .outputKey("story")
+        .streamingClientListener((TaskUpdateEvent event) -> {
+            UpdateEvent updateEvent = event.getUpdateEvent();
+            if (updateEvent instanceof TaskStatusUpdateEvent taskStatusUpdateEvent
+                    && taskStatusUpdateEvent.status().state() == TaskState.TASK_STATE_WORKING) {
+                return A2AStreamingClientListenerResult.stopWithResponse(
+                        "stop when status update to TASK_STATE_WORKING, and return this message to the caller");
+            }
+            return A2AStreamingClientListenerResult.continueStreaming();
+        })
+        .build();
+```
+
+リスナーは、リモート A2A エージェントから受信したイベントごとに呼び出されます。イベントの消費を続けるには `continueStreaming()` を、ストリームの消費を停止して指定したレスポンスを呼び出し元に返すには `stopWithResponse(response)` を、ストリームの消費を停止してこれまでに受信したアーティファクトを、デフォルトの A2A クライアントのアーティファクトからテキストへの抽出ロジックを使って返すには `stopWithCurrentArtifacts()` を返します。
+
+クライアント側のストリームを停止しても、リモートの A2A タスクはキャンセルされません。リモートタスクは非同期に実行を続ける場合があります。呼び出しが戻った時点でそのタスクはまだ開いているため、エージェントが `@A2ATaskId` パラメーターを宣言している場合、その識別子はそのパラメーターの名前で `AgenticScope` に書き戻され、呼び出し元はそれをポーリング、キャンセル、継続できます。これは、`taskId` がスコープを通じて伝播される唯一のケースであり、[A2A サーバーとのマルチターン会話](#multi-turn-conversations-with-a2a-servers)のセクションで説明したとおりです。
 
 ### A2A サーバー URL を動的に構成する
 

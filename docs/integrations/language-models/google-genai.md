@@ -21,16 +21,21 @@ https://github.com/googleapis/java-genai
     - [Executor](#executor)
 - [GoogleGenAiEmbeddingModel](#googlegenaiembeddingmodel)
 - [GoogleGenAiImageModel](#googlegenaiimagemodel)
+- [GoogleGenAiTextToSpeechModel](#googlegenaitexttospeechmodel)
 - [リクエストとレスポンスのログ](#request--response-logging)
 - [Batch API](#batch-api)
 - [ツール](#tools)
+- [コード実行](#code-execution)
 - [JSON Schema / 構造化出力](#json-schema--structured-outputs)
 - [Grounding メタデータ](#grounding-metadata)
 - [カスタムラベル](#custom-labels)
 - [File API](#file-api)
 - [キャッシュコンテンツのサポート](#cached-content-support)
 - [Thinking モデル（Gemini 3.0+）](#thinking-models-gemini-30)
+- [トークン使用量](#token-usage)
 - [マルチモーダル（オーディオ、ビデオ、PDF）](#multimodality-audio-video-pdf)
+- [音声文字起こし](#audio-transcription)
+- [画像生成出力](#image-generation-output)
 - [トークン数推定器](#token-count-estimator)
 - [モデルカタログ](#model-catalog)
 
@@ -50,7 +55,7 @@ API キーまたは Google Cloud Vertex AI 認証情報を使用して Gemini �
 
 ### Gemini Developer API（API キー）
 
-ここで無料の API キーを取得できます: https://ai.google.dev/gemini-api/docs/api-key。
+API キーはこちらから無料で取得できます：https://ai.google.dev/gemini-api/docs/api-key。
 `.apiKey(System.getenv("GOOGLE_AI_GEMINI_API_KEY"))` を使用してビルダーに提供できます。
 
 ### Google Cloud Vertex AI
@@ -78,7 +83,7 @@ ChatModel gemini = GoogleGenAiChatModel.builder()
 * `gemini-2.5-flash`
 * `gemini-2.5-flash-lite`
 
-（`-image`、`-tts`、`-live` などの専用プレビューモデルの完全なリストについては、[公式ドキュメント](https://ai.google.dev/gemini-api/docs/models)を参照してください。）
+（`-image`、`-tts`、`-live` などの専用プレビューモデルの完全な一覧については、[公式ドキュメント](https://ai.google.dev/gemini-api/docs/models)を参照してください）。
 
 ## GoogleGenAiChatModel
 
@@ -131,6 +136,8 @@ ChatModel gemini = GoogleGenAiChatModel.builder()
     .enableGoogleSearch(true)
     .enableGoogleMaps(true)
     .enableUrlContext(true)
+    .enableCodeExecution(true)
+    .includeCodeExecutionOutput(true)
     .allowedFunctionNames(List.of("getWeather"))
     .thinkingLevel("LOW")
     .listeners(...)
@@ -139,7 +146,7 @@ ChatModel gemini = GoogleGenAiChatModel.builder()
 
 ### 高度: `GenerateContentConfig` のカスタマイズ
 
-ビルダーメソッドは最も一般的なオプションをカバーしています。基盤となる Google Gen AI Java SDK のオプションのうち、ビルダーメソッドで（まだ）公開されていないものを設定するには、`generateContentConfigCustomizer` を登録します。これは、この統合が設定を入力した後（生成パラメータ、ツール、システム指示など）、設定が構築される直前に `GenerateContentConfig.Builder` を受け取るため、リクエストごとのツールとシステム指示を保持しながら、追加オプションを設定したり既存のものを上書きしたりできます。
+ビルダーメソッドは、最も一般的なオプションをカバーしています。基盤となる Google Gen AI Java SDK のオプションのうち、ビルダーメソッドでまだ公開されていないものを設定するには、`generateContentConfigCustomizer` を登録します。これは、この統合が `GenerateContentConfig.Builder`（生成パラメータ、ツール、システム指示など）を設定し終えた後、設定が構築される直前に `GenerateContentConfig.Builder` を受け取るため、リクエストごとのツールとシステム指示を保持したまま、追加のオプションを設定したり既存のオプションを上書きしたりできます。
 
 ```java
 ChatModel gemini = GoogleGenAiChatModel.builder()
@@ -171,7 +178,7 @@ ChatModel gemini = GoogleGenAiChatModel.builder()
 
 Google Gen AI 統合モジュール内のすべてのログは、標準の **SLF4J** ファサードを通じてルーティングされます。実際に出力を表示するには、次を確認してください。
 1. SLF4J バインディング（実装）が依存関係に存在する。
-2. ログフレームワークがパッケージ `dev.langchain4j.model.google.genai` に対して `INFO` レベルでログを出力するよう設定されている。
+2. ログフレームワークが、パッケージ `dev.langchain4j.model.google.genai` の `INFO` レベルでログを出力するように設定されている。
 
 以下は一般的なログ環境のセットアップパターンです。
 
@@ -240,7 +247,7 @@ logging.level.dev.langchain4j.model.google.genai=INFO
 java -Dorg.slf4j.simpleLogger.log.dev.langchain4j.model.google.genai=INFO -jar app.jar
 ```
 
-または、`src/main/resources/` に次の内容を含む `simplelogger.properties` ファイルを作成します。
+または、`src/main/resources/` に次の内容の `simplelogger.properties` ファイルを作成します：
 
 ```properties
 org.slf4j.simpleLogger.log.dev.langchain4j.model.google.genai=info
@@ -329,6 +336,64 @@ WeatherAssistant weatherAssistant = AiServices.builder(WeatherAssistant.class)
 
 String response = weatherAssistant.chat("What is the weather forecast for Tokyo?");
 ```
+
+## コード実行（Code Execution）
+
+`enableCodeExecution(true)` を使用すると、Gemini は Python コードを作成し、Google がホストするサンドボックスで実行して、その結果を回答に使用できます。
+計算やデータ分析に適しており、アプリケーション内では何も実行されません。
+
+```java
+ChatModel gemini = GoogleGenAiChatModel.builder()
+    .apiKey(System.getenv("GOOGLE_AI_GEMINI_API_KEY"))
+    .modelName("gemini-3.8-flash")
+    .enableCodeExecution(true)
+    .includeCodeExecutionOutput(true)
+    .build();
+
+String answer = gemini.chat("What is 2 to the power of 100? Generate and run code to compute it.");
+```
+
+デフォルトでは、モデルの回答のみが返されます。`includeCodeExecutionOutput(true)` を使用すると、実行されたコードとその出力が、Gemini が返す順序で `AiMessage` のテキストに追加されます：
+
+````text
+Code executed:
+```python
+print(2**100)
+```
+
+Output:
+```
+1267650600228229401496703205376
+```
+
+2 to the power of 100 is 1267650600228229401496703205376.
+````
+
+When the code fails or runs too long, the outcome (`OUTCOME_FAILED` or `OUTCOME_DEADLINE_EXCEEDED`) and the error output are added instead of the output.
+
+- Charts the code draws, for example with matplotlib, are returned as images: see `response.aiMessage().images()`.
+- The code is Python, runs for at most 30 seconds, and can only use the libraries of the sandbox, such as numpy, pandas and matplotlib.
+- The current Gemini models reject a request that combines code execution with your own tools. The same applies to Google Search.
+
+To read the code and its result as SDK objects, use the raw response:
+
+```java
+ChatResponse response = gemini.chat(ChatRequest.builder()
+    .messages(UserMessage.from("What is 2 to the power of 100? Generate and run code to compute it."))
+    .build());
+
+GoogleGenAiChatResponseMetadata metadata = (GoogleGenAiChatResponseMetadata) response.metadata();
+
+for (Part part : metadata.rawResponse().parts()) {
+    part.executableCode().ifPresent(code -> System.out.println(code.code().orElse("")));
+    part.codeExecutionResult().ifPresent(result ->
+        System.out.println(result.outcome().orElse(null) + ": " + result.output().orElse("")));
+}
+```
+
+`GoogleGenAiStreamingChatModel` も同じオプションを受け付けますが、その生のレスポンスには最後にストリーミングされたチャンクしか含まれないため、
+コードとその結果を SDK オブジェクトとして読み取るには `GoogleGenAiChatModel` を使用してください。
+
 ## JSON Schema / 構造化出力
 
 `langchain4j-google-genai` 統合は、LangChain4j の JSON スキーマ（`ResponseFormat.jsonSchema()`）を公式 Google Gen AI SDK の `ResponseSchema` に直接マップします。これにより、強く型付けされた Java レコードをネイティブに抽出できます！
@@ -438,6 +503,73 @@ ChatModel gemini = GoogleGenAiChatModel.builder()
 > [!TIP]
 > LangChain4j の `google-genai` 統合は、thinking モデルを使用したマルチターンのツール実行に必要な複雑な状態をシームレスに管理します。会話ターン間で必要な隠し `thought_signature` トークンを自動的に永続化および注入し、堅牢で中断のないエージェントワークフローを保証します！
 
+### 思考の要約（Thought summaries）
+
+`includeThoughts(true)` を設定すると、モデルが回答とともに
+[思考の要約](https://ai.google.dev/gemini-api/docs/generate-content/thinking)を返すようになり、
+`returnThinking(true)` を設定すると、それが `AiMessage.thinking()` にマッピングされます：
+
+```java
+ChatModel gemini = GoogleGenAiChatModel.builder()
+    .apiKey(System.getenv("GOOGLE_AI_GEMINI_API_KEY"))
+    .modelName("gemini-3.1-pro-preview")
+    .thinkingLevel("MEDIUM")
+    .includeThoughts(true)
+    .returnThinking(true)
+    .build();
+
+ChatResponse response = gemini.chat(UserMessage.from("What is 6 times 7?"));
+
+String thinking = response.aiMessage().thinking();
+String answer = response.aiMessage().text();
+```
+
+ストリーミング時、思考の要約は `StreamingChatResponseHandler.onPartialThinking()` を通じて配信され、
+回答は引き続き `onPartialResponse()` を通じて届きます。
+
+後続のリクエストで思考の要約をモデルに送り返すには、`sendThinking(true)` を設定します。マルチターンのツール実行に必要な
+`thought_signature` トークンは独立して処理され、この設定に関係なく
+常に保持されます。
+
+> [!NOTE]
+> `returnThinking` はデフォルトで無効です。その場合、モデルが返した思考の要約は破棄され、
+> `AiMessage.text()` には現れません。
+
+## トークン使用量と自動継続（Token Usage & Automatic Continuation）
+
+レスポンスには `GoogleGenAiTokenUsage` が含まれます。これは、標準の入力・出力・合計のトークン数に、Gemini が報告する thinking、キャッシュされたコンテンツ、
+ツール結果、マルチホップの継続に関するトークン数を追加したものです：
+
+```java
+GoogleGenAiTokenUsage tokenUsage = (GoogleGenAiTokenUsage) response.metadata().tokenUsage();
+
+Integer thoughtsTokenCount = tokenUsage.thoughtsTokenCount();
+Integer cachedContentTokenCount = tokenUsage.cachedContentTokenCount();
+Integer toolUsePromptTokenCount = tokenUsage.toolUsePromptTokenCount();
+Integer initialPromptTokenCount = tokenUsage.initialPromptTokenCount();
+```
+
+モデルが報告しない場合、各項目は `null` になります。`cachedContentTokenCount` は `inputTokenCount()` のサブセットですが、
+`toolUsePromptTokenCount` と `thoughtsTokenCount` はそれに加えてカウントされます：
+Gemini は合計を `inputTokenCount + outputTokenCount + toolUsePromptTokenCount + thoughtsTokenCount` と定義しています。
+
+Gemini は、`CONTINUATION` の終了理由で長いレスポンスを途中で終了することがあります。デフォルトでは、Google Gen AI SDK は
+その後、継続トークンを付けて同じリクエストを、モデルが完了するまで再送信し、すべてのパートを 1 つの
+レスポンスとして返します。これらのリクエスト（ホップ）はそれぞれ個別に課金されます。この場合、`inputTokenCount()` はすべてのホップの
+プロンプトトークンの合計であり、`initialPromptTokenCount()` は最初のホップのみのプロンプトトークン数です。
+1 回のリクエストで済んだレスポンスでは、両者は同じです。
+
+自動継続をオフにするには、モデルビルダーで `automaticContinuation(false)` を設定するか、リクエストごとに
+`GoogleGenAiChatRequestParameters` 経由で設定します：
+
+```java
+ChatModel gemini = GoogleGenAiChatModel.builder()
+    .apiKey(System.getenv("GOOGLE_AI_GEMINI_API_KEY"))
+    .modelName("gemini-2.5-flash")
+    .automaticContinuation(false)
+    .build();
+```
+
 ## GoogleGenAiEmbeddingModel
 
 `GoogleGenAiEmbeddingModel` を使用すると、`gemini-embedding-2` などのモデルを使用してテキストセグメントの埋め込みを生成できます。
@@ -490,6 +622,51 @@ ImageModel imageModel = GoogleGenAiImageModel.builder()
 
 Response<Image> response = imageModel.generate("A futuristic city at sunset");
 ```
+
+## GoogleGenAiTextToSpeechModel
+
+`GoogleGenAiTextToSpeechModel` は、`gemini-3.8-flash-tts` や `gemini-3.8-flash-lite-tts` などの Gemini テキスト読み上げモデルを使って、テキストを音声に変換します。
+
+```java
+TextToSpeechModel model = GoogleGenAiTextToSpeechModel.builder()
+    .apiKey(System.getenv("GOOGLE_AI_GEMINI_API_KEY"))
+    .modelName("gemini-3.8-flash-tts")
+    .voice("Kore")
+    .build();
+
+TextToSpeechResponse response = model.synthesize("Have a wonderful day!");
+
+Files.write(Path.of("speech.wav"), response.audio().binaryData());
+```
+
+- `voice`：読み上げに使用するプリビルトの音声（`Kore` や `Puck` など）。`TextToSpeechRequest` に設定された音声が優先されます。音声が設定されていない場合は、API が選択します。
+- `languageCode`：読み上げる言語の BCP-47 コード（`de-DE` など）。設定されていない場合、言語はテキストから検出されます。
+
+音声は WAV として返されます。`gemini-3.1-flash-tts-preview` などのプレビューモデルは生の 16 ビット PCM で応答するため、WAV ヘッダーで包んで、どのモデルでも再生可能なファイルが返されるようにしています。
+
+`gemini-3.8-flash-tts` では、"Say cheerfully:" のような指示を含め、テキスト全体が読み上げられます。
+
+### 複数の話者（Multiple speakers）
+
+会話を音声化するには、`speaker` で各話者に音声を割り当て、各ターンを新しい行で、話者の名前とコロンから始めます：
+
+```java
+TextToSpeechModel model = GoogleGenAiTextToSpeechModel.builder()
+    .apiKey(System.getenv("GOOGLE_AI_GEMINI_API_KEY"))
+    .modelName("gemini-3.8-flash-tts")
+    .speaker("Joe", "Kore")
+    .speaker("Jane", "Puck")
+    .build();
+
+TextToSpeechResponse response = model.synthesize("""
+    Joe: How is the weather in Paris today?
+    Jane: Sunny and warm.
+    """);
+```
+
+話者名で始まらない行は、直前のターンに属するため、テキストは話者から始める必要があります。最初のターンより前のテキストは `IllegalArgumentException` で拒否されます。会話の話者はちょうど 2 人で、`voice` と組み合わせることはできず、`gemini-3.8` のテキスト読み上げモデルが必要です。プレビューモデルはこれを拒否します。話者にプリビルトの音声以上のものが必要な場合、`multiSpeakerVoiceConfig` は SDK の `MultiSpeakerVoiceConfig` を受け取ります。
+
+代わりに `ChatModel` から音声を取得するには、[音声 / オーディオ生成出力](#speech--audio-generation-output)を参照してください。
 
 ## Batch API
 
@@ -564,6 +741,17 @@ ChatModel gemini = GoogleGenAiChatModel.builder()
     .build();
 ```
 
+`GoogleGenAiChatRequestParameters` 経由で、リクエストごとにラベルを上書きすることもできます：
+
+```java
+ChatResponse response = gemini.chat(ChatRequest.builder()
+    .messages(UserMessage.from("Hello"))
+    .parameters(GoogleGenAiChatRequestParameters.builder()
+        .labels(Map.of("environment", "staging", "tenant", "acme"))
+        .build())
+    .build());
+```
+
 ## File API
 
 Google Gen AI 統合は、Google のサーバー上でファイルをアップロードおよび管理するための `GoogleGenAiFiles` ユーティリティを提供します。これは、標準のリクエスト制限を超える可能性のある大規模なマルチモーダル入力（長いビデオ、オーディオファイル、または広範な PDF など）を渡すのに特に有用です。
@@ -611,6 +799,124 @@ ChatResponse response = gemini.chat(ChatRequest.builder()
     ))
     .build());
 ```
+
+## 音声文字起こし（Audio Transcription）
+
+`gemini-3.5-transcribe` など、音声認識向けに構築されたモデルは、音声をテキストに変換します。
+音声を `AudioContent` として送信します。テキストの指示は不要です。文字起こし結果は `AiMessage` のテキストとして返されます。
+
+`audioTranscriptionConfig` を使用して、音声の文字起こし方法を制御します：
+
+```java
+ChatModel transcriber = GoogleGenAiChatModel.builder()
+    .apiKey(System.getenv("GOOGLE_AI_GEMINI_API_KEY"))
+    .modelName("gemini-3.5-transcribe")
+    .audioTranscriptionConfig(AudioTranscriptionConfig.builder()
+        .mode(AudioTranscriptionConfigMode.Known.VERBATIM)
+        .languageCodes("en-US")
+        .customVocabulary("LangChain4j", "Gemini")
+        .wordTimestamp(true)
+        .diarization(true)
+        .build())
+    .build();
+
+ChatResponse response = transcriber.chat(ChatRequest.builder()
+    .messages(UserMessage.from(AudioContent.from("https://example.com/meeting.mp3")))
+    .build());
+
+String transcript = response.aiMessage().text();
+```
+
+- `mode`：`VERBATIM`（デフォルト）は、フィラーワード、繰り返し、言い直しを含め、すべての単語を保持します。
+  `SMART` はそれらを取り除き、テキストを軽く整形します。単語タイムスタンプと話者分離は `SMART` では使用できません。
+- `languageCodes`：音声で話されている言語の BCP-47 コード。省略した場合、言語は自動的に検出されます。
+- `customVocabulary`：製品名や人名など、モデルが認識すべき単語やフレーズ。
+- `wordTimestamp`：各単語の開始オフセットと終了オフセットを返します。
+- `diarization`：誰が何を話したかをラベル付けします（話者分離）。
+
+セグメント単位のタイムスタンプ（`Duration` 型の `startOffset` と `endOffset`）、単語タイムスタンプ、話者ラベルは `AiMessage` のテキストには含まれません。生のレスポンスから読み取ってください：
+
+```java
+GoogleGenAiChatResponseMetadata metadata = (GoogleGenAiChatResponseMetadata) response.metadata();
+
+for (Part part : metadata.rawResponse().parts()) {
+    part.audioTranscription().ifPresent(transcription -> {
+        String speaker = transcription.speakerLabel().orElse("");
+        Duration segmentStart = transcription.startOffset().orElse(Duration.ZERO);
+        Duration segmentEnd = transcription.endOffset().orElse(Duration.ZERO);
+        System.out.printf("Segment [%s] (%s - %s): %s%n",
+            speaker, segmentStart, segmentEnd, transcription.text().orElse(""));
+        for (WordInfo word : transcription.words().orElse(List.of())) {
+            System.out.printf("  [%s] %s - %s %s%n",
+                speaker, word.startOffset().orElse(""), word.endOffset().orElse(""), word.word().orElse(""));
+        }
+    });
+}
+```
+
+`GoogleGenAiStreamingChatModel` も同じ `audioTranscriptionConfig` を受け付けますが、その生のレスポンスには最後にストリーミングされたチャンクしか含まれないため、
+タイムスタンプや話者ラベルが必要な場合は `GoogleGenAiChatModel` を使用してください。
+
+## 音声 / オーディオ生成出力（Speech / Audio Generation Output）
+
+Gemini TTS モデル（`gemini-3.8-flash-tts`、`gemini-3.8-flash-lite-tts`、`gemini-3.1-flash-tts-preview` など）は、テキストから音声オーディオを合成できます。`speechConfig`（単一話者または複数話者の音声、言語コード、`PronunciationDictionaryConfig` によるカスタム発音辞書を含む）を、`responseModalities(List.of("AUDIO"))` とともに設定します：
+
+```java
+ChatModel ttsModel = GoogleGenAiChatModel.builder()
+    .apiKey(System.getenv("GOOGLE_AI_GEMINI_API_KEY"))
+    .modelName("gemini-3.8-flash-tts")
+    .responseModalities(List.of("AUDIO"))
+    .speechConfig(SpeechConfig.builder()
+        .languageCode("en-US")
+        .voiceConfig(VoiceConfig.builder()
+            .prebuiltVoiceConfig(PrebuiltVoiceConfig.builder().voiceName("Kore").build())
+            .build())
+        .build())
+    .build();
+
+ChatResponse response = ttsModel.chat(UserMessage.from("Welcome to LangChain4j!"));
+
+List<Audio> audioParts = response.aiMessage().audios();
+```
+
+各 `Audio` は、モデルが返した 1 つのオーディオパートをそのまま保持し、その `mimeType()` と `base64Data()` を持ちます。
+`gemini-3.8` の TTS モデルは WAV（`audio/wav`）を返します。プレビューの TTS モデルは、再生可能なファイルではなく生の PCM オーディオ
+（たとえば `audio/L16;codec=pcm;rate=24000`）を返すため、保存または再生する前に WAV ヘッダーを追加するか、
+ヘッダーを追加してくれる [`GoogleGenAiTextToSpeechModel`](#googlegenaitexttospeechmodel) を使用してください。
+
+`GoogleGenAiStreamingChatModel` は、オーディオを複数のチャンクで受信します。最終的な `AiMessage` は、到着した順序ですべてのパートを保持するため、
+すべてのパートのバイトを連結して完全なオーディオを取得します。
+
+## 画像生成出力（Image Generation Output）
+
+`gemini-2.5-flash-image` などの一部の Gemini モデルは、チャットレスポンスのテキストとともに生成された画像を返します。
+これらは `inlineData` パートとして届き、`GoogleGenAiChatModel` はそれらを `AiMessage` の属性の
+`GENERATED_IMAGES_KEY` の下にマッピングします。これは `AiMessage.images()` が読み取る場所です：
+
+```java
+ChatModel model = GoogleGenAiChatModel.builder()
+    .apiKey(System.getenv("GOOGLE_AI_GEMINI_API_KEY"))
+    .modelName("gemini-2.5-flash-image")
+    .build();
+
+ChatResponse response = model.chat(UserMessage.from("A watercolor sketch of a lighthouse at dusk"));
+
+for (Image image : response.aiMessage().images()) {
+    System.out.println("Generated image: " + image.mimeType());
+
+    // Save it, display it, or hand it to another model
+    Files.write(Paths.get("generated_image.png"), Base64.getDecoder().decode(image.base64Data()));
+}
+```
+
+`image/*` の blob のみが生成画像になります。`audio/*` の blob は `AiMessage.audios()` で返され（上記参照）、
+それ以外のタイプのインラインデータは無視されます。
+
+ストリーミングレスポンスも同様に動作します。`GoogleGenAiStreamingChatModel` は回答を 1 チャンクずつ受信し、
+各チャンクがその画像を最終メッセージに追加するため、単独のチャンクで届いた画像も失われません。
+
+`langchain4j-google-ai-gemini` も生成された画像を同じキーの下に保存するため、同じ読み取りコードがどちらの
+モジュールでも動作します。
 
 ## トークン数推定器
 

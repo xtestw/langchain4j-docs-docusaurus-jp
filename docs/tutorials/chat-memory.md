@@ -59,23 +59,23 @@ class PersistentChatMemoryStore implements ChatMemoryStore {
 
         @Override
         public List<ChatMessage> getMessages(Object memoryId) {
-          // TODO: メモリIDによって永続ストアからすべてのメッセージを取得する実装。
-          // ChatMessageDeserializer.messageFromJson(String)と
-          // ChatMessageDeserializer.messagesFromJson(String)ヘルパーメソッドを使用して、
-          // JSONからチャットメッセージを簡単にデシリアライズできます。
+          // TODO: Implement getting all messages from the persistent store by memory ID.
+          // ChatMessageDeserializer.messageFromJson(String) and 
+          // ChatMessageDeserializer.messagesFromJson(String) helper methods can be used to
+          // easily deserialize chat messages from JSON.
         }
 
         @Override
         public void updateMessages(Object memoryId, List<ChatMessage> messages) {
-            // TODO: メモリIDによって永続ストア内のすべてのメッセージを更新する実装。
-            // ChatMessageSerializer.messageToJson(ChatMessage)と
-            // ChatMessageSerializer.messagesToJson(List<ChatMessage>)ヘルパーメソッドを使用して、
-            // チャットメッセージをJSONに簡単にシリアライズできます。
+            // TODO: Implement updating all messages in the persistent store by memory ID.
+            // ChatMessageSerializer.messageToJson(ChatMessage) and 
+            // ChatMessageSerializer.messagesToJson(List<ChatMessage>) helper methods can be used to
+            // easily serialize chat messages into JSON.
         }
 
         @Override
         public void deleteMessages(Object memoryId) {
-          // TODO: メモリIDによって永続ストア内のすべてのメッセージを削除する実装。
+          // TODO: Implement deleting all messages in the persistent store by memory ID.
         }
     }
 

@@ -17,83 +17,106 @@ LangChain4j は [Hibernate](https://github.com/hibernate/hibernate-orm) とシ�
 </dependency>
 ```
 
+[Hibernate NoSQL](https://github.com/hibernate/hibernate-nosql) 経由で埋め込みを Milvus に保存するには、代わりに次のアーティファクトを使用してください。
+これには `langchain4j-hibernate` がすでに含まれています：
+
+```xml
+
+<dependency>
+    <groupId>dev.langchain4j</groupId>
+    <artifactId>langchain4j-hibernate-milvus</artifactId>
+    <version>1.23.0-beta33</version>
+</dependency>
+```
+
 ## Gradle 依存関係
 
 ```implementation 'dev.langchain4j:langchain4j-hibernate:1.23.0-beta33'```
 
-## API
+and for Milvus
+
+```implementation 'dev.langchain4j:langchain4j-hibernate-milvus:1.23.0-beta33'```
+
+## APIs
 
 - `HibernateEmbeddingStore`
 
-## パラメータ概要
+## Parameter Summary
 
-### 汎用ストア
+### Generic store
 
-エンティティクラスの定義や Hibernate の設定など、Hibernate 固有の詳細を気にせずに `EmbeddingStore` API だけを使用したい場合、この種のストアが推奨されます。
+When using just the `EmbeddingStore` API without wanting to worry about Hibernate specifics, like entity class definition
+and the configuration of Hibernate, this kind of store is preferred.
 
-設定するには、`HibernateEmbeddingStore.dynamicBuilder()` または `HibernateEmbeddingStore.dynamicDatasourceBuilder()` を使用します。
+To configure it, use either `HibernateEmbeddingStore.dynamicBuilder()` or `HibernateEmbeddingStore.dynamicDatasourceBuilder()`.
 
-| プレーン Java プロパティ | 説明                                                                                                                                                                                                                                                                                                                                                                                    | デフォルト値 | 必須/オプション                                                                                                                                                                                                                                                                                                                            |
+| Plain Java Property | Description                                                                                                                                                                                                                                                                                                                                                                                    | Default Value | Required/Optional                                                                                                                                                                                                                                                                                                                            |
 |---------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `datasource`        | データベース接続に使用する `DataSource` オブジェクト。`HibernateEmbeddingStore.dynamicDatasourceBuilder()` ビルダーバリアントでのみ利用可能。提供されない場合、`jdbcUrl`、`user`、`password` を `HibernateEmbeddingStore.dynamicBuilder()` ビルダーバリアントで個別に提供する必要があります。                                                                                          | なし          | `jdbcUrl`、`user`、`password` が個別に提供されない場合は必須。                                                                                                                                                                                                                                                                  |
-| `jdbcUrl`           | データベースサーバーの JDBC URL。`DataSource` および `host`、`port`、`database` が提供されない場合は必須。`HibernateEmbeddingStore.dynamicBuilder()` ビルダーバリアントでのみ利用可能。                                                                                                                                                                                                   | なし          | `DataSource` または `host`、`port`、`database` が提供されない場合は必須                                                                                                                                                                                                                                                                      |
-| `host`              | データベースサーバーのホスト名。`DataSource` も `jdbcUrl` も提供されない場合は必須。`HibernateEmbeddingStore.dynamicBuilder()` ビルダーバリアントでのみ利用可能。                                                                                                                                                                                                             | なし          | `DataSource` も `jdbcUrl` も提供されない場合は必須                                                                                                                                                                                                                                                                               |
-| `port`              | データベースサーバーのポート番号。`DataSource` も `jdbcUrl` も提供されない場合は必須。`HibernateEmbeddingStore.dynamicBuilder()` ビルダーバリアントでのみ利用可能。                                                                                                                                                                                                          | なし          | `DataSource` も `jdbcUrl` も提供されない場合は必須                                                                                                                                                                                                                                                                               |
-| `database`          | 接続するデータベースの名前。`DataSource` も `jdbcUrl` も提供されない場合は必須。`HibernateEmbeddingStore.dynamicBuilder()` ビルダーバリアントでのみ利用可能。                                                                                                                                                                                                          | なし          | `DataSource` も `jdbcUrl` も提供されない場合は必須                                                                                                                                                                                                                                                                               |
-| `databaseKind`      | データベースの種類。`DataSource` が提供されている場合、または種類を `jdbcUrl` から推測できない場合は必須。                                                                                                                                                                                                                                                                                      | なし          | `DataSource` が提供されている場合、または種類を `jdbcUrl` から推測できない場合は必須                                                                                                                                                                                                                                                        |
-| `user`              | データベース認証のユーザー名。`DataSource` が提供されない場合は必須。`HibernateEmbeddingStore.dynamicBuilder()` ビルダーバリアントでのみ利用可能。                                                                                                                                                                                                                              | なし          | `DataSource` が提供されない場合は必須                                                                                                                                                                                                                                                                                                     |
-| `password`          | データベース認証のパスワード。`DataSource` が提供されない場合は必須。`HibernateEmbeddingStore.dynamicBuilder()` ビルダーバリアントでのみ利用可能。                                                                                                                                                                                                                              | なし          | `DataSource` が提供されない場合は必須                                                                                                                                                                                                                                                                                                     |
-| `table`             | 埋め込みの保存に使用するデータベーステーブルの名前。                                                                                                                                                                                                                                                                                                                                    | なし          | 必須                                                                                                                                                                                                                                                                                                                                     |
-| `dimension`         | 埋め込みベクトルの次元数。使用している埋め込みモデルと一致させる必要があります。`embeddingModel.dimension()` を使用して動的に設定できます。                                                                                                                                                                                                                                         | なし          | 必須                                                                                                                                                                                                                                                                                                                                     |
-| `createIndex`       | ベクトル埋め込みのインデックスを自動作成するかどうかを指定します。                                                                                                                                                                                                                                                                                                                   | `false`       | オプション                                                                                                                                                                                                                                                                                                                                     |
-| `indexType`         | データベース固有のインデックスタイプ（例: `ivfflat`、`hnsw`）。IVFFlat インデックスはベクトルをリストに分割し、クエリベクトルに最も近いリストのサブセットを検索します。HNSW よりビルド時間が短くメモリ使用量も少ないですが、クエリ性能は低くなります（速度と再現率のトレードオフ）。[IVFFlat](https://github.com/pgvector/pgvector#ivfflat) インデックスを使用すべきです。 | なし          | オプション。デフォルトは優先インデックスタイプ（例: PostgreSQL 上の `ivfflat`）                                                                                                                                                                                                                                                                  |
-| `indexOptions`      | ベクトル埋め込みのインデックスに設定するオプション。                                                                                                                                                                                                                                                                                                                                | なし          | 必須の場合: `createIndex` が `true` でインデックスタイプが `ivfflat` の場合、PostgreSQL では `lists = 1` オプションを提供し、ゼロより大きい必要があります。そうでない場合、テーブル初期化中に例外がスローされます。オプションの場合: `createIndex` が `false` の場合、このプロパティは無視され、設定する必要はありません。 |
-| `createTable`       | 埋め込みテーブルを自動作成するかどうかを指定します。                                                                                                                                                                                                                                                                                                                                | `false`       | オプション                                                                                                                                                                                                                                                                                                                                     |
-| `dropTableFirst`    | 再作成前にテーブルをドロップするかどうかを指定します（テストに有用）。                                                                                                                                                                                                                                                                                                                   | `false`       | オプション                                                                                                                                                                                                                                                                                                                                     |
-| `distanceFunction`  | ベクトル検索に使用する距離関数。サポートはデータベースによって異なります: <ul><li>**COSINE**</li><li>**EUCLIDEAN**</li><li>**EUCLIDEAN_SQUARED**</li><li>**MANHATTAN**</li><li>**INNER_PRODUCT**</li><li>**NEGATIVE_INNER_PRODUCT**</li><li>**HAMMING**</li><li>**JACCARD**</li></ul>                                                                                                 | `COSINE`      | オプション。設定されていない場合、`COSINE` を使用するデフォルト設定が使用されます。                                                                                                                                                                                                                                                                         |
+| `datasource`        | The `DataSource` object used for database connections. Available only in the `HibernateEmbeddingStore.dynamicDatasourceBuilder()` builder variant. If not provided, `jdbcUrl` (or `host`, `port` and `database`) must be provided in the `HibernateEmbeddingStore.dynamicBuilder()` builder variant.                                                                                          | None          | Required if neither `jdbcUrl` nor `host`, `port` and `database` are provided.                                                                                                                                                                                                                                                                  |
+| `jdbcUrl`           | JDBC URL of the database server. Required if `DataSource` and `host`, `port`, `database` are not provided. Available only in the `HibernateEmbeddingStore.dynamicBuilder()` builder variant.                                                                                                                                                                                                   | None          | Required if `DataSource` or `host`, `port`, `database` are not provided                                                                                                                                                                                                                                                                      |
+| `host`              | Hostname of the database server. Required if neither `DataSource` or `jdbcUrl` are not provided. Available only in the `HibernateEmbeddingStore.dynamicBuilder()` builder variant.                                                                                                                                                                                                             | None          | Required if neither `DataSource` or `jdbcUrl` are not provided                                                                                                                                                                                                                                                                               |
+| `port`              | Port number of the database server. Required if neither `DataSource` or `jdbcUrl` are not provided. Available only in the `HibernateEmbeddingStore.dynamicBuilder()` builder variant.                                                                                                                                                                                                          | None          | Required if neither `DataSource` or `jdbcUrl` are not provided                                                                                                                                                                                                                                                                               |
+| `database`          | Name of the database to connect to. Required if neither `DataSource` or `jdbcUrl` are not provided. Available only in the `HibernateEmbeddingStore.dynamicBuilder()` builder variant.                                                                                                                                                                                                          | None          | Required if neither `DataSource` or `jdbcUrl` are not provided                                                                                                                                                                                                                                                                               |
+| `databaseKind`      | The database kind. Required if `DataSource` is provided or the kind can't be inferred from the `jdbcUrl`.                                                                                                                                                                                                                                                                                      | None          | Required if `DataSource` is provided or the kind can't be inferred from the `jdbcUrl`                                                                                                                                                                                                                                                        |
+| `user`              | Username for database authentication. Only applied when set, so it can be left out for a database that does not require authentication. Available only in the `HibernateEmbeddingStore.dynamicBuilder()` builder variant.                                                                                                                                                                                                            | None          | Optional                                                                                                                                                                                                                                                                                       |
+| `password`          | Password for database authentication. Only applied when set, so it can be left out for a database that does not require authentication. Available only in the `HibernateEmbeddingStore.dynamicBuilder()` builder variant.                                                                                                                                                                                                            | None          | Optional                                                                                                                                                                                                                                                                                       |
+| `table`             | The name of the database table used for storing embeddings.                                                                                                                                                                                                                                                                                                                                    | None          | Required                                                                                                                                                                                                                                                                                                                                     |
+| `dimension`         | The dimensionality of the embedding vectors. This should match the embedding model being used. Use `embeddingModel.dimension()` to dynamically set it.                                                                                                                                                                                                                                         | None          | Required                                                                                                                                                                                                                                                                                                                                     |
+| `createIndex`       | Specifies whether to automatically create an index for the vector embedding.                                                                                                                                                                                                                                                                                                                   | `false`       | Optional                                                                                                                                                                                                                                                                                                                                     |
+| `indexType`         | The database specific type of index to use e.g. `ivfflat`, `hnsw`. An IVFFlat index divides vectors into lists, and then searches a subset of those lists closest to the query vector. It has faster build times and uses less memory than HNSW but has lower query performance (in terms of speed-recall tradeoff). Should use [IVFFlat](https://github.com/pgvector/pgvector#ivfflat) index. | None          | Optional. Defaults to the preferred index type e.g. `ivfflat` on PostgreSQL                                                                                                                                                                                                                                                                  |
+| `indexOptions`      | The options to configure on the index for the vector embedding.                                                                                                                                                                                                                                                                                                                                | None          | When Required: If `createIndex` is `true` and the index type is `ivfflat`, on PostgreSQL the `lists = 1` option must be provided and must be greater than zero. Otherwise, the program will throw an exception during table initialization. When Optional: If `createIndex` is `false`, this property is ignored and doesn’t need to be set. |
+| `createTable`       | Specifies whether to automatically create the embeddings table.                                                                                                                                                                                                                                                                                                                                | `false`       | Optional                                                                                                                                                                                                                                                                                                                                     |
+| `dropTableFirst`    | Specifies whether to drop the table before recreating it (useful for tests).                                                                                                                                                                                                                                                                                                                   | `false`       | Optional                                                                                                                                                                                                                                                                                                                                     |
+| `distanceFunction`  | The distance function to use for vector search. Supports varies based on database: <ul><li>**COSINE**</li><li>**EUCLIDEAN**</li><li>**EUCLIDEAN_SQUARED**</li><li>**MANHATTAN**</li><li>**INNER_PRODUCT**</li><li>**NEGATIVE_INNER_PRODUCT**</li><li>**HAMMING**</li><li>**JACCARD**</li></ul>                                                                                                 | `COSINE`      | Optional. If not set, a default configuration is used with `COSINE`.                                                                                                                                                                                                                                                                         |
+| `queryHints`        | Hibernate query hints applied to every search, for example a consistency level for Milvus. They are not applied when embeddings are added or removed. A hint set here replaces the default hint of the database kind with the same name. See the Milvus section below. | None (Milvus: session consistency level) | Optional |
 
-### エンティティストア
+### Entity store
 
-既存の Hibernate エンティティモデルを `EmbeddingStore` API で活用する場合、またはデータモデルのカスタマイズを適用する場合は、エンティティストアが推奨されます。
+To make use of an existing Hibernate entity model in the `EmbeddingStore` API, or to apply data model customizations,
+the entity store is preferred.
 
-設定するには、`HibernateEmbeddingStore.builder()` を使用します。
+To configure it, use either `HibernateEmbeddingStore.builder()`.
 
-| プレーン Java プロパティ             | 説明                                                                                                                                                                                                                                                                                    | デフォルト値 | 必須/オプション                                                                                                                                                                                        |
+| Plain Java Property             | Description                                                                                                                                                                                                                                                                                    | Default Value | Required/Optional                                                                                                                                                                                        |
 |---------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `sessionFactory`                | `entityClass` が含まれる `SessionFactory` オブジェクト。                                                                                                                                                                                                                                | なし          | 必須                                                                                                                                                                                                 |
-| `databaseKind`                  | データベースの種類。Hibernate ORM ダイアレクトから種類を推測できない場合は必須。                                                                                                                                                                                                          | なし          | Hibernate ORM ダイアレクトから種類を推測できない場合は必須                                                                                                                                        |
-| `entityClass`                   | `EmbeddingStore` に使用する `SessionFactory` のエンティティクラスを指定します。                                                                                                                                                                                                            | なし          | 必須                                                                                                                                                                                                 |
-| `embeddingAttributeName`        | ベクトル埋め込みを表すエンティティ属性の名前を指定します。                                                                                                                                                                                                               | なし          | オプション。設定されていない場合、`@EmbeddingVector` でアノテーションされた属性をエンティティからスキャンします                                                                                                           |
-| `embeddedTextAttributeName`     | ベクトル埋め込みのソーステキストを表すエンティティ属性の名前を指定します。                                                                                                                                                                                            | なし          | オプション。設定されていない場合、`@EmbeddedText` でアノテーションされた属性をエンティティからスキャンします                                                                                                              |
-| `unmappedMetadataAttributeName` | 未マップのメタデータが保存される JSON 列を表すエンティティ属性の名前を指定します。                                                                                                                                                                                  | なし          | オプション。設定されていない場合、`@UnmappedMetadata` でアノテーションされた属性をエンティティからスキャンします                                                                                                          |
-| `metadataAttributeNames`        | テキストメタデータに明示的にマップされるエンティティ属性の名前を指定します。                                                                                                                                                                                                      | なし          | オプション。設定されていない場合、`@MetadataAttribute` でアノテーションされた属性をエンティティからスキャンします                                                                                                         |
-| `distanceFunction`              | ベクトル検索に使用する距離関数。サポートはデータベースによって異なります: <ul><li>**COSINE**</li><li>**EUCLIDEAN**</li><li>**EUCLIDEAN_SQUARED**</li><li>**MANHATTAN**</li><li>**INNER_PRODUCT**</li><li>**NEGATIVE_INNER_PRODUCT**</li><li>**HAMMING**</li><li>**JACCARD**</li></ul> | `COSINE`      | オプション。設定されていない場合、`@EmbeddingVector` でアノテーションされた属性をスキャンしてその `distance` 値を使用し、それがない場合は `COSINE` を使用するデフォルト設定が使用されます。 |
+| `sessionFactory`                | The `SessionFactory` object where the `entityClass` is part of.                                                                                                                                                                                                                                | None          | Required                                                                                                                                                                                                 |
+| `databaseKind`                  | The database kind. Required if kind can't be inferred from the Hibernate ORM dialect.                                                                                                                                                                                                          | None          | Required if kind can't be inferred from the Hibernate ORM dialect                                                                                                                                        |
+| `entityClass`                   | Specifies the entity class of the `SessionFactory` to use for the `EmbeddingStore`.                                                                                                                                                                                                            | None          | Required                                                                                                                                                                                                 |
+| `embeddingAttributeName`        | Specifies the name of the entity attribute that represents the vector embedding.                                                                                                                                                                                                               | None          | Optional. If not set, the entity is scanned for an attribute annotated with `@EmbeddingVector`                                                                                                           |
+| `embeddedTextAttributeName`     | Specifies the name of the entity attribute that represents the source text of the vector embedding.                                                                                                                                                                                            | None          | Optional. If not set, the entity is scanned for an attribute annotated with `@EmbeddedText`                                                                                                              |
+| `unmappedMetadataAttributeName` | Specifies the name of the entity attribute that represents the JSON column where unmapped metadata is stored.                                                                                                                                                                                  | None          | Optional. If not set, the entity is scanned for an attribute annotated with `@UnmappedMetadata`                                                                                                          |
+| `metadataAttributeNames`        | Specifies the names of the entity attributes that are explicitly mapped to text metadata.                                                                                                                                                                                                      | None          | Optional. If not set, the entity is scanned for an attribute annotated with `@MetadataAttribute`                                                                                                         |
+| `distanceFunction`              | The distance function to use for vector search. Supports varies based on database: <ul><li>**COSINE**</li><li>**EUCLIDEAN**</li><li>**EUCLIDEAN_SQUARED**</li><li>**MANHATTAN**</li><li>**INNER_PRODUCT**</li><li>**NEGATIVE_INNER_PRODUCT**</li><li>**HAMMING**</li><li>**JACCARD**</li></ul> | `COSINE`      | Optional. If not set, the entity is scanned for an attribute annotated with `@EmbeddingVector` and the `distance` value is used, or if that is missing, the default configuration is used with `COSINE`. |
+| `queryHints`                    | Hibernate query hints applied to every search, for example a consistency level for Milvus. They are not applied when embeddings are added or removed. A hint set here replaces the default hint of the database kind with the same name. See the Milvus section below. | None (Milvus: session consistency level) | Optional |
 
-## 例
+## Examples
 
-機能を示すために、例えば Docker 化された PostgreSQL セットアップを使用できます。Testcontainers を活用して PGVector 付きの PostgreSQL を実行します。
+To demonstrate the capabilities, you can e.g. use a Dockerized PostgreSQL setup. It leverages Testcontainers to
+run PostgreSQL with PGVector.
 
-#### Docker によるクイックスタート
+#### Quick Start with Docker
 
-PGVector 拡張機能付きの PostgreSQL インスタンスをすばやくセットアップするには、次の Docker コマンドを使用できます。
+To quickly set up a PostgreSQL instance with the PGVector extension, you can use the following Docker command:
 
 ```
 docker run --rm --name langchain4j-postgres-test-container -p 5432:5432 -e POSTGRES_USER=my_user -e POSTGRES_PASSWORD=my_password pgvector/pgvector
 ```
 
-#### コマンドの説明:
+#### Explanation of the Command:
 
-- ```docker run```: 新しいコンテナを実行します。
-- ```--rm```: 停止後にコンテナを自動削除し、残留データを残しません。
-- ```--name langchain4j-postgres-test-container```: 識別しやすいようにコンテナに langchain4j-postgres-test-container という名前を付けます。
-- ```-p 5432:5432```: ローカルマシンのポート 5432 をコンテナ内のポート 5432 にマップします。
-- ```-e POSTGRES_USER=my_user```: PostgreSQL のユーザー名を my_user に設定します。
-- ```-e POSTGRES_PASSWORD=my_password```: PostgreSQL のパスワードを my_password に設定します。
-- ```pgvector/pgvector```: 使用する Docker イメージを指定します。PGVector 拡張機能が事前設定されています。
+- ```docker run```: Runs a new container.
+- ```--rm```: Automatically removes the container after it stops, ensuring no residual data.
+- ```--name langchain4j-postgres-test-container```: Names the container langchain4j-postgres-test-container for easy
+  identification.
+- ```-p 5432:5432```: Maps port 5432 on your local machine to port 5432 in the container.
+- ```-e POSTGRES_USER=my_user```: Sets the PostgreSQL username to my_user.
+- ```-e POSTGRES_PASSWORD=my_password```: Sets the PostgreSQL password to my_password.
+- ```pgvector/pgvector```: Specifies the Docker image to use, pre-configured with the PGVector extension.
 
-`HibernateEmbeddingStore` を作成する 2 つのコード例を示します。1 つ目は必須パラメータのみを使用し、2 つ目は利用可能なすべてのパラメータを設定します。
+Here are two code examples showing how to create a `HibernateEmbeddingStore`. The first uses only the required parameters,
+while the second configures all available parameters.
 
-1. 必須パラメータのみ
+1. Only Required Parameters
 
 ```java
 HibernateEmbeddingStore embeddingStore = HibernateEmbeddingStore.dynamicBuilder()
@@ -101,8 +124,8 @@ HibernateEmbeddingStore embeddingStore = HibernateEmbeddingStore.dynamicBuilder(
         .host("localhost")                                      // Required: Host of the database server
         .port(5432)                                             // Required: Port of the database server
         .database("postgres")                                   // Required: Database name
-        .user("my_user")                                        // Required: Database user
-        .password("my_password")                                // Required: Database password
+        .user("my_user")                                        // Database user, if the database requires authentication
+        .password("my_password")                                // Database password, if the database requires authentication
         .table("my_embeddings")                                 // Required: Table name to store embeddings
         .dimension(embeddingModel.dimension())                  // Required: Dimension of embeddings
         .build();
@@ -110,7 +133,8 @@ HibernateEmbeddingStore embeddingStore = HibernateEmbeddingStore.dynamicBuilder(
 
 2. すべてのパラメータを設定
 
-このバリアントでは、createIndex、indexOptions、createTable、dropTableFirst、distanceFunction などのよく使われるオプションパラメータをすべて含めます。必要に応じてこれらの値を調整してください。
+このバリアントでは、createIndex、indexOptions、
+createTable、dropTableFirst、distanceFunction など、よく使われる任意パラメータをすべて含めています。必要に応じてこれらの値を調整してください：
 
  ```java
 HibernateEmbeddingStore embeddingStore = HibernateEmbeddingStore.dynamicBuilder()
@@ -142,7 +166,9 @@ HibernateEmbeddingStore embeddingStore = HibernateEmbeddingStore.dynamicBuilder(
 
 #### カスタム Hibernate エンティティ
 
-データモデルをカスタマイズしたい場合、または既存のエンティティを `EmbeddingStore` のソースとして再利用したい場合は、アノテーション `@EmbeddingVector`、`@EmbeddedText`、`@UnmappedMetadata`、`@MetadataAttribute` を使用して、Hibernate `EmbeddingStore` 実装が使用するエンティティ属性をマークできます。 
+データモデルをカスタマイズしたい場合、または既存のエンティティを `EmbeddingStore` のソースとして再利用したい場合は、
+アノテーション `@EmbeddingVector`、`@EmbeddedText`、`@UnmappedMetadata`、`@MetadataAttribute` を使用して、
+Hibernate `EmbeddingStore` 実装が使用するエンティティ属性をマークできます。
 
 ```java
 @Entity
@@ -186,7 +212,8 @@ HibernateEmbeddingStore embeddingStore = HibernateEmbeddingStore.builder()
         .build();
 ```
 
-メタデータは、同様に `@MetadataAttribute` でアノテーションされた `@OneToOne`、`@ManyToOne`、または `@Embedded` 属性内にネストすることもできます。または、`.`（ドット）区切りで明示的な属性パスを指定することもできます。
+メタデータは、同様に `@MetadataAttribute` でアノテーションされた `@OneToOne`、`@ManyToOne`、または `@Embedded` 属性内にネストすることもできます。
+または、`.`（ドット）区切りで明示的な属性パスを指定することもできます。
 
 ```java
 @Entity
@@ -225,7 +252,8 @@ public class BookDetails {
 }
 ```
 
-同等の属性パスは `details.language` と `author.id` であり、これらのパスをメタデータキーとして指定することでフィルタリングに使用できます。例:
+同等の属性パスは `details.language` と `author.id` であり、これらのパスをメタデータキーとして指定することで
+フィルタリングに使用できます。例:
 
 ```java
 MetadataFilterBuilder.metadataKey("details.language").isEqualTo("English")
@@ -235,6 +263,18 @@ MetadataFilterBuilder.metadataKey("details.language").isEqualTo("English")
 
 ```java
 MetadataFilterBuilder.metadataKey("author.id").isEqualTo(2L)
+```
+
+フィルタ値は、[サポートされている比較値の型](/tutorials/rag#filter)のいずれかである必要があります。
+enum や日付/時刻の属性は、値そのもの、またはそのテキスト形式でフィルタリングできます。
+ストアはそれを属性の型に変換します：
+enum 定数の名前、または `LocalDate` や `Instant` の ISO-8601 テキストです。
+
+```java
+new IsEqualTo("status", Status.PUBLISHED)                                         // an enum attribute
+new IsGreaterThan("publishedOn", LocalDate.of(2024, 1, 1))                        // a LocalDate attribute
+MetadataFilterBuilder.metadataKey("status").isEqualTo(Status.PUBLISHED.name())    // an enum attribute, as text
+MetadataFilterBuilder.metadataKey("updatedAt").isLessThan("2024-03-15T10:00:00Z") // an Instant attribute, as text
 ```
 
 あるいは、`HibernateEmbeddingStore` API は、型安全な Hibernate ORM の `Restriction` API を使用できる `search` メソッドも提供します。
@@ -263,7 +303,8 @@ embeddingStore.search(
 
 ## Hibernate を使用した完全な RAG 例
 
-このセクションでは、Hibernate 統合と PGVector 拡張機能付きの PostgreSQL を使用して、セマンティック検索のための完全な Retrieval-Augmented Generation（RAG）システムを構築する方法を示します。
+このセクションでは、Hibernate 統合と PGVector 拡張機能付きの PostgreSQL を使用して、
+セマンティック検索のための完全な Retrieval-Augmented Generation（RAG）システムを構築する方法を示します。
 
 ### 概要
 
@@ -337,6 +378,8 @@ import dev.langchain4j.data.message.AiMessage;
 import dev.langchain4j.model.chat.ChatModel;
 import dev.langchain4j.model.openai.OpenAiChatModel;
 import dev.langchain4j.store.embedding.EmbeddingMatch;
+import dev.langchain4j.store.embedding.EmbeddingSearchRequest;
+import dev.langchain4j.store.embedding.EmbeddingSearchResult;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -376,10 +419,10 @@ String promptWithContext = String.format("""
 // Send to LLM with context
 ChatModel chatModel = OpenAiChatModel.builder()
         .apiKey(System.getenv("OPENAI_API_KEY"))
-        .modelName("gpt-4")
+        .modelName("gpt-6.1-sol")
         .build();
 
-String answer = chatModel.generate(promptWithContext);
+String answer = chatModel.chat(promptWithContext);
 System.out.println("Answer: " + answer);
 ```
 
@@ -520,3 +563,105 @@ create vector index my_entity_vector_index
 create hnsw vector index my_entity_vector_index 
     on my_entity(embedding) with similarity function cosine_similarity;
 ```
+
+## Hibernate NoSQL のセットアップ
+
+[Hibernate NoSQL](https://github.com/hibernate/hibernate-nosql) を使用すると、Hibernate ORM で NoSQL データベースを扱えます。
+データベースごとに 1 つのアーティファクトが提供されており、LangChain4j もデータベースごとに対応するアーティファクトを 1 つ提供しています。
+それぞれに必要なものがすべて含まれています。
+
+各データベースの機能と制限、および JDBC URL の形式については、
+[Hibernate NoSQL のドキュメント](https://docs.hibernate.org/nosql/1.0/userguide/html_single/)を参照してください。
+
+NoSQL データベースのデータベース種別は自動検出されないため、常に `databaseKind()`
+ビルダーメソッドに渡してください：
+
+* Milvus：`langchain4j-hibernate-milvus` アーティファクトの `MilvusDatabaseKind.INSTANCE`
+  （パッケージ `dev.langchain4j.store.embedding.hibernate.milvus`）
+
+### Milvus
+
+```java
+import dev.langchain4j.data.segment.TextSegment;
+import dev.langchain4j.store.embedding.EmbeddingStore;
+import dev.langchain4j.store.embedding.hibernate.HibernateEmbeddingStore;
+import dev.langchain4j.store.embedding.hibernate.milvus.MilvusDatabaseKind;
+
+EmbeddingStore<TextSegment> embeddingStore = HibernateEmbeddingStore.dynamicBuilder()
+        .databaseKind(MilvusDatabaseKind.INSTANCE)
+        .host("localhost")
+        .port(19530)
+        .database("default")
+        .table("my_collection")
+        .dimension(384)
+        .createTable(true)
+        .build();
+```
+
+デフォルトでは、すべての検索で Milvus のセッション一貫性レベルが使用されます。検索では、アプリケーションがそれより前に
+追加または削除したすべての埋め込みが見えますが、他のアプリケーションによる変更を待つことはありません。
+別の取り込みジョブなど、他のアプリケーションが追加した埋め込みは、短い遅延の後に検索可能になります。
+
+他のアプリケーションが直前に追加した埋め込みも検索で見える必要がある場合は、強い一貫性レベルを使用してください。
+これにより、すべての検索にいくらかのレイテンシが加わります：
+
+```java
+import dev.langchain4j.data.segment.TextSegment;
+import dev.langchain4j.store.embedding.EmbeddingStore;
+import dev.langchain4j.store.embedding.hibernate.HibernateEmbeddingStore;
+import dev.langchain4j.store.embedding.hibernate.milvus.MilvusDatabaseKind;
+import java.util.Map;
+import org.hibernate.jpa.HibernateHints;
+import org.hibernate.milvus.MilvusDatabaseHints;
+
+EmbeddingStore<TextSegment> embeddingStore = HibernateEmbeddingStore.dynamicBuilder()
+        .databaseKind(MilvusDatabaseKind.INSTANCE)
+        .host("localhost")
+        .port(19530)
+        .database("default")
+        .table("my_collection")
+        .dimension(384)
+        .createTable(true)
+        .queryHints(Map.of(HibernateHints.HINT_QUERY_DATABASE, MilvusDatabaseHints.CONSISTENCY_LEVEL + "=STRONG"))
+        .build();
+```
+
+設定した `HibernateHints.HINT_QUERY_DATABASE` ヒントはデフォルトのヒントを置き換えるため、
+希望する一貫性レベルを含めておく必要があります。
+
+Milvus サーバーは認証なしで実行できます。その場合は、上記のように `user()` と `password()` を省略してください。
+
+代わりに JDBC URL で接続するには、`databaseKind(MilvusDatabaseKind.INSTANCE)` とともに `jdbcUrl()` に渡します。
+たとえば、`jdbc:milvus://my-host:19530/default?secure=true` は TLS で接続します。URL の形式とそのオプションについては、
+Hibernate NoSQL のドキュメントで説明されています。
+
+Milvus は、上記のリレーショナルデータベースとは次の点で異なります：
+
+* **ベクトルインデックスはコレクションと同時に作成されます。** ダイナミックビルダーは、`createIndex(true)` がなくても、
+  常に距離関数のメトリックでインデックスを宣言します。Milvus は、距離関数がインデックスのメトリックと一致しない検索を
+  拒否するためです。`createIndex(true)` を指定すると、`indexType()` で Milvus のインデックスタイプを設定し、
+  `indexOptions()` で Milvus のインデックスパラメータを追加します：
+
+  ```java
+  EmbeddingStore<TextSegment> embeddingStore = HibernateEmbeddingStore.dynamicBuilder()
+          .databaseKind(MilvusDatabaseKind.INSTANCE)
+          .host("localhost")
+          .port(19530)
+          .database("default")
+          .table("my_collection")
+          .dimension(384)
+          .createIndex(true)
+          .indexType("HNSW")
+          .indexOptions("M=16,efConstruction=64")
+          .createTable(true)
+          .build();
+  ```
+
+* **サポートされる距離関数は `COSINE`（デフォルト）、`INNER_PRODUCT`、`NEGATIVE_INNER_PRODUCT`、
+  `EUCLIDEAN` です。** それ以外の距離関数では、ダイナミックビルダーは `build()` で失敗します。Milvus は `HAMMING` と
+  `JACCARD` をバイナリベクトルでのみサポートしており、LangChain4j の埋め込みは float ベクトルです。
+* **独自のエンティティを使用する場合は、対応するメトリックでベクトルインデックスを宣言してください。** たとえば
+  `@Table(indexes = @Index(name = "my_entity_vector_index", columnList = "embedding", options = "metric=ip"))` のようにして、
+  そのエンティティを `HibernateEmbeddingStore.builder()` に渡します。`COSINE` には `metric=cosine`、
+  `INNER_PRODUCT` と `NEGATIVE_INNER_PRODUCT` には `metric=ip`、`EUCLIDEAN` には `metric=l2` を使用します。Milvus は、
+  距離関数がインデックスのメトリックと一致しない検索を拒否します。

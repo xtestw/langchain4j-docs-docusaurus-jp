@@ -68,7 +68,7 @@ Quarkus統合の詳細については[こちら](/tutorials/quarkus-integration)
 `application.properties`ファイルでモデルパラメータを次のように設定できます：
 ```
 langchain4j.open-ai.chat-model.api-key=${OPENAI_API_KEY}
-langchain4j.open-ai.chat-model.model-name=gpt-4-1106-preview
+langchain4j.open-ai.chat-model.model-name=gpt-5.4-mini
 ...
 ```
 サポートされているプロパティの完全なリストは

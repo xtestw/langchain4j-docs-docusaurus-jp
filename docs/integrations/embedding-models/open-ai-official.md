@@ -38,7 +38,7 @@ LangChain4jは埋め込みモデルを使用するためにOpenAIとの4つの�
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-open-ai-official</artifactId>
-    <version>1.0.0-beta4</version>
+    <version>1.23.0-beta33</version>
 </dependency>
 ```
 
@@ -53,12 +53,14 @@ import com.openai.models.embeddings.EmbeddingModel;
 import dev.langchain4j.model.embedding.EmbeddingModel;
 import dev.langchain4j.model.openaiofficial.OpenAiOfficialEmbeddingModel;
 
+import static com.openai.models.embeddings.EmbeddingModel.TEXT_EMBEDDING_3_SMALL;
+
 // ....
 
 EmbeddingModel model = OpenAiOfficialEmbeddingModel.builder()
         .baseUrl(System.getenv("AZURE_OPENAI_ENDPOINT"))
         .apiKey(System.getenv("AZURE_OPENAI_KEY"))
-        .modelName(EmbeddingModel.TEXT_EMBEDDING_3_SMALL)
+        .modelName(TEXT_EMBEDDING_3_SMALL)
         .build();
 ```
 
@@ -72,8 +74,8 @@ EmbeddingModel model = OpenAiOfficialEmbeddingModel.builder()
 EmbeddingModel model = OpenAiOfficialEmbeddingModel.builder()
         .baseUrl(System.getenv("AZURE_OPENAI_ENDPOINT"))
         .apiKey(System.getenv("AZURE_OPENAI_KEY"))
-        .modelName(EmbeddingModel.TEXT_EMBEDDING_3_SMALL)
-        .isAzure(true) // ベースURLが`openai.azure.com`で終わる場合は不要
+        .modelName(TEXT_EMBEDDING_3_SMALL)
+        .isAzure(true) // Not necessary if the base URL ends with `openai.azure.com`
         .build();
 ```
 
@@ -83,7 +85,7 @@ EmbeddingModel model = OpenAiOfficialEmbeddingModel.builder()
 
 ```java
 EmbeddingModel model = OpenAiOfficialEmbeddingModel.builder()
-        .modelName(EmbeddingModel.TEXT_EMBEDDING_3_SMALL)
+        .modelName(TEXT_EMBEDDING_3_SMALL)
         .isGitHubModels(true)
         .build();
 ```

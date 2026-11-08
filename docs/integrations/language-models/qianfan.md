@@ -1,5 +1,5 @@
 ---
-sidebar_position: 17
+sidebar_position: 18
 ---
 
 # Qianfan
@@ -89,7 +89,7 @@ LangChain4jでは、通常のJavaまたはSpring Bootアプリケーションで
 QianfanChatModel model = QianfanChatModel.builder()
         .apiKey("apiKey")
         .secretKey("secretKey")
-        .modelName("Yi-34B-Chat") // 無料モデル名
+        .modelName("Yi-34B-Chat") // 一个免费的模型名称 
         .build();
 
 String answer = model.chat("雷军");
@@ -121,14 +121,14 @@ QianfanChatModel model = QianfanChatModel.builder()
 ```java
 public interface IAiService {
     /**
-     * Ai Servicesはより簡単で柔軟な代替手段を提供します。独自のAPI（1つまたは複数のメソッドを持つJavaインターフェース）を定義でき、その実装が提供されます。
+     * Ai Services 提供了一种更简单、更灵活的替代方案。 您可以定义自己的 API（具有一个或多个方法的 Java 接口）， 并将为其提供实现。
      * @param userMessage
      * @return String
      */
     String chat(String userMessage);
 }
 ```
-#### QianfanChatWithOnePersonMemory（1人のチャットメモリ付き）
+#### QianfanChatWithOnePersonMemory（1 人分のチャットメモリ付き）
 
 ```java
 
@@ -138,22 +138,37 @@ public interface IAiService {
           .modelName("Yi-34B-Chat")
           .build();
   /* MessageWindowChatMemory
-     スライディングウィンドウとして機能し、最新のNメッセージを保持し、もう収まらない古いメッセージを削除します。
-     ただし、各メッセージには様々な数のトークンが含まれる可能性があるため、MessageWindowChatMemoryは主に迅速なプロトタイピングに役立ちます。
-     最新のn件のメッセージ（返信を含む）を保持します
+     functions as a sliding window, retaining the N most recent messages and evicting older ones that no longer fit.
+     However, because each message can contain a varying number of tokens, MessageWindowChatMemory is mostly useful for fast prototyping.
+     保留最新的n条消息(包括回复)
    */
-  MessageWindowChatMemory chatMemory = MessageWindowChatMemory.withMaxMessages(10);
-
-  IAiService assistant = AiServices.builder(IAiService.class)
-          .chatModel(model)
-          .chatMemory(chatMemory)
+  /* TokenWindowChatMemory
+    which also operates as a sliding window but focuses on keeping the N most recent tokens, evicting older messages as needed. Messages are indivisible.
+    If a message doesn't fit, it is evicted completely.
+    MessageWindowChatMemory requires a TokenCountEstimator to count the tokens in each ChatMessage.
+  */
+  ChatMemory chatMemory = MessageWindowChatMemory.builder()
+          .maxMessages(10)
           .build();
 
-  String answer = assistant.chat("My name is xiaoyu");
-  System.out.println(answer);
+  IAiService assistant = AiServices.builder(IAiService.class)
+          .chatModel(model) // the model
+          .chatMemory(chatMemory)  // memory
+          .build();
+        String answer = assistant.chat("Hello,my name is xiaoyu");
+        System.out.println(answer); // Hello xiaoyu!******
 
-  String answerWithName = assistant.chat("What is my name?");
-  System.out.println(answerWithName);
+        String answerWithName = assistant.chat("What's my name?");
+        System.out.println(answerWithName); // Your name is xiaoyu.******
+
+        String answer1 = assistant.chat("I like playing football.");
+        System.out.println(answer1); // The answer
+
+        String answer2 = assistant.chat("I want to go eat delicious food.");
+        System.out.println(answer2); // The answer
+
+        String answerWithLike = assistant.chat("What I like to do?");
+        System.out.println(answerWithLike);//Playing football.******
 ```
 
 #### QianfanChatWithMultiplePersonMemory（複数人のチャットメモリ付き）
@@ -164,67 +179,23 @@ public interface IAiService {
           .secretKey("secretKey")
           .modelName("Yi-34B-Chat")
           .build();
-
-  // 複数のユーザーのチャットメモリを保存するためのマップ
-  Map<Object, ChatMemory> memories = new ConcurrentHashMap<>();
-
-  // 各ユーザーのチャットメモリを取得するための関数
-  Function<Object, ChatMemory> chatMemoryProvider = userId -> {
-      return memories.computeIfAbsent(userId, k -> MessageWindowChatMemory.withMaxMessages(10));
-  };
-
   IAiService assistant = AiServices.builder(IAiService.class)
-          .chatModel(model)
-          .chatMemoryProvider(chatMemoryProvider)
+          .chatModel(model)         // the model
+          .chatMemoryProvider(memoryId -> MessageWindowChatMemory.withMaxMessages(10)) // chatMemory
           .build();
 
-  // ユーザー1とのチャット
-  Object user1Id = UUID.randomUUID();
-  String answer1 = assistant.chat(user1Id, "My name is xiaoyu");
-  System.out.println("User 1: " + answer1);
+  String answer = assistant.chat(1,"Hello, my name is xiaoyu");
+  System.out.println(answer); // Hello xiaoyu!******
+  String answer1 = assistant.chat(2,"Hello, my name is xiaomi");
+  System.out.println(answer1); // Hello xiaomi!******
 
-  // ユーザー2とのチャット
-  Object user2Id = UUID.randomUUID();
-  String answer2 = assistant.chat(user2Id, "My name is xiaoming");
-  System.out.println("User 2: " + answer2);
-
-  // ユーザー1に名前を尋ねる
-  String answerWithName1 = assistant.chat(user1Id, "What is my name?");
-  System.out.println("User 1: " + answerWithName1);
-
-  // ユーザー2に名前を尋ねる
-  String answerWithName2 = assistant.chat(user2Id, "What is my name?");
-  System.out.println("User 2: " + answerWithName2);
+  String answerWithName1 = assistant.chat(1,"What's my name?");
+  System.out.println(answerWithName1); // Your name is xiaoyu.
+  String answerWithName2 = assistant.chat(2,"What's my name?");
+  System.out.println(answerWithName2); // Your name is xiaomi.
 ```
 
 #### QianfanChatWithPersistentMemory（永続的なチャットメモリ付き）
-
-```java
-  QianfanChatModel model = QianfanChatModel.builder()
-          .apiKey("apiKey")
-          .secretKey("secretKey")
-          .modelName("Yi-34B-Chat")
-          .build();
-
-  ChatMemory chatMemory = MessageWindowChatMemory.builder()
-          .maxMessages(10)
-          .chatMemoryStore(new PersistentChatMemoryStore())
-          .id("user-1")
-          .build();
-
-  IAiService assistant = AiServices.builder(IAiService.class)
-          .chatModel(model)
-          .chatMemory(chatMemory)
-          .build();
-
-  String answer = assistant.chat("My name is xiaoyu");
-  System.out.println(answer);
-
-  String answerWithName = assistant.chat("What is my name?");
-  System.out.println(answerWithName);
-```
-
-永続的なチャットメモリストアの実装例：
 
 ```xml
     <dependency>
@@ -278,7 +249,7 @@ class PersistentChatMemoryTest{
     
     String answer = assistant.chat("My name is xiaoyu");
     System.out.println(answer);
-    // 一度実行した後、上をコメントアウトして下を実行します
+    // Run it once and then comment the top to run the bottom(运行一次后注释上面运行下面)
     // String answerWithName = assistant.chat("What is my name?");
     // System.out.println(answerWithName);
   }
@@ -287,7 +258,7 @@ class PersistentChatMemoryTest{
 ```
 
 #### QianfanStreamingChatModel（ストリーミング応答）
-LLMはテキストを1トークンずつ生成するため、多くのLLMプロバイダーは、テキスト全体が生成されるのを待つのではなく、トークンごとに応答をストリーミングする方法を提供しています。これにより、ユーザーエクスペリエンスが大幅に向上し、ユーザーは未知の時間待つ必要がなく、ほぼ即座に応答の読み取りを開始できます。
+LLM はテキストを 1 トークンずつ生成するため、多くの LLM プロバイダーは、テキスト全体が生成されるのを待つ代わりに、レスポンスをトークンごとにストリーミングする方法を提供しています。これによりユーザーエクスペリエンスが大幅に向上します。ユーザーは不明な時間待つ必要がなく、ほぼ即座に応答の受け取りを開始できるためです。
 以下はStreamingChatResponseHandlerを使用した実装例です：
 ```java
   QianfanStreamingChatModel qianfanStreamingChatModel = QianfanStreamingChatModel.builder()
@@ -348,9 +319,9 @@ LangChain4jには「Easy RAG」機能があり、RAGを始めるのをできる�
         .secretKey(SECRET_KEY)
         .modelName("Yi-34B-Chat")
         .build();
-  // ディレクトリ内のすべてのファイル、txtの方が速いようです
+  // All files in a directory, txt seems to be faster
   List<Document> documents = FileSystemDocumentLoader.loadDocuments("/home/langchain4j/documentation");
-  // 簡単にするために、インメモリのものを使用します：
+  // for simplicity, we will use an in-memory one:
   InMemoryEmbeddingStore<TextSegment> embeddingStore = new InMemoryEmbeddingStore<>();
   EmbeddingStoreIngestor.ingest(documents, embeddingStore);
 

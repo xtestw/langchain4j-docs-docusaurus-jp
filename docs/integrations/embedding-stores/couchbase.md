@@ -13,7 +13,7 @@ https://www.couchbase.com/
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-couchbase</artifactId>
-    <version>1.0.0-beta4</version>
+    <version>1.23.0-beta33</version>
 </dependency>
 ```
 
@@ -63,7 +63,21 @@ CouchbaseContainer couchbaseContainer =
                 .withCredentials("Administrator", "password")
                 .withBucket(testBucketDefinition)
                 .withStartupTimeout(Duration.ofMinutes(1));
+
+CouchbaseEmbeddingStore embeddingStore = CouchbaseEmbeddingStore.builder()
+        .clusterUrl(couchbaseContainer.getConnectionString())
+        .username(couchbaseContainer.getUsername())
+        .password(couchbaseContainer.getPassword())
+        .bucketName(testBucketDefinition.getName())
+        .scopeName("_default")
+        .collectionName("_default")
+        .searchIndexName("test")
+        .dimensions(384)
+        .build();
 ```
+
+### ベクトルインデックス
+埋め込みストアは、ベクトル類似度検索を実行するためにFTSベクトルインデックスを使用します。クラスター上に存在しないベクトルインデックス名が指定された場合、ストアは指定された初期化設定に基づいて、デフォルト構成で新しいインデックスを作成しようとします。作成されたインデックスの設定は手動で確認し、特定のユースケースに合わせて調整することをお勧めします。ベクトル検索とFTSインデックスの構成の詳細については、[Couchbaseドキュメント](https://docs.couchbase.com/server/current/vector-search/vector-search.html)を参照してください。
 
 ### ドキュメントの埋め込み
 この統合は、保存されたすべての埋め込みに一意の`UUID`ベースの識別子を自動的に割り当てます。以下は埋め込みドキュメントの例です（読みやすさのためにベクトルフィールドの値は省略されています）：
@@ -99,7 +113,7 @@ TextSegment segment2 = TextSegment.from("The weather is good today.");
 Embedding embedding2 = embeddingModel.embed(segment2).content();
 embeddingStore.add(embedding2, segment2);
 
-Thread.sleep(1000); // 埋め込みが確実に永続化されるようにするため
+Thread.sleep(1000); // to be sure that embeddings were persisted
 ```
 
 ## 関連する埋め込みのクエリ

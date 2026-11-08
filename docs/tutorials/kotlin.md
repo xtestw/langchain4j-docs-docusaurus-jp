@@ -4,9 +4,29 @@ sidebar_position: 29
 
 # Kotlinサポート
 
+:::warning
+**Kotlinユーザー向けの破壊的変更。** `ChatModel`は、Javaメンバー
+`chatAsync(ChatRequest): CompletableFuture<ChatResponse>`を宣言するようになりました。Kotlinでは、同じシグネチャのメンバーが
+拡張関数よりも優先されるため、以前は`suspend`拡張関数（`ChatResponse`を返す）に解決されていた
+単一引数のみの呼び出しは、現在はメンバー（`CompletableFuture<ChatResponse>`を返す）に解決されます：
+
+```kotlin
+// Before - resolved to the suspend extension, returned ChatResponse:
+val response: ChatResponse = model.chatAsync(request)
+
+// After - the bare single-arg call resolves to the Java member (a CompletableFuture):
+val future: CompletableFuture<ChatResponse> = model.chatAsync(request)
+
+// Migration - await the future...
+val response: ChatResponse = model.chatAsync(request).await()
+// ...or supply a coroutineContext, which still selects the suspend extension:
+val response: ChatResponse = model.chatAsync(request, Dispatchers.IO)
+```
+:::
+
 [Kotlin](https://kotlinlang.org)はJVM（およびその他のプラットフォーム）を対象とする静的型付け言語で、Javaライブラリとの[相互運用性](https://kotlinlang.org/docs/reference/java-interop.html)を備えた簡潔でエレガントなコードを可能にします。
 LangChain4jはKotlinの[拡張機能](https://kotlinlang.org/docs/extensions.html)と[型安全ビルダー](https://kotlinlang.org/docs/type-safe-builders.html)を活用して、Java APIをKotlin固有の便利な機能で強化します。これにより、ユーザーは既存のJavaクラスをKotlin向けにカスタマイズした追加機能で拡張できます。
-    
+
 ## はじめに
 
 プロジェクトの依存関係に`langchain4j-kotlin`モジュールを追加します：
@@ -36,13 +56,13 @@ LangChain4jはKotlinの[拡張機能](https://kotlinlang.org/docs/extensions.htm
 ```kotlin
 val model = OpenAiChatModel.builder()
     .apiKey("YOUR_API_KEY")
-    // その他の設定パラメータはこちら...
+    // more configuration parameters here ...
     .build()
 
 CoroutineScope(Dispatchers.IO).launch {
     val response = model.chat {
-        messages += systemMessage("あなたは役立つアシスタントです")
-        messages += userMessage("こんにちは！")
+        messages += systemMessage("You are a helpful assistant")
+        messages += userMessage("Hello!")
         parameters {
             temperature = 0.7
         }
@@ -65,11 +85,11 @@ fun <B : DefaultChatRequestParameters.Builder<*>> parameters(
 使用例：
 ```kotlin
  model.chat {
-    messages += systemMessage("あなたは役立つアシスタントです")
-    messages += userMessage("こんにちは！")
+    messages += systemMessage("You are a helpful assistant")
+    messages += userMessage("Hello!")
     parameters(OpenAiChatRequestParameters.builder()) {
-        temperature = 0.7 // DefaultChatRequestParameters.Builderプロパティ
-        builder.seed(42) // OpenAiChatRequestParameters.Builderプロパティ
+        temperature = 0.7 // DefaultChatRequestParameters.Builder property
+        builder.seed(42) // OpenAiChatRequestParameters.Builder property
     }
 }
 ```
@@ -82,25 +102,25 @@ Kotlinコルーチンを使用して、`chatFlow`拡張関数は言語モデル�
 
 以下は`chatFlow`を使用した完全な対話の実装方法です：
 ```kotlin
-val flow = model.chatFlow { // 非ストリーミングシナリオと同様
-    messages += userMessage("ストリーミングの仕組みを説明してもらえますか？")
+val flow = model.chatFlow { // similar to non-streaming scenario
+    messages += userMessage("Can you explain how streaming works?")
     parameters { // ChatRequestParameters
         temperature = 0.7
         maxOutputTokens = 42
     }
 }
 
-runBlocking { // コルーチンコンテキストで実行する必要があります
+runBlocking { // must run in a coroutine context 
     flow.collect { reply ->
         when (reply) {
             is StreamingChatModelReply.PartialResponse -> {
-                print(reply.partialResponse) // 到着したらすぐに出力をストリーム
+                print(reply.partialResponse) // Stream output as it arrives
             }
             is StreamingChatModelReply.CompleteResponse -> {
-                println("\n完了: ${reply.response.aiMessage().text()}")
+                println("\nComplete: ${reply.response.aiMessage().text()}")
             }
             is StreamingChatModelReply.Error -> {
-                println("エラーが発生しました: ${reply.cause.message}")
+                println("Error occurred: ${reply.cause.message}")
             }
         }
     }

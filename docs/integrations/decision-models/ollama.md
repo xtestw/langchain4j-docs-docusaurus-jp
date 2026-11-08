@@ -2,16 +2,22 @@
 sidebar_position: 3
 ---
 
-# オラマ- [Ollama decision guide](https://docs.ollama.com/capabilities/decision)
+# Ollama
+
+- [Ollama decision guide](https://docs.ollama.com/capabilities/decision)
 - [System One API reference](https://docs.ollama.com/api/systemone)
 - [Decision models available on Ollama](https://ollama.com/search?c=decision)
-[Ollama](https://ollama.com)Nimble、Tev1、Clef などの意思決定モデルをマシン上でローカルに実行します。
-API キーがあり、リクエストごとに費用はかかりません。`OllamaDecisionModel`を実装します[`DecisionModel`](/tutorials/decision-models)Ollama の System One API を基盤とした API (`POST /v1/systemone`)、Ollama v0.35.0 以降で利用可能です。
+
+[Ollama](https://ollama.com) は、Nimble、Tev1、Clef などの意思決定モデルをお使いのマシン上でローカルに実行します。
+API キーは不要で、リクエストごとの費用もかかりません。`OllamaDecisionModel` は、Ollama の System One API
+（`POST /v1/systemone`、Ollama v0.35.0 以降で利用可能）上に [`DecisionModel`](/tutorials/decision-models) API を実装したものです。
+
 :::note
-この統合は実験的なものであり、将来のリリースでは変更される可能性があります。
+この統合は実験的なものであり、今後のリリースで変更される可能性があります。
 :::
 
 ## Maven の依存関係
+
 ```xml
 <dependency>
     <groupId>dev.langchain4j</groupId>
@@ -20,12 +26,16 @@ API キーがあり、リクエストごとに費用はかかりません。`Oll
 </dependency>
 ```
 
-## 使用法まず意思決定モデルをダウンロードします。
+## 使い方
+
+まず、意思決定モデルをダウンロードします。
+
 ```shell
 ollama pull nimble
 ```
 
-それから：
+次に、以下のようにします。
+
 ```java
 DecisionModel decisionModel = OllamaDecisionModel.builder()
         .baseUrl("http://localhost:11434")
@@ -49,16 +59,22 @@ response.choice("team").value();          // "billing"
 response.yesNo("urgent").probability();   // 0.97
 ```
 
-モデル名は、ビルダーまたは各リクエストで設定する必要があります。ダウンロードされていないモデルは、
-Ollama によって拒否され、リクエストは `ModelNotFoundException` で失敗します。
-GPU がない場合、または Ollama がモデルをロードしている間、リクエストには数秒かかる可能性があるため、より長い時間を考慮してください。
-`timeout(...)`。 Ollama は、リクエストがなければ 5 分後にモデルをアンロードします (サーバー上で別の設定がされていない場合)。
-ロードを長く維持するには、`keepAlive(...)` を秒単位で設定するか、負の値を設定してロードを維持します。その他の設定
-`httpClientBuilder`、`maxRetries`、`logRequests`、`logResponses`、`logger`、`customHeaders`、`customParameters`です
-([Custom parameters](#custom-parameters) を参照) および `listeners`。
+モデル名は必ず設定する必要があり、ビルダーまたは各リクエストのいずれかで設定します。ダウンロードされていないモデルは
+Ollama に拒否され、リクエストは `ModelNotFoundException` で失敗します。
+
+GPU がない場合や、Ollama がモデルをロードしている間は、リクエストに数秒かかることがあるため、より長い
+`timeout(...)` を設定することを検討してください。Ollama は、リクエストがないまま 5 分経過するとモデルをアンロードします（サーバー側で別途設定していない場合）。
+ロード状態をより長く維持するには、`keepAlive(...)` を秒単位で設定するか、負の値を設定して常にロードしたままにします。その他の設定項目は
+`httpClientBuilder`、`maxRetries`、`logRequests`、`logResponses`、`logger`、`customHeaders`、`customParameters`
+（[カスタムパラメータ](#custom-parameters)を参照）、`listeners` です。
+
 `decide()` と `decideAsync()` の両方がサポートされています。
-## カスタムパラメータ`OllamaDecisionModel` がまだサポートしていないパラメータを送信するには、`customParameters(...)` で設定します。に追加されます
-すべてのリクエストの JSON 本文:
+
+## カスタムパラメータ {#custom-parameters}
+
+`OllamaDecisionModel` がまだサポートしていないパラメータを送信するには、`customParameters(...)` で設定します。設定したパラメータは
+すべてのリクエストの JSON ボディに追加されます。
+
 ```java
 DecisionModel decisionModel = OllamaDecisionModel.builder()
         .baseUrl("http://localhost:11434")
@@ -67,8 +83,9 @@ DecisionModel decisionModel = OllamaDecisionModel.builder()
         .build();
 ```
 
-単一リクエストのカスタム パラメータを設定するには、`OllamaDecisionRequestParameters` を使用します。空でない場合は、
-ビルダーに設定されたカスタム パラメータを置き換えます (マージされません)。
+単一のリクエストにだけカスタムパラメータを設定するには、`OllamaDecisionRequestParameters` を使用します。空でない場合、それらは
+ビルダーに設定されたカスタムパラメータを置き換えます（マージはされません）。
+
 ```java
 DecisionRequest request = DecisionRequest.builder()
         .input(...)
@@ -79,30 +96,39 @@ DecisionRequest request = DecisionRequest.builder()
         .build();
 ```
 
-値はそのまま JSON に書き込まれるため、`Map` 値は JSON オブジェクトになり、`String` は文字列のままになります。
-LangChain4j が送信するパラメーターと同じ名前のカスタム パラメーター (`model` など) で置き換えられます。選択するには
-モデルでは `modelName(...)` を使用します。`model` カスタム パラメーターは `modelName()` またはどのリスナーにも反映されません。
-受け取ります。回答は常に `DecisionRequest` の質問に対して読み取られるため、`questions` や
-`state`。
-別の意思決定モデルのパラメーター クラスを `OllamaDecisionModel` に渡すと、次のエラーが発生して失敗します。
-`IllegalArgumentException`。 `DecisionRequestParameters.builder()`、すべてに共通のパラメータのみを持ちます。
-意思決定モデルは、あらゆるモデルで機能します。
-## 入力入力は次のとおりです。
-- テキスト (`input(...)`);
-- 名前付きフィールド (`inputFields(...)`)。JSON オブジェクトとして送信されます。
-- `TextContent` と `ImageContent` (`inputContents(...)`) のリスト。テキストは空白行で結合されます。
-会話 (`inputMessages(...)`) は [transcript](/tutorials/decision-models#conversations) として送信されます。
-`{"messages": [...]}`、その画像は他の画像と同様に送信されます。出力ガードレールは、デフォルトで会話の最後の 50 メッセージを送信します。
-Ollama を使用して、`maxMessages(...)` と `maxMessageLength(...)` を設定します。たとえば、`maxMessages(4)` と
-`maxMessageLength(4000)` は、リクエストを 64 KiB 制限以下に保つのに役立ちます。チャットモデルルーター、クエリルーター
-およびツール フィルタリングは、それぞれ最大 2,000 文字のメッセージを最大 10 件送信します。それらのすべてで、システムメッセージが送信されます
-完全: 長いシステム メッセージ、または 1 文字あたり数バイトを必要とするスクリプト内のテキストの場合は、これらの値を下げます。
-`messageFilter(...)` を使用してメッセージを制限するか除外します。
-入力全体は、モデルがロードされるコンテキスト ウィンドウに収まる必要があります (モデルと Ollama によって異なります)。
-サーバーの構成): Ollama はそれを切り捨てることはありません。リクエスト本文も最大 64 KiB、または 32 MiB 以下である必要があります。
-画像。
-## # 画像[Clef](https://ollama.com/library/clef) や [Clef Flash](https://ollama.com/library/clef-flash) などのビジョン付きモデル
-(Ollama v0.35.1 以降)、PNG、JPEG、および WebP 画像を判定できます。
+値はそのまま JSON に書き込まれるため、`Map` の値は JSON オブジェクトになり、`String` は文字列のままです。
+LangChain4j が送信するパラメータ（`model` など）と同じ名前のカスタムパラメータは、そのパラメータを置き換えます。
+モデルを選択するには `modelName(...)` を使用してください。`model` カスタムパラメータは、`modelName()` やリスナーが
+受け取る内容には反映されません。回答は常に `DecisionRequest` の質問に対して読み取られるため、`questions` や
+`state` を置き換えないでください。
+
+別の意思決定モデルのパラメータクラスを `OllamaDecisionModel` に渡すと、
+`IllegalArgumentException` で失敗します。すべての意思決定モデルに共通のパラメータのみを持つ `DecisionRequestParameters.builder()` は、
+どのモデルでも使用できます。
+
+## 入力
+
+入力には次のものを指定できます。
+- テキスト（`input(...)`）
+- 名前付きフィールド（`inputFields(...)`）。JSON オブジェクトとして送信されます
+- `TextContent` と `ImageContent` のリスト（`inputContents(...)`）。テキストは空行で連結されます
+
+会話（`inputMessages(...)`）は、`{"messages": [...]}` の形式で[トランスクリプト](/tutorials/decision-models#conversations)として送信され、
+その中の画像は他の画像と同じ方法で送信されます。出力ガードレールは、デフォルトで会話の最後の 50 件のメッセージを送信します。
+Ollama を使用する場合は、リクエストを 64 KiB の上限内に収めやすくするために、ガードレールに `maxMessages(...)` と `maxMessageLength(...)` を
+設定してください（例: `maxMessages(4)` と `maxMessageLength(4000)`）。チャットモデルルーター、クエリルーター、
+ツールフィルタリングは、1 件あたり最大 2,000 文字のメッセージを最大 10 件送信します。いずれの場合も、システムメッセージは
+全文が送信されます。システムメッセージが長い場合や、1 文字が複数バイトになる文字体系のテキストを扱う場合は、これらの上限を下げるか、
+`messageFilter(...)` でメッセージを除外してください。
+
+入力全体は、モデルがロードされているコンテキストウィンドウに収まる必要があります（モデルと Ollama
+サーバーの設定によって異なります）。Ollama が入力を切り詰めることはありません。また、リクエストボディは最大 64 KiB（画像を含む場合は 32 MiB）でなければなりません。
+
+### 画像
+
+[Clef](https://ollama.com/library/clef) や [Clef Flash](https://ollama.com/library/clef-flash) などのビジョン対応モデル
+（Ollama v0.35.1 以降）は、PNG、JPEG、WebP 画像を判定できます。
+
 ```java
 DecisionModel decisionModel = OllamaDecisionModel.builder()
         .baseUrl("http://localhost:11434")
@@ -117,41 +143,52 @@ DecisionRequest request = DecisionRequest.builder()
         .build();
 ```
 
-Ollama は残りの入力とは別に画像を受け取るため、入力内の各画像はその画像に置き換えられます。
-画像間の位置: 上記の入力は次のように送信されます。
-`The customer says the package arrived like this.`、続いて`[image 1]`。
-名前付きフィールドでは、画像が同じ方法で置き換えられるため、その名前がそれを表すものになります。
-`Map.of("comment", comment, "photo", ImageContent.from(...))` は次のように送信されます
-`{"comment": "...", "photo": "[image 1]"}`。画像には、入力に表示される順序で 1 から順に番号が付けられます。
-すべてのフィールドなので、質問でそれらを参照できます。たとえば、「[画像 2] には次と同じ項目が表示されますか?」
-【画像1】？」この `[image N]` 規則は、Ollama ではなく LangChain4j から来ています。
-画像は、base64 データとして、または `http`、`https`、または `file` の URL で指定できます。この場合、画像はダウンロードまたは読み取られます。
-リクエストが送信される前に、アプリケーションによって呼び出しスレッド (`decideAsync()` の場合も同様) 上で実行されます。 `data:` の URL は次のとおりです。
-サポートされていません。音声などの他のコンテンツは、通話前に `UnsupportedFeatureException` で拒否されます。
-オラマ。
+Ollama は画像を入力の残りの部分とは別に受け取るため、入力内の各画像は、画像全体の中での
+位置に置き換えられます。上記の入力は、
+`The customer says the package arrived like this.` の後に `[image 1]` が続く形で送信されます。
+名前付きフィールドでも、画像は同じように置き換えられるため、その名前から何の画像かがわかります。
+`Map.of("comment", comment, "photo", ImageContent.from(...))` は
+`{"comment": "...", "photo": "[image 1]"}` として送信されます。画像には、入力に現れる順に、すべての
+フィールドをまたいで 1 から番号が振られるため、質問から参照できます（例: 「[image 2] は
+[image 1] と同じ品物を写していますか？」）。この `[image N]` の規則は Ollama ではなく LangChain4j のものです。
+
+画像は、base64 データとして、または `http`、`https`、`file` の URL で指定できます。URL の場合、画像はリクエストの送信前に、
+呼び出しスレッド上（`decideAsync()` の場合も同様）でアプリケーションによってダウンロードまたは読み込まれます。`data:` URL は
+サポートされていません。音声などの他のコンテンツは、Ollama を呼び出す前に `UnsupportedFeatureException` で拒否されます。
+
 :::caution
-ユーザー、ツール、取得したコンテンツなど、信頼できないソース (アプリケーション) からの画像 URL を渡さないでください。
-は、任意の `http` URL をダウンロードし、任意のローカル `file` URL を読み取り、コンテンツを Ollama に送信します。ダウンロードして確認してください
-画像を自分で作成し、base64 データとして渡します。
+ユーザー、ツール、取得したコンテンツなど、信頼できないソースからの画像 URL を渡さないでください。アプリケーションが
+任意の `http` URL をダウンロードし、任意のローカル `file` URL を読み込んで、その内容を Ollama に送信してしまいます。そのような
+画像は自分でダウンロードして確認し、base64 データとして渡してください。
 :::
 
 ## 質問と回答
-| `DecisionModel` |オラマ |メモ |
+
+| `DecisionModel` | Ollama | 備考 |
 |---|---|---|
-| `YesNoQuestion` | `noul` | `yesWhen` と `noWhen` の両方が設定されている場合は、基準として送信されます。代わりに単一の質問が質問に追加されます (例: `Answer yes when: ...`)。
-| `ChoiceQuestion` | `choice` |オプションは説明とともに送信されます。
-| `ScaleQuestion` | `score` |レベルは、説明がある場合は `label: description` としてテキストとして送信されます。
-はい/いいえの回答には、「はい」の確率が含まれます。選択肢とスケールの回答には、各選択肢の確率が含まれるか、
-レベルも自信も。
-リクエストには最大 64 個の質問を含めることができます。スケール質問には 2 ～ 10 のレベルがあり、選択質問には少なくとも 10 レベルが必要です。
-2つのオプション;オプションの最大数はモデルによって異なります (たとえば、Tev1 の場合は 26)。
-これらの制限のため、`maxToolsPerDecisionRequest(64)` を
-[tool selection](/tutorials/decision-models#selecting-tools) コンポーネント (ツールが 64 個を超える場合)、および
-[re-ranking](/tutorials/decision-models#re-ranking-retrieved-content)、`maxSegmentsPerRequest(...)` を下げて、
-1 つのリクエストのセグメントがコンテキスト ウィンドウに収まります。
-`response.tokenUsage()` は、Ollama によってカウントされた入力トークンと出力トークンを報告します。
-モデルが何であれ、`OllamaDecisionModel` は、たとえばリスナーでプロバイダーとして `ModelProvider.OLLAMA` を報告します。
-そしてメトリクス。
-## `TypeSafeDecisionModel` からの切り替えOllama の意思決定モデルは次のように呼び出すこともできます。[`TypeSafeDecisionModel`](/integrations/decision-models/typesafe)とカスタムのベース URL が含まれますが、Ollama は一部のリクエスト (説明付きのスケール レベルなど) を拒否します。
-画像はサポートされていません。に切り替えるには`OllamaDecisionModel`、クラス名をベース URL とモデル名に置き換えます。
-そのままでいてください。リスナーとメトリクスがレポートされます`OLLAMA`の代わりに`TYPESAFE`プロバイダーとして。
+| `YesNoQuestion` | `noul` | `yesWhen` と `noWhen` の両方が設定されている場合は、判断基準として送信されます。片方だけの場合は、代わりに質問の末尾に追加されます（例: `Answer yes when: ...`） |
+| `ChoiceQuestion` | `choice` | 選択肢は説明とともに送信されます |
+| `ScaleQuestion` | `score` | レベルはテキストとして送信されます。説明がある場合は `label: description` の形式になります |
+
+はい/いいえの回答には、「はい」の確率が含まれます。選択式とスケール式の回答には、各選択肢または
+レベルの確率と、信頼度が含まれます。
+
+1 つのリクエストに含められる質問は最大 64 個です。スケール質問のレベルは 2 ～ 10 個で、選択質問には少なくとも
+2 つの選択肢が必要です。選択肢の最大数はモデルによって異なります（たとえば Tev1 では 26）。
+
+これらの制限があるため、ツールが 64 個を超える場合は、
+[ツール選択](/tutorials/decision-models#selecting-tools)コンポーネントに `maxToolsPerDecisionRequest(64)` を設定してください。また、
+[再ランキング](/tutorials/decision-models#re-ranking-retrieved-content)では、1 つのリクエストのセグメントがコンテキストウィンドウに
+収まるように `maxSegmentsPerRequest(...)` を小さくしてください。
+
+`response.tokenUsage()` は、Ollama がカウントした入力トークン数と出力トークン数を報告します。
+
+どのモデルを使用しても、`OllamaDecisionModel` はプロバイダーとして `ModelProvider.OLLAMA` を報告します（たとえばリスナーや
+メトリクスにおいて）。
+
+## `TypeSafeDecisionModel` からの切り替え
+
+Ollama の意思決定モデルは、[`TypeSafeDecisionModel`](/integrations/decision-models/typesafe)
+とカスタムのベース URL を使って呼び出すこともできますが、Ollama は一部のリクエスト（たとえば説明付きのスケールレベル）を拒否し、
+画像もサポートしません。`OllamaDecisionModel` に切り替えるには、クラス名を置き換えるだけです。ベース URL とモデル名は
+そのままで構いません。切り替え後は、リスナーとメトリクスが報告するプロバイダーは `TYPESAFE` ではなく `OLLAMA` になります。

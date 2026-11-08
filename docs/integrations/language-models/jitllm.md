@@ -2,11 +2,15 @@
 sidebar_position: 23
 ---
 
-# jitLLM[jitLLM](https://github.com/beehive-lab/jitllm) は、JVM 内で GGUF 形式で LLM を実行します。
-[TornadoVM](https://github.com/beehive-lab/TornadoVM) を介して GPU 上で実行されます。
-モデルのカーネルを CUDA、OpenCL、または Metal 用に、または CPU 上で JIT コンパイルします。
-別の推論サーバーは必要ありません。
+# jitLLM
+
+[jitLLM](https://github.com/beehive-lab/jitllm) は、GGUF 形式の LLM を JVM 内で実行します。
+[TornadoVM](https://github.com/beehive-lab/TornadoVM) を通じて GPU 上で実行します。
+TornadoVM は、モデルのカーネルを CUDA、OpenCL、または Metal 向けに JIT コンパイルします。CPU 上での実行も可能です。
+別途推論サーバーを用意する必要はありません。
+
 ## プロジェクトのセットアップ
+
 ```xml
 <dependency>
     <groupId>dev.langchain4j</groupId>
@@ -19,20 +23,27 @@ sidebar_position: 23
 implementation 'dev.langchain4j:langchain4j-jitllm:1.23.0-beta33'
 ```
 
-## 要件※JDK21以降。 JDK 21 については、[Running on JDK 21](#running-on-jdk-21) を参照してください。
-※GGUF形式（FP16、Q8_0、Q4_0）のモデル。サポートされているファミリーには、Llama 3、Mistral、Qwen 2.5、Qwen 3、
-  Phi-3、IBM Granite 3.3 / 4.0、Gemma 4、DeepSeek-R1-Distill。
-  テスト済みモデルは[Hugging Face](https://huggingface.co/beehive-lab/collections)に集められています。
+## 要件
+
+* JDK 21 以降。JDK 21 の場合は、[JDK 21 での実行](#running-on-jdk-21)を参照してください。
+* GGUF 形式のモデル（FP16、Q8_0、または Q4_0）。サポートされるファミリーには、Llama 3、Mistral、Qwen 2.5、Qwen 3、
+  Phi-3、IBM Granite 3.3 / 4.0、Gemma 4、DeepSeek-R1-Distill が含まれます。
+  動作確認済みのモデルは [Hugging Face](https://huggingface.co/beehive-lab/collections) にまとめられています。
 * JVM オプション `--add-modules jdk.incubator.vector`。
-* GPU で実行するには: JDK ラインの [TornadoVM SDK](https://www.tornadovm.org/downloads) (`jdk21` または `jdk22plus`)
-  GPU のバックエンドの場合、たとえば SDKMAN とともにインストールされます。 (`sdk install tornadovm`)。
-  JVM は、TornadoVM の `tornado` ランチャーと `-Duse.tornadovm=true` を使用して起動する必要があります。
-* プレーン JVM (TornadoVM ランチャーなし) の CPU で実行するには: `io.github.beehive-lab:tornado-api:7.0.1-jdk22plus`
-  (JDK 21 では `7.0.1-jdk21`) `runtime` 依存関係として。 TornadoVM を介して実行する場合は省略します (TornadoVM ではすでに提供されています)。
-JVM モードのみがサポートされています。 GraalVM ネイティブ イメージはそうではありません。
-## # JDK 21 で実行jitLLM は、`langchain4j-jitllm` が依存する `jdk22plus` と `jdk21` の 2 つのビルドで公開されています。
-JDK 21 では、最初の文字列を 2 番目の文字列に置き換え、`--enable-preview` で JVM を起動します。
-`jdk21` ビルドは、JDK 21 のプレビュー機能である外部関数とメモリ API を使用するためです。
+* GPU で実行する場合: お使いの JDK ライン（`jdk21` または `jdk22plus`）と GPU のバックエンドに対応した [TornadoVM SDK](https://www.tornadovm.org/downloads)。
+  たとえば SDKMAN! でインストールできます（`sdk install tornadovm`）。
+  JVM は、TornadoVM の `tornado` ランチャーを `-Duse.tornadovm=true` 付きで使って起動する必要があります。
+* 通常の JVM（TornadoVM のランチャーを使わない）で CPU 上で実行する場合: `io.github.beehive-lab:tornado-api:7.0.1-jdk22plus`
+  （JDK 21 では `7.0.1-jdk21`）を `runtime` 依存関係として追加します。TornadoVM 経由で実行する場合は、すでに提供されているため追加しないでください。
+
+サポートされるのは JVM モードのみで、GraalVM ネイティブイメージはサポートされません。
+
+### JDK 21 での実行 {#running-on-jdk-21}
+
+jitLLM は 2 つのビルドで公開されています。`langchain4j-jitllm` が依存している `jdk22plus` と、`jdk21` です。
+JDK 21 では、前者を後者に置き換え、`--enable-preview` を付けて JVM を起動してください。
+`jdk21` ビルドは Foreign Function & Memory API を使用しており、これは JDK 21 ではプレビュー機能であるためです。
+
 ```xml
 <dependency>
     <groupId>dev.langchain4j</groupId>
@@ -54,6 +65,7 @@ JDK 21 では、最初の文字列を 2 番目の文字列に置き換え、`--e
 ```
 
 ## チャット
+
 ```java
 try (JitLLMChatModel model = JitLLMChatModel.builder()
         .modelPath(Path.of("Qwen3-0.6B-Q8_0.gguf"))
@@ -63,9 +75,11 @@ try (JitLLMChatModel model = JitLLMChatModel.builder()
 }
 ```
 
-モデルは構築時にロードされ、`close()` が呼び出されるまで GPU メモリを含むメモリを保持します。
-一度構築して再利用します。
+モデルはビルド時にロードされ、`close()` が呼び出されるまで、GPU メモリを含むメモリを保持し続けます。
+一度だけビルドして、再利用してください。
+
 ## ストリーミング
+
 ```java
 try (JitLLMStreamingChatModel model = JitLLMStreamingChatModel.builder()
         .modelPath(Path.of("Qwen3-0.6B-Q8_0.gguf"))
@@ -91,51 +105,64 @@ try (JitLLMStreamingChatModel model = JitLLMStreamingChatModel.builder()
 }
 ```
 
-応答が完了すると、`chat(...)` が返されます。モデルは呼び出しスレッドで実行され、ハンドラーが呼び出されます。
-そのスレッドで。ブロックを回避するには、別のスレッド (仮想スレッドなど) から呼び出します。
-ストリーミングは、`StreamingHandle` を通じて停止できます。
-`onPartialResponse(PartialResponse, PartialResponseContext)`。
-## GPU で実行する
+`chat(...)` はレスポンスが完了してから戻ります。モデルは呼び出しスレッドで実行され、ハンドラーも
+そのスレッドで呼び出されます。ブロックを避けるには、別のスレッド（たとえば仮想スレッド）から呼び出してください。
+ストリーミングは、`onPartialResponse(PartialResponse, PartialResponseContext)` で取得できる `StreamingHandle` を通じて
+停止できます。
+
+## GPU での実行
+
 ```bash
 tornado --jvm="-Duse.tornadovm=true --add-modules jdk.incubator.vector -Dtornado.device.memory=8GB" \
   -cp "target/my-app.jar:target/dependency/*" com.example.Main
 ```
 
-`target/dependency` には `mvn dependency:copy-dependencies` を入力できます。
-この方法で JVM を起動すると、TornadoVM SDK が提供するバックエンドを使用してモデルが GPU 上で実行されます。
-`onGPU(false)` は CPU を強制し、JVM が TornadoVM 経由で起動されなかった場合、`onGPU(true)` はビルド時に失敗します。
-## 構成
-|ビルダーメソッド |デフォルト |説明 |
+`target/dependency` は `mvn dependency:copy-dependencies` で作成できます。
+この方法で JVM を起動すると、モデルは TornadoVM SDK が提供するバックエンドを使って GPU 上で実行されます。
+`onGPU(false)` は CPU を強制し、`onGPU(true)` は、JVM が TornadoVM 経由で起動されていない場合にビルド時に失敗します。
+
+## 設定
+
+| ビルダーのメソッド             | デフォルト                                              | 説明                                                                                                         |
 |----------------------------|------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------|
-| `modelPath` |必須 | GGUF ファイルへのパス。                                                                                              |
-| `contextLength` | 4096 |応答を含む会話全体のトークンの最大数。そのためのメモリはロード時に予約されます。 |
-| `onGPU` | `-Duse.tornadovm=true` で開始した場合は `true` | GPU または CPU 上で実行します。                                                                                         |
-| `temperature` | 0.1 |サンプリング温度。                                                                                               |
-| `topP` | 0.95 |核のサンプリング確率。                                                                                       |
-| `maxTokens` | 512 |思考を含む、応答ごとに生成されるトークンの最大数。                                           |
-| `stopSequences` |                                                      |応答を終了するシーケンス。それらは思考ではなく答えに適用されます。                                     |
-| `seed` |リクエストごとにランダム |再現可能な応答のためのサンプリングのシード。                                                                   |
-| `think` |モデルのデフォルト |推論モデルが答える前に考えるかどうか。 `false` では、直接応答します。                                |
-| `returnThinking` | `false` | `AiMessage.thinking()` の推論モデルの思考を返し、`onPartialThinking` にストリーミングします。             |
-| `defaultRequestParameters` |                                                      |デフォルト `ChatRequestParameters`;上記の値が優先されます。                                                  |
-| `listeners` |                                                      | [Listeners](/tutorials/observability) はリクエスト、レスポンス、エラーについて通知しました。                                |
-`temperature`、`topP`、`maxOutputTokens`、`stopSequences` は、`ChatRequestParameters` のリクエストごとに設定することもできます。
-1 つのモデル インスタンスは複数のスレッドで使用できますが、一度に生成される応答は 1 つです。
-同時リクエストは互いに待機します。
-## 機能※配信中止あり。
-* ツール、同期およびストリーミング。1 つの応答に複数のツール呼び出しが含まれます。
-  ツールを使用すると、ストリーミングされた応答が完了するとすぐに配信されます。
-* 推論モデルの考え方 (`<think>` と `</think>` の間のテキスト): `think` でオンまたはオフを切り替えることができます。
-  `returnThinking(true)` が設定されている場合に返されます。
-* `ChatResponse` でのトークンの使用と終了理由。
-* サポートされていません: JSON 応答形式、`ToolChoice.REQUIRED`、画像、および `modelName`、`topK`、
-  `frequencyPenalty` および `presencePenalty` パラメーター。
-## GPULlama3.java からの移行jitLLM は [GPULlama3.java](/integrations/language-models/gpullama3-java) および `langchain4j-jitllm` の後継です
-非推奨の `langchain4j-gpu-llama3` モジュールを置き換えます。
+| `modelPath`                | 必須                                             | GGUF ファイルへのパス。                                                                                              |
+| `contextLength`            | 4096                                                 | レスポンスを含む会話全体の最大トークン数。そのためのメモリはロード時に確保されます。 |
+| `onGPU`                    | `-Duse.tornadovm=true` で起動した場合は `true`      | GPU 上で実行するか、CPU 上で実行するか。                                                                                         |
+| `temperature`              | 0.1                                                  | サンプリング温度。                                                                                               |
+| `topP`                     | 0.95                                                 | Nucleus サンプリングの確率。                                                                                       |
+| `maxTokens`                | 512                                                  | 思考を含む、1 回のレスポンスで生成される最大トークン数。                                           |
+| `stopSequences`            |                                                      | レスポンスを終了させるシーケンス。思考ではなく、回答に適用されます。                                     |
+| `seed`                     | リクエストごとにランダム                                   | 再現可能なレスポンスのための、サンプリングのシード。                                                                   |
+| `think`                    | モデルのデフォルト                                        | 推論モデルが回答の前に思考するかどうか。`false` にすると、直接回答します。                                |
+| `returnThinking`           | `false`                                              | 推論モデルの思考を `AiMessage.thinking()` で返し、`onPartialThinking` にストリーミングします。             |
+| `defaultRequestParameters` |                                                      | デフォルトの `ChatRequestParameters`。上記の値が優先されます。                                                  |
+| `listeners`                |                                                      | リクエスト、レスポンス、エラーが通知される[リスナー](/tutorials/observability)。                                |
+
+`temperature`、`topP`、`maxOutputTokens`、`stopSequences` は、`ChatRequestParameters` でリクエストごとに設定することもできます。
+
+1 つのモデルインスタンスを複数のスレッドで使用できますが、一度に生成できるレスポンスは 1 つだけです。
+同時に届いたリクエストは、互いに待機します。
+
+## 機能
+
+* キャンセル可能なストリーミング。
+* 同期およびストリーミングのツール。1 つのレスポンスに複数のツール呼び出しを含めることもできます。
+  ツールを使用する場合、ストリーミングされるレスポンスは、完了した時点で一度にまとめて配信されます。
+* 推論モデルの思考（`<think>` と `</think>` の間のテキスト）。`think` でオン/オフを切り替えられ、
+  `returnThinking(true)` を設定すると返されます。
+* `ChatResponse` のトークン使用量と終了理由。
+* サポートされないもの: JSON レスポンス形式、`ToolChoice.REQUIRED`、画像、および `modelName`、`topK`、
+  `frequencyPenalty`、`presencePenalty` パラメータ。
+
+## GPULlama3.java からの移行
+
+jitLLM は [GPULlama3.java](/integrations/language-models/gpullama3-java) の後継であり、`langchain4j-jitllm` は
+非推奨となった `langchain4j-gpu-llama3` モジュールを置き換えるものです。
+
 * `GPULlama3ChatModel` を `JitLLMChatModel` に、`GPULlama3StreamingChatModel` を `JitLLMStreamingChatModel` に置き換えます。
-* `maxTokens` は生成されるトークンのみを制限するようになりました。コンテキスト ウィンドウは `contextLength` で設定されます。
-* `freeTornadoVMGPUResources()` の代わりに `close()` を使用してメモリを解放します。次の場合、自動クリーンアップは行われません。
-  モデルはガベージ コレクションされています。
-* 思考は `returnThinking(true)` のみが返され、`<think>` タグは付けられません。
-※`printLastMetrics()`は`ChatResponse.tokenUsage()`に置き換えられます。
-* `onGPU` が設定されていない場合、JVM が `-Duse.tornadovm=true` で起動された場合にのみモデルは GPU 上で実行されます。
+* `maxTokens` は、生成されるトークンのみを制限するようになりました。コンテキストウィンドウは `contextLength` で設定します。
+* メモリの解放には、`freeTornadoVMGPUResources()` の代わりに `close()` を使用します。モデルがガベージコレクションされても、
+  自動的なクリーンアップは行われません。
+* 思考は `returnThinking(true)` の場合にのみ返され、`<think>` タグは含まれません。
+* `printLastMetrics()` は `ChatResponse.tokenUsage()` に置き換えられました。
+* `onGPU` を設定しない場合、モデルは JVM が `-Duse.tornadovm=true` で起動されたときにのみ GPU 上で実行されます。

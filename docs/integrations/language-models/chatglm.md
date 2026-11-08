@@ -44,7 +44,7 @@ ChatGLM2、ChatGLM3、GLM4については、それらのAPIはOpenAIと互換性
         <groupId>dev.langchain4j</groupId>
         <artifactId>langchain4j-community-bom</artifactId>
         <version>${latest version here}</version>
-        <typ>pom</typ>
+        <type>pom</type>
         <scope>import</scope>
     </dependency>
 </dependencyManagement>

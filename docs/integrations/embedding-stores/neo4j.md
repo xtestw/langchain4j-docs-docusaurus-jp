@@ -437,17 +437,17 @@ curl -X POST localhost:8083/api/embeddings/search -H "Content-Type: text/plain" 
 Neo4jText2CypherRetriever retriever = Neo4jText2CypherRetriever.builder().<builderParameters>.build();
 ````
 
-完全な builder 一覧：
+Here is the complete builder list:
 
-| キー | デフォルト値     | 説明 |
+| Key | Default Value     | Description |
 | ---------- |-------------------| ---------- |
-| `graph`    | *必須*        | 下記参照  |
-| `chatModel` | *必須*        | 自然言語の質問から Cypher クエリを作成する [ChatModel](https://github.com/langchain4j/langchain4j/blob/main/langchain4j-core/src/main/java/dev/langchain4j/model/chat/ChatModel.java) 実装 |
-| `prompt`   | 下記の例を参照 | chatModel と共に使うプロンプト |
-| `examples` | 空文字列      | 結果を豊かにし改善するための追加例 |
-| `maxRetries` | 3                 | Cypher クエリが失敗または空結果のときの追加リトライ回数                                                                                                                                           |
+| `graph`    | *Required*        | See below  |
+| `chatModel` | *Required*        | The [ChatModel](https://github.com/langchain4j/langchain4j/blob/main/langchain4j-core/src/main/java/dev/langchain4j/model/chat/ChatModel.java) implementation used to create the Cypher query from a natural language question |
+| `prompt`   | See example below | The prompt that will be used with the chatModel |
+| `examples` | Empty string      | Additional examples to enrich and improve the result |
+| `maxRetries` | 3                 | Additional retry to generate the Cypher query if it fails or returns an empty result                                                                                                                                           |
 
-Neo4j に接続するには、次のように `Neo4jGraph` クラスを使います：
+To connect to Neo4j we have to leverage the `Neo4jGraph` class this way:
 
 ```java
 // Neo4j Java Driver connection instance
@@ -520,6 +520,7 @@ Neo4jText2CypherRetriever retriever = Neo4jText2CypherRetriever.builder()
     .chatModel(chatModel)
     .build();
 ```
+
 
 基本的な例：
 
@@ -599,6 +600,7 @@ Neo4jText2CypherRetriever.builder()
   .build();
 ```
 
+
 リトライロジックなしのリトリーバーを作るには、`maxRetries` を `0` にします：
 
 ```java
@@ -621,7 +623,8 @@ Generated Cypher: {{cypher}}
 Question: {{question}}
 Cypher query:
 ````
-使用例：
+
+Example usage:
 
 ```java
 Neo4jText2CypherRetriever neo4jContentRetriever = Neo4jText2CypherRetriever.builder()
@@ -640,18 +643,18 @@ String response = neo4jContentRetriever.fromLLM(query);
 
 ### KnowledgeGraphWriter
 
-`KnowledgeGraphWriter` は構造化されたナレッジグラフデータを Neo4j に書き込むユーティリティクラスです。非構造化ドキュメントからノードとリレーションシップを抽出する `LLMGraphTransformer` が生成したデータと連携するよう設計されています。
+The `KnowledgeGraphWriter` is a utility class for writing structured knowledge graph data to Neo4j. It is designed to work with data produced by an `LLMGraphTransformer`, which extracts nodes and relationships from unstructured documents.
 
-テキストがグラフ構造に変換済みで、Neo4j に効率よく保存する必要がある場合（任意のドキュメント出所情報を含む）に特に有用です。
+This writer is particularly useful for scenarios where textual data has been transformed into a graph structure and needs to be stored efficiently in a Neo4j database, including optional document provenance.
 
-#### 機能
+#### Features
 
-- `GraphDocument` インスタンスからノードとリレーションシップを Neo4j に保存。
-- ソースドキュメントのメタデータと内容の任意保存をサポート。
-- エンティティ用の一意制約を自動作成。
-- ラベル、リレーションシップタイプ、ID・テキストプロパティをカスタマイズ可能。
+- Stores nodes and relationships in Neo4j from `GraphDocument` instances.
+- Supports optional storage of source document metadata and content.
+- Automatically creates unique constraints for entities.
+- Allows customization of labels, relationship types, ID and text properties.
 
-`KnowledgeGraphWriter` インスタンスの作成方法：
+Here is how to create a `KnowledgeGraphWriter` instance:
 
 ```java
 KnowledgeGraphWriter writer = KnowledgeGraphWriter.builder().<builderParameters>.build();
@@ -692,9 +695,9 @@ writer.addGraphDocuments(graphDocuments, true); // set to true to include docume
 
 ### Neo4jEmbeddingStoreIngestor
 
-`Neo4jEmbeddingStoreIngestor` は、Neo4j グラフデータベースに埋め込みと関連データを保存するための専用インジェスタクラスです。埋め込み保存、クエリテンプレート、プロンプトを設定でき、さまざまな知識取り込み・検索ワークフローを支えます。
+`Neo4jEmbeddingStoreIngestor` is a specialized ingestor class designed to store embeddings and related data in a Neo4j graph database. It provides configurable options for embedding storage, query templates, and prompts to support various knowledge ingestion and retrieval workflows.
 
-`Neo4jEmbeddingStoreIngestor` インスタンスの作成方法：
+Here is how to create a `Neo4jEmbeddingStoreIngestor` instance:
 
 ```java
 Neo4jEmbeddingStoreIngestor ingestor = Neo4jEmbeddingStoreIngestor.builder()
@@ -773,11 +776,11 @@ SummaryGraphIngestor ingestor = SummaryGraphIngestor.builder()
         .documentSplitter(splitter)
         .build();
 ````
-`Neo4jEmbeddingStoreIngestor` と異なり、次のデフォルト値があります：
 
-- `query`：`"CREATE (:SummaryChunk $metadata)"`
-- `systemPrompt`：
+Unlike `Neo4jEmbeddingStoreIngestor`, it has the following default values:
 
+- `query`: `"CREATE (:SummaryChunk $metadata)"`
+- `systemPrompt`:
 ```text
 You are generating concise and accurate summaries based on the information found in the text.
 ```

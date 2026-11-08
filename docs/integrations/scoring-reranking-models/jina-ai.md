@@ -4,11 +4,11 @@ sidebar_position: 3
 
 # Jina
 
-- [Jina Rerankerドキュメント](https://jina.ai/reranker)
+- [Jina Reranker ドキュメント](https://jina.ai/reranker)
 - [Jina Reranker API](https://api.jina.ai/redoc#tag/rerank)
 
 
-### 紹介
+### はじめに
 
 リランカーは、検索の初期結果セット（多くの場合、埋め込み/トークンベースの検索によって提供される）を取得し、ユーザーの意図により密接に一致するように再評価する高度なAIモデルです。
 用語の表面的なマッチングを超えて、検索クエリとドキュメントの内容の間のより深い相互作用を考慮します。
@@ -20,11 +20,11 @@ sidebar_position: 3
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-jina</artifactId>
-    <version>1.0.0-beta4</version>
+    <version>1.23.0-beta33</version>
 </dependency>
 ```
 
-### 使用方法
+### 使い方
 
 ```java
 
@@ -49,3 +49,8 @@ return AiServices.builder(Assistant.class)
     .retrievalAugmentor(retrievalAugmentor)
     .build();
 ```
+
+## オブザーバビリティ
+
+`JinaScoringModel.builder().listeners(...)` で[リスナー](/tutorials/observability#scoringmodel-listener)を追加すると、
+リクエスト、レスポンス、エラーを監視できます。

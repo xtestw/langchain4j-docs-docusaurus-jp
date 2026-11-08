@@ -90,17 +90,17 @@ src/main/resources/
 
 ```java
 // Load all skills from a classpath directory:
-List<FileSystemSkill> skills = ClassPathSkillLoader.loadSkills("skills");
+List<Skill> skills = ClassPathSkillLoader.loadSkills("skills");
 
 // Or load a single skill:
-FileSystemSkill skill = ClassPathSkillLoader.loadSkill("skills/docx");
+Skill skill = ClassPathSkillLoader.loadSkill("skills/docx");
 ```
 
 デフォルトでは、`ClassPathSkillLoader` はスレッドのコンテキストクラスローダーを使用します。
 必要に応じてカスタム `ClassLoader` を渡せます。
 
 ```java
-FileSystemSkill skill = ClassPathSkillLoader.loadSkill("skills/docx", myClassLoader);
+Skill skill = ClassPathSkillLoader.loadSkill("skills/docx", myClassLoader);
 ```
 
 `FileSystemSkillLoader` と同じ `SKILL.md` 形式、リソース読み込みルール、`scripts/` 除外が適用されます。

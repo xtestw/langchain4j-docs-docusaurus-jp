@@ -2,26 +2,31 @@
 sidebar_position: 36
 ---
 
-# ノンブロッキングかつリアクティブ
+# Non-blocking and Reactive（ノンブロッキングとリアクティブ）
+
 :::note
-非同期およびリアクティブなサポートは実験的なものです。このページの非同期 API とリアクティブ API は次のとおりです。
-注釈`@Experimental`;
-API と動作は将来のリリースでも変更される可能性があります。同期 API と `TokenStream` API は影響を受けません。
+非同期およびリアクティブのサポートは実験的なものです。このページの非同期およびリアクティブ API には
+`@Experimental` アノテーションが付いています。
+API や動作は今後のリリースで変更される可能性があります。同期 API と `TokenStream` API には影響しません。
 :::
 
-デフォルトでは、AI サービスを呼び出すと、対話全体の呼び出し元スレッド (LLM 呼び出し、ツール) がブロックされます。
-実行、チャット メモリ アクセス、ガードレールはすべて、メソッドが返される前に発生します。それはシンプルでうまくいきます
-ほとんどのアプリケーションに対応します。
-リアクティブスタック (Quarkus/Mutiny、Vert.x、Spring WebFlux) 上に構築している場合、または駆動するために 1 つのスレッドが必要な場合
-多くの同時インタラクションがある場合でも、LangChain4j はブロックせずに同じインタラクションを実行できます。を宣言することで選択します。
-AI サービス メソッドの **戻り値の型** が異なります。インターフェイスに関するその他の変更はありません。
+デフォルトでは、AI Service の呼び出しは、やり取り全体の間、呼び出しスレッドをブロックします。LLM の呼び出し、ツールの
+実行、チャットメモリへのアクセス、ガードレールのすべてが、メソッドが戻る前に行われます。この方式はシンプルで、
+ほとんどのアプリケーションでうまく機能します。
+
+リアクティブなスタック（Quarkus/Mutiny、Vert.x、Spring WebFlux）上で構築している場合や、1 つのスレッドで
+多数の同時のやり取りを処理する必要がある場合、LangChain4j は同じやり取りをブロックせずに実行できます。AI Service のメソッドで
+異なる**戻り値の型**を宣言するだけで選択できます。インターフェースの他の部分は何も変更する必要はありません。
+
 ## 4 つのモード
-|戻り値の型 |自然 |
+
+| 戻り値の型 | 性質 |
 |---|---|
-| `String`、POJO、`Result<T>`、… |同期、呼び出しスレッドをブロックします。
-| `TokenStream` |コールバック経由のストリーミング |
-| `CompletableFuture<T>`、`CompletionStage<T>` | 1 つの応答、ノンブロッキング |
-| `Flow.Publisher<AiServiceStreamingEvent>`、`Flow.Publisher<String>` |イベントのストリーム、ノンブロッキング |
+| `String`、POJO、`Result<T>`、… | 同期。呼び出しスレッドをブロックする |
+| `TokenStream` | コールバックによるストリーミング |
+| `CompletableFuture<T>`、`CompletionStage<T>` | 単一のレスポンス。ノンブロッキング |
+| `Flow.Publisher<AiServiceStreamingEvent>`、`Flow.Publisher<String>` | イベントのストリーム。ノンブロッキング |
+
 ```java
 interface Assistant {
 
@@ -39,41 +44,51 @@ interface Assistant {
 }
 ```
 
-## ブロックせずに 1 つの応答を取得する
+## ブロックせずに 1 つのレスポンスを取得する
+
 ```java
 CompletableFuture<String> future = assistant.chatAsync("Tell me a joke");
 
 future.thenAccept(System.out::println);
 ```
 
-今後のキャンセル (`future.cancel(true)`) は呼び出し側を解放し、それ以上の LLM ラウンドを停止して、
-実行中の HTTP 呼び出しの中止をベストエフォートで試行します。
+future をキャンセルする（`future.cancel(true)`）と、呼び出し元が解放され、以降の LLM のラウンドが停止し、
+実行中の HTTP 呼び出しの中断をベストエフォートで試みます。
+
 :::note
-将来はモデル独自のスレッドで完了します。HTTP モデルの場合、トランスポートの I/O ワーカーが、
-応答。したがって、明示的な実行プログラム (`thenApply`、`thenAccept` など) なしでアタッチされた継続は、次のように実行されます。
-このスレッドでは、ブロッキングによってすべての実行中の呼び出しのスループットが低下します。継続をノンブロッキングに保つか、パスします
-あなた自身の `Executor`: `future.thenApplyAsync(fn, executor)`。
+future は、モデル自身のスレッド（HTTP モデルの場合は、レスポンスを読み取る
+トランスポートの I/O ワーカー）で完了します。そのため、明示的な executor なしで追加された継続（`thenApply`、`thenAccept` など）は、
+そのスレッドで実行され、そこでブロックすると、実行中のすべての呼び出しのスループットが低下します。継続はノンブロッキングに保つか、
+独自の `Executor` を渡してください: `future.thenApplyAsync(fn, executor)`。
 :::
 
-## 回答をストリーミングする`Flow.Publisher<String>` を返すメソッドは、回答のテキストをチャンクごとにストリーミングします。
+## 回答をストリーミングする
+
+`Flow.Publisher<String>` を返すメソッドは、回答のテキストをチャンクごとにストリーミングします。
+
 ```java
 Flow.Publisher<String> publisher = assistant.chatStreaming("Tell me a joke");
 ```
 
-パブリッシャーは**コールド**です。あなたが購読するまで何も起こりません。購読するたびに新しいインタラクションが開始されます。
-## 起こったことすべてをストリーミング`Flow.Publisher<AiServiceStreamingEvent>` は、回答テキストだけでなく、インタラクション全体を表示します - 同じです
-コールバックベースの `TokenStream` が提供する情報:
-|イベント |意味 |
+publisher は**コールド（cold）**です。サブスクライブするまで何も起こらず、サブスクリプションごとに新しいやり取りが開始されます。
+
+## 起きることすべてをストリーミングする
+
+`Flow.Publisher<AiServiceStreamingEvent>` は、回答のテキストだけでなく、やり取り全体を公開します。これは、コールバックベースの `TokenStream` が
+提供するのと同じ情報です。
+
+| イベント | 意味 |
 |---|---|
-| `PartialResponseEvent` |答えの一部 |
-| `PartialThinkingEvent` |モデルの推論の一部 |
-| `PartialToolCallEvent`、`CompleteToolCallEvent` |ツール呼び出しがアセンブルされ、完了しました。
-| `BeforeToolExecutionEvent`、`AfterToolExecutionEvent` |実行しようとしているツールとその結果 |
-| `IntermediateResponseEvent` | 1 つのツール呼び出しラウンドを終了した応答 |
-| `RetrievedContentsEvent` | RAG によって取得されたコンテンツ |
-| `ToolCompensatedEvent` |インタラクションがキャンセルまたは失敗した後、完成したツールが補正されました。
-| `RawEvent` |プロバイダー固有のイベント LangChain4j はマップされません。
-| `FinalResponseEvent` |最終的な答え |
+| `PartialResponseEvent` | 回答のチャンク |
+| `PartialThinkingEvent` | モデルの推論のチャンク |
+| `PartialToolCallEvent`、`CompleteToolCallEvent` | 組み立て中のツール呼び出しと、その完了 |
+| `BeforeToolExecutionEvent`、`AfterToolExecutionEvent` | 実行される直前のツールと、その結果 |
+| `IntermediateResponseEvent` | ツール呼び出しの 1 ラウンドを終えたレスポンス |
+| `RetrievedContentsEvent` | RAG で取得されたコンテンツ |
+| `ToolCompensatedEvent` | やり取りがキャンセルまたは失敗した後に、完了済みのツールが補償されたこと |
+| `RawEvent` | LangChain4j がマッピングしていない、プロバイダー固有のイベント |
+| `FinalResponseEvent` | 最終的な回答 |
+
 ```java
 assistant.chatEvents("What is the weather in Munich?").subscribe(new Flow.Subscriber<>() {
 
@@ -99,21 +114,26 @@ assistant.chatEvents("What is the weather in Munich?").subscribe(new Flow.Subscr
 });
 ```
 
-新しいイベント タイプは時間の経過とともに追加される可能性があるため、認識されないイベント タイプは適切に処理してください。網羅的なタイプを記述しないでください。
-デフォルトのブランチなしで切り替えます。
+新しいイベントタイプが今後追加される可能性があるため、認識できないイベントも適切に処理してください。default 分岐のない
+網羅的な型 switch は書かないでください。
+
 :::note
-`onNext` ではブロックしないでください。イベントは、それを生成したスレッド (モデルのトランスポート I/O ワーカー) で配信されます。
-トークンレベルのイベントの場合は、ツール実行イベントの場合はツール呼び出しを完了したスレッドです。重い負荷をオフロードする
-イベントごとに独自の `Executor` に合わせて作業します。イベントは境界付きバッファーを介して中継されるため、遠く離れたサブスクライバーは
-無制限にバッファリングするのではなく、十分に遅れて `IllegalStateException` で終了します。サイズのデフォルトは 16384 イベントです。
-`AiServices.builder(...).streamingBufferSize(int)` で設定可能。
+`onNext` の中でブロックしないでください。イベントは、それを生成したスレッドで配信されます。トークンレベルのイベントではモデルのトランスポートの I/O ワーカー、
+ツール実行のイベントではツール呼び出しを完了したスレッドです。重い
+イベントごとの処理は、独自の `Executor` にオフロードしてください。イベントは有界バッファを介して中継されるため、大きく遅れた
+サブスクライバーは、無制限にバッファリングされる代わりに `IllegalStateException` で終了します。サイズはデフォルトで 16384 イベントで、
+`AiServices.builder(...).streamingBufferSize(int)` で設定できます。
 :::
 
-## サードパーティのリアクティブ型AI Service メソッドは JDK タイプ (`CompletableFuture` および `Flow.Publisher`) を返すため、API は次のような制約を受けません。
-特定のリアクティブ プログラミング ライブラリ。
-リアクター タイプは、`langchain4j-reactor` モジュールを通じてサポートされます (単一応答モードの場合は `Mono<T>`)。
-リアクティブ型の場合は `Flux<AiServiceStreamingEvent>` です。依存関係を追加するだけで十分です。アダプターの登録
-`ServiceLoader`経由で自分自身。
+## サードパーティのリアクティブ型 {#third-party-reactive-types}
+
+AI Service のメソッドは JDK の型（`CompletableFuture` と `Flow.Publisher`）を返すため、この API が
+特定のリアクティブプログラミングライブラリに縛られることはありません。
+
+Reactor の型は `langchain4j-reactor` モジュールを通じてサポートされています。単一レスポンスのモードには `Mono<T>`、
+リアクティブなモードには `Flux<AiServiceStreamingEvent>` を使います。依存関係を追加するだけで十分で、アダプターは
+`ServiceLoader` を通じて自動的に登録されます。
+
 ```java
 interface Assistant {
 
@@ -124,48 +144,59 @@ interface Assistant {
 ```
 
 :::note
-Mutiny の `Uni`/`Multi` はまだサポートされていません。継ぎ目はそこにあります - `CompletableFutureAdapter` と
-`PublisherAdapter` SPI は `ServiceLoader` 経由で検出されますが、それらに対応するアダプターは同梱されていないため、そのような宣言をします
-戻り値の型は現在失敗しています。 `CompletableFuture` または `Flow.Publisher` を使用し、通話サイトで適応させます。
+Mutiny の `Uni`/`Multi` は、まだサポートされていません。接続点（`ServiceLoader` で検出される `CompletableFutureAdapter` と
+`PublisherAdapter` の SPI）は用意されていますが、それらのアダプターは同梱されていないため、そのような
+戻り値の型を宣言すると、現状では失敗します。`CompletableFuture` または `Flow.Publisher` を使い、呼び出し側で変換してください。
 :::
 
-`Flux<String>` は、同じモジュール内の古い `TokenStream` ベースのアダプターによって提供されます。「`Flux<String>`」を参照してください。
-[AI Services](/tutorials/ai-services#flux)。これはこの機能よりも前から存在しており、非ブロッキング パスの一部ではありません。
-ここで説明されており、すべてのプロバイダーで動作します。
-## ノンブロッキングである必要があるものノンブロッキングはすべての層で保持する必要があります。どこででもブロッキング ステップが行われると、通話全体が再びブロッキングされます。各層
-には、既存のブロッキング メソッドと並行して非同期の対応物があります。
-|レイヤー |ブロッキング |非ブロッキング対応物 |
+`Flux<String>` は、同じモジュール内の、より古い `TokenStream` ベースのアダプターが処理します。
+[AI Services](/tutorials/ai-services#flux)を参照してください。これはこの機能より前から存在し、ここで説明している
+ノンブロッキングのパスには含まれず、すべてのプロバイダーで動作します。
+
+## ノンブロッキングであるべきもの
+
+ノンブロッキングは、すべてのレイヤーで成り立つ必要があります。どこか 1 か所でもブロックするステップがあると、呼び出し全体が再びブロッキングになります。各レイヤーには、
+既存のブロッキングメソッドに加えて、対応する非同期のメソッドがあります。
+
+| レイヤー | ブロッキング | ノンブロッキングの対応メソッド |
 |---|---|---|
-|チャットモデル | `chat(ChatRequest)` | `chatAsync(ChatRequest)` および `chat(ChatRequest)` は、`StreamingChatModel` で `Publisher` を返します。
-|埋め込みモデル | `embed(...)` | `embedAsync(...)` |
-|スコアリングモデル | `scoreAll(...)` | `scoreAsync(...)` |
-|チャットメモリ | `add`、`messages`、`set` | `addAsync`、`messagesAsync`、`setAsync` |
-|チャットメモリストア | `getMessages`、`updateMessages`、`deleteMessages` | `getMessagesAsync`、`updateMessagesAsync`、`deleteMessagesAsync` |
-|ガードレール | `validate(...)` | `validateAsync(...)` |
-|ツール | `ToolExecutor.execute(...)` | `ToolExecutor.executeAsync(...)` |
-|ラグ | `RetrievalAugmentor.augment(...)`、レトリーバー、ルーター、アグリゲーター、クエリ トランスフォーマー | `augmentAsync(...)`、`retrieveAsync(...)`、`routeAsync(...)`、`aggregateAsync(...)`、`transformAsync(...)` |
-|埋め込みストア | `search(...)` | `searchAsync(...)` |
-|ウェブ検索 | `search(...)` | `searchAsync(...)` |
+| チャットモデル | `chat(ChatRequest)` | `chatAsync(ChatRequest)`、および `StreamingChatModel` の `Publisher` を返す `chat(ChatRequest)` |
+| 埋め込みモデル | `embed(...)` | `embedAsync(...)` |
+| スコアリングモデル | `scoreAll(...)` | `scoreAsync(...)` |
+| チャットメモリ | `add`、`messages`、`set` | `addAsync`、`messagesAsync`、`setAsync` |
+| チャットメモリストア | `getMessages`、`updateMessages`、`deleteMessages` | `getMessagesAsync`、`updateMessagesAsync`、`deleteMessagesAsync` |
+| ガードレール | `validate(...)` | `validateAsync(...)` |
+| ツール | `ToolExecutor.execute(...)` | `ToolExecutor.executeAsync(...)` |
+| RAG | `RetrievalAugmentor.augment(...)`、リトリーバー、ルーター、アグリゲーター、クエリトランスフォーマー | `augmentAsync(...)`、`retrieveAsync(...)`、`routeAsync(...)`、`aggregateAsync(...)`、`transformAsync(...)` |
+| 埋め込みストア | `search(...)` | `searchAsync(...)` |
+| Web 検索 | `search(...)` | `searchAsync(...)` |
 | MCP | `McpClient.executeTool(...)` | `executeToolAsync(...)` |
-|ガードレールの実行 | `ChatExecutor.execute(...)` | `ChatExecutor.executeAsync(...)` |
-| HTTPクライアント | `execute(...)` | `executeAsync(...)`、`stream(...)` |
-対応するコンポーネントを実装していないコンポーネントは、静かにブロックするのではなく **大声で失敗します**。
-future または Publisher は、コンポーネント名とメソッドが欠落している `AsyncNotSupportedException` で失敗します。
-`AsyncNotSupportedException` は `UnsupportedFeatureException` であるため、1 つの catch 句で両方のフレーバーをカバーできます。
-「サポートされていません」となり、再試行されることはありません。
-## 回避できないブロックコードツールは一般的なケースです。データベースまたはブロッキング HTTP API を呼び出すツールをノンブロッキングにすることはできません。そんな
-ツールはオフロードされるため、モデル自体のスレッドがブロックされることはありません。
+| ガードレールの実行 | `ChatExecutor.execute(...)` | `ChatExecutor.executeAsync(...)` |
+| HTTP クライアント | `execute(...)` | `executeAsync(...)`、`stream(...)` |
+
+対応するメソッドを実装していないコンポーネントは、黙ってブロックするのではなく、**明示的に失敗します**。返される
+future または publisher は、コンポーネント名と不足しているメソッドを示す `AsyncNotSupportedException` で失敗します。
+`AsyncNotSupportedException` は `UnsupportedFeatureException` の一種であるため、1 つの catch 節で、どちらの
+「サポートされない」ケースも捕捉でき、再試行されることはありません。
+
+## 避けられないブロッキングコード
+
+ツールは典型的なケースです。データベースやブロッキングする HTTP API を呼び出すツールを、ノンブロッキングにすることはできません。そのような
+ツールはオフロードされるため、モデル自身のスレッドをブロックすることはありません。
+
 :::note
-Java 21 以降では、オフロード エグゼキュータが仮想スレッドを作成するため、ブロッキング ツールが *仮想* スレッドをパークします。
-キャリアを占有するのではなく、キャリアからアンマウントされます。 LangChain4j は Java 17 をターゲットにしており、Java 17 ～ 20 でも同じです
-executor は **プラットフォーム スレッドの無制限のプール**であり、負荷がかかるとまったく異なるリソース プロファイルになります。を供給してください
-それが重要な場合は、独自の境界 `Executor` (以下を参照) を使用してください。
+Java 21 以降では、オフロード用の executor は仮想スレッドを作成するため、ブロッキングするツールは*仮想*スレッドをパークさせます。
+仮想スレッドはキャリアスレッドを占有せず、そこからアンマウントされます。LangChain4j のターゲットは Java 17 であり、Java 17 ～ 20 では同じ
+executor は**上限のないプラットフォームスレッドのプール**になります。これは、負荷時のリソースの使われ方が大きく異なります。これが問題になる場合は、
+独自の有界な `Executor` を指定してください（後述）。
 :::
 
-これは `@Tool` アノテーション付きメソッドに適用されます。 `executeAsync` をオーバーライドしない手書きの `ToolExecutor`
-オプトインしていない他のコンポーネントと同様に、代わりに `AsyncNotSupportedException` で大声で失敗します。
-ツールは、デフォルトでは非同期モードとリアクティブ モードで **同時に**実行されます。一度に 1 つずつ実行するには、
-シングルスレッドエグゼキュータ:
+これは `@Tool` アノテーションが付いたメソッドに適用されます。`executeAsync` をオーバーライドしていない手書きの `ToolExecutor` は、
+オプトインしていない他のコンポーネントと同様に、代わりに `AsyncNotSupportedException` で明示的に失敗します。
+
+ツールは、非同期およびリアクティブのモードでは、デフォルトで**並行して**実行されます。1 つずつ実行するには、
+シングルスレッドの executor を渡します。
+
 ```java
 AiServices.builder(Assistant.class)
         .chatModel(model)
@@ -174,23 +205,33 @@ AiServices.builder(Assistant.class)
         .build();
 ```
 
-RAG の場合、`retrieveAsync` を実装していない取得者は、サイレントにブロックするのではなく、デフォルトで失敗します。選択する
-代わりに `DefaultRetrievalAugmentor` の `offloadBlocking(true)` を使用してオフロードするか、
-`EmbeddingStoreContentRetriever`。
-## 同期モードとは異なるデフォルト非同期モードとリアクティブ モードは、単に別のスレッドで同じ対話を行うだけではありません。いくつかのデフォルトは次のとおりです。
-意図的に違う。既存のメソッドを移行する場合は、これらを確認する必要があります。
-| |同期 / `TokenStream` | `CompletableFuture` / `Flow.Publisher` |
+RAG では、`retrieveAsync` を実装していないリトリーバーは、黙ってブロックするのではなく、デフォルトで失敗します。代わりに、
+`DefaultRetrievalAugmentor` または
+`EmbeddingStoreContentRetriever` で `offloadBlocking(true)` を指定して、オフロードを選択できます。
+
+## 同期モードとは異なるデフォルト
+
+非同期およびリアクティブのモードは、同じやり取りを別のスレッドで実行しているだけではありません。いくつかのデフォルトは
+意図的に異なっています。既存のメソッドを移行する場合は、これらを確認してください。
+
+| | 同期 / `TokenStream` | `CompletableFuture` / `Flow.Publisher` |
 |---|---|---|
-|複数のツール呼び出し | **順次** | **同時に実行** |
-|ツール **実行** エラー | LLM に返送される |例外が `ToolErrorVisibleToLlm` を実装しない限り、**呼び出しは失敗します**。
-|ツール **引数解析** エラー | **呼び出しは失敗します** | LLM に返送される |
-| `@Moderate` |サポートされています | AI サービスの作成時に拒否されました |
-## # ツールエラー2 つのツール エラーのデフォルトは意図的に逆になっています。 *実行*失敗を LLM に送信すると、バグが隠蔽されます。
-あなたからのツールを提供し、モデルにそれを中心とした答えを考案するよう促すため、非同期モードは呼び出しに失敗します。
-代わりに、例外自体が LLM に通知される内容を通知しない限り、
-(参照[`ToolErrorVisibleToLlm`](/tutorials/tools#deciding-per-exception-what-the-llm-sees)）。一方、不正な *argument* 文字列はモデルが生成したものであり、通常は修正できます。
-と言われた場合、呼び出しは失敗せずに送り返されます。
-どちらも引き続き構成可能であり、明示的に構成されたハンドラーがすべてのモードで使用されます。
+| 複数のツール呼び出し | **順次**実行される | **並行して**実行される |
+| ツールの**実行**エラー | LLM に返される | **呼び出しを失敗させる**（例外が `ToolErrorVisibleToLlm` を実装している場合を除く） |
+| ツールの**引数の解析**エラー | **呼び出しを失敗させる** | LLM に返される |
+| `@Moderate` | サポートされる | AI Service の作成時に拒否される |
+
+### ツールのエラー
+
+2 つのツールエラーのデフォルトは、意図的に逆になっています。*実行*の失敗を LLM に送ると、ツールのバグがあなたから隠され、
+モデルがそれを回避して回答をでっち上げることを促してしまいます。そのため、非同期モードでは、例外自体が LLM に伝えてよい内容を示している場合を除き、
+代わりに呼び出しを失敗させます
+（[`ToolErrorVisibleToLlm`](/tutorials/tools#deciding-per-exception-what-the-llm-sees)を参照）。一方、不正な形式の*引数*文字列は、モデルが生成したものであり、
+通常は指摘されれば修正できるため、
+呼び出しを失敗させるのではなく、返送されます。
+
+どちらも引き続き設定可能で、明示的に設定したハンドラーはすべてのモードで使用されます。
+
 ```java
 AiServices.builder(Assistant.class)
         .chatModel(model)
@@ -200,17 +241,27 @@ AiServices.builder(Assistant.class)
         .build();
 ```
 
-これらのハンドラーで何ができるかについては、[Error Handling](/tutorials/tools#error-handling) を参照してください。
-## # ツールの同時実行性これらのモードではツールは常に `Executor` で実行されるため、1 つの LLM 応答内の複数のツール呼び出しが同時に実行されます。
-時間。ツールを同時に実行するのが安全でない場合は、シングルスレッド エグゼキュータを渡します。
+これらのハンドラーでできることについては、[エラー処理](/tutorials/tools#error-handling)を参照してください。
+
+### ツールの並行性
+
+これらのモードでは、ツールは常に `Executor` 上で実行されるため、1 つの LLM レスポンスに含まれる複数のツール呼び出しは、同時に
+実行されます。ツールが並行して実行しても安全でない場合は、シングルスレッドの executor を渡してください。
 `executeToolsConcurrently(Executors.newSingleThreadExecutor())`。
-## # イベントの順序付けリアクティブ パスでは、ツールは `CompleteToolCallEvent` が発行されるとすぐに開始されるため、残りのパスとオーバーラップします。
-ラウンド。したがって、ラウンドの `BeforeToolExecutionEvent` / `AfterToolExecutionEvent` は、**前**に到着する可能性があります。
-ラウンドの`IntermediateResponseEvent`。 `IntermediateResponseEvent` をバリアとしてではなく、ラウンドごとのマーカーとして扱います
-ラウンドのすべてのツール イベントが先行すること。コールバックベースの `TokenStream` は常に中間を報告します。
-まず応答。
-## エグゼキューターの制御とコンテキストの伝播LangChain4j が実行されるすべての場所で、呼び出し元のスレッドから処理が行われます - 同時ツール呼び出し、オフロードされた取得、再試行バックオフ
-— 1 つのプラグ可能なシーム `ExecutorProvider` SPI からエグゼキュータを取得します。
+
+### イベントの順序
+
+リアクティブなパスでは、ツールは `CompleteToolCallEvent` が発行されるとすぐに開始されるため、ラウンドの残りの部分と
+重なります。そのため、あるラウンドの `BeforeToolExecutionEvent` / `AfterToolExecutionEvent` が、そのラウンドの
+`IntermediateResponseEvent` より**前に**届くことがあります。`IntermediateResponseEvent` はラウンドごとのマーカーとして扱い、
+そのラウンドのすべてのツールイベントがそれより前に来ることを保証するバリアとは考えないでください。コールバックベースの `TokenStream` は、常に
+中間レスポンスを最初に報告します。
+
+## executor の制御とコンテキストの伝播 {#controlling-the-executor-and-propagating-context}
+
+LangChain4j が呼び出し元のスレッド以外で処理を実行する場所（並行したツール呼び出し、オフロードされた取得、リトライのバックオフ）では、
+いずれも、`ExecutorProvider` SPI という 1 つの差し替え可能な接続点から executor を取得します。
+
 ```java
 public interface ExecutorProvider {
 
@@ -222,20 +273,23 @@ public interface ExecutorProvider {
 }
 ```
 
-`ServiceLoader` 経由で登録するか、テストや非 DI アプリケーションの場合はプログラムで登録します。
+`ServiceLoader` を通じて登録するか、テストや DI を使わないアプリケーションの場合はプログラムで登録します。
+
 ```java
 ExecutorProvider.set(() -> myExecutor);
 ```
 
-これがない場合、LangChain4j は Java 21 以降で仮想スレッドごとのタスク エグゼキュータを使用します。
-Java 17-20 のプラットフォーム スレッド プール。
+何も登録しない場合、LangChain4j は Java 21 以降ではタスクごとに仮想スレッドを使う executor を、
+Java 17 ～ 20 では上限のないプラットフォームスレッドのプールを使用します。
+
 :::note
-単一の呼び出しは複数のスレッドをまたぐため、アンビエント `ThreadLocal` 状態 - MDC ロギング コンテキスト、トレース スパン、
-セキュリティ コンテキスト - 完全同期モードのように自動的に伝播されません**。それを実現するには
-作業に従って、`captureContext()` を実装します。 LangChain4j は呼び出しごとに 1 回、呼び出し元のスレッド上でこれを呼び出します。
-AI サービス メソッドを使用し、呼び出しによって実行プログラムにオフロードされるすべてのタスク (ツール、ブロック RAG ステージ、
-モデレーション）を取得したコンテキストを使用して。 `ExecutorProvider.set(() -> myExecutor)` で登録されたラムダでは次のことはできません
-したがって、代わりに、たとえば Micrometer コンテキスト伝播を使用してクラスを登録します。
+1 回の呼び出しは複数のスレッドをまたぐため、環境の `ThreadLocal` の状態（MDC のログコンテキスト、トレーシングのスパン、
+セキュリティコンテキスト）は、完全な同期モードのようには自動的に伝播**されません**。これを処理に
+追従させるには、`captureContext()` を実装してください。LangChain4j は、呼び出しごとに、AI Service のメソッドを呼び出したスレッドで一度だけこれを呼び出し、
+その呼び出しが executor にオフロードするすべてのタスク（ツール、ブロッキングする RAG のステージ、
+モデレーション）を、キャプチャしたコンテキストで実行します。`ExecutorProvider.set(() -> myExecutor)` で登録したラムダでは
+これを行えないため、たとえば Micrometer のコンテキスト伝播を使って、クラスを登録してください。
+
 ```java
 import dev.langchain4j.spi.CapturedContext;
 import dev.langchain4j.spi.ExecutorProvider;
@@ -262,8 +316,9 @@ public class ContextPropagatingExecutorProvider implements ExecutorProvider {
 ExecutorProvider.set(new ContextPropagatingExecutorProvider());
 ```
 
-OpenTelemetry では、`captureContext()` は `return Context.current()::wrap;` です。マイクロプロファイルコンテキストあり
-伝播:
+OpenTelemetry では、`captureContext()` は `return Context.current()::wrap;` です。MicroProfile Context
+Propagation の場合は次のとおりです。
+
 ```java
 private static final ThreadContext THREAD_CONTEXT = ThreadContext.builder().build();
 
@@ -274,72 +329,86 @@ public CapturedContext captureContext() {
 }
 ```
 
-`captureContext()` は呼び出されるたびに呼び出されるため、安価でなければなりません。返される `CapturedContext` はラップされる可能性があります
-複数のタスクが同時に実行され、ラップされた各タスクはスレッドの以前のコンテキストを復元する必要があります。
-完了時に実行されます: タスクはプールされたスレッドで実行されるため、残されたコンテキストが無関係なタスクに漏洩します。
-上記の例は次のルールに従っています。
-注意すべき点:
-- コンテキスト伝播エグゼキュータ単独 (`ManagedExecutor`、`TaskDecorator` でラップされたエグゼキュータ、
-  `Context.taskWrapping(executor)`, …) だけでは十分ではありません。タスクを *送信* するスレッドのコンテキストをキャプチャします。
-  オフロードされた作業のほとんどは、モデルが応答した後に、応答を提供したスレッドから送信されます。それ
-  `captureContext()` と組み合わせることができます: タスクはキャプチャされたコンテキストで実行されます。
-- LangChain4j がオフロードしない作業 (ガードレール、チャット メモリ、リスナー、ストリーミング コールバック) が実行されます
-  現在のスレッドであり、キャプチャされたコンテキストを取得しないスレッド。
-- AI サービス呼び出しの外部でオフロードされた作業は、バックオフの再試行、モデル化されたスレッドのどちらも取得できません。
-  統合は自動的に開始され (ストリーミング応答を読み取るためなど)、並列エージェントと非同期エージェントが
-  `langchain4j-agentic`の。コンテキストが必要な場合は、`captureContext()` とコンテキスト伝播エグゼキューターを組み合わせます。
-  そこに。
-- `Flow.Publisher`、`Mono`、または `Flux` を返すメソッドの場合、コンテキストはメソッドの呼び出し時に取得されます。
-  結果がサブスクライブされたとき。
-- キャプチャされたコンテキストは呼び出しの間保持されるため、オフロードされた作業はリクエスト後にコンテキストを使用して実行される可能性があります。
-  開始した呼び出しが完了しました (たとえば、それ以降のセッションのセキュリティ コンテキストを使用して)
-  終了しました）。
-- `ExecutorProvider` のみがコンテキストをキャプチャします。 AI サービスに渡されるエグゼキュータ上で実行されるツール (
-  `executeToolsConcurrently(executor)`) は、キャプチャしたコンテキストを使用して引き続き実行されます。
-- `AiServices` で作成された AI サービスに適用されます。独自の AI サービス実装を構築するフレームワーク
-  コンテキストをどのように伝播するかを自ら決定します。
-`InvocationContext` は影響を受けません。これは、スレッドローカルを介してではなく、パラメータとして明示的に渡されます。それ
-`parentInvocationId()` はキャプチャされたコンテキストによっても伝送されません。を参照してください。
-[Linking nested invocations](/tutorials/observability#linking-nested-invocations)。
+`captureContext()` は呼び出しごとに呼ばれるため、軽量でなければなりません。それが返す `CapturedContext` は、
+同時に実行される複数のタスクをラップする場合があり、ラップされた各タスクは、完了時に、実行されているスレッドの以前のコンテキストを復元する必要があります。
+タスクはプールされたスレッドで実行されるため、残されたコンテキストは無関係なタスクに漏れてしまいます。
+上記の例は、これらのルールに従っています。
+
+注意すべき点がいくつかあります。
+
+- コンテキストを伝播する executor だけ（`ManagedExecutor`、`TaskDecorator` でラップした executor、
+  `Context.taskWrapping(executor)` など）では不十分です。それはタスクを*送信する*スレッドのコンテキストをキャプチャしますが、
+  オフロードされる処理の多くは、モデルが回答した後に、回答を届けたスレッドから送信されます。これは
+  `captureContext()` と組み合わせることができます。その場合、タスクはキャプチャされたコンテキストで実行されます。
+- LangChain4j がオフロードしない処理（ガードレール、チャットメモリ、リスナー、ストリーミングのコールバック）は、
+  現在のスレッドで実行され、キャプチャされたコンテキストは渡されません。
+- AI Service の呼び出しの外でオフロードされる処理にも渡されません。リトライのバックオフ、モデル
+  統合が独自に開始するスレッド（たとえばストリーミングのレスポンスを読み取るためのもの）、および `langchain4j-agentic` の
+  並列エージェントと非同期エージェントです。そこでコンテキストが必要な場合は、`captureContext()` を、コンテキストを伝播する executor と組み合わせてください。
+- `Flow.Publisher`、`Mono`、`Flux` を返すメソッドでは、コンテキストは、結果がサブスクライブされるときではなく、
+  メソッドが呼び出されたときにキャプチャされます。
+- キャプチャされたコンテキストは呼び出しの間ずっと保持されるため、オフロードされた処理は、その呼び出しを開始したリクエストが
+  完了した後でも、そのコンテキストで実行される可能性があります（たとえば、すでに終了したセッションの
+  セキュリティコンテキストで）。
+- コンテキストをキャプチャするのは `ExecutorProvider` だけです。AI Service に渡された executor（
+  `executeToolsConcurrently(executor)` で指定したもの）上で実行されるツールも、キャプチャされたコンテキストで実行されます。
+- これは `AiServices` で作成された AI Service に適用されます。独自の AI Service 実装を構築するフレームワークは、
+  コンテキストをどのように伝播するかを自分で決定します。
+
+`InvocationContext` は影響を受けません。これは、スレッドローカルを通じてではなく、常にパラメータとして明示的に渡されます。その
+`parentInvocationId()` も、キャプチャされたコンテキストでは引き継がれません。
+[ネストした呼び出しのリンク](/tutorials/observability#linking-nested-invocations)を参照してください。
 :::
 
-## モデルリスナーはブロックしてはなりません`ChatModelListener` および `EmbeddingModelListener` コールバックはモデル自体のスレッドで同期的に呼び出され、
-オフロードされることはありません。非同期およびリアクティブ API では、トランスポートの I/O ワーカーを意味します。というリスナーが
-ブロッキング I/O を実行すると、ワーカーが停止し、実行中の呼び出しごとにスループットが低下します。そのような作業をオフロードします。
-コールバック内から独自のエグゼキューターに送信します。 [Observability](/tutorials/observability) を参照してください。
+## モデルのリスナーはブロックしてはならない
+
+`ChatModelListener` と `EmbeddingModelListener` のコールバックは、モデル自身のスレッドで同期的に呼び出され、
+オフロードされることはありません。非同期およびリアクティブ API では、これはトランスポートの I/O ワーカーを意味します。そこで
+ブロッキング I/O を行うリスナーは、そのワーカーを停止させ、実行中のすべての呼び出しのスループットを低下させます。そのような処理は、コールバックの内部から
+独自の executor にオフロードしてください。[オブザーバビリティ](/tutorials/observability)を参照してください。
+
 ## プロバイダーのサポート
+
 :::warning
-* *ノンブロッキング モードは、それを実装したプロバイダーでのみ機能します。**
-他のプロバイダーに対する `CompletableFuture` または `Flow.Publisher` 戻り値の型はコンパイルされ、次の時点で失敗します。
-コンポーネントと欠落しているメソッドを指定する `AsyncNotSupportedException` を含むランタイム。サイレントなんてないよ
-ブロッキング呼び出しへのフォールバック — それがポイントですが、使用できる戻り値の型は、
-プロバイダー。
+**ノンブロッキングのモードは、それを実装しているプロバイダーでのみ機能します。** 他のプロバイダーに対して
+`CompletableFuture` または `Flow.Publisher` の戻り値の型を宣言すると、コンパイルは通りますが、
+実行時にコンポーネント名と不足しているメソッドを示す `AsyncNotSupportedException` で失敗します。ブロッキング呼び出しへの
+暗黙のフォールバックはありません。それが狙いですが、使用できる戻り値の型は、使用している
+プロバイダーに依存することを意味します。
 :::
 
-サポートはプロバイダーごとにオプトインされており、段階的に展開されます。今日：
-|プロバイダー | (`chatAsync`) | `Flow.Publisher` (リアクティブ `chat`) |
-|---|---|---|
-| OpenAI — チャット補完 | ✅ | ✅ |
-| OpenAI — レスポンス | ✅ | ✅ |
-|人類 | ✅ | ✅ |
-|岩盤 | ✅ | ✅ |
-|他のプロバイダーごと | ❌ | ❌ |
-チャット モデルを超えて: OpenAI は非同期埋め込み (`embedAsync`)、Cohere 非同期スコアリングを実装します。
-(`scoreAsync`) および Tavily 非同期 Web 検索 (`searchAsync`)。
-オプトインしていないプロバイダーは、同期 API および `TokenStream` API には影響を受けず、動作し続けます。
-まさに前と同じように。
-## # 同じことが通話内の他のすべてに当てはまりますこのモードをサポートするチャット モデルは必要ですが、十分ではありません。
-インタラクションも同様に呼び出しに失敗します。実際には、それは次のことを意味します。
-|コンポーネント |実装する必要があるもの |バンドルされた実装 |
-|---|---|---|
-|チャットメモリ |`addAsync` / `messagesAsync` / `setAsync` | `MessageWindowChatMemory`そして`InMemoryChatMemoryStore`すでにそうしています |
-|ガードレール |`validateAsync`| none — たとえ I/O を行わない場合でも、作成したガードレールはそれをオーバーライドする必要があります。
-|コンテンツ取得装置、クエリルーター、アグリゲーター |`retrieveAsync`, `routeAsync`, `aggregateAsync`|代わりにオフロードを選択してください`offloadBlocking(true)`|
-|埋め込みストア |`searchAsync`|上記のように、レトリバーを介して`offloadBlocking(true)`|
-|カスタム`ToolExecutor` | `executeAsync` | `@Tool`-アノテーション付きメソッドはオフロードされます。
-|チャットモデルルータ([`RoutingChatModel`](/tutorials/model-routing)) | `routeAsync` | `DecisionModelChatModelRouter`意思決定モデルがサポートしている場合は実行します。`decideAsync` |
+サポートはプロバイダーごとのオプトインで、段階的に展開されています。現時点では次のとおりです。
 
-遮断作業を行わないガードレールは、次の 1 行で契約を満たします。
+| プロバイダー | `CompletableFuture`（`chatAsync`） | `Flow.Publisher`（リアクティブな `chat`） |
+|---|---|---|
+| OpenAI — Chat Completions | ✅ | ✅ |
+| OpenAI — Responses | ✅ | ✅ |
+| Anthropic | ✅ | ✅ |
+| Bedrock | ✅ | ✅ |
+| その他のすべてのプロバイダー | ❌ | ❌ |
+
+チャットモデル以外では、OpenAI が非同期の埋め込み（`embedAsync`）を、Cohere が非同期のスコアリング
+（`scoreAsync`）を、Tavily が非同期の Web 検索（`searchAsync`）を実装しています。
+
+オプトインしていないプロバイダーでも、同期 API と `TokenStream` API には影響がありません。これらは
+これまでどおり動作します。
+
+### 呼び出し内のその他すべても同様
+
+そのモードをサポートするチャットモデルは必要条件ですが、十分条件ではありません。やり取りのどこか 1 か所でもブロッキングのコンポーネントがあれば、
+呼び出しは同じように失敗します。実際には、次のようになります。
+
+| コンポーネント | 実装が必要なもの | 同梱の実装 |
+|---|---|---|
+| チャットメモリ | `addAsync` / `messagesAsync` / `setAsync` | `MessageWindowChatMemory` と `InMemoryChatMemoryStore` はすでに実装済み |
+| ガードレール | `validateAsync` | なし。自分で書くガードレールは、I/O を行わない場合でもこれをオーバーライドする必要がある |
+| コンテンツリトリーバー、クエリルーター、アグリゲーター | `retrieveAsync`、`routeAsync`、`aggregateAsync` | 代わりに `offloadBlocking(true)` でオフロードをオプトインする |
+| 埋め込みストア | `searchAsync` | 上記と同様に、リトリーバーの `offloadBlocking(true)` を使う |
+| カスタムの `ToolExecutor` | `executeAsync` | `@Tool` アノテーション付きのメソッドは自動的にオフロードされる |
+| チャットモデルルーター（[`RoutingChatModel`](/tutorials/model-routing)） | `routeAsync` | `DecisionModelChatModelRouter` は実装済み（その意思決定モデルが `decideAsync` をサポートしている場合） |
+
+ブロッキング処理を行わないガードレールは、1 行でこの契約を満たせます。
+
 ```java
 @Override
 public CompletableFuture<InputGuardrailResult> validateAsync(InputGuardrailRequest request) {
@@ -347,26 +416,33 @@ public CompletableFuture<InputGuardrailResult> validateAsync(InputGuardrailReque
 }
 ```
 
-## # スプリングブーツ`Flux<String>` は、❌ 行のプロバイダーを含む **すべて** プロバイダーと連携し続けます。
-このページで説明されている非ブロッキング パスによるものではなく、`langchain4j-reactor` 内の `TokenStream` ベースのアダプターです。
-`Mono<T>` と `Flux<AiServiceStreamingEvent>` は `langchain4j-reactor` モジュールから来ており、同じものを保持します。
-JDK タイプとしてのプロバイダー制約 — 上記の [Third-party reactive types](#third-party-reactive-types) を参照してください。
-OpenAI スターターでは、ノンブロッキング モードが Spring の `WebClient` で送信されるため、クラスパス上にそれが必要になります。
-(Spring Boot 4 では `spring-boot-starter-webclient`、Spring Boot 3 では `spring-webflux`)。参照
-[Spring Boot Integration](/tutorials/spring-boot-integration) 追加する依存関係とカスタマイズ
-適用します。
-アンビエント コンテキストを非同期呼び出しに従うようにするには、LangChain4j をアプリケーション自体にオフロードさせます。
-デフォルトのものではなく実行プログラム:
+### Spring Boot
+
+`Flux<String>` は、❌ の行にあるものも含め、**すべての**プロバイダーで引き続き動作します。これは、このページで説明しているノンブロッキングのパスではなく、
+`langchain4j-reactor` の `TokenStream` ベースのアダプターが処理するためです。
+
+`Mono<T>` と `Flux<AiServiceStreamingEvent>` は `langchain4j-reactor` モジュールに含まれ、JDK の型と同じ
+プロバイダーの制約があります。上記の[サードパーティのリアクティブ型](#third-party-reactive-types)を参照してください。
+
+OpenAI スターターでは、ノンブロッキングのモードは Spring の `WebClient` で送信されるため、クラスパスにそれが必要です
+（Spring Boot 4 では `spring-boot-starter-webclient`、Spring Boot 3 では `spring-webflux`）。どの依存関係を追加するか、およびどのような
+カスタマイズが適用されるかについては、[Spring Boot 統合](/tutorials/spring-boot-integration)を参照してください。
+
+環境コンテキストを非同期の呼び出しに追従させるには、LangChain4j がデフォルトの executor ではなく、アプリケーション自身の
+executor にオフロードするようにします。
+
 ```properties
 langchain4j.executor.use-spring-task-executor=true
 ```
 
-次に、LangChain4j は、アプリケーションのタスク実行プログラムでオフロードされた作業を実行します。そのプールは以下に続きます。
-`spring.task.execution.*`。この設定はプロセス全体に適用され、1 つのアプリケーションに限定されないため、デフォルトではオフになっています。
-コンテキスト。
-Spring Boot スターターのバージョン 1.23.0-beta33 以降では、呼び出し元のコンテキストもキャプチャされます (「
-[above](#controlling-the-executor-and-propagating-context))、トレース スパン、MDC、セキュリティ コンテキストが続きます。
-LangChain4j がオフロードする作業:
-- アプリケーションが `TaskDecorator` Bean (`ContextPropagatingTaskDecorator` など) を定義している場合、
-  アプリケーション自身のタスク実行プログラムと同様に、何がキャプチャされるか (Spring Boot 3 では、1 つだけ存在する場合のみ)。
-- それ以外の場合、クラスパス上にある場合は Micrometer コンテキスト伝播が使用されます。
+すると、LangChain4j はオフロードされた処理をアプリケーションのタスク executor で実行し、そのプールは
+`spring.task.execution.*` に従います。この設定は、1 つのアプリケーションコンテキストに限定されずプロセス全体に及ぶため、
+デフォルトではオフです。
+
+Spring Boot スターターのバージョン 1.23.0-beta33 以降では、呼び出し元のコンテキストもキャプチャされるため（
+[上記](#controlling-the-executor-and-propagating-context)を参照）、トレーシングのスパン、MDC、セキュリティコンテキストが、
+LangChain4j がオフロードする処理に追従します。
+
+- アプリケーションが `TaskDecorator` Bean（たとえば `ContextPropagatingTaskDecorator`）を定義している場合は、それらが
+  何をキャプチャするかを定めます。これはアプリケーション自身のタスク executor の場合と同じです（Spring Boot 3 では、ちょうど 1 つだけある場合のみ）。
+- そうでない場合は、クラスパス上に Micrometer のコンテキスト伝播があれば、それが使われます。

@@ -128,6 +128,22 @@ String answer = friend.chat("Hello"); // Hey! What's up?
 `@SystemMessage` はリソースからプロンプトテンプレートを読み込むこともできます：
 `@SystemMessage(fromResource = "my-prompt-template.txt")`
 
+`@SystemMessage` は AIサービスのインターフェースに宣言することもできます。
+その場合、継承されたメソッドを含め、その AIサービスが公開するすべてのメソッドに適用されます：
+
+```java
+@SystemMessage("You are a good friend of mine. Answer using slang.")
+interface Friend {
+
+    String chat(String userMessage);
+
+    String chatAgain(String userMessage);
+}
+```
+
+メソッドに宣言された `@SystemMessage` は、インターフェースに宣言されたものより優先されます。
+親インターフェースのみに宣言された `@SystemMessage` は、子の AIサービスインターフェースには継承されません。
+
 ### システムメッセージプロバイダー
 システムメッセージは、システムメッセージプロバイダーを使って動的に定義することもできます：
 ```java
@@ -142,7 +158,7 @@ Friend friend = AiServices.builder(Friend.class)
 
 システムメッセージトランスフォーマーを使うと、毎回の呼び出しでシステムメッセージを動的に変更できます。
 タイミングは、`@SystemMessage` または `systemMessageProvider` から解決された後、
-[`chatRequestTransformer`](#programmatic-chatrequest-rewriting) が実行される前です。
+[`chatRequestTransformer`](#プログラムによる-chatrequest-の書き換え) が実行される前です。
 システムメッセージがどのように設定されたかに関係なく、内容を追加または前置する必要がある場合に便利です。
 
 ```java
@@ -239,7 +255,6 @@ interface AssistantWithChatParams {
 
 AIサービスを構築します：
 
-java
 ```java
 AssistantWithChatParams assistant = AiServices.builder(AssistantWithChatParams.class)
     .chatModel(openAiChatModel)  // or whichever model
@@ -379,8 +394,14 @@ AIサービスは、パラメータ宣言の順序ですべてのコンテンツ
 
 AIサービスメソッドは、次の型のいずれかを返すことができます：
 - `String` —— この場合、LLM が生成した出力は処理/解析なしで返されます
+- `AiMessage` または `ChatResponse` —— この場合、LLM のレスポンスは処理/解析なしでそのまま返されます。
+`ChatResponse` には、`TokenUsage` や `FinishReason` などのメタデータも含まれます。
+AIサービスが LLM に複数回呼び出しを行った場合（例：ツールが実行されたため）、`TokenUsage` はすべての呼び出しの合計になります
 - [構造化出力](/tutorials/structured-outputs#supported-types) がサポートする任意の型 —— この場合、
 AIサービスは返す前に LLM が生成した出力を望ましい型に解析します
+- `TokenStream` —— レスポンスを[生成されるそばから](/tutorials/ai-services#streaming)受け取るため
+- `CompletableFuture<T>` / `CompletionStage<T>` または `Flow.Publisher<...>` —— 呼び出しスレッドを
+[ブロックせずに](/tutorials/non-blocking)インタラクションを実行するため（実験的）
 
 任意の型はさらに `Result<T>` でラップして、AIサービス呼び出しに関する追加のメタデータを取得できます：
 - `TokenUsage` —— AIサービス呼び出し中に使用されたトークンの合計数。AIサービスが
@@ -407,6 +428,18 @@ List<Content> sources = result.sources();
 List<ToolExecution> toolExecutions = result.toolExecutions();
 FinishReason finishReason = result.finishReason();
 ```
+
+:::note
+`Result<T>` の `T` は LLM が生成するコンテンツであるため、LLM が実際に生成できる型でなければなりません。
+`String`、列挙型、POJO、それらのコレクションなどです。
+`ChatResponse`、`ChatMessage`、`TextSegment`、`Embedding`、`TokenUsage` など LangChain4j 自身の型は、
+`T` として使用できません（`List<T>`/`Set<T>` の戻り値の型の要素としても使用できません）。
+AIサービスの作成時に `IllegalConfigurationException` で失敗します。
+最終的な `ChatResponse` が保持するすべての情報は、すでに `Result<T>` 自体から利用できます。たとえば：
+```java
+ChatResponse chatResponse = result.finalResponse();
+```
+:::
 
 ## 構造化出力
 
@@ -453,6 +486,13 @@ PriorityAnalyzer priorityAnalyzer = AiServices.create(PriorityAnalyzer.class, mo
 Priority priority = priorityAnalyzer.analyzePriority("The main payment gateway is down, and customers cannot process transactions.");
 // CRITICAL
 ```
+
+:::tip
+はい/いいえの質問や、固定の選択肢からの選択（上記の例のようなもの）には、
+[意思決定サービス](/tutorials/decision-services)も検討できます。これはチャットモデルの代わりに
+[意思決定モデル](/tutorials/decision-models)を使用します。各回答の確率を返すことができ、専用の意思決定モデルを使えば、
+通常はより高速で低コストです。
+:::
 
 ### 戻り値の型としての POJO
 ```java
@@ -630,9 +670,11 @@ OllamaChatModel.builder()
 
 ## ストリーミング
 
-`TokenStream` 戻り値の型を使用すると、AIサービスは[トークンごとにレスポンスをストリーミング](/tutorials/response-streaming)できます：
-```java
+`TokenStream` 戻り値の型を使用すると、AIサービスは[トークンごとにレスポンスをストリーミング](/tutorials/response-streaming)できます。
+`Flow.Publisher` 戻り値の型は、呼び出しスレッドをブロックせずに同じインタラクションをストリーミングします。
+[ノンブロッキングとリアクティブ](/tutorials/non-blocking)を参照してください。
 
+```java
 interface Assistant {
 
     TokenStream chat(String message);
@@ -694,6 +736,8 @@ tokenStream
 
 ### Flux
 `TokenStream` の代わりに `Flux<String>` を使用することもできます。
+（`Flow.Publisher<String>` なら、追加のモジュールなしで同じストリームが得られます。
+[ノンブロッキングとリアクティブ](/tutorials/non-blocking)を参照してください。）
 そのためには、`langchain4j-reactor` モジュールをインポートしてください：
 ```xml
 <dependency>
@@ -708,6 +752,10 @@ interface Assistant {
   Flux<String> chat(String message);
 }
 ```
+
+`Flux<String>` は `TokenStream` を基盤としているため、すべてのプロバイダーで動作します。同じモジュールには、
+[ノンブロッキングモード](/tutorials/non-blocking)向けの Reactor バインディング（`Mono<T>` と
+`Flux<AiServiceStreamingEvent>`）も含まれており、これらはそれらを実装しているプロバイダーでのみ動作します。
 
 [ストリーミングの例](https://github.com/langchain4j/langchain4j-examples/blob/main/other-examples/src/main/java/ServiceWithStreamingExample.java)
 
@@ -727,7 +775,6 @@ Assistant assistant = AiServices.builder(Assistant.class)
 
 この問題の解決策は、`ChatMemoryProvider` を使用することです：
 ```java
-
 interface Assistant  {
     String chat(@MemoryId int memoryId, @UserMessage String message);
 }
@@ -744,13 +791,11 @@ String answerToFrancine = assistant.chat(2, "Hello, my name is Francine");
 
 このように `ChatMemory` を使用する場合、メモリリークを避けるために、不要になった会話のメモリを削除することも重要です。AIサービスが内部で使用するチャットメモリにアクセスできるようにするには、それを定義するインターフェースが `ChatMemoryAccess` を拡張すれば十分です。
 ```java
-
 interface Assistant extends ChatMemoryAccess {
     String chat(@MemoryId int memoryId, @UserMessage String message);
 }
 ```
 これにより、単一の会話の `ChatMemory` インスタンスにアクセスでき、会話が終了したときにそれを削除することも可能になります。
-
 ```java
 String answerToKlaus = assistant.chat(1, "Hello, my name is Klaus");
 String answerToFrancine = assistant.chat(2, "Hello, my name is Francine");
@@ -758,6 +803,8 @@ String answerToFrancine = assistant.chat(2, "Hello, my name is Francine");
 List<ChatMessage> messagesWithKlaus = assistant.getChatMemory(1).messages();
 boolean chatMemoryWithFrancineEvicted = assistant.evictChatMemory(2);
 ```
+
+`ChatMemoryProvider` によって作成されたチャットメモリのみを削除できます。AIサービスが、そのすべての呼び出しで共有される単一の `ChatMemory` で構成されている場合、`evictChatMemory` は `UnsupportedOperationException` をスローします。
 
 :::note
 AIサービスメソッドに `@MemoryId` でアノテーションされたパラメータがない場合、
@@ -781,7 +828,6 @@ AIサービスメソッドに `@MemoryId` でアノテーションされたパ�
 AIサービスは、LLM が使用できるツールで設定できます：
 
 ```java
-
 class Tools {
     
     @Tool
@@ -812,7 +858,6 @@ LangChain4j はこれらのメソッドを自動的に実行します。
 
 AIサービスは、[ナイーブ RAG](/tutorials/rag#naive-rag) を有効にするために `ContentRetriever` で設定できます：
 ```java
-
 EmbeddingStore embeddingStore  = ...
 EmbeddingModel embeddingModel = ...
 

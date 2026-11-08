@@ -1,9 +1,16 @@
 ---
-sidebar_position: 1
+sidebar_position: 2
 ---
 
 # GraalVM Polyglot/Truffle
 
+:::danger
+⚠️ セキュリティ警告：高リスクなコード実行
+
+このモジュールは GraalVM を介して任意の Python/JavaScript コードを実行可能にするため、本質的に危険です。
+
+❗ 本番環境では使用しないでください！
+:::
 
 ## Maven依存関係
 
@@ -11,7 +18,7 @@ sidebar_position: 1
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-code-execution-engine-graalvm-polyglot</artifactId>
-    <version>1.0.0-beta4</version>
+    <version>1.23.0-beta33</version>
 </dependency>
 ```
 
@@ -21,6 +28,47 @@ sidebar_position: 1
 - `GraalVmJavaScriptExecutionTool`
 - `GraalVmPythonExecutionEngine`
 - `GraalVmPythonExecutionTool`
+
+
+## 戻り値
+
+`execute(String code)` は、コードが stdout と stderr に出力した内容と、コードが評価された値の両方を含む
+単一の文字列を返します。
+
+値の評価のみを行うコードは、その値を返します。
+
+```java
+engine.execute("40 + 2");
+// 42
+```
+
+出力のみを行うコードは、出力された内容の先頭に `Output:` を付けて返します。
+
+```java
+engine.execute("print('hello')");
+// Output:
+// hello
+```
+
+両方を行うコードは、出力内容に続けて値を返します。
+
+```java
+engine.execute("print('hello')\n42");
+// Output:
+// hello
+// Result:
+// 42
+```
+
+出力も値の評価も行わないコードは、空文字列を返します。
+
+```java
+engine.execute("x = 1");
+// (empty string)
+```
+
+コードが失敗した場合は `PolyglotException` がスローされ、
+失敗する前にコードが出力した内容は失われます。
 
 
 ## 例

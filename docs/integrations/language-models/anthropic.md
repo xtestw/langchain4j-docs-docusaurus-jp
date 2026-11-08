@@ -51,6 +51,8 @@ AnthropicChatModel model = AnthropicChatModel.builder()
     .toolMetadataKeysToSend(...)
     .cacheSystemMessages(...)
     .cacheTools(...)
+    .cacheAutomatically(...)
+    .cacheTtl(...)
     .returnCacheDiagnostics(...)
     .thinkingType(...)
     .thinkingBudgetTokens(...)
@@ -73,10 +75,7 @@ AnthropicChatModel model = AnthropicChatModel.builder()
 
 ### リクエスト単位のパラメータ
 
-上記の Anthropic 固有オプション（`cacheSystemMessages`、`cacheTools`、`returnCacheDiagnostics`、
-`thinkingType`、`thinkingBudgetTokens`、`sendThinking`、`returnThinking`、`midConversationSystemMessages`、
-`toolChoiceName`、`disableParallelToolUse`、および `userId`）、ならびに `previousMessageId`（リクエスト専用、
-[キャッシュ診断](#キャッシュ診断) を参照）は、
+上記に示した Anthropic 固有のオプション（`cacheSystemMessages`、`cacheTools`、`cacheAutomatically`、`cacheTtl`、`returnCacheDiagnostics`、`thinkingType`、`thinkingBudgetTokens`、`sendThinking`、`returnThinking`、`midConversationSystemMessages`、`toolChoiceName`、`disableParallelToolUse`、および `userId`）と、`previousMessageId`（リクエスト専用、[Cache Diagnostics](#cache-diagnostics) を参照）は、
 `AnthropicChatRequestParameters` 経由でリクエスト単位にも設定でき、モデルビルダー上の値を上書きします。
 これにより、共有の単一モデルインスタンスで呼び出しごとにこれらのオプションを変えられます——例えば、
 長時間のエージェントループではプロンプトキャッシュを有効にし、安価なワンショット補完ではスキップし、
@@ -187,6 +186,7 @@ AnthropicBatchChatModel model = AnthropicBatchChatModel.builder()
         .thinkingType("enabled")
         .thinkingBudgetTokens(2000)
         .cacheSystemMessages(true)
+        .cacheTtl("1h") // batches can take longer than the default 5-minute cache TTL
         .build())
     .returnThinking(true) // store the returned thinking in AiMessage.thinking()
     .build();
@@ -202,13 +202,16 @@ Anthropic のツールに関するドキュメントは [こちら](https://docs
 ## ツール選択（Tool Choice）
 
 Anthropic の [ツール選択](https://docs.anthropic.com/en/docs/agents-and-tools/tool-use/implement-tool-use#forcing-tool-use)
-機能は、`toolChoice(ToolChoice)` または `toolChoiceName(String)` を設定することで、
-ストリーミング／非ストリーミングの両方で利用できます。
+機能は、ストリーミングと非ストリーミングの両方のやり取りで利用できます：
+
+- `toolChoice(ToolChoice.REQUIRED)` は、テキストで回答する代わりに、利用可能なツールのいずれかを呼び出すようモデルに強制します。
+- `toolChoiceName("get_weather")` は、特定の 1 つのツールを呼び出すようモデルに強制します。単独で使用できます。
+  また `toolChoice(ToolChoice)` も設定されている場合は、名前で指定されたツールが優先されます。
 
 ## 並列ツール使用
 
 デフォルトでは Anthropic Claude はユーザーのクエリに答えるために複数のツールを使うことがありますが、
-`disableParallelToolUse(true)` を設定することで [並列ツール](https://docs.anthropic.com/en/docs/agents-and-tools/tool-use/implement-tool-use#parallel-tool-use) を無効化できます。
+[並列ツール](https://docs.anthropic.com/en/docs/agents-and-tools/tool-use/implement-tool-use#parallel-tool-use)の使用は `disableParallelToolUse(true)` を設定することで無効にできます。
 
 ## サーバーツール（Server Tools）
 
@@ -292,9 +295,8 @@ skills を有効にすると自動的に：
 を確認してください。
 
 `returnServerToolResults(true)` と組み合わせると、生成されたファイル id が
-`AiMessage.attributes()` の `"server_tool_results"` キー配下に現れます（上記の
-[サーバーツール結果の取得](#サーバーツール結果の取得) を参照）。ファイルは Anthropic の Files API 経由で
-24 時間ダウンロード可能です。
+`AiMessage.attributes()` の `"server_tool_results"` キー（上記の[サーバーツール結果の取得](#retrieving-server-tool-results)を参照）に出力できます。ファイルは Anthropic の Files API を通じて
+24 時間ダウンロードできます。
 
 Skills は Claude Sonnet 4 / 4.5、Opus 4 以降でサポートされます。リクエストあたり最大 8 スキルまで有効化できます。
 同じ `skills(...)` パラメータは `AnthropicStreamingChatModel` でも利用できます。
@@ -464,8 +466,7 @@ Assistant assistant = AiServices.builder(Assistant.class)
 assistant.chat("What was the average max temperature in Munich in the last 5 days?");
 ```
 
-低レベル `ToolSpecification` API でツール `metadata` を指定する例は、
-[ツール検索ツール](/integrations/language-models/anthropic#tool-search-tool) セクションを参照してください。
+[ツール検索ツール](/integrations/language-models/anthropic#tool-search-tool) セクションで、低レベルの `ToolSpecification` API でツールの `metadata` を指定する例を確認できます。
 
 ### ツール使用例（Tool Use Examples）
 
@@ -529,22 +530,69 @@ Assistant assistant = AiServices.builder(Assistant.class)
 assistant.chat("What is the weather in Munich in Fahrenheit?");
 ```
 
-低レベル `ToolSpecification` API でツール `metadata` を指定する例は、
-[ツール検索ツール](/integrations/language-models/anthropic#tool-search-tool) セクションを参照してください。
+[ツール検索ツール](/integrations/language-models/anthropic#tool-search-tool) セクションで、低レベルの `ToolSpecification` API でツールの `metadata` を指定する例を確認できます。
 
 ## キャッシュ（Caching）
 
-`AnthropicChatModel` と `AnthropicStreamingChatModel` はレスポンスで `AnthropicTokenUsage` を返し、
-`cacheCreationInputTokens` と `cacheReadInputTokens` を含みます。
+Anthropic は、プロンプトの先頭部分（ツール、システムメッセージ、それ以前のメッセージ）をキャッシュできます。これにより、同じ内容で始まる次のリクエストは、再処理せずにキャッシュから読み取ります。キャッシュからの読み取りは同じトークンを再処理するよりはるかに安価で高速ですが、キャッシュへの書き込みは通常の入力トークンより少しコストがかかります。そのため、同じプロンプトのプレフィックスを複数回送信する場合にキャッシュは効果的で、マルチターンの会話、ツールを呼び出す AI Services、エージェントがこれに該当します。
 
-キャッシュの詳細は [こちら](https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching)。
+キャッシュはデフォルトで無効です。以下に説明するオプションで、プロンプトの部位ごとに有効にします。Anthropic は、ツール → システムメッセージ → メッセージ の順でキャッシュされた内容を完全一致で照合するため、リクエスト間で変化するもの（たとえば、システムメッセージ内の現在時刻や、異なるツールの集合）があると、それ以降のすべてのキャッシュヒットが妨げられます。[モデル固有の最小値](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)（512〜4,096 トークンの間）より短いプロンプトはキャッシュされません。
+
+どのオプションを使うべきか：
+
+- システムメッセージとツールがリクエスト間で変わらない場合は、必ず `cacheSystemMessages` と `cacheTools` を有効にします（[下記](#caching-system-messages-and-tools)を参照）。チャットメモリなしの独立した呼び出しを含め、あらゆる使い方で効果があります。
+- 会話履歴が保持され、リクエストごとに増えていく場合（たとえば AI Service やエージェントがループ内でツールを呼び出す場合）は、さらに `cacheAutomatically` を有効にします（[自動キャッシュ](#automatic-caching)を参照）。会話の先頭がリクエストごとに変わる場合（たとえばチャットメモリが毎ターン古いメッセージを削除する場合（満杯の `MessageWindowChatMemory` や `TokenWindowChatMemory`）や、チャットメモリなしの独立した呼び出し）は有効にしないでください。節約できる以上にコストがかかります。
+
+Anthropic は 1 リクエストあたり最大 4 つのキャッシュブレークポイントを許可します。`cacheSystemMessages`、`cacheTools`、`cacheAutomatically` がそれぞれ 1 つを使用し、`cache_control` 属性でマークされた各メッセージも 1 つずつ使用します。これを超えるブレークポイントを持つリクエストは Anthropic に拒否されます。
+
+キャッシュされたコンテンツは、[キャッシュ TTL](#cache-ttl) の間 Anthropic に保存され、他の組織とは共有されません。詳細は[プロンプトキャッシュのドキュメント](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)を参照してください。
+
+`AnthropicChatModel` と `AnthropicStreamingChatModel` はレスポンスで `AnthropicTokenUsage` を返し、
+`cacheCreationInputTokens`（キャッシュに書き込まれたトークン）と `cacheReadInputTokens`（キャッシュから読み取られたトークン）を含みます。
+
+キャッシュの詳細は[こちら](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)を参照してください。
 
 ### システムメッセージとツールのキャッシュ
 
-システムメッセージとツールのキャッシュはデフォルトで無効です。
-それぞれ `cacheSystemMessages` と `cacheTools` パラメータで有効化できます。
+`cacheSystemMessages` は最後のシステムメッセージに `cache_control` を付与し、`cacheTools` は最後のツールに付与します。
+ツールはシステムメッセージより前に来るため、システムメッセージのブレークポイントは両方をキャッシュします。
+ツールのブレークポイントは、リクエスト間でシステムメッセージが変わっても、ツールをキャッシュされたままに保ちます。
 
-有効にすると、最後のシステムメッセージと最後のツールにそれぞれ `cache_control` ブロックが追加されます。
+これらのブレークポイントはすべてのリクエストで同じ位置にあるため、システムメッセージとツールが変わらない限り、チャットメモリなしの独立した呼び出しでも効果があります：
+
+```java
+ChatModel model = AnthropicChatModel.builder()
+    .apiKey(System.getenv("ANTHROPIC_API_KEY"))
+    .modelName("claude-opus-5-5")
+    .cacheSystemMessages(true)
+    .cacheTools(true)
+    .build();
+```
+
+### 自動キャッシュ（Automatic Caching）
+
+`cacheAutomatically` を有効にすると、Anthropic は各リクエストの最後のブロックにキャッシュブレークポイントを置き、会話が進むにつれてそれを前方に移動させるため、各リクエストはそれ以前に送信されたすべての内容をキャッシュから読み取ります。キャッシュ対象のメッセージを手動でマークする必要がないため、メッセージが LangChain4j によって作成される [AI Services](/tutorials/ai-services) や[エージェント](/tutorials/agents)でも機能します。
+
+これが効果を発揮するのは、各リクエストが直前のリクエストで送信されたすべての内容で始まる場合のみです（[どのオプションを使うべきか](#caching)を参照）。そうでない場合、各リクエストはプロンプト全体に対してキャッシュ書き込み料金を支払うだけで何も読み戻されず、キャッシュしないよりもコストがかかります。使用する際は、会話の先頭が変わってもシステムメッセージとツールをキャッシュされたままにするため、`cacheSystemMessages` と `cacheTools` も有効にしてください。
+
+次の例では、1 回の `assistant.chat(...)` 呼び出し内のツール呼び出しごとに会話が増えていくため、同じツールループの後続のリクエストは、それ以前の内容をキャッシュから読み取ります：
+
+```java
+ChatModel model = AnthropicChatModel.builder()
+    .apiKey(System.getenv("ANTHROPIC_API_KEY"))
+    .modelName("claude-opus-5-5")
+    .cacheSystemMessages(true)
+    .cacheTools(true)
+    .cacheAutomatically(true)
+    .build();
+
+Assistant assistant = AiServices.builder(Assistant.class)
+    .chatModel(model)
+    .tools(new MyTools())
+    .build();
+```
+
+自動キャッシュは、リクエストのトップレベルの `cache_control` フィールドとして送信されます。このフィールドをサポートしない Anthropic 互換のゲートウェイやプロキシは、リクエストを拒否するか、フィールドを無視する場合があります。その場合は、代わりにシステムメッセージ、ツール、[個々のメッセージ](#caching-individual-messages)をキャッシュしてください。
 
 ### 個別メッセージのキャッシュ
 
@@ -561,9 +609,7 @@ userMessage.attributes().put("cache_control", "ephemeral");
 ```
 
 `AiMessage` と `ToolExecutionResultMessage` は不変の attributes マップを持つため、
-`toBuilder()` 経由で設定します。エージェントのツール実行ループでは特に有用です。会話履歴は
-毎ターン増え続け、ターン末尾のメッセージを `ephemeral` にすると、後続のより大きなリクエストが
-キャッシュ済みプレフィックスを再利用でき、増え続ける履歴全体をフル価格で再課金せずに済みます。
+`toBuilder()` 経由で設定します。エージェントのツール実行ループのように、ターンごとに増えていく会話をキャッシュするには、メッセージをマークする必要がない[自動キャッシュ](#automatic-caching)のほうが簡単です。個々のメッセージのマークは、キャッシュブレークポイントの位置を制御する必要がある場合に便利です。
 
 ```java
 AiMessage aiMessage = someAiMessage.toBuilder()
@@ -574,6 +620,26 @@ ToolExecutionResultMessage toolExecutionResultMessage = someToolExecutionResultM
         .attributes(Map.of("cache_control", "ephemeral"))
         .build();
 ```
+
+### キャッシュ TTL（Cache TTL）
+
+キャッシュされたコンテンツはデフォルトで 5 分間保持され、キャッシュヒットのたびにこの時間がリフレッシュされます。
+同じプロンプトプレフィックスを共有するリクエストの間隔が通常 5 分を超える場合（たとえば、ユーザーが 20 分後に返信する場合や、[バッチ処理](#batch-api)）、キャッシュを代わりに 1 時間保持できます：
+
+```java
+ChatModel model = AnthropicChatModel.builder()
+    .apiKey(System.getenv("ANTHROPIC_API_KEY"))
+    .modelName("claude-opus-5-5")
+    .cacheAutomatically(true)
+    .cacheTtl("1h") // "5m" by default
+    .build();
+```
+
+両方の値は、定数 `AnthropicChatRequestParameters.CACHE_TTL_5M` と
+`AnthropicChatRequestParameters.CACHE_TTL_1H` としても利用できます。
+
+TTL は、システムメッセージ、ツール、自動的にキャッシュされるメッセージ、`cache_control` 属性でマークされたメッセージなど、キャッシュされるすべてのコンテンツに適用されます。これらのうち少なくとも 1 つがキャッシュされていない限り、効果はありません。
+1 時間キャッシュへの書き込みは基本入力トークン価格の 2 倍かかります（5 分キャッシュは 1.25 倍）。そのため、キャッシュされたコンテンツが 1 時間以内に少なくとも数回読み取られる場合にのみ効果があります。
 
 ### キャッシュ診断
 
@@ -624,11 +690,9 @@ if (diagnostics != null && diagnostics.cacheMissReasonType() != null) {
 次のパラメータで制御します：
 - `thinkingType` と `thinkingBudgetTokens`：thinking を有効化。
   詳細は [こちら](https://docs.anthropic.com/en/docs/build-with-claude/extended-thinking)。
-- `thinkingDisplay`：thinking コンテンツの返し方を制御。有効値は `"summarized"` と `"omitted"`。
+- `thinkingDisplay`：API が thinking シグネチャと並べて読み取り可能な thinking テキストを返すかどうかを制御します。有効な値は `"summarized"`（thinking ブロックに推論の読み取り可能な要約が含まれる）と `"omitted"`（thinking ブロックの thinking テキストは空で、暗号化されたシグネチャのみが返される）です。未設定の場合、API はモデルに応じたデフォルトを選びます。最近の Claude モデルのデフォルトは `"omitted"`、古いモデルは `"summarized"` です。[Anthropic のドキュメント](https://platform.claude.com/docs/en/build-with-claude/thinking)を参照してください。thinking テキスト自体が必要な場合（たとえばエンドユーザーに表示する場合）は、常に `"summarized"` に設定してください。どちらの場合も、モデルの思考方法と課金は同じで、変わるのは thinking テキストの可視性のみです。
 - `returnThinking`：利用可能な場合に `AiMessage.thinking()` 内で thinking を返すか、
-  また `BedrockStreamingChatModel` 使用時に `StreamingChatResponseHandler.onPartialThinking()` と `TokenStream.onPartialThinking()`
-  コールバックを呼び出すかを制御。
-  デフォルト無効。有効にすると、thinking シグネチャも `AiMessage.attributes()` に保存・返却されます。
+  `AnthropicStreamingChatModel` 使用時に `StreamingChatResponseHandler.onPartialThinking()` と `TokenStream.onPartialThinking()` のコールバックを呼び出すかも制御します。デフォルトでは無効です。有効にすると、thinking シグネチャも保存され `AiMessage.attributes()` 内に返されます。API が thinking テキストを返さない場合、`AiMessage.thinking()` は空のままである点に注意してください。上記の `thinkingDisplay` を参照してください。
 - `sendThinking`：後続リクエストで `AiMessage` に保存された thinking とシグネチャを LLM に送るかを制御。
 デフォルト有効。
 
@@ -636,7 +700,7 @@ if (diagnostics != null && diagnostics.cacheMissReasonType() != null) {
 ```java
 ChatModel model = AnthropicChatModel.builder()
         .apiKey(System.getenv("ANTHROPIC_API_KEY"))
-        .modelName("claude-sonnet-4-7")
+        .modelName("claude-sonnet-5")
         .customParameters(Map.of("output_config", Map.of("effort", "max")))
         ...
         .build();
@@ -655,6 +719,20 @@ ChatModel model = AnthropicChatModel.builder()
         .build();
 ```
 
+最近の Claude モデルは、`thinkingDisplay` で要求しない限り thinking テキストを返さないため、
+未設定の場合 `AiMessage.thinking()` は空になります：
+```java
+ChatModel model = AnthropicChatModel.builder()
+        .apiKey(System.getenv("ANTHROPIC_API_KEY"))
+        .modelName("claude-sonnet-5")
+        .thinkingType("adaptive")
+        .thinkingDisplay("summarized")
+        .maxTokens(16000)
+        .returnThinking(true)
+        .sendThinking(true)
+        .build();
+```
+
 ## 会話途中のシステムメッセージ（Mid-Conversation System Messages）
 
 デフォルトでは、メッセージリスト内の位置に関係なく、すべての `SystemMessage` がトップレベル `system` プロンプトに折りたたまれます。
@@ -662,8 +740,7 @@ ChatModel model = AnthropicChatModel.builder()
 
 Claude Opus 4.8 は追加で
 [会話途中のシステムメッセージ](https://platform.claude.com/docs/en/build-with-claude/mid-conversation-system-messages)
-をサポートします：会話が*開始したあと*に現れる `SystemMessage` を `messages` 配列内のインライン `system` エントリとして送り、
-その時点以降の会話に効かせられます（例：セッション途中でアシスタントの指示を変更）。
+をサポートしています。会話の開始*後*に現れる `SystemMessage` を、`messages` 配列内の `system` エントリとしてインラインで送信でき、会話のその時点以降に有効になります（たとえば、セッションの途中でアシスタントの指示を変更する場合）。
 `midConversationSystemMessages(true)` で有効化します：
 
 ```java
@@ -689,14 +766,14 @@ ChatResponse response = model.chat(ChatRequest.builder()
 ベースのシステムプロンプトは安定してキャッシュ可能なプレフィックスに置くべきだからです。オプション無効（デフォルト）時は
 動作は変わらず、すべての `SystemMessage` がトップレベル `system` プロンプトに入ります。
 
-`AnthropicChatRequestParameters` 経由でリクエスト単位にも設定できます（[リクエスト単位のパラメータ](#リクエスト単位のパラメータ) を参照）。
+リクエスト単位で `AnthropicChatRequestParameters` 経由でも設定できます（[リクエスト単位のパラメータ](#per-request-parameters)を参照）。
 
 :::note
 Anthropic は会話途中のシステムメッセージの配置を制約します：必ず `user`
 ターンの直後（ツール結果を含む `user` ターンも含む）に置き、`assistant` ターンの前か配列末尾でなければならず、
 `tool_use` ブロックとその `tool_result` の間に挟んではいけません。連続する `system` メッセージも不可です。
 注意：オプション無効時、langchain4j は複数の `SystemMessage` をトップレベル `system`
-フィールドにマージします。有効時、隣接する 2 つの会話途中 `SystemMessage` は連続するインライン
+フィールドにマージします。有効にすると、隣接する 2 つの会話途中の `SystemMessage` が連続したインライン
 `system` エントリとして送られ拒否されます。langchain4j はインラインメッセージを並べ替えたりマージしたりせず——
 指定した位置のまま送ります——サポート外モデルや無効な配置は Anthropic API から `400` になります。
 :::
@@ -820,10 +897,15 @@ Anthropic 用 Spring Boot starter をインポート：
 ```xml
 <dependency>
     <groupId>dev.langchain4j</groupId>
-    <artifactId>langchain4j-anthropic-spring-boot-starter</artifactId>
+    <artifactId>langchain4j-anthropic-spring-boot4-starter</artifactId>
     <version>1.23.0-beta33</version>
 </dependency>
 ```
+
+:::note
+この starter には **Spring Boot 4** が必要です。**Spring Boot 3** では、代わりに `langchain4j-anthropic-spring-boot-starter` を使用してください。
+詳細は [Spring Boot 統合](/tutorials/spring-boot-integration#supported-versions)を参照してください。
+:::
 
 `AnthropicChatModel` bean を設定：
 ```

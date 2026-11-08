@@ -16,22 +16,22 @@ Mavenプロジェクトの`pom.xml`
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j</artifactId>
-    <version>1.0.0-rc1</version>
+    <version>1.23.0</version>
 </dependency>
 
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-jlama</artifactId>
-    <version>1.0.0-beta4</version>
+    <version>1.23.0-beta33</version>
 </dependency>
 
 <dependency>
     <groupId>com.github.tjake</groupId>
     <artifactId>jlama-native</artifactId>
-    <!-- より高速な推論のため。linux-x86_64、macos-x86_64/aarch_64、windows-x86_64をサポート
-       OSとアーキテクチャを検出するには https://github.com/trustin/os-maven-plugin を使用 -->
+    <!-- for faster inference. supports linux-x86_64, macos-x86_64/aarch_64, windows-x86_64 
+       Use https://github.com/trustin/os-maven-plugin to detect os and arch -->
     <classifier>${os.detected.name}-${os.detected.arch}</classifier>
-    <version>${jlama.version}</version> <!-- langchain4j-jlama pomからのバージョン -->
+    <version>${jlama.version}</version> <!-- Version from langchain4j-jlama pom -->
 </dependency>
 
 ```
@@ -39,8 +39,8 @@ Mavenプロジェクトの`pom.xml`
 Gradleプロジェクトの`build.gradle`
 
 ```groovy
-implementation 'dev.langchain4j:langchain4j:{your-version}'
-implementation 'dev.langchain4j:langchain4j-jlama:{your-version}'
+implementation 'dev.langchain4j:langchain4j:1.23.0'
+implementation 'dev.langchain4j:langchain4j-jlama:1.23.0-beta33'
 ```
 
 ### モデルの選択

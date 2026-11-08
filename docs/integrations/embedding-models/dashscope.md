@@ -24,6 +24,7 @@ LangChain4jは[DashScope Java SDK](https://help.aliyun.com/zh/dashscope/java-sdk
 `1.0.0-alpha1`より前：
 
 ```xml
+
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-dashscope</artifactId>
@@ -34,6 +35,7 @@ LangChain4jは[DashScope Java SDK](https://help.aliyun.com/zh/dashscope/java-sdk
 `1.0.0-alpha1`以降：
 
 ```xml
+
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-community-dashscope</artifactId>
@@ -44,12 +46,13 @@ LangChain4jは[DashScope Java SDK](https://help.aliyun.com/zh/dashscope/java-sdk
 または、BOMを使用して依存関係を一貫して管理することもできます：
 
 ```xml
+
 <dependencyManagement>
     <dependency>
         <groupId>dev.langchain4j</groupId>
         <artifactId>langchain4j-community-bom</artifactId>
         <version>${latest version here}</version>
-        <typ>pom</typ>
+        <type>pom</type>
         <scope>import</scope>
     </dependency>
 </dependencyManagement>

@@ -4,29 +4,32 @@ sidebar_position: 10
 
 # Hugging Face
 
-[HuggingFace 推論 API](https://huggingface.co/docs/api-inference/index)
-
-- [チャット](https://huggingface.co/docs/api-inference/detailed_parameters#text-generation-task)
-- [文章生成](https://huggingface.co/docs/api-inference/detailed_parameters#text-generation-task)
+[Hugging Face Inference Providers](https://huggingface.co/docs/inference-providers/index)を使用するには、
+`langchain4j-open-ai` モジュールをインポートする必要があります。Hugging Face Inference Providers API は OpenAI 互換であるためです。
 
 
-## Maven 依存関係
+## Maven依存関係
 
 ```xml
 <dependency>
     <groupId>dev.langchain4j</groupId>
-    <artifactId>langchain4j-hugging-face</artifactId>
-    <version>1.0.0-beta4</version>
+    <artifactId>langchain4j-open-ai</artifactId>
+    <version>1.23.0</version>
 </dependency>
 ```
 
-## API
-
-- `HuggingFaceChatModel`
-- `HuggingFaceLanguageModel`
-
-
 ## 例
 
-- [HuggingFaceChatModelIT](https://github.com/langchain4j/langchain4j/blob/main/langchain4j-hugging-face/src/test/java/dev/langchain4j/model/huggingface/HuggingFaceChatModelIT.java)
-- [HuggingFaceLanguageModelIT](https://github.com/langchain4j/langchain4j/blob/main/langchain4j-hugging-face/src/test/java/dev/langchain4j/model/huggingface/HuggingFaceLanguageModelIT.java)
+```java
+ChatModel model = OpenAiChatModel.builder()
+    .apiKey(System.getenv("HF_API_KEY"))
+    .baseUrl("https://router.huggingface.co/v1")
+    .modelName("HuggingFaceTB/SmolLM3-3B:hf-inference")
+    .build();
+
+StreamingChatModel streamingModel = OpenAiStreamingChatModel.builder()
+    .apiKey(System.getenv("HF_API_KEY"))
+    .baseUrl("https://router.huggingface.co/v1")
+    .modelName("HuggingFaceTB/SmolLM3-3B:hf-inference")
+    .build();
+```

@@ -37,7 +37,7 @@ LangChain4jは画像生成のためにOpenAIとの3つの異なる統合を提�
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-open-ai-official</artifactId>
-    <version>1.0.0-beta4</version>
+    <version>1.23.0-beta33</version>
 </dependency>
 ```
 
@@ -52,12 +52,14 @@ import com.openai.models.images.ImageModel;
 import dev.langchain4j.model.image.ImageModel;
 import dev.langchain4j.model.openaiofficial.OpenAiOfficialImageModel;
 
+import static com.openai.models.images.ImageModel.GPT_IMAGE_1_MINI;
+
 // ....
 
 ImageModel model = OpenAiOfficialImageModel.builder()
         .baseUrl(System.getenv("OPENAI_BASE_URL"))
         .apiKey(System.getenv("OPENAI_API_KEY"))
-        .modelName(ImageModel.DALL_E_3)
+        .modelName(GPT_IMAGE_1_MINI)
         .build();
 ```
 
@@ -71,8 +73,8 @@ ImageModel model = OpenAiOfficialImageModel.builder()
 ImageModel model = OpenAiOfficialImageModel.builder()
         .baseUrl(System.getenv("AZURE_OPENAI_ENDPOINT"))
         .apiKey(System.getenv("AZURE_OPENAI_KEY"))
-        .modelName(ImageModel.DALL_E_3)
-        .isAzure(true) // ベースURLが`openai.azure.com`で終わる場合は不要
+        .modelName(GPT_IMAGE_1_MINI)
+        .isAzure(true) // Not necessary if the base URL ends with `openai.azure.com`
         .build();
 ```
 
@@ -82,7 +84,7 @@ ImageModel model = OpenAiOfficialImageModel.builder()
 
 ```java
 ImageModel model = OpenAiOfficialImageModel.builder()
-        .modelName(ImageModel.DALL_E_3)
+        .modelName(GPT_IMAGE_1_MINI)
         .isGitHubModels(true)
         .build();
 ```
@@ -93,8 +95,7 @@ ImageModel model = OpenAiOfficialImageModel.builder()
 
 ```java
 String imageUrl = imageModel
-        .generate("フランス、パリのコーヒーマグ")
+        .generate("A coffee mug in Paris, France")
         .content()
-        .url()
-        .toString();
+        .base64Data();
 ```

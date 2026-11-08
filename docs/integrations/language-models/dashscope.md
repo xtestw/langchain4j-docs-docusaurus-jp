@@ -145,7 +145,7 @@ sidebar_position: 5
 
 ```java
 ChatModel qwenModel = QwenChatModel.builder()
-                    .apiKey("あなたのAPIキーをここに")
+                    .apiKey("You API key here")
                     .modelName("qwen-max")
                     .build();
 ```
@@ -154,7 +154,7 @@ ChatModel qwenModel = QwenChatModel.builder()
 
 ```java
 ChatModel qwenModel = QwenChatModel.builder()
-                    .apiKey("あなたのAPIキーをここに")
+                    .apiKey("You API key here")
                     .modelName("qwen-max")
                     .enableSearch(true)
                     .temperature(0.7)
@@ -181,10 +181,10 @@ System.out.println(response.content().url());
 `langchain4j-community-dashscope-spring-boot-starter`依存関係を導入した後、以下の設定を使用して簡単に`QwenChatModel`ビーンを登録できます：
 
 ```properties
-langchain4j.community.dashscope.chat-model.api-key=<あなたのAPIキーをここに>
+langchain4j.community.dashscope.chat-model.api-key=<You API Key here>
 langchain4j.community.dashscope.chat-model.model-name=qwen-max
-# プロパティは`QwenChatModel`と同じです
-# 例：
+# The properties are the same as `QwenChatModel`
+# e.g.
 # langchain4j.community.dashscope.chat-model.temperature=0.7
 # langchain4j.community.dashscope.chat-model.max-tokens=4096
 ```

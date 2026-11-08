@@ -40,7 +40,7 @@ import dev.langchain4j.model.output.Response;
 import dev.langchain4j.model.vertexai.VertexAiEmbeddingModel;
 
 public class VertexAiEmbeddingModelExample {
-
+    
     private static final String PROJECT_ID = "YOUR-PROJECT-ID";
     private static final String MODEL_NAME = "textembedding-gecko@latest";
 
@@ -55,7 +55,7 @@ public class VertexAiEmbeddingModelExample {
                 .build();
 
         Response<Embedding> response = embeddingModel.embed("Hello, how are you?");
-
+        
         Embedding embedding = response.content();
 
         int dimension = embedding.dimension(); // 768
@@ -98,11 +98,11 @@ EmbeddingModel embeddingModel = VertexAiEmbeddingModel.builder()
     .maxSegmentsPerBatch(250)  // up to 250 segments per batch
     .maxTokensPerBatch(2048)   // up to 2048 tokens per segment
     .taskType()                // see below for the different task types
-    .titleMetadataKey()        // for the RETRIEVAL_DOCUMENT task, you can specify a title
+    .titleMetadataKey()        // for the RETRIEVAL_DOCUMENT task, you can specify a title  
                                // for the text segment to identify its document origin
     .autoTruncate(false)       // false by default: truncates segments longer than 2,048 input tokens
     .outputDimensionality(512) // for models that support different output vector dimensions
-    .credentials(credentials)  // custom Google Cloud credentials
+    .credentials(credentials)  // custom Google Cloud credentials    
     .build();
 ```
 

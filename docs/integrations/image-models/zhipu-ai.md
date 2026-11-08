@@ -37,7 +37,7 @@ LangChain4jでは、通常のJavaまたはSpring Bootアプリケーションで
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-community-zhipu-ai</artifactId>
-    <version>1.0.0-beta4</version>
+    <version>${latest version here}</version>
 </dependency>
 ```
 
@@ -49,8 +49,8 @@ LangChain4jでは、通常のJavaまたはSpring Bootアプリケーションで
     <dependency>
         <groupId>dev.langchain4j</groupId>
         <artifactId>langchain4j-community-bom</artifactId>
-        <version>1.0.0-beta4</version>
-        <typ>pom</typ>
+        <version>${latest version here}</version>
+        <type>pom</type>
         <scope>import</scope>
     </dependency>
 </dependencyManagement>

@@ -19,7 +19,7 @@ https://github.com/vearch/vearch
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-vearch</artifactId>
-    <version>1.0.0-beta4</version>
+    <version>1.23.0-beta33</version>
 </dependency>
 ```
 
@@ -29,7 +29,7 @@ https://github.com/vearch/vearch
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-community-vearch</artifactId>
-    <version>1.0.0-beta4</version>
+    <version>${latest version here}</version>
 </dependency>
 ```
 
@@ -40,8 +40,8 @@ https://github.com/vearch/vearch
     <dependency>
         <groupId>dev.langchain4j</groupId>
         <artifactId>langchain4j-community-bom</artifactId>
-        <version>1.0.0-beta4</version>
-        <typ>pom</typ>
+        <version>${latest version here}</version>
+        <type>pom</type>
         <scope>import</scope>
     </dependency>
 </dependencyManagement>
@@ -65,7 +65,7 @@ String embeddingFieldName = "text_embedding";
 String textFieldName = "text";
 Map<String, Object> metadata = createMetadata().toMap();
 
-// プロパティの初期化
+// init properties
 Map<String, SpacePropertyParam> properties = new HashMap<>(4);
 properties.put(embeddingFieldName, SpacePropertyParam.VectorParam.builder()
         .index(true)
@@ -73,7 +73,7 @@ properties.put(embeddingFieldName, SpacePropertyParam.VectorParam.builder()
         .dimension(384)
         .build());
 properties.put(textFieldName, SpacePropertyParam.StringParam.builder().build());
-// メタデータを追加... 例：properties.put("name", SpacePropertyParam.StringParam.builder().build());
+// put metadata... e.g. properties.put("name", SpacePropertyParam.StringParam.builder().build());
 
 VearchConfig vearchConfig = VearchConfig.builder()
         .spaceEngine(SpaceEngine.builder()
@@ -115,7 +115,7 @@ String embeddingFieldName = "text_embedding";
 String textFieldName = "text";
 String spaceName = "embedding_space_" + ThreadLocalRandom.current().nextInt(0, Integer.MAX_VALUE);
 
-// フィールドの初期化
+// init Fields
 List<Field> fields = new ArrayList<>(4);
 List<String> metadataFieldNames = new ArrayList<>();
 fields.add(VectorField.builder()
@@ -134,7 +134,7 @@ fields.add(VectorField.builder()
         .build()
 );
 fields.add(StringField.builder().name(textFieldName).fieldType(FieldType.STRING).build());
-// メタデータを追加... 例：fields.add(StringField.builder().name("name").fieldType(FieldType.STRING).build());
+// put metadata... e.g. fields.add(StringField.builder().name("name").fieldType(FieldType.STRING).build());
 
 VearchConfig vearchConfig = VearchConfig.builder()
         .databaseName(databaseName)
@@ -144,7 +144,7 @@ VearchConfig vearchConfig = VearchConfig.builder()
         .fields(fields)
         .metadataFieldNames(metadataFieldNames)
         .searchIndexParam(HNSWSearchParam.builder()
-                // 現在はINNER_PRODUCTのみサポート
+                // Only support INNER_PRODUCT now
                 .metricType(MetricType.INNER_PRODUCT)
                 .efSearch(64)
                 .build())

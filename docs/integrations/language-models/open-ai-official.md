@@ -6,7 +6,7 @@ sidebar_position: 16
 
 :::note
 
-これは、[公式OpenAI Java SDK](https://github.com/openai/openai-java)を使用する`OpenAI Official SDK`統合のドキュメントです。
+これは `OpenAI Official SDK` 統合のドキュメントで、[公式 OpenAI Java SDK](https://github.com/openai/openai-java) を使用します。
 
 LangChain4jはチャットモデル用に3つの異なるOpenAI統合を提供しており、これはその#2です：
 
@@ -129,7 +129,7 @@ az role assignment create \
     --scope "/subscriptions/<your-subscription-id>/resourceGroups/<your-resource-group>"
 ```
 
-次に、Mavenの`pom.xml`に`azure-identity`依存関係を追加する必要があります：
+次に、Maven の `pom.xml` に `azure-identity` 依存関係を追加する必要があります：
 
 ```xml
 <dependency>
@@ -175,7 +175,7 @@ ChatModel model = OpenAiOfficialChatModel.builder()
 
 ## モデルの使用
 
-前のセクションでは、`ChatModel`インターフェースを実装する`OpenAiOfficialChatModel`オブジェクトを作成しました。
+前のセクションでは、`ChatModel` インターフェースを実装する `OpenAiOfficialChatModel` オブジェクトを作成しました。
 
 [AI Service](https://docs.langchain4j.dev/tutorials/spring-boot-integration/#langchain4j-spring-boot-starter)で使用するか、Javaアプリケーションで直接使用できます。
 
@@ -215,7 +215,7 @@ OpenAiOfficialChatModel.builder()
 ```
 
 これにより、現在のOpenAIの制限により、すべてのツールパラメータが必須（JSONスキーマでは`required`）になり、
-JSONスキーマの各`object`に対して`additionalProperties=false`が設定されることに注意してください。
+JSON スキーマ内の各 `object` に `additionalProperties=false` が設定されます。
 
 ### 構造化出力 for Response Format
 AIサービス使用時にレスポンスフォーマット用の構造化出力機能を有効にするには、
@@ -238,11 +238,11 @@ OpenAiChatModel.builder()
 ## モデルの設定 for streaming
 
 :::note
-上記の2つのセクションでは、非ストリーミングモード（「ブロッキング」または「同期」モードとも呼ばれます）のモデル設定について詳しく説明しました。
+上記の 2 つのセクションでは、非ストリーミングモード（「ブロッキング」または「同期」モードとも呼ばれます）でのモデルの設定方法を詳しく説明しました。
 このセクションはストリーミングモード用であり、モデルとのリアルタイムチャットを可能にしますが、使用はより複雑です。
 :::
 
-これは非ストリーミングモードと似ていますが、`OpenAiOfficialChatModel`の代わりに`OpenAiOfficialStreamingChatModel`クラスを使用する必要があります：
+これは非ストリーミングモードと似ていますが、`OpenAiOfficialChatModel` の代わりに `OpenAiOfficialStreamingChatModel` クラスを使用する必要があります：
 
 ```java
 StreamingChatModel model = OpenAiOfficialStreamingChatModel.builder()
@@ -253,6 +253,97 @@ StreamingChatModel model = OpenAiOfficialStreamingChatModel.builder()
 ```
 
 非ストリーミング設定セクションで詳述されているように、特定の`isAzure()`および`isGitHubModels()`メソッドを使用して、Azure OpenAIまたはGitHub Modelsの使用を強制することもできます。
+
+## プロンプトキャッシュ（Prompt Caching）
+
+OpenAI は、長く繰り返されるプロンプトのプレフィックスをキャッシュし、キャッシュの読み取りを入力料金のごく一部で課金します。
+以下の制御は、Chat Completions API のモデルと Responses API のモデルの両方で機能します。
+
+プロンプトキャッシュの詳細は[こちら](https://developers.openai.com/api/docs/guides/prompt-caching)を参照してください。
+
+### `promptCacheKey` と `promptCacheOptions`
+
+`promptCacheKey` は任意の文字列で、ルーティングを誘導し、関連するリクエストがキャッシュエントリを保持するマシンに到達する可能性を高めます。リクエストを特定のマシンに固定するものではなく、キャッシュヒットを保証するものでもありません。
+
+`gpt-5.6` 以降は、*ブレークポイント*でキャッシュされたプレフィックスを完全一致で照合し、より短いマークされていないプレフィックスにはフォールバックしません。`promptCacheOptions` は、ブレークポイントの発生元を制御します：
+
+- `implicit` - OpenAI が、最新の対象メッセージの末尾にブレークポイントを置きます。
+- `explicit` - 設定したブレークポイントのみが使用されます。ブレークポイントがない場合、何もキャッシュされません。
+
+Responses API のモデルでは、どちらもモデルビルダーで利用できます：
+
+```java
+OpenAiOfficialResponsesChatModel model = OpenAiOfficialResponsesChatModel.builder()
+        .apiKey(System.getenv("OPENAI_API_KEY"))
+        .modelName("gpt-5.6")
+        .promptCacheKey("satisfaction_judge_v1")
+        .promptCacheOptions(OpenAiOfficialPromptCacheOptions.builder()
+                .mode(OpenAiOfficialPromptCacheOptions.MODE_EXPLICIT)
+                .ttl(OpenAiOfficialPromptCacheOptions.TTL_30M)
+                .build())
+        .build();
+```
+
+Chat Completions API のモデルでは、`OpenAiOfficialChatRequestParameters` を通じて、モデルのデフォルトとして、またはリクエストごとに設定します：
+
+```java
+OpenAiOfficialChatModel model = OpenAiOfficialChatModel.builder()
+        .apiKey(System.getenv("OPENAI_API_KEY"))
+        .modelName("gpt-5.6")
+        .defaultRequestParameters(OpenAiOfficialChatRequestParameters.builder()
+                .promptCacheKey("satisfaction_judge_v1")
+                .promptCacheOptions(OpenAiOfficialPromptCacheOptions.explicit())
+                .build())
+        .build();
+```
+
+`OpenAiOfficialPromptCacheOptions.implicit()` と `OpenAiOfficialPromptCacheOptions.explicit()` は、モードのみを設定するオプションの省略形です。
+
+`promptCacheOptions.ttl` は `promptCacheRetention`（`gpt-5.6` より古いモデルに適用）より優先されます。
+OpenAI は、両方を含むリクエストを拒否します。
+
+### `promptCacheBreakpoint`
+
+`SystemMessage`、`UserMessage`、`ToolExecutionResultMessage` はそれぞれ、プロンプトキャッシュのブレークポイントとしてマークできます。プロンプトキャッシュはプレフィックスベースであるため、ブレークポイントはマークされたメッセージの**最後のコンテンツブロック**に適用され、そのメッセージまでのすべてがキャッシュされるプレフィックスになります。
+
+`OpenAiOfficialPromptCacheBreakpoint.mark()` は、元のメッセージには手を加えず、マークされたコピーを返します：
+
+```java
+SystemMessage systemMessage = OpenAiOfficialPromptCacheBreakpoint.mark(SystemMessage.from(SHARED_INSTRUCTIONS));
+
+UserMessage userMessage = OpenAiOfficialPromptCacheBreakpoint.mark(UserMessage.from(LONG_DOCUMENT));
+
+ToolExecutionResultMessage toolResult = OpenAiOfficialPromptCacheBreakpoint.mark(someToolExecutionResultMessage);
+```
+
+マークは実際にはメッセージの属性にすぎないため、手動で行うこともできます。たとえば、すでにメッセージを構築している場合などです：
+
+```java
+SystemMessage systemMessage = SystemMessage.builder()
+        .text(SHARED_INSTRUCTIONS)
+        .attributes(Map.of(OpenAiOfficialPromptCacheBreakpoint.ATTRIBUTE_KEY,
+                           OpenAiOfficialPromptCacheBreakpoint.MODE_EXPLICIT))
+        .build();
+```
+
+メッセージをマークすると、LangChain4j はそのメッセージの内容をコンテンツブロックのリストとして送信します。プレーンな文字列形式ではブレークポイントを持てないためです。
+
+`AiMessage` はブレークポイントを持てません。アシスタントの出力ブロックは、OpenAI がブレークポイントを受け付けるブロックタイプに含まれないためです。`AiMessage` をマークしたり、`explicit` 以外のモードを使用したりすると、HTTP 400 を発生させる代わりに、即座に失敗します。
+
+各リクエストは最大 4 回のキャッシュ書き込みをサポートし、そのうち 1 回は `implicit` モードで消費されます。
+
+### キャッシュのトークン数の読み取り
+
+`OpenAiOfficialTokenUsage.InputTokensDetails` は、プロンプトキャッシュから読み取られた入力トークン数と書き込まれた入力トークン数を報告します：
+
+```java
+OpenAiOfficialTokenUsage tokenUsage = (OpenAiOfficialTokenUsage) chatResponse.tokenUsage();
+
+tokenUsage.inputTokensDetails().cachedTokens();      // tokens read from the cache
+tokenUsage.inputTokensDetails().cacheWriteTokens();  // tokens written to the cache
+```
+
+モデルプロバイダーが報告しなかった場合、`cacheWriteTokens()` は `null` を返します。これは、報告されたゼロとは区別されます。
 
 ## OpenAI Responses API
 
@@ -297,8 +388,9 @@ StreamingChatModel model = OpenAiOfficialResponsesStreamingChatModel.builder()
 
 `OpenAiOfficialResponsesChatRequestParameters`は`DefaultChatRequestParameters`を拡張し、Responses API固有のフィールドを追加します：
 `previousResponseId`、`maxToolCalls`、`parallelToolCalls`、`topLogprobs`、`truncation`、`include`、
-`serviceTier`、`safetyIdentifier`、`promptCacheKey`、`promptCacheRetention`、`reasoningEffort`、
-`reasoningSummary`、`textVerbosity`、`streamIncludeObfuscation`、`store`、`strictTools`、`strictJsonSchema`。
+`serviceTier`、`safetyIdentifier`、`promptCacheKey`、`promptCacheRetention`、`promptCacheOptions`、
+`reasoningEffort`、`reasoningSummary`、`textVerbosity`、`streamIncludeObfuscation`、`store`、`strictTools`、
+`strictJsonSchema`。
 
 これらのパラメータは、モデル作成時に（ビルダー上の`defaultRequestParameters`経由で）デフォルトとして構成するか、
 `ChatRequest`経由でリクエストごとに渡すことができます（リクエストごとのパラメータがデフォルトを上書きします）：
@@ -315,12 +407,11 @@ ChatRequest chatRequest = ChatRequest.builder()
 
 ### 思考 / 推論
 OpenAIの推論モデル（例：`gpt-5.4`、`gpt-5-mini`）は、
-モデルの内部推論の要約を公開する
 [推論サマリー](https://developers.openai.com/api/docs/guides/reasoning#reasoning-summaries)
 をサポートします。
 
-推論サマリーを有効にするには、ビルダー上で（または`OpenAiOfficialResponsesChatRequestParameters`経由で）
-`reasoningSummary`を`Reasoning.Summary.AUTO`に設定します。
+推論サマリーを有効にするには、ビルダーで `reasoningSummary` を `Reasoning.Summary.AUTO` に設定します
+（または `OpenAiOfficialResponsesChatRequestParameters` 経由で）。
 `reasoningEffort`でモデルが推論にかける労力も制御できます。
 
 ```java
@@ -336,8 +427,7 @@ response.aiMessage().text();     // "The capital of Germany is Berlin."
 response.aiMessage().thinking(); // reasoning summary text
 ```
 
-`OpenAiOfficialResponsesStreamingChatModel`に`reasoningSummary`が設定されている場合、
-推論サマリーのトークンがストリームされるにつれて
+`OpenAiOfficialResponsesStreamingChatModel` に `reasoningSummary` が設定されている場合、推論サマリーのトークンがストリーミングされるのに合わせて
 `StreamingChatResponseHandler.onPartialThinking()`コールバックが呼び出されます：
 
 ```java
@@ -357,9 +447,8 @@ StreamingChatModel model = OpenAiOfficialResponsesStreamingChatModel.builder()
 
 `store`が`false`（デフォルト）の場合、または組織がゼロデータ保持の場合、
 モデルの推論コンテキストはターン間で失われます。
-保持するには、`include`パラメータ経由で
 [暗号化された推論コンテンツ](https://developers.openai.com/api/docs/guides/reasoning#keeping-reasoning-items-in-context)
-をリクエストします：
+を `include` パラメータでリクエストします：
 
 ```java
 ChatModel model = OpenAiOfficialResponsesChatModel.builder()
@@ -414,9 +503,64 @@ OpenAiOfficialResponsesChatResponseMetadata metadata =
 
 metadata.id();               // Response ID (can be used as previousResponseId)
 metadata.modelName();        // Model name used for the request
-metadata.finishReason();     // Finish reason (STOP, LENGTH, TOOL_EXECUTION, OTHER)
+metadata.finishReason();     // Finish reason (STOP, LENGTH, TOOL_EXECUTION, CONTENT_FILTER, OTHER)
 metadata.tokenUsage();       // Returns OpenAiOfficialTokenUsage with detailed token counts
 metadata.createdAt();        // Timestamp when the response was created
 metadata.completedAt();      // Timestamp when the response was completed
 metadata.serviceTier();      // Service tier used for the request
+```
+
+## バッチ処理（Batch Processing）
+
+`OpenAiOfficialBatchChatModel` は、コアの `BatchChatModel` インターフェースを実装し、[OpenAI Batch API](https://platform.openai.com/docs/guides/batch) を通じて多数のチャットリクエストを非同期に処理します。料金は標準のトークン単価の 50% です。
+
+リクエストは JSONL ファイルに書き込まれ、`batch` 目的で Files API 経由でアップロードされ、`/v1/chat/completions` エンドポイントに対して実行されます。バッチ内のすべてのリクエストは、同じモデルに解決される必要があります。結果は送信順序を保つため、i 番目の結果は、成功か失敗かにかかわらず、i 番目のリクエストに対応します。
+
+```java
+OpenAiOfficialBatchChatModel batchModel = OpenAiOfficialBatchChatModel.builder()
+        .apiKey(System.getenv("OPENAI_API_KEY"))
+        .modelName("gpt-4o-mini")
+        .build();
+
+BatchResponse<ChatResponse> submitted = batchModel.submit(new BatchRequest<>(List.of(
+        ChatRequest.builder().messages(UserMessage.from("What is the capital of France?")).build(),
+        ChatRequest.builder().messages(UserMessage.from("What is the capital of Germany?")).build())));
+
+String batchId = submitted.batchId();
+
+// Poll until the batch reaches a terminal state (SUCCEEDED, FAILED, CANCELLED, EXPIRED).
+BatchResponse<ChatResponse> batch = batchModel.retrieve(batchId);
+while (!batch.state().isTerminal()) {
+    Thread.sleep(Duration.ofSeconds(30).toMillis());
+    batch = batchModel.retrieve(batchId);
+}
+
+for (BatchItemResult<ChatResponse> result : batch.results()) {
+    if (result.isSuccess()) {
+        System.out.println(result.response().aiMessage().text());
+    } else {
+        System.out.println("Failed: " + result.error().message());
+    }
+}
+```
+
+実行中のバッチはキャンセルでき、既存のバッチはページネーション付きで一覧表示できます：
+```java
+batchModel.cancel(batchId);
+
+BatchPage<ChatResponse> page = batchModel.list(new BatchPagination(20, null));
+```
+
+Azure OpenAI もサポートされており、その場合、モデルはバッチのデプロイ名で識別されます。Files API と Batch API を実装している OpenAI 互換エンドポイントも同様にサポートされます。
+
+バッチ固有のオプションは、ビルダーで設定できます：
+```java
+OpenAiOfficialBatchChatModel batchModel = OpenAiOfficialBatchChatModel.builder()
+        .apiKey(System.getenv("OPENAI_API_KEY"))
+        .modelName("gpt-4o-mini")
+        .completionWindow("24h")                          // defaults to 24h
+        .batchMetadata(Map.of("owner", "nightly-job"))    // attached to the batch itself
+        .inputFileExpiresAfter(Duration.ofDays(14))
+        .outputExpiresAfter(Duration.ofDays(7))
+        .build();
 ```

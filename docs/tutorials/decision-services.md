@@ -2,15 +2,17 @@
 sidebar_position: 38
 ---
 
-# 意思決定サービス
+# Decision Services（意思決定サービス）
+
 :::note
-Decision Services は実験的なものであり、将来のリリースで変更される可能性があります。
+Decision Services は実験的な機能であり、今後のリリースで変更される可能性があります。
 :::
 
-[Decision models](/tutorials/decision-models) 一部の入力 (状態) に関する入力された質問に回答します: はい/いいえの質問、
-いくつかの選択肢から 1 つを選択する質問など。
-Decision Services を使用すると、プレーンな Java インターフェイスを通じてこれらを使用できます。
-知りたいことをメソッドとして宣言すると、LangChain4j がインターフェースを実装します。
+[意思決定モデル](/tutorials/decision-models)は、ある入力（状態）についての型付きの質問に答えます。たとえば、はい/いいえの質問や、
+複数の選択肢から 1 つを選ぶ質問などです。
+Decision Services を使うと、通常の Java インターフェースを通じてそれらを利用できます。
+知りたいことをメソッドとして宣言すると、LangChain4j がそのインターフェースを実装してくれます。
+
 ```java
 enum Team {
     @Description("Payments, payouts, invoices, refunds") BILLING,
@@ -33,14 +35,20 @@ boolean spam = supportDesk.isSpam("Congratulations! You won a free cruise!");   
 Team team = supportDesk.route("I was charged twice this month");                // BILLING
 ```
 
-[TypeSafe](/integrations/decision-models/typesafe) など、任意の `DecisionModel` を使用できます。
-`DecisionServices.builder(SupportDesk.class)` には、[thresholds](#thresholds) などのさらに多くのオプションがあります。
-デシジョン サービスは、Drools にあるような DMN (Decision Model and Notation) のデシジョン サービスとは関連しません。
-Kogito または Camunda: これらは意思決定モデルを使用して質問に答え、他の Java サービスと同様に呼び出すことができます。
-デシジョン サービス インターフェイスは、エージェント システムのエージェントになることもできます。`@Agent` のアノテーションも付けられ、そのメソッド
-`AgenticScope` から引数を読み取り、入力された回答を `AgenticScope` に書き込み、他のエージェントが読み取れるようにします。
-それとその確率。 [decision agents](/tutorials/agents#decision-agents) を参照してください。
-## Maven の依存関係デシジョンサービスは `langchain4j` モジュールの一部です。 `DecisionModel` のモジュールの隣に追加します。
+任意の `DecisionModel` を使用できます。たとえば [TypeSafe](/integrations/decision-models/typesafe) です。
+`DecisionServices.builder(SupportDesk.class)` では、[しきい値](#thresholds)などのオプションをさらに設定できます。
+
+Decision Services は、Drools、Kogito、Camunda などに見られる DMN（Decision Model and Notation）の
+意思決定サービスとは無関係です。Decision Services は意思決定モデルで質問に答えるものであり、他の Java サービスと同じように呼び出すことができます。
+
+意思決定サービスのインターフェースは、エージェンティックシステムのエージェントにもなれます。`@Agent` も付けると、そのメソッドは
+`AgenticScope` から引数を読み取り、型付きの回答をそこに書き戻します。他のエージェントは、その回答を確率とともに
+読み取ることができます。[意思決定エージェント](/tutorials/agents#decision-agents)を参照してください。
+
+## Maven の依存関係
+
+Decision Services は `langchain4j` モジュールの一部です。`DecisionModel` のモジュールと一緒に追加してください。
+
 ```xml
 <dependency>
     <groupId>dev.langchain4j</groupId>
@@ -49,8 +57,9 @@ Kogito または Camunda: これらは意思決定モデルを使用して質問
 </dependency>
 ```
 
-デシジョンサービスはメソッドパラメータの名前をモデルに送信するため、コードを次のようにコンパイルします。
-`-parameters` オプション (または各パラメーターに `@V` という名前を付けます。[Parameters](#parameters) を参照):
+Decision Services はメソッドのパラメータ名をモデルに送信するため、`-parameters` オプションを付けて
+コードをコンパイルしてください（または、各パラメータに `@V` で名前を付けます。[パラメータ](#parameters)を参照）。
+
 ```xml
 <plugin>
     <groupId>org.apache.maven.plugins</groupId>
@@ -61,28 +70,38 @@ Kogito または Camunda: これらは意思決定モデルを使用して質問
 </plugin>
 ```
 
-enum 定数で使用される `@Description` アノテーションは `dev.langchain4j.model.output.structured.Description` です。
-## 仕組みすべての呼び出しに対して、意思決定サービスは次のことを行います。
-1. パラメータ名をキーとして、メソッド パラメータを入力 (状態) としてモデルに送信します。
-   たとえば、`{"message": "Congratulations! You won a free cruise!"}`。
-2. メソッドの戻り値の型と `@Decide` 注釈から派生した質問をします。
-   各質問はメソッドにちなんで名付けられるか、オブジェクトを返すメソッドのフィールドにちなんで名付けられます。
-   モデルはこれらの名前を認識するため、意味のある名前を選択してください。
-3. 回答を戻り値の型に変換します。
-`build()` の呼び出し時にすべてのメソッドがチェックされるため、メソッドの構成が間違っている
-(サポートされていない戻り値の型、`@Decide` の欠落など) は、最初の呼び出しではなく、説明が表示されてすぐに失敗します。
-## 戻り値の型
-|戻り値の型 |質問 |結果 |
-|---|---|---|
-| `boolean` / `Boolean` |はい/いいえ | `true` 「はい」の確率が [threshold](#thresholds) に達した場合 |
-| `YesNoAnswer` |はい/いいえ | 「はい」の確率 |
-|列挙型 | enum 定数の間の選択 |選択した定数 |
-| `Choice<E>` (`E` は列挙型です) | enum 定数の間の選択 |選択した定数と各定数の確率 |
-| `Scale<E>` (`E` は列挙型です) |順序付きスケール上の位置。そのレベルは enum 定数です。平均レベル、最も可能性の高いレベル、および各レベルの確率 |
-|フィールドが上記の型を持つクラスまたはレコード |フィールドごとに 1 つの質問、すべて 1 回の通話で |すべてのフィールドが設定されたインスタンス |
-これらのいずれかをラップすることもできます[`DecisionResult<T>`](#response-metadata)および/または[`CompletableFuture<T>` or `CompletionStage<T>`](#asynchronous-calls).
+列挙型の定数に使用する `@Description` アノテーションは、`dev.langchain4j.model.output.structured.Description` です。
 
-## # はい/いいえの質問
+## 仕組み
+
+呼び出しのたびに、Decision Service は次のことを行います。
+
+1. メソッドのパラメータを、パラメータ名をキーとして、入力（状態）としてモデルに送信します。
+   たとえば `{"message": "Congratulations! You won a free cruise!"}` のようになります。
+2. メソッドの戻り値の型と `@Decide` アノテーションから導かれる質問をします。
+   各質問にはメソッド名が付けられます。オブジェクトを返すメソッドの場合は、フィールド名が付けられます。
+   モデルはこれらの名前を目にするため、意味のある名前を付けてください。
+3. 回答を戻り値の型に変換します。
+
+すべてのメソッドは `build()` の呼び出し時に検証されるため、設定に誤りのあるメソッド
+（サポートされていない戻り値の型、`@Decide` の欠落など）は、最初の呼び出しではなく、すぐに説明付きで失敗します。
+
+## 戻り値の型
+
+| 戻り値の型 | 質問 | 結果 |
+|---|---|---|
+| `boolean` / `Boolean` | はい/いいえ | 「はい」の確率が[しきい値](#thresholds)に達した場合は `true` |
+| `YesNoAnswer` | はい/いいえ | 「はい」の確率 |
+| 列挙型 | 列挙型の定数からの選択 | 選ばれた定数 |
+| `Choice<E>`（`E` は列挙型） | 列挙型の定数からの選択 | 選ばれた定数と、各定数の確率 |
+| `Scale<E>`（`E` は列挙型） | 順序付きスケール上の位置。レベルは列挙型の定数 | 平均レベル、最も可能性の高いレベル、各レベルの確率 |
+| 上記の型のフィールドを持つクラスまたはレコード | フィールドごとに 1 つの質問。すべて 1 回の呼び出しで処理 | すべてのフィールドが設定されたインスタンス |
+
+これらはいずれも、[`DecisionResult<T>`](#response-metadata)や、
+[`CompletableFuture<T>` または `CompletionStage<T>`](#asynchronous-calls)で包むこともできます。
+
+### はい/いいえの質問
+
 ```java
 interface Moderation {
 
@@ -98,11 +117,15 @@ spam.probability();   // 0.97
 spam.isYes(0.9);      // true
 ```
 
-独自のコードでしきい値を決定したい場合は `YesNoAnswer` を返します。
-またはモデルを再度呼び出さずに [evaluate several thresholds](#evaluating-thresholds) に送信します。
-## # 選択式の質問enum の定数はオプションです。
-モデルでは、各定数の名前とその `@Description` (定数に名前がない場合は名前のみ) が表示されます。
-`@Description`) なので、各オプションの内容を説明する名前と説明を選択してください。
+しきい値による判断を自分のコードで行いたい場合や、
+モデルを再度呼び出さずに[複数のしきい値を評価](#evaluating-thresholds)したい場合は、`YesNoAnswer` を返してください。
+
+### 選択式の質問 {#choice-questions}
+
+列挙型の定数が選択肢になります。
+モデルには、各定数の名前とその `@Description` が見えます（定数に `@Description` がない場合は名前のみ）。
+そのため、各選択肢が何を扱うのかがわかる名前と説明を付けてください。
+
 ```java
 @Decide("Which team should handle this ticket?")
 Choice<Team> routeWithProbabilities(String ticket);
@@ -115,7 +138,8 @@ choice.margin();                     // 0.78, the difference between the two mos
 choice.confidence();                 // provided by some models, see below
 ```
 
-マージンが小さいということは、モデルが 2 つのオプションの間で迷ったことを意味します。これは、エスカレーションするのに適したシグナルです。
+マージン（margin）が小さい場合、モデルが 2 つの選択肢の間で迷ったことを意味し、エスカレーションするのに適したシグナルです。
+
 ```java
 Choice<Team> choice = supportDesk.routeWithProbabilities(ticket);
 if (choice.margin() < 0.2) {
@@ -125,11 +149,15 @@ if (choice.margin() < 0.2) {
 }
 ```
 
-`confidence()` はモデルごとに異なる方法で計算されるため、しきい値には確率を優先してください
-([Probabilities and confidence](/tutorials/decision-models#probabilities-and-confidence) を参照)。
-## # 質問の規模を拡大するオプション (重大度、緊急度、フラストレーション、品質) が注文されると、`Scale<E>` を返します。
-レベルは、最初に宣言されたもの (最低) から最後 (最高) までの enum 定数です。
-各レベルには定数の名前が付けられ、`@Description` (存在する場合) で説明されます。
+`confidence()` の計算方法はモデルごとに異なるため、しきい値には確率を使うことをお勧めします
+（[確率と信頼度](/tutorials/decision-models#probabilities-and-confidence)を参照）。
+
+### スケール式の質問
+
+選択肢に順序がある場合（深刻度、緊急度、不満度、品質など）は、`Scale<E>` を返してください。
+レベルは列挙型の定数で、最初に宣言されたもの（最低）から最後に宣言されたもの（最高）の順になります。
+各レベルには定数の名前がラベルとして付き、`@Description` があればそれが説明になります。
+
 ```java
 enum Severity {
     @Description("Cosmetic issue, no impact") LOW,
@@ -152,20 +180,26 @@ severity.probabilityOf(Severity.CRITICAL);    // 0.42
 severity.probabilityAtLeast(Severity.HIGH);   // 0.88
 ```
 
-`mean()` はレベル インデックスの確率加重平均であるため、2 つのレベルの間に入る可能性があります。
-入力値を比較したり、顧客の平均的な不満など、時間の経過に伴う傾向を追跡したりするのに役立ちます。
-`probabilityAtLeast(level)` は、オンコールのページングなど、1 つのレベルまたはその上のレベルで動作するのに便利です。
-インシデントの重大度が少なくとも高いと思われる場合は、エンジニアが次のように対応します。
+`mean()` はレベルのインデックスを確率で重み付けした平均なので、2 つのレベルの間の値になることがあります。
+入力どうしを比較したり、顧客の平均的な不満度など、時間の経過に伴う傾向を追跡したりするのに便利です。
+`probabilityAtLeast(level)` は、あるレベル以上であれば対応する、という場合に便利です。たとえば、
+インシデントの深刻度が高以上である可能性が高いときに、オンコールの
+エンジニアを呼び出す場合などです。
+
 ```java
 if (severity.probabilityAtLeast(Severity.HIGH) > 0.5) {
     pageOnCall(report);
 }
 ```
 
-単純な列挙型の戻り値の型は常に [choice question](#choice-questions) であり、定数の順序は次のようになります。
-関係ないよ。
-## # 1 回の電話で複数の質問メソッドがクラスまたはレコードを返すと、すべてのフィールドが質問になります。
+通常の列挙型の戻り値は常に[選択式の質問](#choice-questions)であり、定数の順序は
+関係ありません。
+
+### 1 回の呼び出しで複数の質問をする
+
+メソッドがクラスまたはレコードを返す場合、各フィールドが質問になり、
 すべての質問はモデルへの 1 回の呼び出しで回答されます。
+
 ```java
 record Triage(
         @Decide("Which team should handle this ticket?") Team team,
@@ -183,11 +217,13 @@ triage.urgent();                   // true
 triage.refund().probability();     // 0.99
 ```
 
-すべてのフィールドに `@Decide` の質問が必要です。これが指定されていないフィールドは、`build()` が呼び出されたときに失敗します。
-質問ではないフィールドを保持するには、`transient` と宣言します。
-メソッド自体の `@Decide` は、そのようなメソッドではサポートされていません。
-通常のクラスも、引数のないコンストラクターを持つトップレベルまたは静的に入れ子になったクラスである限り、同様に機能します。
-および非最終フィールド:
+すべてのフィールドに `@Decide` で質問を指定する必要があります。付いていないフィールドは `build()` の呼び出し時に失敗します。
+質問ではないフィールドを残したい場合は、`transient` として宣言してください。
+このようなメソッド自体への `@Decide` はサポートされていません。
+
+通常のクラスも使用できます。ただし、トップレベルクラスまたは static ネストクラスで、引数なしのコンストラクタを持ち、
+final でないフィールドである必要があります。
+
 ```java
 class Triage {
 
@@ -199,29 +235,38 @@ class Triage {
 }
 ```
 
-## パラメータすべてのパラメーターは、パラメーター名をキーとして入力 (状態) としてモデルに送信されます。
-`null` のパラメーターは省略されるため、モデルは欠落しているパラメーターと `null` 値を区別できません。
+## パラメータ {#parameters}
+
+すべてのパラメータは、パラメータ名をキーとして、入力（状態）としてモデルに送信されます。
+`null` のパラメータは除外されるため、モデルは `null` の値と欠落したパラメータを区別できません。
+
 ```java
 Triage triage(String ticket, Customer customer);
 // input: {"ticket": "...", "customer": {"plan": "enterprise", "openTickets": 3}}
 ```
 
-名前はモデルが各値の意味を理解するのに役立つため、適切に選択してください。
-オブジェクトは、画像などのコンテンツを除き、Java フィールド名を使用してマップに変換されます ([Images](#images) を参照)。
-すべてのフィールドが送信されるため、モデルが表示するものを正確に制御するため (そして個人データの送信を避けるために、モデルは送信されません)
-必要がある場合は、JPA エンティティなどではなく、関連するフィールドのみを含む小さなレコードを渡します。
-モデルに送信されるすべてのパラメーターが `null` の場合、呼び出しは `IllegalArgumentException` で失敗します。
-パラメーター名は、コードが `-parameters` オプションを使用してコンパイルされた場合にのみ実行時に使用できます。
-(通常、Spring Boot または Quarkus に基づくプロジェクトではこれが有効になります)。それ以外の場合は、パラメーターに `@V` という名前を付けます。
+名前はモデルが各値の意味を理解するのに役立つため、適切に付けてください。
+オブジェクトは、Java のフィールド名を使ってマップに変換されます。ただし、画像などのコンテンツは除きます（[画像](#images)を参照）。
+すべてのフィールドが送信されるため、モデルに何を見せるかを正確に制御するには（また、必要のない個人データを
+送信しないためにも）、たとえば JPA エンティティではなく、関連するフィールドだけを含む小さなレコードを渡してください。
+モデルに送信されるパラメータがすべて `null` の場合、呼び出しは `IllegalArgumentException` で失敗します。
+
+パラメータ名は、コードを `-parameters` オプション付きでコンパイルした場合にのみ、実行時に利用できます
+（Spring Boot や Quarkus ベースのプロジェクトでは、通常このオプションが有効になっています）。そうでない場合は、`@V` でパラメータに名前を付けてください。
+
 ```java
 Triage triage(@V("ticket") String ticket, @V("plan") String plan);
 ```
 
-名前が使用できない場合、`build()` は失敗し、両方のオプションについて説明します。
-## # 画像`Image` 型、または `ImageContent` などの `Content` 型のパラメータ、またはそれらのコレクションまたは配列は、次のとおりです。
-意思決定モデルがサポートしている場合は、画像などのコンテンツとして送信されます。
-(例: [OpenAI](/integrations/decision-models/open-ai)、または [Ollama](/integrations/decision-models/ollama) と
-Clef などのビジョン モデル):
+名前が利用できない場合、`build()` は失敗し、その両方の方法を説明します。
+
+### 画像 {#images}
+
+`Image` 型または `ImageContent` などの `Content` 型のパラメータ、あるいはそれらのコレクションや配列は、
+意思決定モデルがサポートしていれば、コンテンツ（たとえば画像）として送信されます
+（たとえば [OpenAI](/integrations/decision-models/open-ai)、または Clef などのビジョンモデルと組み合わせた
+[Ollama](/integrations/decision-models/ollama)）。
+
 ```java
 interface DamageInspector {
 
@@ -230,13 +275,17 @@ interface DamageInspector {
 }
 ```
 
-他のパラメータと同様に、コンテンツはパラメータの名前で送信されます (「
-[Images](/tutorials/decision-models#images))、各意思決定モデルは、API が期待する形式でそれらを送信します。
-`Image` は、詳細レベル `AUTO` の `ImageContent` として送信されるため、モデル プロバイダーがそれを選択します。選択する
-別の詳細レベルでは、`ImageContent` を渡します。
-画像をサポートしていないデシジョン モデルは、モデルを呼び出さずに `UnsupportedFeatureException` をスローします。
-## # モデル名とその他のパラメータ`DecisionRequestParameters` タイプのパラメーターは入力の一部として送信されません。
-代わりに、呼び出しのパラメーター (使用するモデルなど) を設定します。
+他のパラメータと同様に、コンテンツもパラメータ名で送信され（
+[画像](/tutorials/decision-models#images)を参照）、各意思決定モデルは、その API が期待する形式で送信します。
+`Image` は詳細レベルを `AUTO` にした `ImageContent` として送信されるため、モデルプロバイダーが詳細レベルを選択します。
+別の詳細レベルを指定したい場合は、`ImageContent` を渡してください。
+画像をサポートしない意思決定モデルは、モデルを呼び出す前に `UnsupportedFeatureException` をスローします。
+
+### モデル名とその他のパラメータ
+
+`DecisionRequestParameters` 型のパラメータは、入力の一部としては送信されません。
+代わりに、使用するモデルなど、呼び出しのパラメータを設定します。
+
 ```java
 @Decide("Which team should handle this ticket?")
 Team route(String ticket, DecisionRequestParameters parameters);
@@ -246,11 +295,15 @@ Team team = supportDesk.route(ticket, DecisionRequestParameters.builder()
         .build());
 ```
 
-## ルールと基準多くの場合、その答えはルールによって決まります。つまり、何をスパムとしてカウントするか、コミュニティで何を許可するか、チケットが緊急の場合はどうなるかなどです。
-モデルはそのようなルールが質問や入力のどこに出現しても使用します。
-したがって、意思決定サービスには個別の属性がありません。どちらか簡単な方を使用してください。
-- **決して変更されないルール**が質問に含まれています。
-  Java テキスト ブロックにより、長い質問も読みやすくなります。
+## ルールと基準
+
+回答がルールに依存することはよくあります。何をスパムとみなすか、コミュニティが何を許可するか、チケットがいつ緊急になるか、などです。
+モデルは、そうしたルールが質問と入力のどちらにあっても利用するため、
+Decision Services にはそれらのための専用の属性はありません。より簡単なほうを使ってください。
+
+- **決して変わらないルール**は、質問に含めます。
+  Java のテキストブロックを使うと、長い質問も読みやすく保てます。
+
 ```java
 @Decide("""
         Is this comment spam?
@@ -259,8 +312,9 @@ Team team = supportDesk.route(ticket, DecisionRequestParameters.builder()
 boolean isSpam(String comment);
 ```
 
-- **呼び出しごとに異なるルール** (顧客ごと、テナントごと、データベースまたは構成からロードされる)
-  パラメータとして渡され、入力の一部として送信されます。
+- **呼び出しごとに異なるルール**（顧客ごと、テナントごと、データベースや設定から読み込むもの）は、
+  パラメータとして渡し、入力の一部として送信します。
+
 ```java
 @Decide("Does the post violate the community rules?")
 boolean violates(String post, String communityRules);
@@ -268,22 +322,28 @@ boolean violates(String post, String communityRules);
 moderation.violates(post, community.rules());
 ```
 
-どちらを選択する場合でも、モデルにラベルだけでなくルール自体を与えます。
-パラメーター `plan = "enterprise"` は、エンタープライズ プランが何を保証するかをモデルに伝えません。
-一方、`urgentWhen = "any broken feature, or anything affecting invoices"` はそうします。
-の[`DecisionModel` API](/tutorials/decision-models#yesno-questions)はい/いいえの質問の基準も受け入れます
-別途（`yesWhen`そして`noWhen`）、構造化された基準を含みます。
-## しきい値「はい」の確率がしきい値以上の場合、`boolean` の結果は `true` になります。
-デフォルトのしきい値は 0.5 で、`ThresholdProvider` で構成できます。
-質問を説明する `ThresholdContext` を受け取ります。
-- `serviceInterface()` および `method()`: 呼び出されるサービスとメソッド。
-- `questionName()`: メソッドの名前、またはオブジェクトを返すメソッドのフィールドの名前。
-- `modelName()`: プロバイダーによって報告された、応答したモデル (たとえば、固定バージョンではなく固定バージョン)
-  エイリアス)、各モデル バージョンが独自のしきい値を持つことができるようにします。プロバイダーが報告しない場合は、
-  要求されたモデル名。
-これは呼び出しごとに呼び出されるため、しきい値は実行時に変更される構成から取得される可能性があります。
-これは同時に呼び出すことができ、モデルへの呼び出しを完了するスレッド上の非同期メソッドの場合は、
-したがって、スレッドセーフである必要があり、ブロックしてはなりません。
+どちらを選ぶにせよ、ラベルだけでなく、ルールそのものをモデルに与えてください。
+パラメータ `plan = "enterprise"` では、エンタープライズプランが何を保証するのかをモデルは判断できませんが、
+`urgentWhen = "any broken feature, or anything affecting invoices"` ならば判断できます。
+
+[`DecisionModel` API](/tutorials/decision-models#yesno-questions) では、はい/いいえの質問の基準を、構造化された基準も含めて、
+別個に（`yesWhen` と `noWhen`）指定することもできます。
+
+## しきい値 {#thresholds}
+
+`boolean` の結果は、「はい」の確率がしきい値以上の場合に `true` になります。
+しきい値のデフォルトは 0.5 で、`ThresholdProvider` で設定できます。
+`ThresholdProvider` は、質問を説明する `ThresholdContext` を受け取ります。
+- `serviceInterface()` と `method()`: 呼び出されるサービスとメソッド
+- `questionName()`: メソッド名。オブジェクトを返すメソッドの場合はフィールド名
+- `modelName()`: 回答したモデルで、プロバイダーが報告したものです（たとえばエイリアスではなく固定されたバージョン）。
+  これにより、モデルのバージョンごとに独自のしきい値を設定できます。プロバイダーが報告しない場合は、
+  リクエストされたモデル名になります。
+
+これは呼び出しのたびに呼ばれるため、しきい値は実行時に変化する設定から取得できます。
+並行して呼び出される可能性があり、非同期メソッドの場合はモデルの呼び出しを完了したスレッド上で呼び出されます。
+そのため、スレッドセーフでなければならず、ブロックしてはいけません。
+
 ```java
 SupportDesk supportDesk = DecisionServices.builder(SupportDesk.class)
         .decisionModel(decisionModel)
@@ -292,13 +352,18 @@ SupportDesk supportDesk = DecisionServices.builder(SupportDesk.class)
         .build();
 ```
 
-プロバイダーが `null` を返す場合、デフォルトの 0.5 が使用されます。モデルが応答した後にしきい値が要求されます (つまり、
-応答したモデルに依存する可能性があります): 0..1 以外の値は、モデルが呼び出された後、呼び出しに失敗します。
-構成キーが質問名と正確に一致していることを確認してください。
-キーが欠落している場合は、静かに 0.5 に戻りますが、ゲートがこれを必要とすることはほとんどありません。
-代わりに呼び出しコードでしきい値を決定するには、`YesNoAnswer` を返し、`isYes(threshold)` を使用します。
-## # しきい値の評価適切なしきい値を見つけるには、ラベル付きデータセットの例ごとにモデルを 1 回実行し、すべてのしきい値を評価します。
-モデルを再度呼び出すことなく、確率を収集します。
+プロバイダーが `null` を返した場合は、デフォルトの 0.5 が使われます。しきい値はモデルが回答した後で要求されるため（
+回答したモデルに依存させられるように）、0 ～ 1 の範囲外の値は、モデルが呼び出された後に呼び出しを失敗させます。
+設定のキーが質問名と正確に一致していることを確認してください。
+キーが存在しないと、黙って 0.5 にフォールバックしますが、それはゲートとして必要な値であることはまずありません。
+
+しきい値による判断を呼び出し側のコードで行いたい場合は、`YesNoAnswer` を返し、`isYes(threshold)` を使用してください。
+
+### しきい値の評価 {#evaluating-thresholds}
+
+適切なしきい値を見つけるには、ラベル付きデータセットの例ごとにモデルを 1 回ずつ実行し、収集した確率に対してすべてのしきい値を、
+モデルを再度呼び出すことなく評価します。
+
 ```java
 record Example(String text, boolean spam) {}
 
@@ -322,10 +387,14 @@ for (double threshold = 0.5; threshold < 1; threshold += 0.05) {
 }
 ```
 
-ユースケースで許容できる精度の最低しきい値を選択します。
-しきい値を高くすると、誤ってフラグを立てられるメッセージが少なくなりますが、見逃されるスパムも多くなります。
-## 応答メタデータ結果を `DecisionResult<T>` でラップして、モデルの生の応答も取得します。
-応答したモデルの名前とトークンの使用法を含む:
+ユースケースで許容できる適合率（precision）を満たす、最も低いしきい値を選んでください。
+しきい値が高いほど、誤ってフラグが立てられるメッセージは減りますが、見逃されるスパムも増えます。
+
+## レスポンスのメタデータ {#response-metadata}
+
+結果を `DecisionResult<T>` で包むと、回答したモデルの名前やトークン使用量を含む、
+モデルの生のレスポンスも取得できます。
+
 ```java
 @Decide("Which team should handle this ticket?")
 DecisionResult<Team> routeWithMetadata(String ticket);
@@ -338,19 +407,28 @@ result.response();      // the DecisionResponse; answers are keyed by the method
                         // or by the field names for methods returning an object
 ```
 
-## 非同期呼び出し`CompletableFuture` または `CompletionStage` を返して、ブロックせずにモデルを呼び出します。
+## 非同期呼び出し {#asynchronous-calls}
+
+`CompletableFuture` または `CompletionStage` を返すと、ブロックせずにモデルを呼び出せます。
+
 ```java
 @Decide("Which team should handle this ticket?")
 CompletableFuture<Team> routeAsync(String ticket);
 ```
 
-返されたフューチャーをキャンセルすると、モデルへの呼び出しがキャンセルされます。
-これには、非同期呼び出しをサポートする `DecisionModel` が必要です (`DecisionModel.decideAsync()` を参照)。
-## 例以下の例は、一般的な状況と、どの部分がインターフェイスで固定され、どの部分が呼び出しごとに渡されるかを示しています。
-<details>
-<summary>Spam filter for comments</summary>
+返された future をキャンセルすると、モデルの呼び出しもキャンセルされます。
 
-すべてが固定されています。本番環境ではしきい値のみが調整されます ([Thresholds](#thresholds) を参照)。
+これには、非同期呼び出しをサポートする `DecisionModel` が必要です（`DecisionModel.decideAsync()` を参照）。
+
+## 例
+
+以下の例は、よくある状況と、インターフェースに固定される部分および呼び出しごとに渡される部分を示しています。
+
+<details>
+<summary>コメントのスパムフィルター</summary>
+
+すべてが固定されています。本番環境で調整するのはしきい値だけです（[しきい値](#thresholds)を参照）。
+
 ```java
 interface CommentModeration {
 
@@ -361,13 +439,13 @@ interface CommentModeration {
     boolean isSpam(String comment);
 }
 ```
-
 </details>
 
 <details>
-<summary>Moderation with rules that differ per community</summary>
+<summary>コミュニティごとにルールが異なるモデレーション</summary>
 
-疑問は解決しました。ルールはコミュニティごとにロードされ、入力として渡されます。
+質問は固定です。ルールはコミュニティごとに読み込まれ、入力として渡されます。
+
 ```java
 interface CommunityModeration {
 
@@ -382,14 +460,14 @@ if (violation.isYes(0.9)) {
     reviewQueue.add(post);
 }
 ```
-
 </details>
 
 <details>
-<summary>Support ticket triage that depends on the customer's plan</summary>
+<summary>顧客のプランに応じたサポートチケットのトリアージ</summary>
 
-1 回の電話でいくつかの質問に回答します。何が緊急であるかは計画によって異なりますが、
-したがって、プランのルールが入力として渡されます。
+複数の質問が 1 回の呼び出しで回答されます。何を緊急とみなすかはプランによって異なるため、
+プランのルールが入力として渡されます。
+
 ```java
 record Triage(
         @Decide("Which team should handle this ticket?") Team team,
@@ -405,20 +483,20 @@ Triage triage = supportDesk.triage(ticket, customer.plan().urgencyRules());
 // e.g. "any broken feature, or anything affecting invoices" for enterprise customers,
 //      "only a complete outage" for free customers
 ```
-
 </details>
 
 :::note
-次のようなチェックでは、ユーザーまたは他のモデルからのテキストが評価され、そのテキストには次のものが含まれる可能性があります。
-答えに影響を与えようとする指示。セキュリティ関連のチェックでは、モデルが次の場合に何が起こるかを決定します。
-応答できず (通常: フェールクローズ)、独自のデータに基づいてしきい値を調整し、単一の決定に依存しないでください。
-唯一のコントロール。
+以下のようなチェックは、ユーザーや他のモデルから届いたテキストを評価しますが、そのテキストには
+回答に影響を与えようとする指示が含まれている可能性があります。セキュリティ上重要なチェックでは、モデルが
+回答できない場合にどうするか（通常はフェイルクローズ）を決め、自分のデータでしきい値を調整し、単一の判断を
+唯一の対策として頼らないでください。
 :::
 
 <details>
-<summary>Keeping a chatbot on topic</summary>
+<summary>チャットボットを話題から逸れないようにする</summary>
 
-同じ警備員が複数のアシスタントにサービスを提供し、それぞれが独自のドメインを持っています。
+同じガードを複数のアシスタントで利用でき、各アシスタントにはそれぞれのドメインがあります。
+
 ```java
 interface TopicGuard {
 
@@ -431,13 +509,14 @@ interface TopicGuard {
 topicGuard.onTopic(userMessage, "banking: accounts, cards, loans and payments");
 ```
 
-[input guardrail](/tutorials/guardrails) として使用するには、`InputGuardrail` から呼び出します。
+これを[入力ガードレール](/tutorials/guardrails)として使うには、`InputGuardrail` から呼び出してください。
 </details>
 
 <details>
-<summary>Holding suspicious transactions</summary>
+<summary>不審な取引を保留する</summary>
 
-疑問は解決しました。しきい値は顧客のリスク層によって異なるため、メソッドは `YesNoAnswer` を返します。
+質問は固定です。しきい値は顧客のリスク階層に依存するため、このメソッドは `YesNoAnswer` を返します。
+
 ```java
 interface FraudCheck {
 
@@ -451,14 +530,14 @@ if (fraudCheck.suspicious(transaction, recent).isYes(customer.riskTier().thresho
     hold(transaction);
 }
 ```
-
 </details>
 
 <details>
-<summary>Lead qualification defined by the sales team</summary>
+<summary>営業チームが定義するリードの適格性判定</summary>
 
-適格なリードの定義は再配置せずに変更されます。
-そのため、構成 (またはデータベース) から読み取られ、入力として渡されます。
+適格なリードの定義は再デプロイなしで変わるため、
+設定（またはデータベース）から読み取り、入力として渡します。
+
 ```java
 interface LeadScoring {
 
@@ -469,13 +548,14 @@ interface LeadScoring {
 boolean qualified = leadScoring.qualified(lead, config.get("sales.lead.qualification-rules"));
 ```
 
-A [`ThresholdProvider`](#thresholds)のしきい値を読み取ることができます`qualified`同じ構成から。
+[`ThresholdProvider`](#thresholds) は、同じ設定から `qualified` のしきい値を読み取ることができます。
 </details>
 
 <details>
-<summary>Routing a question to a knowledge base</summary>
+<summary>質問をナレッジベースにルーティングする</summary>
 
-ナレッジ ベースが修正されたら、列挙型を使用します。
+ナレッジベースが固定されている場合は、列挙型を使用します。
+
 ```java
 enum KnowledgeBase {
     @Description("HR policies: leave, benefits, expenses") HR,
@@ -490,7 +570,8 @@ interface QueryRouting {
 }
 ```
 
-ソースが実行時にのみ認識される場合 (たとえば、ユーザーによって登録される場合)、`DecisionModel` API を直接使用します。
+ソースが実行時にしかわからない場合（たとえば、ユーザーが登録する場合）は、`DecisionModel` API を直接使用します。
+
 ```java
 DecisionResponse response = decisionModel.decide(DecisionRequest.builder()
         .input(question)
@@ -502,14 +583,14 @@ DecisionResponse response = decisionModel.decide(DecisionRequest.builder()
 
 String sourceName = response.choice("source").value();
 ```
-
 </details>
 
 <details>
-<summary>Evaluating answers against a checklist</summary>
+<summary>チェックリストに照らして回答を評価する</summary>
 
-各テスト ケースには独自のチェックがあるため、質問は実行時にのみわかります。
-`DecisionModel` API を直接使用します。テスト ケースのすべてのチェックは 1 回の呼び出しで回答されます。
+各テストケースには独自のチェック項目があるため、質問は実行時にしかわかりません。
+`DecisionModel` API を直接使用します。1 つのテストケースのすべてのチェックが、1 回の呼び出しで回答されます。
+
 ```java
 DecisionRequest.Builder request = DecisionRequest.builder()
         .inputFields(Map.of("question", testCase.question(), "answer", answer));
@@ -519,14 +600,14 @@ DecisionResponse response = decisionModel.decide(request.build());
 testCase.checks().forEach(check ->
         assertThat(response.yesNo(check.id()).isYes(0.5)).as(check.text()).isTrue());
 ```
-
 </details>
 
 <details>
-<summary>Reviewing a contract against company policies</summary>
+<summary>社内ポリシーに照らして契約書をレビューする</summary>
 
-ポリシーはデータベースに保存され、契約タイプごとに異なります。
-`DecisionModel` API を直接使用し、ポリシーごとに「はい/いいえ」の質問を 1 つ指定します。
+ポリシーはデータベースに保存されており、契約の種類によって異なります。
+`DecisionModel` API を直接使用し、ポリシーごとに 1 つのはい/いいえの質問を行います。
+
 ```java
 DecisionRequest.Builder request = DecisionRequest.builder().input(contractText);
 policies.forEach(policy -> request.question(policy.id(), YesNoQuestion.builder()
@@ -539,14 +620,14 @@ List<Policy> violated = policies.stream()
         .filter(policy -> !response.yesNo(policy.id()).isYes(0.8))
         .toList();
 ```
-
 </details>
 
 <details>
-<summary>Checking answers for personal data</summary>
+<summary>回答に個人データが含まれていないかを確認する</summary>
 
-すべてが修正されています。インターフェイスはアプリケーションのすべての AI サービスで共有できます。
-たとえば、[output guardrail](/tutorials/guardrails) のようになります。
+すべてが固定されています。このインターフェースは、アプリケーション内のすべての AI Service で共有できます。
+たとえば[出力ガードレール](/tutorials/guardrails)で使用します。
+
 ```java
 interface PersonalDataCheck {
 
@@ -557,11 +638,13 @@ interface PersonalDataCheck {
     YesNoAnswer containsPersonalData(String text);
 }
 ```
-
 </details>
 
-## テストデシジョンサービスはインターフェースであるため、それを使用するビジネスコードはモックでテストできます。
-または、インターフェイスに単一のメソッドがある場合はラムダを使用します。
+## テスト
+
+Decision Services はインターフェースなので、それを使うビジネスコードは、モックでテストできます。
+インターフェースにメソッドが 1 つだけの場合は、ラムダでもテストできます。
+
 ```java
 interface SpamCheck {
 
@@ -575,12 +658,19 @@ CommentService commentService = new CommentService(spamCheck);
 assertThat(commentService.accept("Buy now!")).isFalse();
 ```
 
-テストでは、`YesNoAnswer.from(0.97)`、`Choice.builder()`、`Scale.builder(Severity.class)`、`DecisionResult.builder()` の結果を簡単に作成できます。
-## エラー- `build()` を呼び出すと、設定が間違っているインターフェイスが失敗し、`IllegalConfigurationException` が説明されます。
-  問題。
-- モデルが質問と一致しない回答を返した場合 (たとえば、定数ではないオプションなど)
-  enum)、呼び出しは `InvalidDecisionResponseException` で失敗します。
-- モデルのエラー (認証、レート制限、タイムアウト) が、「」で説明されているようにスローされます。
-  [Decision Models](/tutorials/decision-models#errors)。
-## 制限事項- オプションは列挙型で定義されます。オプションが実行時にのみ認識される場合
-  (データベースに登録されているエージェントやツールなど)、[`DecisionModel` API](/tutorials/decision-models#choice-questions)直接。
+テストでは結果を簡単に作成できます。`YesNoAnswer.from(0.97)`、`Choice.builder()`、`Scale.builder(Severity.class)`、`DecisionResult.builder()` です。
+
+## エラー
+
+- 設定に誤りのあるインターフェースは、`build()` の呼び出し時に `IllegalConfigurationException` で失敗し、
+  問題の内容が説明されます。
+- モデルが質問に一致しない回答（たとえば、列挙型の定数ではない選択肢）を返した場合、
+  呼び出しは `InvalidDecisionResponseException` で失敗します。
+- モデルのエラー（認証、レート制限、タイムアウト）は、
+  [意思決定モデル](/tutorials/decision-models#errors)で説明されているとおりにスローされます。
+
+## 制限事項
+
+- 選択肢は列挙型で定義します。選択肢が実行時にしかわからない場合
+  （たとえば、データベースに登録されたエージェントやツール）は、
+  [`DecisionModel` API](/tutorials/decision-models#choice-questions) を直接使用してください。

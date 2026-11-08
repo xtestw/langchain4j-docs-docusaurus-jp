@@ -107,6 +107,8 @@ Quarkusを使用している場合は、Easy RAGをさらに簡単に行う方�
     <version>1.23.0-beta33</version>
 </dependency>
 ```
+Windows では、Easy RAG はインプロセスの埋め込みモデルを実行するため、新しめの JDK が必要です。
+[In-process (ONNX)](/integrations/embedding-models/in-process) ページの Windows に関する注記を参照してください。
 
 2. ドキュメントを読み込みましょう：
 ```java
@@ -341,7 +343,7 @@ SPIを通じて`DocumentParser`が見つからない場合は、フォールバ�
 
 * テキスト内のエンティティや概念を表す**ノード**（`GraphNode`）のセット。
 * それらのエンティティがどのように接続されているかを表す**リレーションシップ**（`GraphEdge`）のセット。
-* ソースとしての元の`Document`。
+* `source`としての元の`Document`。
 
 デフォルトの実装は`LLMGraphTransformer`で、言語モデル（例：OpenAI）を使用して、プロンプトエンジニアリングにより自然言語からグラフ情報を抽出します。
 
@@ -629,6 +631,28 @@ EmbeddingResponse response = embeddingModel.embed(EmbeddingRequest.builder()
 - `Not`
 - `Or`
 
+比較値は、`String`、`UUID`、`Boolean`、`Integer`、`Long`、`Float`、`Double`、
+`Byte`、`Short`、`BigInteger`、`BigDecimal`、列挙型、または日付/時刻の値でなければなりません：
+`LocalDate`、`LocalDateTime`、`LocalTime`、`OffsetDateTime`、`OffsetTime`、`ZonedDateTime`、`Instant`、
+`Year`、`YearMonth`、`MonthDay`、`java.util.Date`、`java.sql.Date`、`java.sql.Time`、または `java.sql.Timestamp`。
+`Float` または `Double` は有限の数値でなければならず、`NaN` や無限大は使えません。
+`IsIn` と `IsNotIn` の場合、これはコレクション内のすべての値に適用されます。
+それ以外の値（たとえば、ネストされた `List`、`Map`、`Character`、`Double.NaN`）は、
+`Filter` の作成時に `IllegalArgumentException` で拒否されます。
+
+`Metadata` 自体が保存するのは `String`、`UUID`、`Integer`、`Long`、`Float`、`Double` の値のみです（[Metadata](#metadata) を参照）。
+そのため、保存されている値と同じ型の値で比較してください。たとえば、列挙型はその名前で比較します：
+
+```java
+import static dev.langchain4j.store.embedding.filter.MetadataFilterBuilder.metadataKey;
+
+Filter filter = metadataKey("category").isEqualTo(category.name());
+```
+
+その他の型は、LangChain4j の外部で書き込まれたデータも保持するストア向けであり、
+そのままストアに渡されます。
+個々の埋め込みストアは、これらの値の型の一部のみをサポートする場合があります。
+
 :::note
 すべての埋め込みストアが `Metadata` によるフィルタリングをサポートしているわけではありません。
 「Metadata によるフィルタリング」列については、[こちら](https://docs.langchain4j.dev/integrations/embedding-stores/) を参照してください。
@@ -862,11 +886,11 @@ User: Tell me about John Doe
 AI: John Doe was a ...
 User: Where did he live?
 ```
-クエリ「Where did he live?」だけでは、必要な情報を取得できません。
+クエリ`Where did he live?`だけでは、必要な情報を取得できません。
 ジョン・ドウへの明示的な言及がないため、`he`が誰を指しているのか不明瞭だからです。
 
 `CompressingQueryTransformer`を使用すると、LLMが会話全体を読み取り、
-「Where did he live?」を「Where did John Doe live?」に変換します。
+`Where did he live?`を`Where did John Doe live?`に変換します。
 
 #### Expanding Query Transformer
 `ExpandingQueryTransformer`は、LLMを使用して指定された`Query`を複数の`Query`に展開します。
@@ -998,6 +1022,10 @@ SQLクエリを生成および実行します。
 #### 言語モデルクエリルーター
 `LanguageModelQueryRouter`は、LLMを使用して指定された`Query`のルーティング先を決定します。
 
+#### 決定モデルクエリルーター
+`DecisionModelQueryRouter`は、[決定モデル](/tutorials/decision-models)を使用して、どの`ContentRetriever`が
+指定された`Query`への回答に役立つかを判断します。どれも役立たない場合、検索は実行されません。
+
 ### コンテンツアグリゲーター
 `ContentAggregator`は、以下の複数のランク付けされた`Content`リストを集約する役割を担います：
 - 複数の`Query`
@@ -1011,6 +1039,8 @@ SQLクエリを生成および実行します。
 
 #### 再ランキングコンテンツアグリゲーター
 `ReRankingContentAggregator`は、Cohereなどの`ScoringModel`を使用して再ランキングを実行します。
+[決定モデル](/tutorials/decision-models#re-ranking-retrieved-content)を`DecisionScoringModel`とともに使用することもできます。
+スコアリングモデルの呼び出しは、[リスナー](/tutorials/observability#scoringmodel-listener)で観測できます。
 サポートされているスコアリング（再ランキング）モデルの完全なリストは
 [こちら](https://docs.langchain4j.dev/category/scoring-reranking-models)にあります。
 詳細については、[`ReRankingContentAggregator` Javadoc](https://javadoc.io/doc/dev.langchain4j/langchain4j-core/latest/dev/langchain4j/rag/content/aggregator/ReRankingContentAggregator.html)を参照してください。
@@ -1160,6 +1190,15 @@ Assistant assistant = AiServices.builder(Assistant.class)
     .build();
 ```
 
+
+:::note
+検索グラフ全体に非同期の対応メソッド（`augmentAsync`、`retrieveAsync`、`routeAsync`、
+`aggregateAsync`）があるため、RAG はスレッドをブロックする必要がありません。対応メソッドを
+実装していないコンポーネントは、デフォルトでは黙ってブロックするのではなく明示的に失敗します。
+代わりにオフロードを有効にするには、`DefaultRetrievalAugmentor` または
+`EmbeddingStoreContentRetriever` で `offloadBlocking(true)` を指定してください。
+[ノンブロッキングとリアクティブ](/tutorials/non-blocking)を参照してください。
+:::
 
 ## 例
 
