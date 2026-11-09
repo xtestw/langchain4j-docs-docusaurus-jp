@@ -1645,7 +1645,7 @@ SupervisorAgent bankSupervisor = AgenticServices
 
 サブエージェントは、ワークフローを実装する複雑なエージェントである場合もあり、スーパーバイザーからは単一のエージェントとして認識されることに注意してください。
 
-スーパーバイザーはサブエージェントの説明に基づいてどれを呼び出すかを決定するため、すべてのサブエージェントに説明が必要です。説明のないサブエージェントがあっても、スーパーバイザーは停止しません。そのモデルには、説明が提供されていないことが明示的に伝えられ、エージェントの ID と引数から目的を推測するよう求められます。また、スーパーバイザーの最初の呼び出し時に、説明のないサブエージェントを示す警告がログに記録されます。リモート A2A エージェントの説明は、明示的に設定されていない場合はそのエージェントカードから読み取られるため、その場合はスーパーバイザーの最初の呼び出しでカードも取得されます。詳細は[エージェントカードの解決](#agent-card-resolution)のセクションを参照してください。説明を読み取れないサブエージェント（たとえば、サーバーがダウンしているためカードを取得できない A2A エージェント）は、その呼び出しの残りの間、警告とともにモデルに提示されるエージェントから除外され、スーパーバイザーの次の呼び出しで再度試行されます。
+スーパーバイザーはサブエージェントの説明を使って呼び出し先を決めるため、各サブエージェントに説明を付けてください。説明がなくても処理は続きますが、モデルには説明がないことが伝えられ、ID と引数から用途を推測するよう求められます。初回呼び出し時には警告も記録されます。リモート A2A エージェントの説明を明示しない場合は、初回呼び出し時にエージェントカードから取得します（[カードの解決](#agent-card-resolution)を参照）。A2A または MCP エージェントのサーバーが停止して説明を読めず、`AgentUnavailableException` が報告された場合、その呼び出しではモデルに提示する候補から除外し、次回再試行します。一方、MCP サーバーに指定したツールが存在しないなどの設定エラーは、見落とさないようスーパーバイザーの呼び出しを失敗させます。
 
 結果として得られる `SupervisorAgent` は通常、ユーザー要求を入力として受け取り、応答を生成するため、その署名は次のようになります。
 
@@ -3811,7 +3811,7 @@ A2A クライアントエージェント、またはそれを含むエージェ�
 ```java
 AgentCard agentCard = ((A2AClientInstance) creativeWriter).agentCard();
 ```
-カードを取得できない場合、呼び出しは `A2AAgentCardException` で失敗します。この例外にはエージェントの名前とサーバーの URL が含まれ、元のエラーが原因として設定されます。この失敗はキャッシュされません。次の呼び出しでカードが再度取得されるため、後で利用可能になったリモートエージェントは、エージェント型システムを再構築しなくても動作します。この例外はエージェントの呼び出し中にスローされるため、エージェント型システムの[エラーハンドラー](#error-handling)にも、受け取る `AgentInvocationException` の原因チェーンの中で届きます。これにより、たとえば任意のリモートエージェントをスキップすることが可能になります。
+カードを取得できないと `A2AAgentCardException` がスローされます。エージェント名、サーバー URL、元のエラーを保持し、A2A と MCP に共通の利用不能エラー `AgentUnavailableException` を継承します。この失敗はキャッシュされないため、次回はカードを再取得し、サーバー復旧後はシステムを再構築せずに動作します。例外は `AgentInvocationException` の原因チェーンを通じて[エラーハンドラー](#error-handling)にも届きます。具体的な型で A2A のみを扱うことも、`AgentUnavailableException` で利用不能な MCP エージェントも同様に扱うこともできます。
 
 ```java
 UntypedAgent pipeline = AgenticServices.sequenceBuilder()
@@ -4095,13 +4095,13 @@ public interface DeclarativeA2AWithUrlSupplier {
 
 サプライヤー メソッドは `static` である必要があり、パラメーターを受け取らず、`String` を返します。これは、エージェントの構築時に 1 回呼び出されます。URL は呼び出し間で変更されません。アノテーション内の `a2aServerUrl` または `@A2AServerUrlSupplier` メソッドの 1 つだけを指定する必要があります。両方を指定しても (またはどちらも指定しなくても) エラーになります。
 
-このパターンは、`@McpClientSupplier` が `@McpClientAgent` 宣言型エージェントに MCP クライアントを提供する方法と一致しています。
+このパターンは、`@McpClientSupplier` が `@McpClientAgent` に MCP クライアントを提供する方法と同様です。ただし、そのメソッドはクライアントが初めて必要になった時点で実行されます。
 
 ## MCPベースのツールエージェント
 
 追加の `langchain4j-agentic-mcp` モジュールを使用すると、単一の [MCP](https://modelcontextprotocol.io/) ツールをエージェント システム内の非 AI エージェントとしてラップできます。 LLM を使用する通常のエージェントとは異なり、MCP ツール エージェントは単純に MCP ツールを直接実行し、その結果を返します。これにより、ツールの実行自体に LLM を関与させることなく、大規模なエージェント システムで他のエージェントを使用して MCP ツールを構成することが可能になります。
 
-MCP ツール エージェントを作成するには、`McpClient` インスタンスを提供する `McpAgent.builder()` を使用します。ビルダーは MCP サーバーにツールの仕様 (名前、説明、入力スキーマ) を照会し、呼び出しをそのツールに転送するエージェントを作成します。
+MCP ツールエージェントは `McpClient` を渡して `McpAgent.builder()` で作成します。ツールの仕様（名前、説明、入力スキーマ）は初めて必要になったときに MCP サーバーから読み取られます（[ツールの解決](#tool-resolution)を参照）。呼び出しはそのツールへ転送されます。
 
 たとえば、MCP サーバーが `generate_story` ツールを公開する場合、それを型なしエージェントとしてラップできます。
 
@@ -4119,7 +4119,21 @@ UntypedAgent storyGenerator = McpAgent.builder(mcpClient)
 String story = (String) storyGenerator.invoke(Map.of("topic", "dragons and wizards"));
 ```
 
-`toolName` は、MCP サーバーが複数のツールを公開するときにどのツールをバインドするかを指定します。サーバーがツールを 1 つだけ公開する場合、`toolName` は省略でき、使用可能な 1 つのツールが自動的に選択されます。 `inputKeys` は、ツールの入力パラメータの名前を指定します。型指定されていないエージェントの場合、明示的に指定しない場合、これらもツールの JSON スキーマから自動的に導出されます。
+`toolName` はサーバーに複数のツールがあるときの対象を指定します。ツールが一つなら省略できます。`inputKeys` は入力パラメーター名です。型なしエージェントでは必須で、省略するとツール解決前に引数を報告できず、構築時に `IllegalArgumentException` が発生します。型付きエージェントでは、未指定ならメソッドのパラメーターから取得します。
+
+`DefaultMcpClient` は作成時にサーバーへ接続します。接続も初めて必要になるまで遅らせるには、クライアントの代わりに `Supplier<McpClient>` を builder に渡します。
+
+```java
+UntypedAgent storyGenerator = McpAgent.builder(() -> new DefaultMcpClient.Builder()
+                .transport(myMcpTransport)
+                .build())
+        .toolName("generate_story")
+        .inputKeys("topic")
+        .outputKey("story")
+        .build();
+```
+
+サプライヤーは最初にクライアントを必要とするスレッドで実行され、返したクライアントはその後の全呼び出しで共有されます。現在のリクエストやユーザーの資格情報など、リクエスト固有の状態に依存させないでください。失敗した場合は次回再実行されます。エージェントはクライアントを閉じないため、必要ならサプライヤー側で参照を保持して閉じてください。
 
 他のエージェントと同様に、MCP ツール エージェントも型付きインターフェイスを使用して作成できます。
 
@@ -4140,7 +4154,7 @@ String story = storyGenerator.generateStory("dragons and wizards");
 
 この場合、入力パラメーター名はメソッド パラメーター (またはその `@V` 注釈) から派生し、戻り値の型によってツールのテキスト結果が解析される方法が決まります。
 
-最後に、MCP ツール エージェントは、`@McpClientAgent` アノテーションを使用して宣言的に定義することもできます。 `@McpClientSupplier` アノテーションは、`McpClient` インスタンスを提供する静的メソッドをマークします。
+MCP ツールエージェントは `@McpClientAgent` でも宣言できます。`@McpClientSupplier` は `McpClient` を提供する静的メソッドを示します。このメソッドはシステム構築時ではなく、通常はエージェントの初回呼び出し時に実行されるため、構築時に MCP サーバーが稼働している必要はありません。返されたクライアントは全呼び出しで共有され、エージェントは閉じません。
 
 ```java
 public interface DeclarativeMcpStoryGenerator {
@@ -4159,4 +4173,55 @@ public interface DeclarativeMcpStoryGenerator {
                 .build();
     }
 }
+```
+
+### ツールの解決 {#tool-resolution}
+
+MCP ツールエージェントやそれを含むシステムを構築しても、MCP サーバーには接続しません。ツールは初めて必要になったとき、通常は初回呼び出し時に `McpClient.listTools()` で解決します。構築時にサーバーが停止または低速でも、実際にそのエージェントを使う呼び出しだけが影響を受け、[有効化条件](#activation-conditions)でスキップされたエージェントはサーバーを必要としません。呼び出し元が `DefaultMcpClient` を直接作成して渡すと、クライアント作成時には接続します。接続も遅らせるには上記の `Supplier<McpClient>` を、宣言型エージェントでは `@McpClientSupplier` を使います。
+
+初回呼び出し前に分かる情報は次のとおりです。
+
+- **名前**：サーバーに接続せずに決まります。`@McpClientAgent` または builder の `name`、型付きエージェントでは `@Agent` の名前またはメソッド名を使います。型なしエージェントは `toolName` を使い、それもなければ警告を伴う `mcp-agent` という仮名になります。同じシステムでこの仮名を使えるのは一つだけで、二つあると構築時に `AgenticSystemConfigurationException` が発生します。特にスーパーバイザーで使う型なしエージェントには意味のある名前を設定してください。名前とエージェント ID は監視、レポート、スーパーバイザーのプロンプト、エラーコンテキストで使われ、ツール解決後も変わりません。`McpClientInstance.toolName()` で実際のツール名を取得できますが、未設定ならツールの解決が必要です。
+- **説明**：注釈や builder で明示しないと、初めて説明を要求したときにツールを解決し、その説明を使います。スーパーバイザーは呼び出し時に説明を読みます。サーバーが利用不能なら、その呼び出しでは候補から除外して次回再試行し、HTML レポートには説明が利用不能と表示されます。ツールが存在しないなどの設定エラーは、スーパーバイザーの呼び出しとレポート生成を失敗させます。説明を明示すると、サーバーが制御するツール説明をスーパーバイザーのプロンプトに入れずに済みます。ただし、解決後の入力パラメーターの説明はプロンプトに届きます。
+- **引数**：ワークフロー構築時に引数を読んでもサーバーには接続しません。解決前、型付きエージェントはメソッド引数を、型なしエージェントは型情報のない必須の `inputKeys` を使います。解決後はスキーマの説明、型なしエージェントでは型と任意性も得られます。型付きエージェントは接続前に必要な入力を確認します。型なしエージェントは必須入力を知るため先にツールを解決します。
+- **クライアントのサプライヤー**：`@McpClientSupplier` の引数は `SupplierParameterResolver` によりエージェント構築時に解決され、メソッド自体はクライアントが必要になった時点で実行されます。リクエストごとの値は初回呼び出し元ではなく構築スレッドの値です。戻り値の宣言型も構築時に確認されます。`McpClient`、そのサブタイプ、または `Object` などのスーパータイプを使用でき、後者はクライアント作成時に実際のインスタンスを確認します。
+
+ツールは一度だけ解決され、サーバー側の変更を反映するにはエージェントを作り直す必要があります。初回呼び出しには解決の待ち時間が発生します。`McpClientInstance.toolSpecification()` を呼べば事前に解決してウォームアップや早期エラー検出ができます。
+
+```java
+ToolSpecification tool = ((McpClientInstance) storyGenerator).toolSpecification();
+```
+
+宣言型システムでは MCP エージェントはラップされます。`AgentInstance.subagents()` から名前で探し、`as(McpClientInstance.class)` で取得できます。上記の `DeclarativeMcpStoryGenerator` を使うシーケンスの例です。
+
+```java
+public interface StoryPipeline {
+
+    @SequenceAgent(outputKey = "story", subAgents = DeclarativeMcpStoryGenerator.class)
+    String write(@V("topic") String topic);
+}
+
+StoryPipeline storyPipeline = AgenticServices.createAgenticSystem(StoryPipeline.class);
+AgentInstance mcpSubagent = ((AgentInstance) storyPipeline).subagents().stream()
+        .filter(subagent -> subagent.name().equals("generateStory"))
+        .findFirst()
+        .orElseThrow();
+ToolSpecification tool = mcpSubagent.as(McpClientInstance.class).toolSpecification();
+```
+
+クライアントを作成できない、またはツール一覧を取得できない場合は、エージェント名、設定されたツール名、元のエラーを保持する `McpToolResolutionException` が発生します。これは A2A の `A2AAgentCardException` と同様、`AgentUnavailableException` を継承します。失敗はキャッシュされず、次回再試行します。サーバーにツールがない場合や、複数のツールがあるのに `toolName` がない場合は設定エラーとなり、初回解決時に `AgenticSystemConfigurationException` が発生します。これらの例外は `AgentInvocationException` の原因チェーンを通じて[エラーハンドラー](#error-handling)にも届きます。以下では、上記の MCP エージェント `storyGenerator` と、必要な `topic` を書き込む別のエージェント `analyzer` を使用し、利用不能なリモートエージェントを共通の例外型で処理します。
+
+```java
+UntypedAgent pipeline = AgenticServices.sequenceBuilder()
+        .subAgents(analyzer, storyGenerator)
+        .outputKey("story")
+        .errorHandler(errorContext -> {
+            for (Throwable cause = errorContext.exception(); cause != null; cause = cause.getCause()) {
+                if (cause instanceof AgentUnavailableException unavailable) {
+                    return ErrorRecoveryResult.result("no story available, " + unavailable.agentName() + " is unreachable");
+                }
+            }
+            return ErrorRecoveryResult.throwException();
+        })
+        .build();
 ```
