@@ -4,19 +4,42 @@ sidebar_position: 33
 
 # カスタマイズ可能なHTTPクライアント
 
-一部のLangChain4jモジュール（現在はOpenAIとOllama）は、LLMプロバイダーAPIの呼び出しに使用するHTTPクライアントのカスタマイズをサポートしています。
+OpenAI、Ollama、MCP Streamable HTTP トランスポートなど、一部の LangChain4j モジュールでは、リモート API の呼び出しに使う HTTP クライアントをカスタマイズできます。
 
-`langchain4j-http-client`モジュールは`HttpClient` SPIを実装しており、これらのモジュールがLLMプロバイダーのREST APIを呼び出すために使用します。
+`langchain4j-http-client` モジュールは、これらのモジュールがリモート API を呼び出すための `HttpClient` SPI を実装します。
 つまり、基盤となるHTTPクライアントをカスタマイズでき、
 `HttpClient` SPIを実装することで他の任意のHTTPクライアントも統合できます。
 
 現在、次の組み込み実装があります：
 - `langchain4j-http-client-jdk`モジュールの`JdkHttpClient`。
-サポートされているモジュール（例：`langchain4j-open-ai`）を使用する場合、デフォルトで使用されます。
+サポート対象のモジュール（例：`langchain4j-open-ai`）でほかの実装を使用しない場合のフォールバックです。
 - `langchain4j-http-client-spring-boot4-restclient`/`langchain4j-http-client-spring-restclient`モジュールの`SpringRestClient`。
 サポートされているモジュールのSpring Bootスターター（例：`langchain4j-open-ai-spring-boot4-starter`/`langchain4j-open-ai-spring-boot-starter`）を使用する場合、デフォルトで使用されます。
 - `langchain4j-http-client-apache`モジュールの`ApacheHttpClient`。
 - `langchain4j-http-client-okhttp`モジュールの`OkHttpClient`。
+
+## HTTP クライアントの選択 {#selecting-an-http-client}
+
+builder またはクライアントを明示的に渡さない場合、サポート対象のモジュールはクラスパス上の `HttpClientBuilderFactory` 実装を検出します。JDK クライアントはフォールバックです。
+
+| 利用可能な実装 | 選択されるクライアント |
+|---|---|
+| JDK のみ | JDK |
+| JDK 以外が一種類のみ | そのクライアント |
+| JDK とそれ以外が一種類 | JDK 以外のクライアント |
+| JDK 以外の複数の実装が最高優先度で同点 | 競合エラー |
+
+ファクトリーは `priority()` をオーバーライドして選択に影響を与えられます。値が高いほど優先されます。デフォルトは `0`、JDK ファクトリーは `PrioritizedFactory.YIELDS_TO_OTHERS`（`-100`）です。最高優先度で同点の場合、クラスパスの順序に依存せずエラーになります。
+
+システムプロパティ `langchain4j.http.clientBuilderFactory` を指定すると優先度より優先されます。値は利用可能なファクトリーの完全修飾クラス名です。ほかの実装があっても JDK を選ぶ例：
+
+```text
+-Dlangchain4j.http.clientBuilderFactory=dev.langchain4j.http.client.jdk.JdkHttpClientBuilderFactory
+```
+
+builder を明示的に渡すと、検出とこのシステムプロパティは使用されません。
+
+MCP Streamable HTTP トランスポートには別の規則があります。[カスタム HTTP クライアント](./mcp.md#custom-http-client)を参照してください。
 
 ## JDKの`HttpClient`のカスタマイズ
 

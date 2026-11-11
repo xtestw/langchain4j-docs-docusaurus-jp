@@ -1166,7 +1166,21 @@ HtmlReportGenerator.generateExecution(monitor, Path.of("execution.html"));
 
 [アクティベーション条件](#activation-conditions)により、または任意でありながら引数が欠けているためにスキップされたエージェントは、`AgentMonitor` によって、所要時間のない完了済みの呼び出しとして記録されます。これは、本来実行されるはずだった親の下の位置に置かれ、ループ内では正しい反復インデックスを持ちます。その `skipped()` メソッドは `true` を返し、`skipReason()` はスキップされた理由を示します。HTML レポートでは、実行履歴に「skipped」バッジと理由が表示され、タイムラインのバーは表示されません。トポロジーでは、条件付きワークフローのブランチの「when:」ラベルに加えて、アクティベーション条件を持つ各エージェントに「if:」と条件の説明が付けられます。
 
-デフォルトでは、`AgentMonitor` は結果ごとに最大 100 セッション（異なるメモリー ID。成功と失敗は独立）を保持します。上限を超えると、最も古いセッションが自動的に削除されます。そのため、メモリー使用量が際限なく増加する危険なく、長寿命のシングルトンエージェントにモニターを安全に追加できます。
+エージェント型システムが[中断](#agenticscope-and-agentic-systems-recoverability)されると、たとえばヒューマン・イン・ザ・ループのステップが `SuspendedResponse` を返すと、その実行は `AgentMonitor` で進行中として保持されます。ルートエージェントと中断したステップを含むワークフローの呼び出しは中断状態になり、それぞれの `suspended()` と `MonitoredExecution.suspended()` は `true` を返します。人の応答を待つステップは完了として記録され、並列ワークフローの別の分岐で動作中のエージェントも完了まで中断状態と表示されます。再開時はルートエージェントを再度呼ぶため、新規記録を作らず元の呼び出し記録を継続します。完了後の `duration()` には待機時間も含まれ、`suspendedDuration()` で待機時間を分離できます。人を待つループは反復ごとに中断されます。進行中の呼び出しで `duration()` と `output()` を呼ぶと `IllegalStateException` が発生しますが、`suspendedDuration()` はいつでも呼べます。HTML レポートは中断中の実行を “running” ではなく “suspended” と表示します。
+
+待機しているセッションとその対象を確認できます。
+
+```java
+MonitoredExecution execution = monitor.ongoingExecutionFor("order-12345");
+if (execution != null && execution.suspended()) {
+    Set<String> waitingFor = execution.agenticScope().pendingResponseIds();
+    Duration waited = execution.topLevelInvocations().suspendedDuration();
+}
+```
+
+再開後に続行されない呼び出し（条件が変わったルーター分岐など）は未完了のままになり、実行はルートエージェントとともに終了します。ルート呼び出しが返った後に非同期エージェントがシステムを中断した場合、元の実行は完了として記録され、再開時のルート呼び出しは新しい実行になります。中断後に作られたモニター（クラッシュ後の再起動など）も以前の記録がないため、再開を新しい実行として記録します。
+
+デフォルトでは `AgentMonitor` は結果ごと（成功と失敗は別々）に、完了した最大 100 セッション（異なるメモリー ID）を保持します。超過すると古いセッションを削除するため、長寿命のシングルトンエージェントでも完了済みセッションによる無制限なメモリー増加を防げます。この上限は進行中の実行には適用されません。再開されない中断中の実行は、`evictAgenticScope` でスコープを削除するまで保持されます。その後、同じメモリー ID への呼び出しは新しい実行として始まります。
 
 保持上限は `setMaxRetainedSessions` を介していつでも変更できます。新しい上限が現在保持しているセッション数より少ない場合、超過したエントリは即座に削除されます。
 
@@ -3624,6 +3638,8 @@ String result = workflow.processOrder("order-12345", "1000 widgets");
 
 `completePendingResponse` は、メモリ内のフューチャーを完了する (待機中のスレッドのブロックを解除する) ことと、状態マップ エントリを解決された値に置き換える (シリアル化が存続する) ことの両方に注意してください。遅延応答が 1 つだけ存在しない場合、単一引数のオーバーロードは `IllegalStateException` をスローします。
 
+中断時から監視していた `AgentMonitor` は、再開後も元の呼び出し記録を継続します。詳細は[モニタリング](#monitoring)を参照してください。再起動後などに作られたモニターは、再開した呼び出しを新しい実行として記録します。
+
 ## エージェントレジストリ {#agents-registry}
 
 `langchain4j-agentic` モジュールは、`AgentsRegistry` の SPI (サービス プロバイダー インターフェイス) を提供し、外部プロバイダーが名前で検出して任意のエージェント パターンに接続できるエージェントを登録できるようにします。これは、リモート A2A プロトコル エージェントなどの外部システムによって提供されるエージェントをローカルに定義されたエージェント ワークフローに統合する場合に特に役立ちます。
@@ -3811,6 +3827,19 @@ A2A クライアントエージェント、またはそれを含むエージェ�
 ```java
 AgentCard agentCard = ((A2AClientInstance) creativeWriter).agentCard();
 ```
+エージェントカードの取得は [LangChain4j executor](./non-blocking.md#controlling-the-executor-and-propagating-context) のスレッドで実行されます。a2a-java SDK の HTTP クライアントにタイムアウトがないため、デフォルトで 30 秒の制限があります。これはカード取得だけを制限し、エージェントに送るメッセージには適用されません。builder の `resolutionTimeout` または `@A2AClientAgent` の `resolutionTimeoutSeconds` で変更できます。ゼロにすると制限がなくなり、カードを最初に必要とする呼び出しのスレッドで取得します。
+
+```java
+UntypedAgent creativeWriter = AgenticServices
+        .a2aBuilder(A2A_SERVER_URL)
+        .inputKeys("topic")
+        .outputKey("story")
+        .resolutionTimeout(Duration.ofSeconds(5))
+        .build();
+```
+
+時間内に取得できなければ取得処理を中断し、下記のように `java.util.concurrent.TimeoutException` を原因として呼び出しが失敗します。取得中に到着したほかの呼び出しは同じ取得を待ち、別々に要求しません。失敗時は全員が失敗し、順番に再試行することはありません。中断に反応しない取得は継続し、終わるまで新しい取得はできません。その間の呼び出しは直ちに失敗し、前回のタイムアウトした取得がまだ実行中である旨を示します。後から返されたカードは保持されます。タイムアウト時と遅れて返ったカードを保持した時に警告が記録されます。
+
 カードを取得できないと `A2AAgentCardException` がスローされます。エージェント名、サーバー URL、元のエラーを保持し、A2A と MCP に共通の利用不能エラー `AgentUnavailableException` を継承します。この失敗はキャッシュされないため、次回はカードを再取得し、サーバー復旧後はシステムを再構築せずに動作します。例外は `AgentInvocationException` の原因チェーンを通じて[エラーハンドラー](#error-handling)にも届きます。具体的な型で A2A のみを扱うことも、`AgentUnavailableException` で利用不能な MCP エージェントも同様に扱うこともできます。
 
 ```java
@@ -4125,7 +4154,9 @@ String story = (String) storyGenerator.invoke(Map.of("topic", "dragons and wizar
 
 ```java
 UntypedAgent storyGenerator = McpAgent.builder(() -> new DefaultMcpClient.Builder()
-                .transport(myMcpTransport)
+                .transport(new StreamableHttpMcpTransport.Builder()
+                        .url("http://localhost:8081/mcp")
+                        .build())
                 .build())
         .toolName("generate_story")
         .inputKeys("topic")
@@ -4133,7 +4164,7 @@ UntypedAgent storyGenerator = McpAgent.builder(() -> new DefaultMcpClient.Builde
         .build();
 ```
 
-サプライヤーは最初にクライアントを必要とするスレッドで実行され、返したクライアントはその後の全呼び出しで共有されます。現在のリクエストやユーザーの資格情報など、リクエスト固有の状態に依存させないでください。失敗した場合は次回再実行されます。エージェントはクライアントを閉じないため、必要ならサプライヤー側で参照を保持して閉じてください。
+サプライヤーはクライアントが初めて必要になったとき、通常はその呼び出しのスレッドで実行されます。エージェントに解決タイムアウトを設定した場合は [LangChain4j executor](./non-blocking.md#controlling-the-executor-and-propagating-context) のスレッドで実行されます。そのスレッドで呼び出し元のスレッドローカルなコンテキストを利用できるのは、`captureContext()` を実装した `ExecutorProvider` が登録されている場合だけです。返されたクライアントは全呼び出しで共有されるため、現在のユーザーの資格情報など、リクエスト固有の状態に依存させないでください。失敗すると待機中の呼び出しがすべて失敗し、次に必要になったときに再試行します。`DefaultMcpClient` の接続失敗時にはトランスポートが停止し、開始したサブプロセス、コンテナ、接続が解放されます。したがって上記のようにサプライヤー内でトランスポートを作成することも、保持するものを再利用することもできます。エージェントはクライアントを閉じないため、必要ならサプライヤー側で参照を保持してください。
 
 他のエージェントと同様に、MCP ツール エージェントも型付きインターフェイスを使用して作成できます。
 
@@ -4154,7 +4185,7 @@ String story = storyGenerator.generateStory("dragons and wizards");
 
 この場合、入力パラメーター名はメソッド パラメーター (またはその `@V` 注釈) から派生し、戻り値の型によってツールのテキスト結果が解析される方法が決まります。
 
-MCP ツールエージェントは `@McpClientAgent` でも宣言できます。`@McpClientSupplier` は `McpClient` を提供する静的メソッドを示します。このメソッドはシステム構築時ではなく、通常はエージェントの初回呼び出し時に実行されるため、構築時に MCP サーバーが稼働している必要はありません。返されたクライアントは全呼び出しで共有され、エージェントは閉じません。
+MCP ツールエージェントは `@McpClientAgent` でも宣言できます。`@McpClientSupplier` は `McpClient` を提供する静的メソッドを示します。このメソッドはシステム構築時ではなく、通常はエージェントの初回呼び出し時にそのスレッドで実行されます。解決タイムアウトを設定した場合は LangChain4j executor のスレッドで実行されます。返されたクライアントは全呼び出しで共有され、エージェントは閉じません。
 
 ```java
 public interface DeclarativeMcpStoryGenerator {
@@ -4208,6 +4239,19 @@ AgentInstance mcpSubagent = ((AgentInstance) storyPipeline).subagents().stream()
         .orElseThrow();
 ToolSpecification tool = mcpSubagent.as(McpClientInstance.class).toolSpecification();
 ```
+
+解決にはサプライヤーによるクライアントの作成とツール一覧の取得が含まれます。デフォルトでは最初に必要とする呼び出しのスレッドで実行されます。同時に到着した呼び出しは同じ解決を待ち、失敗した場合や解決スレッドが中断された場合にはすべて失敗し、順番に再試行しません。デフォルトの制限時間は MCP クライアントによります。`DefaultMcpClient` はプロトコルバージョンの検出に最大 30 秒（`protocolVersion` を明示すると省略）、初期化に最大 30 秒、ツール一覧の各要求に最大 60 秒待ちます。builder の `resolutionTimeout` または `@McpClientAgent` の `resolutionTimeoutSeconds` を指定すると、クライアントの種類に関係なく解決全体に一つの上限を設け、[LangChain4j executor](./non-blocking.md#controlling-the-executor-and-propagating-context) のスレッドで実行します。ゼロは統一上限なしを意味します。この設定はツールの実行時間を制限しません。
+
+```java
+UntypedAgent storyGenerator = McpAgent.builder(mcpClient)
+        .toolName("generate_story")
+        .inputKeys("topic")
+        .outputKey("story")
+        .resolutionTimeout(Duration.ofSeconds(10))
+        .build();
+```
+
+制限時間内に解決できないと処理は中断されます。接続中の `DefaultMcpClient` はトランスポートを停止し、呼び出しは下記のように `java.util.concurrent.TimeoutException` を原因として失敗します。クライアントの各段階のタイムアウトも引き続き適用され、先に切れたものが有効です。中断に反応しない解決は継続し、終わるまでは再解決できません。その間の呼び出しは直ちに失敗し、前回のタイムアウトした解決がまだ実行中である旨を示します。後から見つかったツールは保持され、タイムアウト時と遅れて見つかったツールを保持した時に警告が記録されます。
 
 クライアントを作成できない、またはツール一覧を取得できない場合は、エージェント名、設定されたツール名、元のエラーを保持する `McpToolResolutionException` が発生します。これは A2A の `A2AAgentCardException` と同様、`AgentUnavailableException` を継承します。失敗はキャッシュされず、次回再試行します。サーバーにツールがない場合や、複数のツールがあるのに `toolName` がない場合は設定エラーとなり、初回解決時に `AgenticSystemConfigurationException` が発生します。これらの例外は `AgentInvocationException` の原因チェーンを通じて[エラーハンドラー](#error-handling)にも届きます。以下では、上記の MCP エージェント `storyGenerator` と、必要な `topic` を書き込む別のエージェント `analyzer` を使用し、利用不能なリモートエージェントを共通の例外型で処理します。
 

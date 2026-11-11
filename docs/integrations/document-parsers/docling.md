@@ -21,17 +21,19 @@ sidebar_position: 7
 
 このモジュールは `docling-serve-api`（インターフェース）に依存しており、`docling-serve-client`（リファレンス HTTP クライアント）をオプションのランタイム依存関係として含んでいます。
 
-**Spring Boot や Quarkus を使用していない場合**（これらは独自の `DoclingServeApi` 実装を提供している場合があります）、リファレンスクライアントも明示的に追加する必要があります：
+**アプリケーション内のほかのライブラリが `DoclingServeApi` 実装を提供しない場合**（Quarkus や Spring Boot の一部の統合は提供します）、リファレンスクライアントも明示的に追加してください。
 
 ```xml
 <dependency>
     <groupId>ai.docling</groupId>
     <artifactId>docling-serve-client</artifactId>
-    <version>0.6.4</version>
+    <version>0.7.1</version>
 </dependency>
 ```
 
-[Quarkus](https://quarkus.io) や [Spring Boot](https://spring.io/projects/spring-boot) などのフレームワークは、独自の Docling 統合を提供しています。これらの特定の実装を組み込む方法については、[Docling Java ドキュメント](https://docling-project.github.io/docling-java/dev/docling-serve/serve-client/#when-to-use-this-module)を参照してください。
+`langchain4j-document-parser-docling` が導入する `docling-serve-api` と同じバージョンを使用してください（`mvn dependency:tree` で確認できます）。異なるバージョンを混在させると、実行時に `DoclingServeApi.builder()` が失敗する場合があります。
+
+[Quarkus](https://quarkus.io) や [Spring Boot](https://spring.io/projects/spring-boot) などのフレームワークは、独自の Docling 統合を提供しています。これらの特定の実装を組み込む方法については、[Docling Java ドキュメント](https://docling-project.github.io/docling-java/current/docling-serve/serve-client/#when-to-use-this-module)を参照してください。
 
 
 ## 使い方
@@ -64,7 +66,7 @@ Document fromUrl = UrlDocumentLoader.load("https://example.com/report.pdf", pars
 ### Docling の操作の選択
 
 Docling が実行する操作（変換、階層的チャンク分割、ハイブリッドチャンク分割）は、
-ビルダーに渡される [`DocumentRequest`](https://docling-project.github.io/docling-java/dev/docling-serve/serve-api/#requests-convertdocumentrequest)
+ビルダーに渡される [`DocumentRequest`](https://docling-project.github.io/docling-java/current/docling-serve/serve-api/#requests-convertdocumentrequest)
 テンプレートによって制御されます。このテンプレートには、ドキュメントのソース以外のすべてが含まれます。
 パーサーは、呼び出しのたびに、解析対象のドキュメントのソースをテンプレートの
 新しいコピーに注入し、対応する Docling
@@ -201,26 +203,22 @@ Docling 呼び出しからのエラー）は、返される stage を通じて�
 Uni.createFrom().completionStage(() -> parser.parseAsync(inputStream));
 ```
 
-> **スレッドに関する注意。** `parseAsync` が制御するのは、ストリームが読み取られる場所だけです。
-> Docling のネットワーク呼び出し自体は、Docling クライアントが所有するスレッド上で実行されます。リファレンスの
-> `docling-serve-client` は、HTTP とタスクのポーリングを共通の `ForkJoinPool` 上で実行し、
-> これを変更するための executor は公開していません。ブロッキングなネットワーク処理が実行される場所
-> （たとえば専用のプールや仮想スレッド）を制御する必要がある場合は、
-> 独自の executor 上でクライアントを呼び出すカスタムの
-> [`DoclingRequestExecutor`](#docling-の呼び出し方法のカスタマイズ)を指定してください。
+> **スレッドについて。** `parseAsync` が制御するのは入力ストリームを読むスレッドだけです。Docling のネットワーク呼び出しは `DoclingServeApi` 実装が所有するスレッドで実行されます。リファレンスクライアント `docling-serve-client` は `CompletableFuture` のデフォルト非同期 executor（通常は共通 `ForkJoinPool`）でタスクを送信、ポーリングし、結果を取得します。専用プールや仮想スレッドを使うには、次のようにクライアント構築時に executor を設定します。クライアントは executor を終了しないため、呼び出し元がライフサイクルを管理します。フレームワークが提供する別の `DoclingServeApi` 実装では、この設定が無視または拒否される場合があります。
+
+```java
+Executor executor = Executors.newVirtualThreadPerTaskExecutor();
+DoclingServeApi api = DoclingServeApi.builder()
+        .baseUrl("http://localhost:5001")
+        .asyncExecutor(executor)
+        .build();
+```
 
 ### Docling の呼び出し方法のカスタマイズ
 
-デフォルトでは、パーサーはリクエストの型に対応する Docling の非同期 convert/chunk エンドポイントを呼び出します。
-これらのエンドポイントは、すでにタスクの送信、完了のポーリング、結果の取得をすべて共通の `ForkJoinPool` 上で行うため、
-そのタスク/キューの動作を得るためだけにカスタム executor は必要ありません。次のような場合に
-`DoclingRequestExecutor` を指定します：
+デフォルトでは、パーサーはリクエスト型に合う Docling の非同期変換またはチャンク分割エンドポイントを呼び出します。これらは Docling クライアントのスレッドでタスクを送信、ポーリングし、結果を取得します（上記のスレッドの説明を参照）。タスク/キューの動作やスレッドの選択だけのためにカスタム executor は不要です。次の場合に `DoclingRequestExecutor` を指定します。
 
 - Docling 呼び出しの前後に**リトライやバックオフ**を追加する。
-- ブロッキング呼び出しを、共通の `ForkJoinPool` ではなく**独自の executor**（専用のプールや
-  仮想スレッド）上で実行する。
-- **完全にカスタムなオーケストレーション**を行う（たとえば、カスタムのポーリング間隔で
-  タスク/キューのエンドポイントを自分で駆動する）。
+- ポーリング間隔を自分で制御するなど、**完全にカスタムなオーケストレーション**を実装する。
 
 失敗時に変換を 1 回リトライするには：
 
@@ -232,20 +230,6 @@ DoclingDocumentParser parser = DoclingDocumentParser.builder()
             return client.convertSourceAsync(convertRequest)
                     .exceptionallyCompose(error -> client.convertSourceAsync(convertRequest));
         })
-        .build();
-```
-
-ブロッキング処理を独自の executor（ここでは仮想スレッド）上で実行するには、
-*同期*の `convertSource` を使用します。これにより、ネットワーク呼び出しは共通の `ForkJoinPool` ではなく、
-指定されたプール上で実行されます：
-
-```java
-Executor executor = Executors.newVirtualThreadPerTaskExecutor();
-
-DoclingDocumentParser parser = DoclingDocumentParser.builder()
-        .doclingClient(api)
-        .requestExecutor((client, request) -> CompletableFuture.supplyAsync(
-                () -> client.convertSource((ConvertDocumentRequest) request), executor))
         .build();
 ```
 

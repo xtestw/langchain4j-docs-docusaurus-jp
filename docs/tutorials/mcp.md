@@ -81,12 +81,9 @@ JSON レスポンス）を指します。サーバーがそれより大きなメ
 元のサイズより約 3 分の 1 大きくなります。上限を変更するには、ビルダーで設定します。たとえば
 `.maxMessageSize(50 * 1024 * 1024)` で 50 MiB になります。
 
-#### カスタム HTTP クライアント
+#### カスタム HTTP クライアント {#custom-http-client}
 
-デフォルトでは、Streamable HTTP トランスポートは JDK の HTTP クライアント
-（`langchain4j-http-client-jdk`。`langchain4j-mcp` が取り込みます）を使ってリクエストを送信します。代わりに、他の任意の
-[HTTP クライアント](./customizable-http-client.md)を使用でき、たとえばプロキシや
-TLS の設定を再利用できます。そのビルダーを渡してください：
+デフォルトでは、ほかの HTTP クライアントがクラスパスにあっても、Streamable HTTP トランスポートは `langchain4j-mcp` が導入する JDK HTTP クライアント（`langchain4j-http-client-jdk`）を使用します。プロキシや TLS 設定を再利用する場合などは、ほかの [HTTP クライアント](./customizable-http-client.md)の builder を渡せます。
 
 ```java
 McpTransport transport = StreamableHttpMcpTransport.builder()
@@ -97,8 +94,12 @@ McpTransport transport = StreamableHttpMcpTransport.builder()
         .build();
 ```
 
-依存関係から `langchain4j-http-client-jdk` を除外した場合は、
-`httpClientBuilder(...)` または `httpClient(...)` を設定する必要があります。
+builder を渡さない場合、ほかのクライアントを使うのは次の二つの場合だけです。
+
+- JVM システムプロパティ `langchain4j.http.clientBuilderFactory` でファクトリーを指定した場合。例：`-Dlangchain4j.http.clientBuilderFactory=dev.langchain4j.http.client.okhttp.OkHttpClientBuilderFactory`。`application.properties` に設定しても効果はありません。このプロパティは [HTTP クライアントを検出する](./customizable-http-client.md#selecting-an-http-client)すべてのモジュールに適用されます。
+- 依存関係から `langchain4j-http-client-jdk` を除外した場合。このときは[クラスパスから選択](./customizable-http-client.md#selecting-an-http-client)します。
+
+どちらの場合もトランスポートは接続タイムアウトを 60 秒に設定し（`timeout(...)` で変更可能）、長時間アイドル状態になり得る MCP ストリームのために読み取りタイムアウトを無効にします。
 
 HTTP クライアントはストリーミングレスポンス（`HttpClient.stream(request, parser)`）をサポートしている必要があります。
 JDK、OkHttp、Apache のクライアントはサポートしています。Spring `RestClient` の統合は、
@@ -109,8 +110,7 @@ JDK、OkHttp、Apache のクライアントはサポートしています。Spri
 
 - **TLS、HTTP バージョン、リダイレクト**は HTTP クライアントで設定します。トランスポートのオプション
   `sslContext(...)`、`setHttpVersion1_1()`、`followRedirects(true)` は、デフォルトの
-  JDK クライアントでのみ機能します。これらを `httpClientBuilder(...)` や `httpClient(...)` と組み合わせると、
-  トランスポートの構築時に失敗します。
+  JDK クライアントでのみ機能します。これらを `httpClientBuilder(...)`、`httpClient(...)`、または上記の規則で選ばれた別のクライアントと組み合わせると、トランスポートの構築時に失敗します。
 - **リダイレクト：** トランスポートはデフォルトではリダイレクトに従いませんが、OkHttp と Apache は従います。
   リダイレクト時に、カスタムヘッダー（たとえば API キー）やリクエスト本文を
   別のホストに送信してしまう可能性があります。リダイレクトが不要な場合は、クライアントで無効にしてください。たとえば
@@ -211,6 +211,8 @@ McpClient mcpClient = DefaultMcpClient.builder()
 
 クライアントキーは任意ですが、特に複数の MCP クライアントがあり、
 それらを区別する必要がある場合は、設定することをお勧めします。
+
+クライアントの構築時にサーバーへ接続するため、サーバーに到達できないか応答が遅いと `build()` は例外をスローします。制限時間は `initializationTimeout`、プロトコルバージョンを自動検出する場合は `protocolDetectionTimeout` も適用されます（[プロトコルバージョン](#プロトコルバージョン)を参照）。構築に失敗すると、クライアントはトランスポートを停止し、その試行で開始したサブプロセス、コンテナ、接続を解放します。トランスポートは引き続き呼び出し元が所有し、再試行または終了できます。構築に成功した場合のみクライアントがトランスポートを所有し、自身の終了時にそれを閉じます。カスタム `McpTransport` は `start()` で取得した資源を `stop()` で解放してください。デフォルトの `stop()` は何もしません。
 
 ### プロトコルバージョン
 
