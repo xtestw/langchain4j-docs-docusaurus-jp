@@ -19,7 +19,7 @@ LangChain4j では、通常の Java アプリケーションでも Spring Boot �
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-azure-documentdb</artifactId>
-    <version>${latest version here}</version>
+    <version>1.25.0-beta35</version>
 </dependency>
 ```
 
@@ -81,7 +81,7 @@ try (AzureDocumentDbEmbeddingStore embeddingStore = AzureDocumentDbEmbeddingStor
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-azure-documentdb-spring-boot-starter</artifactId>
-    <version>${latest version here}</version>
+    <version>1.25.0-beta35</version>
 </dependency>
 ```
 
@@ -91,7 +91,7 @@ try (AzureDocumentDbEmbeddingStore embeddingStore = AzureDocumentDbEmbeddingStor
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-azure-documentdb-spring-boot4-starter</artifactId>
-    <version>${latest version here}</version>
+    <version>1.25.0-beta35</version>
 </dependency>
 ```
 

@@ -22,7 +22,7 @@ ChatGLM2、ChatGLM3、GLM4については、それらのAPIはOpenAIと互換性
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-chatglm</artifactId>
-    <version>${previous version here}</version>
+    <version>1.25.0-beta35</version>
 </dependency>
 ```
 
@@ -32,7 +32,7 @@ ChatGLM2、ChatGLM3、GLM4については、それらのAPIはOpenAIと互換性
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-community-chatglm</artifactId>
-    <version>${latest version here}</version>
+    <version>1.25.0-beta35</version>
 </dependency>
 ```
 
@@ -40,13 +40,15 @@ ChatGLM2、ChatGLM3、GLM4については、それらのAPIはOpenAIと互換性
 
 ```xml
 <dependencyManagement>
-    <dependency>
-        <groupId>dev.langchain4j</groupId>
-        <artifactId>langchain4j-community-bom</artifactId>
-        <version>${latest version here}</version>
-        <type>pom</type>
-        <scope>import</scope>
-    </dependency>
+    <dependencies>
+        <dependency>
+            <groupId>dev.langchain4j</groupId>
+            <artifactId>langchain4j-community-bom</artifactId>
+            <version>1.25.0-beta35</version>
+            <type>pom</type>
+            <scope>import</scope>
+        </dependency>
+    </dependencies>
 </dependencyManagement>
 ```
 

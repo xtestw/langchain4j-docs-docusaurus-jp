@@ -34,7 +34,7 @@ LangChain4jはKotlinの[拡張機能](https://kotlinlang.org/docs/extensions.htm
  <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-kotlin</artifactId>
-    <version>[LATEST_VERSION]</version>
+    <version>1.25.0-beta35</version>
 </dependency>
 ```
 
@@ -44,7 +44,8 @@ LangChain4jはKotlinの[拡張機能](https://kotlinlang.org/docs/extensions.htm
  <dependency>
     <groupId>com.fasterxml.jackson.module</groupId>
     <artifactId>jackson-module-kotlin</artifactId>
-    <version>[LATEST_VERSION]</version>
+    <!-- the same version as jackson-databind in mvn dependency:tree -->
+    <version>2.23.0</version>
     <scope>runtime</scope>
 </dependency>
 ```

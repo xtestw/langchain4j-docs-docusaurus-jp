@@ -25,7 +25,7 @@ Enterprise/ライセンス要件から自由であるよう分割されていま
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-community-hazelcast</artifactId>
-    <version>${latest version here}</version>
+    <version>1.25.0-beta35</version>
 </dependency>
 ```
 
@@ -46,7 +46,7 @@ Hazelcast 依存関係は `provided` スコープのため、実行対象のエ�
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-community-hazelcast-enterprise</artifactId>
-    <version>${latest version here}</version>
+    <version>1.25.0-beta35</version>
 </dependency>
 ```
 
@@ -58,7 +58,7 @@ Hazelcast 依存関係は `provided` スコープのため、実行対象のエ�
         <dependency>
             <groupId>dev.langchain4j</groupId>
             <artifactId>langchain4j-community-bom</artifactId>
-            <version>${latest version here}</version>
+            <version>1.25.0-beta35</version>
             <type>pom</type>
             <scope>import</scope>
         </dependency>

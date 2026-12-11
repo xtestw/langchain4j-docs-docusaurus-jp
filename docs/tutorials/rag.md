@@ -1,21 +1,29 @@
 ---
 sidebar_position: 8
+title: "Java における RAG（検索拡張生成）"
+sidebar_label: "RAG（検索拡張生成）"
+description: "LangChain4j で Java の RAG：ドキュメントを読み込み・分割・埋め込み・保存し、関連部分を検索して LLM が自前のデータから回答できるようにします。"
 ---
 
 # RAG（検索拡張生成）
 
-LLMの知識は、学習されたデータに限定されます。
+LLM は学習時に使ったデータしか知りません。あなたのドキュメントや製品データ、
+学習後に起きたことも知りません。そのようなデータについて答えさせるには、次の方法があります：
+- RAG を使う（このページで説明します）
+- 独自データで LLM をファインチューニングする
+- [RAG とファインチューニングを組み合わせる](https://gorilla.cs.berkeley.edu/blogs/9_raft.html)
 
-LLMにドメイン固有の知識や独自データを認識させたい場合は、次の方法があります：
-- RAGを使用する（このセクションで説明します）
-- 独自データでLLMをファインチューニングする
-- [RAGとファインチューニングの両方を組み合わせる](https://gorilla.cs.berkeley.edu/blogs/9_raft.html)
+RAG は通常いちばん始めやすい方法です。モデルを訓練する必要がなく、
+データが変わったら RAG が検索する内容を更新するだけで済みます。
+
 
 ## RAG とは？
-
-簡単に言うと、RAGとは、LLMにプロンプトを送信する前に、データから関連情報の断片を見つけてプロンプトに注入する方法です。
-
-これにより、LLMは（できれば）関連情報を取得し、その情報を使って回答できるようになり、幻覚（ハルシネーション）の可能性を減らすことができます。
+RAG では、アプリケーションはユーザーの質問を LLM に直接送りません。
+まず自前のデータから質問に関連する情報の断片を検索し、
+それらをプロンプトに加えてから LLM に送ります。
+LLM はその情報を前にして回答します。
+こうして、見たことのないデータについての質問にも答えられ、
+答えをでっち上げる（ハルシネーション）可能性も下がります。ただし RAG でも完全には排除できません。
 
 関連情報の断片は、さまざまな
 [情報検索](https://en.wikipedia.org/wiki/Information_retrieval) メソッドを使用して見つけることができます。
@@ -30,10 +38,27 @@ LLMにドメイン固有の知識や独自データを認識させたい場合�
 より深いセマンティックな意味を捉えます。
 - ハイブリッド。複数の検索方法（例：全文+ベクトル）を組み合わせると、通常、検索の効果が向上します。
 
-現在、このページは主にベクトル検索に焦点を当てています。
-全文検索とハイブリッド検索は、現在、Azure AI Search統合とElasticsearchでのみサポートされています。
-詳細については、`AzureAiSearchContentRetriever` と `ElasticsearchContentRetriever` を参照してください。
-近い将来、RAGツールボックスに全文検索とハイブリッド検索を含める予定です。
+このページは主にベクトル検索に焦点を当てており、すべての[埋め込みストア](/integrations/embedding-stores)で動作します。
+全文検索とハイブリッド検索は検索エンジンやデータベース自身が行うため、
+バックエンドがそれらをサポートする統合でのみ利用できます：
+
+| 統合 | 全文検索 | ハイブリッド検索 |
+|---|---|---|
+| [Azure AI Search](/integrations/embedding-stores/azure-ai-search) | ✅ `AzureAiSearchContentRetriever` | ✅ `AzureAiSearchContentRetriever`（任意で再ランキング） |
+| [Azure Cosmos DB for NoSQL](/integrations/embedding-stores/azure-cosmos-nosql) | ✅ `AzureCosmosDBNoSqlContentRetriever` | ✅ `AzureCosmosDBNoSqlContentRetriever` |
+| [Elasticsearch](/integrations/embedding-stores/elasticsearch) | ✅ `ElasticsearchContentRetriever` | ✅ `ElasticsearchContentRetriever` |
+| [Infinispan](/integrations/embedding-stores/infinispan) | ✅ `InfinispanContentRetriever` | |
+| [Milvus](/integrations/embedding-stores/milvus)（`langchain4j-milvus-v2`） | | ✅ 密・疎ベクトル（Milvus 組み込み BM25 を含む） |
+| [Neo4j](/integrations/embedding-stores/neo4j) | | ✅ ベクトルと全文インデックス |
+| [PGVector](/integrations/embedding-stores/pgvector) | | ✅ ベクトルと PostgreSQL 全文検索（`SearchMode.HYBRID`） |
+
+検索方法を自分で組み合わせることもできます。`DefaultQueryRouter` は各クエリを複数のコンテンツリトリーバー
+（例：ベクトル検索用と全文検索用）に送り、
+`DefaultRetrievalAugmentor` が Reciprocal Rank Fusion で結果をマージします
+（[クエリルーター](#query-router)と[コンテンツアグリゲーター](#content-aggregator)を参照）。
+また、検索はすべてのメッセージで実行する必要はありません。
+[コンテンツリトリーバーをツールとして LLM に渡す](/tutorials/ai-services#rag-as-a-tool)ことで、
+いつ検索するかを LLM に決めさせられます。
 
 
 ## RAG のステージ
@@ -217,7 +242,7 @@ String answer = assistant.chat("How to do Easy RAG with LangChain4j?");
 ```
 
 
-## コア RAG API
+## コア RAG API {#core-rag-apis}
 
 LangChain4jは、シンプルなものから高度なものまで、カスタムRAGパイプラインを簡単に構築できるようにするための豊富なAPIセットを提供しています。
 このセクションでは、主要なドメインクラスとAPIについて説明します。
@@ -369,7 +394,7 @@ SPIを通じて`DocumentParser`が見つからない場合は、フォールバ�
 <dependency>
   <groupId>dev.langchain4j</groupId>
   <artifactId>langchain4j-community-llm-graph-transformer</artifactId>
-  <version>${latest version here}</version>
+  <version>1.25.0-beta35</version>
 </dependency>
 ```
 

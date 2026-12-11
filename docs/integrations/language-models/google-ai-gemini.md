@@ -1,5 +1,6 @@
 ---
 sidebar_position: 7
+description: "Gemini API で Java から Google Gemini を使う：チャットとストリーミング、ツール、構造化出力、thinking、マルチモーダル入力、ファイル、キャッシュとバッチ。"
 ---
 
 # Google AI Gemini

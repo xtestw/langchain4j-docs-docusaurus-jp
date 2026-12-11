@@ -1,5 +1,6 @@
 ---
 sidebar_position: 3
+description: "Quarkus の LangChain4j 拡張：@RegisterAiService による宣言的 AI Services、モデルの CDI bean、設定プロパティ、ネイティブイメージと Dev UI。"
 ---
 
 # Quarkus
@@ -29,4 +30,4 @@ Quarkusの[LangChain4jエクステンション](https://quarkus.io/extensions/io
 - モデレーションページ：モデレーションモデルの出力をテストすることができます - プロンプトを送信し、各適切性カテゴリのスコアのリストを受け取ります（サポートしているモデルの場合）。
 
 
-エクステンション機能の詳細な説明については、langchain4jエクステンションの[Quarkusドキュメント](https://docs.quarkiverse.io/quarkus-langchain4j/dev/)を参照してください。 
+エクステンション機能の詳細な説明については、langchain4jエクステンションの[Quarkusドキュメント](https://docs.quarkiverse.io/quarkus-langchain4j/dev/)を参照してください。

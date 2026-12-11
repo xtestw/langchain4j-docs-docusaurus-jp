@@ -1,5 +1,6 @@
 ---
 sidebar_position: 5
+description: "LangChain4j の低レベルストリーミング API である StreamingChatModel と StreamingChatResponseHandler を使い、Java で LLM 応答をトークン単位でストリーミングします。"
 ---
 
 # レスポンスのストリーミング
@@ -254,3 +255,6 @@ model.chat(userMessage, new StreamingChatResponseHandler() {
 
 `StreamingHandle.cancel()` が呼び出されると、LangChain4j は接続を閉じてストリーミングを停止します。
 `StreamingHandle.cancel()` が呼び出された後、`StreamingChatResponseHandler` はそれ以上コールバックを受け取りません。
+
+ストリーミング [AI サービス](/tutorials/ai-services) をキャンセルするには、その `TokenStream` で `cancel()` を呼び出します
+（[ストリーミングのキャンセル](/tutorials/ai-services#streaming-cancellation)を参照）。

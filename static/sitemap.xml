@@ -13,6 +13,12 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://docs-jp.langchain4j.info/blog</loc>
+    <lastmod>2026-11-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://docs-jp.langchain4j.info/category/%E3%83%81%E3%83%A5%E3%83%BC%E3%83%88%E3%83%AA%E3%82%A2%E3%83%AB</loc>
     <lastmod>2026-11-08</lastmod>
     <changefreq>weekly</changefreq>
@@ -121,12 +127,6 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://docs-jp.langchain4j.info/blog</loc>
-    <lastmod>2026-11-08</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://docs-jp.langchain4j.info/get-started</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
@@ -170,6 +170,18 @@
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/integrations/decision-models/</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://docs-jp.langchain4j.info/integrations/decision-models/google-ai-gemini</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://docs-jp.langchain4j.info/integrations/decision-models/google-genai</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -1039,7 +1051,19 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://docs-jp.langchain4j.info/stability-and-versioning</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://docs-jp.langchain4j.info/tutorials/agents</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://docs-jp.langchain4j.info/tutorials/ai-agents-in-java</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -1089,6 +1113,12 @@
   <url>
     <loc>https://docs-jp.langchain4j.info/tutorials/embedding-stores</loc>
     <lastmod>2026-11-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://docs-jp.langchain4j.info/tutorials/evaluation</loc>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -1172,7 +1202,7 @@
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/tutorials/observability</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -1219,25 +1249,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://docs-jp.langchain4j.info/tutorials/tools</loc>
-    <lastmod>2026-12-11</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://docs-jp.langchain4j.info/useful-materials/</loc>
-    <lastmod>2026-11-08</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://docs-jp.langchain4j.info/tutorials/testing</loc>
-    <lastmod>2026-12-11</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://docs-jp.langchain4j.info/tutorials/evaluation</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -1255,13 +1267,19 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://docs-jp.langchain4j.info/integrations/decision-models/google-ai-gemini</loc>
+    <loc>https://docs-jp.langchain4j.info/tutorials/tools</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://docs-jp.langchain4j.info/integrations/decision-models/google-genai</loc>
+    <loc>https://docs-jp.langchain4j.info/useful-materials/</loc>
+    <lastmod>2026-11-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://docs-jp.langchain4j.info/when-to-use-what</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>

@@ -28,7 +28,7 @@ LangChain4jは[DashScope Java SDK](https://help.aliyun.com/zh/dashscope/java-sdk
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-dashscope</artifactId>
-    <version>${previous version here}</version>
+    <version>1.25.0-beta35</version>
 </dependency>
 ```
 
@@ -39,7 +39,7 @@ LangChain4jは[DashScope Java SDK](https://help.aliyun.com/zh/dashscope/java-sdk
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-community-dashscope</artifactId>
-    <version>${latest version here}</version>
+    <version>1.25.0-beta35</version>
 </dependency>
 ```
 
@@ -48,13 +48,15 @@ LangChain4jは[DashScope Java SDK](https://help.aliyun.com/zh/dashscope/java-sdk
 ```xml
 
 <dependencyManagement>
-    <dependency>
-        <groupId>dev.langchain4j</groupId>
-        <artifactId>langchain4j-community-bom</artifactId>
-        <version>${latest version here}</version>
-        <type>pom</type>
-        <scope>import</scope>
-    </dependency>
+    <dependencies>
+        <dependency>
+            <groupId>dev.langchain4j</groupId>
+            <artifactId>langchain4j-community-bom</artifactId>
+            <version>1.25.0-beta35</version>
+            <type>pom</type>
+            <scope>import</scope>
+        </dependency>
+    </dependencies>
 </dependencyManagement>
 ```
 

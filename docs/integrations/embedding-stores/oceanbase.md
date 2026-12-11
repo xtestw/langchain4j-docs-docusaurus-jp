@@ -12,7 +12,7 @@ OceanBase Embedding Store は [OceanBase](https://www.oceanbase.com/) データ�
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-community-oceanbase</artifactId>
-    <version>${latest version here}</version>
+    <version>1.25.0-beta35</version>
 </dependency>
 ```
 

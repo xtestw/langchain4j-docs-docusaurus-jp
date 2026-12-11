@@ -1,5 +1,6 @@
 ---
 sidebar_position: 19
+description: "Java で pgvector 付き PostgreSQL を埋め込みストアとして使う：Maven / Gradle 設定、すべての builder パラメータ、完全な RAG 例、ハイブリッド（ベクトル + キーワード）検索。"
 ---
 
 # PGVector

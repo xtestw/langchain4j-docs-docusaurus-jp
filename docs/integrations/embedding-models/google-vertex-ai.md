@@ -6,7 +6,7 @@ sidebar_position: 7
 
 ## はじめに
 
-始めるには、[Vertex AI Gemini 統合チュートリアル](../language-models/google-vertex-ai-gemini) の「はじめに」セクションの手順に従い、
+始めるには、[Vertex AI Gemini 統合チュートリアル](../language-models/google-vertex-ai-gemini.md) の「はじめに」セクションの手順に従い、
 Google Cloud Platform アカウントを作成し、Vertex AI API にアクセスできる新しいプロジェクトを用意してください。
 
 ## 依存関係の追加

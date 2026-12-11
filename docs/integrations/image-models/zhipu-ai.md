@@ -26,7 +26,7 @@ LangChain4jでは、通常のJavaまたはSpring Bootアプリケーションで
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-zhipu-ai</artifactId>
-    <version>${previous version here}</version>
+    <version>1.25.0-beta35</version>
 </dependency>
 ```
 
@@ -37,7 +37,7 @@ LangChain4jでは、通常のJavaまたはSpring Bootアプリケーションで
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-community-zhipu-ai</artifactId>
-    <version>${latest version here}</version>
+    <version>1.25.0-beta35</version>
 </dependency>
 ```
 
@@ -46,13 +46,15 @@ LangChain4jでは、通常のJavaまたはSpring Bootアプリケーションで
 ```xml
 
 <dependencyManagement>
-    <dependency>
-        <groupId>dev.langchain4j</groupId>
-        <artifactId>langchain4j-community-bom</artifactId>
-        <version>${latest version here}</version>
-        <type>pom</type>
-        <scope>import</scope>
-    </dependency>
+    <dependencies>
+        <dependency>
+            <groupId>dev.langchain4j</groupId>
+            <artifactId>langchain4j-community-bom</artifactId>
+            <version>1.25.0-beta35</version>
+            <type>pom</type>
+            <scope>import</scope>
+        </dependency>
+    </dependencies>
 </dependencyManagement>
 ```
 

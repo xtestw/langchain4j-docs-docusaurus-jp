@@ -1,6 +1,7 @@
 ---
 sidebar_position: 12
 toc_max_heading_level: 5
+description: "Java の LLM アプリケーション向けガードレール：AI Services で LLM への入出力を検査・修正し、書き換え、失敗、再試行、再プロンプトが可能です。"
 ---
 
 import useBaseUrl from '@docusaurus/useBaseUrl';

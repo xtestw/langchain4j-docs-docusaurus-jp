@@ -16,7 +16,7 @@ Ollama の画像生成は実験的です。Ollama API および LangChain4j 統�
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-ollama</artifactId>
-    <version>${latest version here}</version>
+    <version>1.25.0</version>
 </dependency>
 ```
 

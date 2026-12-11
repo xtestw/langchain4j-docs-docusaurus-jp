@@ -19,7 +19,7 @@ langchain4j 統合は 2 つの動作モードをサポートします：
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-community-arcadedb</artifactId>
-    <version>${latest version here}</version>
+    <version>1.25.0-beta35</version>
 </dependency>
 ```
 

@@ -2,6 +2,7 @@
 sidebar_position: 5
 stableVersion: 1.25.0
 betaVersion: 1.25.0-beta35
+communityVersion: 1.25.0-beta35
 description: JavaプロジェクトにLangChain4jを追加し、モデルと会話して、ツールとチャットメモリを備えた最初のAIサービスを構築します。
 ---
 
@@ -105,6 +106,7 @@ implementation 'dev.langchain4j:langchain4j-open-ai'
 `langchain4j-bom`のバージョンは`1.25.0`ですが、
 多くのモジュールはまだ`1.25.0-beta35`であるため、
 今後これらのモジュールに破壊的変更が加わる可能性があります。
+[安定性とバージョニング](/stability-and-versioning)を参照してください。
 :::
 </details>
 

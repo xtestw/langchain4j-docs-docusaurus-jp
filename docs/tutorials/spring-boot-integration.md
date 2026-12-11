@@ -1,5 +1,6 @@
 ---
 sidebar_position: 27
+description: "Spring Boot 3 および 4 で LangChain4j を使用：LLM と埋め込みストア向け Spring Boot starter、@AiService による宣言的 AI Services、オブザーバビリティとテスト。"
 ---
 
 # Spring Boot 統合

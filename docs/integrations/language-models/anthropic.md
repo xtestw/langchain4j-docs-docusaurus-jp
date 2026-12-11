@@ -1,5 +1,6 @@
 ---
 sidebar_position: 2
+description: "LangChain4j で Java から Anthropic Claude を使う：チャットとストリーミング、ツールとサーバーツール、thinking、プロンプトキャッシュ、PDF 入力、バッチ、Quarkus と Spring Boot。"
 ---
 
 # Anthropic

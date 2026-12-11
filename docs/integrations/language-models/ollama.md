@@ -1,5 +1,6 @@
 ---
 sidebar_position: 14
+description: "Java で Ollama によるローカル LLM：チャットとストリーミングモデル、JSON モードと構造化出力、thinking、画像、Testcontainers 上の Ollama。"
 ---
 
 # Ollama

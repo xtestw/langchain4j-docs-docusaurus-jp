@@ -10,26 +10,14 @@ https://github.com/vearch/vearch
 ## Maven依存関係
 
 :::note
-`1.0.0-alpha1`以降、`langchain4j-vearch`は`langchain4j-community`に移行し、`langchain4j-community-vearch`に名前が変更されました。
 :::
 
-`0.36.2`以前：
-
-```xml
-<dependency>
-    <groupId>dev.langchain4j</groupId>
-    <artifactId>langchain4j-vearch</artifactId>
-    <version>0.36.2</version>
-</dependency>
-```
-
-`1.0.0-alpha1`以降：
-
+`0.36.2`
 ```xml
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-community-vearch</artifactId>
-    <version>${latest version here}</version>
+    <version>1.25.0-beta35</version>
 </dependency>
 ```
 
@@ -37,13 +25,15 @@ https://github.com/vearch/vearch
 
 ```xml
 <dependencyManagement>
-    <dependency>
-        <groupId>dev.langchain4j</groupId>
-        <artifactId>langchain4j-community-bom</artifactId>
-        <version>${latest version here}</version>
-        <type>pom</type>
-        <scope>import</scope>
-    </dependency>
+    <dependencies>
+        <dependency>
+            <groupId>dev.langchain4j</groupId>
+            <artifactId>langchain4j-community-bom</artifactId>
+            <version>1.25.0-beta35</version>
+            <type>pom</type>
+            <scope>import</scope>
+        </dependency>
+    </dependencies>
 </dependencyManagement>
 ```
 
@@ -53,8 +43,7 @@ https://github.com/vearch/vearch
 
 :::note
 * `1.0.0-alpha1`以前の`langchain4j-vearch`は`Vearch`の[古いAPI](https://vearch.readthedocs.io/zh-cn/v3.3.x/overview.html)を使用しており、vearch 3.4.xバージョンでは非推奨です。
-* `1.0.0-alpha1`以降の`langchain4j-community-vearch`は`Vearch`の[最新API](https://vearch.readthedocs.io/zh-cn/latest/overview.html)を使用しており、3.5.xおよび3.4.xバージョンをサポートしています。
-
+*
 最新バージョンの`Vearch`をサポートする`langchain4j-community-vearch`の使用をお勧めします。
 :::
 
@@ -106,8 +95,7 @@ VearchEmbeddingStore embeddingStore = VearchEmbeddingStore.builder()
 ```
 
 
-### `1.0.0-alpha1`以降
-
+###
 `VearchEmbeddingStore`を使用するには、`VearchConfig`をインスタンス化する必要があります：
 
 ```java

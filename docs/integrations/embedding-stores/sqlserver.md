@@ -12,7 +12,7 @@ SQL Server Embedding Store は、SQL Server 2025 で導入された [ベクト�
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-community-sqlserver</artifactId>
-    <version>${latest version here}</version>
+    <version>1.25.0-beta35</version>
 </dependency>
 ```
 

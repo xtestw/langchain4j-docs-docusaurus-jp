@@ -21,14 +21,14 @@ BOM を追加します（推奨）：
         <dependency>
             <groupId>dev.langchain4j</groupId>
             <artifactId>langchain4j-bom</artifactId>
-            <version>${latest version here}</version>
+            <version>1.25.0</version>
             <type>pom</type>
             <scope>import</scope>
         </dependency>
         <dependency>
             <groupId>dev.langchain4j</groupId>
             <artifactId>langchain4j-community-bom</artifactId>
-            <version>${latest version here}</version>
+            <version>1.25.0-beta35</version>
             <type>pom</type>
             <scope>import</scope>
         </dependency>

@@ -1,5 +1,8 @@
 ---
 sidebar_position: 11
+description: "Java の構造化出力：JSON schema、JSON mode、またはプロンプトを使い、ChatModel や AI Services で LLM の回答を record などの Java オブジェクトとして取得します。"
+title: "Java における構造化出力"
+sidebar_label: "構造化出力"
 ---
 
 # 構造化出力（Structured Outputs）

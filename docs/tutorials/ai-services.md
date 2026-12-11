@@ -1,5 +1,6 @@
 ---
 sidebar_position: 6
+description: "LangChain4j の AI Services：プレーンな Java インターフェースを宣言し、チャットメモリ、ツール、RAG、構造化出力を含む LLM 実装を LangChain4j に任せます。"
 ---
 
 # AIサービス
@@ -713,7 +714,21 @@ futureResponse.join(); // Blocks the main thread until the streaming process (ru
 
 ### ストリーミングのキャンセル
 
-ストリーミングをキャンセルしたい場合は、次のコールバックのいずれかから行えます：
+ストリーミングをキャンセルするには、任意のスレッドから `TokenStream` の `cancel()` を呼び出します：
+```java
+TokenStream tokenStream = assistant.chat("Tell me a joke");
+tokenStream
+    .onPartialResponse((String partialResponse) -> process(partialResponse))
+    .onCompleteResponse((ChatResponse response) -> futureResponse.complete(response))
+    .onCancelled(() -> futureResponse.cancel(false))
+    .onError((Throwable error) -> futureResponse.completeExceptionally(error))
+    .start();
+
+// later, for example when the user presses "Stop":
+tokenStream.cancel();
+```
+
+次のコールバックから、そのコンテキストの `StreamingHandle` でキャンセルすることもできます：
 - `onPartialResponseWithContext(BiConsumer<PartialResponse, PartialResponseContext>)`
 - `onPartialThinkingWithContext(BiConsumer<PartialThinking, PartialThinkingContext>)`
 
@@ -727,12 +742,53 @@ tokenStream
         }
     })
     .onCompleteResponse((ChatResponse response) -> futureResponse.complete(response))
+    .onCancelled(() -> futureResponse.cancel(false))
     .onError((Throwable error) -> futureResponse.completeExceptionally(error))
     .start();
 ```
 
-`StreamingHandle.cancel()` が呼び出されると、LangChain4j は接続を閉じてストリーミングを停止します。
-`StreamingHandle.cancel()` が呼び出されると、`TokenStream` はそれ以上コールバックを受け取りません。
+AI Service の `TokenStream` は常にキャンセルをサポートします。自分で実装した `TokenStream` は、
+`cancel()` と `onCancelled(...)` をオーバーライドしない限りサポートしません。デフォルトでは両方とも
+`UnsupportedFeatureException` を投げます。
+
+どちらも、ストリーミング中の応答だけでなく、AI Service の呼び出し全体をキャンセルします。
+以前の LLM 応答から保持していた `StreamingHandle` でも、ツール実行後に LLM が次の応答を
+ストリーミングしているときに、その呼び出しをキャンセルできます。`TokenStream.cancel()` は
+コールバックを必要としないため、最初の部分応答の前、LLM への 2 つのリクエストの間、
+および `StreamingHandle` を提供しないモデルでも使えます。そのようなモデルは止められません。
+応答は最後まで生成され、ストリームされた内容は破棄されます。
+
+呼び出しがキャンセルされると、LangChain4j は接続を閉じてストリーミングを停止し、`onCancelled` を呼び、
+それ以降はコールバックを一切呼び出しません。追加の部分応答もなく、`onCompleteResponse` も
+`onError` も呼ばれません。キャンセル後に何かが失敗した場合も同様です。したがって、
+`onCompleteResponse` や `onError` を待つ処理（上記の `futureResponse.join()` など）を終えるには
+`onCancelled` を登録してください。
+すでに進行中の作業だけが、引き続きコールバックで報告されます：
+- すでに実行中のツール呼び出しは、完了時に `onToolExecuted` を呼びます；
+- ツール呼び出しを含む応答がキャンセル時に完全に到着し処理中だった場合、
+  `onIntermediateResponse` がまだ呼ばれることがあります。
+
+呼び出しの終了は一度だけです。完了かキャンセルかのいずれかです。最終回答の処理中
+（たとえば出力ガードレールの実行中）にキャンセルすると、その回答は配信されません。
+`onCompleteResponse` は呼ばれず、`onCancelled` が呼ばれ、リスナーは `AiServiceCancelledEvent` を
+受け取ります。いったん `onCompleteResponse` が呼ばれると呼び出しは完了しており、
+キャンセルしても何も起きず、`onCancelled` も呼ばれません。`onToolApprovalRequested` についても同様です。
+`cancel()` を呼ぶ側はどちらが起きたかを判断できません。応答が別スレッドでほぼ同時に
+完了し得るためです。だからこそ、応答待ちを自分で終了させず、`onCancelled` に任せるべきです。
+
+キャンセルが効いたとき、`onCancelled` はキャンセルするスレッド上で、`cancel()` が戻る前に
+呼ばれます。実行中のツール呼び出しはその後も完了し、ツール呼び出しのロールバックも
+まだ実行中のことがあります。
+
+キャンセル時にまだ開始していないツール呼び出しは開始しません。ツールは実行されず、
+`beforeToolExecution` も `onToolExecuted` も呼ばれません。これは
+`executeToolsConcurrently(..)` のツールエグゼキュータのスレッド待ちの呼び出しにも、
+ツール呼び出しを順次実行する（デフォルト）場合に実行中の呼び出しの後に来る呼び出しにも当てはまります。
+`ChatMemory` では、そのような呼び出しは「キャンセルされた」という結果を受け取り、会話を続けられます。
+
+LLM への追加リクエストは送られません。AI Service が `.compensateOnToolErrors(true)` で
+構築されている場合、キャンセルはすでに成功したツール呼び出しもロールバックします
+（[補償ツールアクション](/tutorials/tools#compensating-tool-actions)を参照）。
 
 ### Flux
 `TokenStream` の代わりに `Flux<String>` を使用することもできます。

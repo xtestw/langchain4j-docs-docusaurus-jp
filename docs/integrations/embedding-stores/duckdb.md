@@ -6,21 +6,21 @@ sidebar_position: 11
 
 https://duckdb.org/
 
-## Maven Dependency
+## Maven 依存関係
 
 ```xml
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-community-duckdb</artifactId>
-    <version>${latest version here}</version>
+    <version>1.25.0-beta35</version>
 </dependency>
 ```
 
-## APIs
+## API
 
 - `DuckDBEmbeddingStore`
 
-## Examples
+## 例
 
 ```java
 // Init Model and Store

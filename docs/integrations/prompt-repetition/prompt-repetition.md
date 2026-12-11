@@ -38,7 +38,7 @@ RAG では、反復は検索クエリのみに適用し、モデルへ送る最�
         <dependency>
             <groupId>dev.langchain4j</groupId>
             <artifactId>langchain4j-community-bom</artifactId>
-            <version>${latest version here}</version>
+            <version>1.25.0-beta35</version>
             <type>pom</type>
             <scope>import</scope>
         </dependency>
@@ -61,7 +61,7 @@ RAG では、反復は検索クエリのみに適用し、モデルへ送る最�
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-community-prompt-repetition</artifactId>
-    <version>${latest version here}</version>
+    <version>1.25.0-beta35</version>
 </dependency>
 ```
 

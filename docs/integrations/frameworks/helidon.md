@@ -19,4 +19,4 @@ HelidonのLangChain4j統合は、LangChain4jライブラリを手動で追加す
 
 これらの機能により、LangChain4jをHelidonアプリケーションに組み込む複雑さが大幅に軽減されます。
 
-LangChain4j統合機能の詳細な説明と使用方法については、[Helidonドキュメント](https://helidon.io/docs/latest/se/integrations/langchain4j/langchain4j)を参照してください。
+LangChain4j統合機能の詳細な説明と使用方法については、[Helidonドキュメント](https://github.com/helidon-io/helidon-extensions/blob/main/extensions/langchain4j/docs/README.md)を参照してください。

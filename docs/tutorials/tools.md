@@ -1,6 +1,8 @@
 ---
 sidebar_position: 7
-description: "@Tool またはプログラムでツールを宣言し、AI Services で利用して、LLM に Java メソッドを呼び出させ、その実行方法を制御します。"
+description: "Java のツール呼び出し（関数呼び出し）：@Tool で LLM に Java メソッドを呼び出させ、AI Services でツールを使い、ツール呼び出しの実行を制御します。"
+title: "Java におけるツールと関数呼び出し"
+sidebar_label: "ツール（関数呼び出し）"
 ---
 
 # ツール（関数呼び出し）
@@ -1619,19 +1621,40 @@ Result<String> result = assistant.chat("How much is 37 plus 87?");
 ガード後の結果が `Result` に入り、ツール入力または出力ガードレールが拒否した呼び出しは即時返却されず、
 失敗メッセージが LLM に渡されます。
 
+:::note
+モデルのデフォルトリクエストパラメータ、または AI Service メソッドの `ChatRequestParameters` で
+`ToolChoice.REQUIRED` を設定すると、そのツール選択は AI Service 呼び出しのすべてのリクエストに適用され、
+ツール呼び出しの後に続くリクエストにも適用されます。すると LLM は各ツール呼び出しの後に再びツールを
+呼ぶことを強制され、`maxToolCallingRoundTrips` を超えて呼び出しが失敗するまで続きます。
+そのような AI Service には、追加リクエストなしで呼び出しを終える即時返却ツールか、
+リクエストにツール結果がある時点でツール選択を `AUTO` にする
+[`chatRequestTransformer`](/tutorials/ai-services#programmatic-chatrequest-rewriting)
+が必要です。
+:::
+
 #### 非 `Result` の AI Service メソッド戻り値型
 
 AI Service メソッドのシグネチャが `Result` 型を返さない場合、即時ツール呼び出しが存在する際に、
 チャットメソッド呼び出しは成功する場合も失敗する場合もあり、その規則は以下の通りです：
 
 * AI Service メソッドの戻り値型が void の場合、リクエストは成功します。
-
-* 非即時ツール呼び出しが存在する場合、リクエストは `IllegalConfigurationException` で失敗します。
+* 非即時ツール呼び出しがある場合（最後の `IMMEDIATE_IF_LAST` ツールの前に `TO_LLM` ツールがある場合）、リクエストは `IllegalConfigurationException` で失敗します。
 * すべてのツール実行結果が null（または void）であり、戻り値型がプリミティブ型でない場合、リクエストは成功し、戻り値は `null` になります。
 * 非 null のツール実行結果がちょうど 1 つあり、その結果が戻り値型に解決可能な場合、リクエストは成功し、そのツール結果を返します。
-
 * 非 null のツール実行結果が複数ある場合、リクエストは `IllegalConfigurationException` で失敗します。
 * ツール実行結果が 1 つあり、それが戻り値型に解決できない場合、リクエストは `IllegalConfigurationException` で失敗します。
+
+これらの規則は、ループを終了させた LLM 応答のツール呼び出し、つまり
+[即時返却ルール](#immediate-return-rule-with-multiple-tool-calls-in-a-single-response)
+が適用された応答についてのものです。結果が LLM に送られた、それより前の LLM 応答のツール呼び出しは
+数えません。LLM は通常のツールで何かを調べてから、メソッドが返す値を持つ即時ツールを呼べます。
+`Result` はすべての LLM 応答のツール実行を列挙します。
+
+これらの規則でリクエストが失敗するかどうかは、その応答で LLM が呼んだツールに依存し、
+それらが実行されて初めて分かります。ツールが失敗すると即時返却ではなく LLM が結果を処理します。
+その時点でツールは実行済みで、結果は `ChatMemory` にあるため、会話は続けられます。
+LLM が `IMMEDIATE_IF_LAST` のツールを通常のツールと一緒に呼べる場合や、値を返す即時ツールを
+複数呼べる場合は、こうした制限のない `Result` を戻り値型にしてください。
 
 ここでいうツール実行結果は `@Tool` メソッドが返した Java オブジェクト
 （`ToolExecution.resultObject()`）であり、LLM が見るテキストではありません。
@@ -2341,19 +2364,25 @@ LLM に送られる内容については[エラー処理](#error-handling)の警
 :::
 
 呼び出しのキャンセル時にもロールバックします。返された `CompletableFuture`、
-`Flow.Publisher` の購読、または `TokenStream` コールバックの `StreamingHandle` を `cancel()` した場合です
+`Flow.Publisher` の購読、または `TokenStream` やそのコールバックの `StreamingHandle` を
+`cancel()` した場合です（例：`onPartialResponseWithContext`）
 （[ストリーミングのキャンセル](/tutorials/ai-services#streaming-cancellation)）。
 最終回答のストリーミング中に停止ボタンを押した場合も、実行済みツールは取り消されます。
 実行中のツールは完了を許され、その後すべての補償可能な成功呼び出しが取り消されるため、
 キャンセルが戻った後もロールバックが続くことがあります。
 まだ executor のスレッド待ちなどで開始していない呼び出しは実行されず、
-`beforeToolExecution`、`afterToolExecution`、`ToolExecutedEvent`、`ToolCompensatedEvent` も発生しません。
+`beforeToolExecution`、`afterToolExecution` は呼ばれず、取り消すものがないため
+`ToolExecutedEvent` も `ToolCompensatedEvent` も発火しません。
 この規則は `CompletableFuture`、`Flow.Publisher`、`TokenStream` で同じです。
-
+`TokenStream` のツール呼び出しを順次実行する（`executeToolsConcurrently(..)` なし）場合、
+キャンセル時に実行中の呼び出しの後に来る呼び出しも開始しません。
 `TokenStream` では、実行中のツールや処理中の応答がなければ `cancel()` のスレッドでロールバックし、
 補償完了後に `cancel()` が戻ります。ツール実行中なら最後のツールを完了したスレッド、
 応答処理中なら結果を `ChatMemory` に保存後、その処理スレッドで実行します。
-完全な最終回答がすでに届いて処理中なら、その回答は配信され、何も取り消されません。
+呼び出しの終了は一度だけです。`TokenStream` の完全な最終回答の処理中
+（たとえば出力ガードレールの実行中）にキャンセルすると、呼び出しはキャンセルとして終わります。
+回答は配信されず、ツール呼び出しは他のキャンセルと同様に取り消されます。
+いったん回答が `onCompleteResponse` に配信されると呼び出しは完了しており、キャンセルしても何も起きません。
 失敗は WARN で記録されます。ロールバックを確認するには
 `ToolCompensatedEvent` を監視します（[可観測性](/tutorials/observability)）。
 失敗時は `compensationError()` がエラーを、成功時は `null` を返します：

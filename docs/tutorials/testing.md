@@ -1,6 +1,8 @@
 ---
 sidebar_position: 34
-description: "LangChain4j アプリケーションをテストします。モックモデルを使ったユニットテスト、AIサービスが行ったことの確認、モデルによる回答の評価、実モデルを使ったテストを扱います。"
+description: "Java で LLM アプリケーションをテスト：モックモデルによる単体テスト、AI サービスが何をしたかの確認、モデルによる回答判定、実モデルでのテスト。"
+title: "Java で LLM アプリケーションをテストする"
+sidebar_label: "テスト"
 ---
 
 import Tabs from '@theme/Tabs';

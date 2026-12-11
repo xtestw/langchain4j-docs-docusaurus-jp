@@ -2,6 +2,7 @@
 title: Comparison table of all supported Embedding Stores
 hide_title: false
 sidebar_position: 0
+description: "LangChain4j が Java でサポートする埋め込みストア（ベクトルデータベース）の比較。PGVector、Elasticsearch、Milvus、Qdrant、Redis など：メタデータ、フィルタ、削除。"
 ---
 
 | Embedding Store                                                                       | Storing Metadata | Filtering by Metadata      | Removing Embeddings |

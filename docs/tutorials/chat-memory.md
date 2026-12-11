@@ -1,6 +1,6 @@
 ---
 sidebar_position: 3
-description: "ChatMemory で会話の文脈を保持します。メッセージ数またはトークン数による履歴の整理と、ChatMemoryStore による永続化を説明します。"
+description: "Java のチャットメモリ：ChatMemory で LLM 会話の文脈を保持し、メッセージ数またはトークン数で古いメッセージを追い出し、ChatMemoryStore に永続化します。"
 ---
 
 # チャットメモリ

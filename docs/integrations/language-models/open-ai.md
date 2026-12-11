@@ -1,5 +1,6 @@
 ---
 sidebar_position: 15
+description: "LangChain4j で Java から OpenAI を使う：チャットとストリーミングモデル、構造化出力、reasoning、Responses API、プロンプトキャッシュ、モデレーション、音声と Spring Boot。"
 ---
 
 # OpenAI

@@ -19,7 +19,7 @@ LLMは現在、2種類のAPIタイプで利用可能です：
 このAPIは現在、チャットAPI（2番目のAPIタイプ）に取って代わられつつあります。
 - `ChatModel`。これらは入力として複数の`ChatMessage`を受け取り、出力として単一の`AiMessage`を返します。
 `ChatMessage`は通常テキストを含みますが、一部のLLMは他のモダリティ（画像、音声など）もサポートしています。
-そのようなチャットモデルの例には、OpenAIの`gpt-4o-mini`やGoogleの`gemini-3.8-flash`があります。
+そのようなチャットモデルの例には、OpenAIの`gpt-6-luna`やGoogleの`gemini-3.8-flash`があります。
 
 LangChain4jでは`LanguageModel`のサポートはこれ以上拡張されないため、
 すべての新機能では`ChatModel` APIを使用します。

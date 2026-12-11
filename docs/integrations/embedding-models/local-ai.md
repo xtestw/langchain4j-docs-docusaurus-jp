@@ -7,7 +7,7 @@ sidebar_position: 11
 https://localai.io/
 
 
-## Maven依存関係
+## Maven 依存関係
 
 ```xml
 <dependency>

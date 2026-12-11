@@ -6,7 +6,7 @@ sidebar_position: 29
 
 [Helidon](https://helidon.io/) は、Helidon のプログラミングモデルとスタイルを活かしつつ、AI 駆動アプリケーションの構築を簡素化する LangChain4j 統合モジュールを提供しています。
 
-LangChain4j 統合機能の詳細な説明と使い方は[こちら](https://helidon.io/docs/latest/se/integrations/langchain4j/langchain4j)にあります。
+LangChain4j 統合機能の詳細な説明と使い方は[こちら](https://github.com/helidon-io/helidon-extensions/blob/main/extensions/langchain4j/docs/README.md)にあります。
 
 ## サポートされるバージョン
 

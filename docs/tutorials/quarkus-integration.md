@@ -1,6 +1,6 @@
 ---
 sidebar_position: 24
-description: "Quarkus LangChain4j 拡張を使って Quarkus で LangChain4j を利用します。宣言型 AI Services、設定プロパティ、ネイティブイメージ、Dev UI を扱います。"
+description: "Quarkus で LLM 駆動の Java アプリケーションを構築：Quarkus LangChain4j 拡張が宣言的 AI Services、設定プロパティ、ネイティブイメージ、Dev UI を追加します。"
 ---
 
 # Quarkus 統合
