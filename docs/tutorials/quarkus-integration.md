@@ -1,5 +1,6 @@
 ---
 sidebar_position: 24
+description: "Quarkus LangChain4j 拡張を使って Quarkus で LangChain4j を利用します。宣言型 AI Services、設定プロパティ、ネイティブイメージ、Dev UI を扱います。"
 ---
 
 # Quarkus 統合

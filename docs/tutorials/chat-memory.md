@@ -1,5 +1,6 @@
 ---
 sidebar_position: 3
+description: "ChatMemory で会話の文脈を保持します。メッセージ数またはトークン数による履歴の整理と、ChatMemoryStore による永続化を説明します。"
 ---
 
 # チャットメモリ
