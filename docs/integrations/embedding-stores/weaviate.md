@@ -13,7 +13,7 @@ https://weaviate.io/
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-weaviate</artifactId>
-    <version>1.23.0-beta33</version>
+    <version>1.25.0-beta35</version>
 </dependency>
 ```
 
@@ -39,22 +39,28 @@ https://weaviate.io/
 | `metadataFieldName` | `Metadata` エントリを格納するフィールドの名前。空文字列（`""`）に設定すると、`Metadata` エントリはルートオブジェクトに格納されます。ルートオブジェクトを使用する場合は、`metadataKeys` の使用を推奨します。 | 任意（デフォルト：`_metadata`）      |
 |   `metadataKeys`    | 永続化するメタデータキー。                                                                                                           | 任意                         |
 
+## メタデータによるフィルタリング
+
+`WeaviateEmbeddingStore` は、メタデータによる検索結果のフィルタリングをサポートしていません。
+`EmbeddingSearchRequest` にフィルタを渡すと `UnsupportedFeatureException` がスローされます。
+`removeAll(Filter)` によるフィルタでの埋め込み削除はサポートされています。
+
 ## Weaviate 1.39 以降
 
 バージョン 1.39 以降、Weaviate はコレクションを自動作成する際、オブジェクトの埋め込みを
 *名前付きベクトル*（`default` という名前）に格納します。それ以前のバージョンの Weaviate では、
 代わりに名前のない単一のベクトルを使用していました。
 
-`langchain4j-weaviate` の `1.23.0-beta33` 以前は、名前のない単一のベクトルのみを読み取ります。
+`langchain4j-weaviate` の `1.19.0-beta29` 以前は、名前のない単一のベクトルのみを読み取ります。
 このバージョンを Weaviate 1.39 以降で作成されたコレクションで使用すると、
 すべての検索結果で `EmbeddingMatch.embedding()` が空になります。スコア、ID、
 `TextSegment` とその `Metadata` は正しく返されるため、この問題はアプリケーションが
 マッチの埋め込みを使用する場合にのみ関係します。
 
-この問題は `1.23.0-beta33` で修正されており、両方のレイアウトを読み取ります。
+この問題は `1.20.0-beta30` で修正されており、両方のレイアウトを読み取ります。
 以前のバージョンで保存された埋め込みも返されるため、変更は不要です。
 
-`1.23.0-beta33` 以前では、`WeaviateEmbeddingStore` を使用する前に、
+`1.19.0-beta29` 以前では、`WeaviateEmbeddingStore` を使用する前に、
 コレクションを自分で作成し、名前付きベクトルなしで設定してください。
 
 ```java

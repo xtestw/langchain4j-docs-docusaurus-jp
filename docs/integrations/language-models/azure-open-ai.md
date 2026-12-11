@@ -32,7 +32,7 @@ Azure OpenAI は、[Azure OpenAI Java SDK](https://learn.microsoft.com/en-us/jav
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-azure-open-ai</artifactId>
-    <version>1.23.0</version>
+    <version>1.25.0</version>
 </dependency>
 ```
 
@@ -44,7 +44,7 @@ Spring Bootスターターを使用すると、`langchain4j-azure-open-ai`ライ
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-azure-open-ai-spring-boot4-starter</artifactId>
-    <version>1.23.0-beta33</version>
+    <version>1.25.0-beta35</version>
 </dependency>
 ```
 
@@ -363,7 +363,7 @@ Azure OpenAI は音声の文字起こしをサポートするようになり、A
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-azure-open-ai</artifactId>
-    <version>1.23.0</version>
+    <version>1.25.0</version>
 </dependency>
 ```
 

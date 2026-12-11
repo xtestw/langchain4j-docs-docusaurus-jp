@@ -75,14 +75,14 @@ gcloud auth application-default login
 <dependency>
   <groupId>dev.langchain4j</groupId>
   <artifactId>langchain4j-vertex-ai-anthropic</artifactId>
-  <version>1.23.0-beta33</version>
+  <version>1.25.0-beta35</version>
 </dependency>
 ```
 
 またはプロジェクトの `build.gradle`：
 
 ```groovy
-implementation 'dev.langchain4j:langchain4j-vertex-ai-anthropic:1.23.0-beta33'
+implementation 'dev.langchain4j:langchain4j-vertex-ai-anthropic:1.25.0-beta35'
 ```
 
 ### サンプルコードを試す

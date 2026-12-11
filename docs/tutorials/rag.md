@@ -104,7 +104,7 @@ Quarkusを使用している場合は、Easy RAGをさらに簡単に行う方�
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-easy-rag</artifactId>
-    <version>1.23.0-beta33</version>
+    <version>1.25.0-beta35</version>
 </dependency>
 ```
 Windows では、Easy RAG はインプロセスの埋め込みモデルを実行するため、新しめの JDK が必要です。
@@ -124,6 +124,16 @@ List<Document> documents = FileSystemDocumentLoader.loadDocuments("/home/langcha
 使用する`DocumentParser`を明示的に指定しなかったため、
 `FileSystemDocumentLoader`は`langchain4j-easy-rag`依存関係からSPIを通じて提供される
 `ApacheTikaDocumentParser`を読み込みます。
+
+デフォルトでは、このパーサーはドキュメントから最大 10,000,000 文字のテキストを抽出します。
+ディレクトリを読み込むとき、それより多いテキストを持つドキュメントはスキップされ、ログに警告が出ます。
+上限を変更するには、たとえば上限なしでパーサーを自分で渡します：
+```java
+List<Document> documents = FileSystemDocumentLoader.loadDocuments(
+        "/home/langchain4j/documentation",
+        ApacheTikaDocumentParser.builder().maxCharacters(-1).build());
+```
+詳細は [Apache Tika](/integrations/document-parsers/apache-tika) を参照してください。
 </details>
 
 <details>
@@ -663,6 +673,97 @@ Filter filter = metadataKey("category").isEqualTo(category.name());
 
 `Filter` の詳細については、[こちら](https://github.com/langchain4j/langchain4j/pull/610) を参照してください。
 
+#### SQL から Filter を解析する {#parsing-a-filter-from-sql}
+`SqlFilterParser` は SQL の `WHERE` 句を `Filter` に変換します。
+これは `langchain4j-embedding-store-filter-parser-sql` モジュールにあります：
+
+```xml
+<dependency>
+    <groupId>dev.langchain4j</groupId>
+    <artifactId>langchain4j-embedding-store-filter-parser-sql</artifactId>
+    <version>1.25.0-beta35</version>
+</dependency>
+```
+
+```java
+Filter filter = new SqlFilterParser().parse("category = 'docs' AND year >= 2024");
+```
+
+`SqlFilterParser` には、非常に大きい、または入れ子が深いフィルターに対する制限があります。
+デフォルトでは、条件が 100 を超える場合
+（各比較、`IN`、`BETWEEN` を 1 つと数える）、
+括弧の入れ子が 50 段を超える場合（関数呼び出しや `IN` リストの括弧も含む）、
+または解析に 5 秒以上かかる場合に `IllegalArgumentException` を投げます。
+条件や `IN` の値が数千あるような非常に大きなフィルターは、
+遅い、または忙しいマシンでは解析に数秒かかることがあるため、
+そのようなフィルターを使う場合は解析タイムアウトも引き上げてください。
+これらの上限は変更できます：
+
+```java
+SqlFilterParser sqlFilterParser = SqlFilterParser.builder()
+        .maxConditions(5000)
+        .maxNestingDepth(100)
+        .parseTimeout(Duration.ofSeconds(10))
+        .build();
+```
+
+`CASE` や `CAST` 式、入れ子の `SELECT`、配列（例: `ARRAY[1, 2]`）を含むフィルターでも、
+`SqlFilterParser` は `IllegalArgumentException` を投げます。これらはサポートされていません。
+
+同じモジュールの `LanguageModelSqlFilterBuilder` は、LLM の助けを借りて `Query` 用の `Filter` を作成します。
+まず、`TableDefinition` を使って `TextSegment` の `Metadata` を SQL テーブルのように記述します：
+
+```java
+TableDefinition tableDefinition = TableDefinition.builder()
+        .name("documentation")
+        .addColumn("product", "VARCHAR", "one of [iPhone, iPad, MacBook]")
+        .build();
+```
+
+次に `LanguageModelSqlFilterBuilder` を作成し、`EmbeddingStoreContentRetriever` の動的フィルターとして使います
+（[Embedding Store Content Retriever](#embedding-store-content-retriever) を参照）：
+
+```java
+LanguageModelSqlFilterBuilder sqlFilterBuilder = LanguageModelSqlFilterBuilder.builder()
+        .chatModel(chatModel)
+        .tableDefinition(tableDefinition)
+        .sqlFilterParser(sqlFilterParser) // optional, new SqlFilterParser() by default
+        .build();
+
+ContentRetriever contentRetriever = EmbeddingStoreContentRetriever.builder()
+        .embeddingStore(embeddingStore)
+        .embeddingModel(embeddingModel)
+        .dynamicFilter(sqlFilterBuilder::build)
+        .build();
+```
+
+デフォルトのプロンプトでは、`LanguageModelSqlFilterBuilder` は LLM にその `Query` に答える SQL クエリを求めます。
+例: `SELECT * FROM documentation WHERE product = 'iPhone'`。
+そして `SqlFilterParser` がそのクエリの `WHERE` 句を `Filter` に変換します。
+
+アクセス制御に `LanguageModelSqlFilterBuilder` を使わないでください。
+フィルターはユーザーのクエリから LLM が書くため、ユーザーが影響を与えられます。
+また、パーサーが SQL を拒否した場合（たとえば上記のいずれかの上限を超えた場合）、
+`LanguageModelSqlFilterBuilder` は LLM の回答から抽出した SQL 文でもう一度試み、
+それも失敗すると `null` を返し、検索にフィルターは適用されません。
+独自のフィルターを LLM の出力の外に置き、生成されたものと組み合わせてください：
+
+```java
+ContentRetriever contentRetriever = EmbeddingStoreContentRetriever.builder()
+        .embeddingStore(embeddingStore)
+        .embeddingModel(embeddingModel)
+        .dynamicFilter(query -> {
+            String userId = query.metadata().invocationParameters().get("userId");
+            Filter userFilter = metadataKey("userId").isEqualTo(userId);
+            Filter generatedFilter = sqlFilterBuilder.build(query);
+            return generatedFilter == null ? userFilter : userFilter.and(generatedFilter);
+        })
+        .build();
+```
+
+`EmbeddingStoreContentRetriever` の `filter(...)` と `dynamicFilter(...)` は互いに置き換わります。
+最後に設定したものだけが使われるため、上記のように独自のフィルターは `dynamicFilter(...)` の中に設定してください。
+
 
 #### EmbeddingSearchResult
 
@@ -1011,6 +1112,12 @@ SQLクエリを生成および実行します。
 全文検索、ベクトル検索、ハイブリッド検索をサポートしています。
 これは、`langchain4j-elasticsearch`モジュールにあります。
 詳細については、`ElasticsearchContentRetriever`のJavadocを参照してください。
+
+#### Infinispan コンテンツレトリーバー {#infinispan-content-retriever}
+`InfinispanContentRetriever` は [Infinispan](https://infinispan.org/) との統合です。
+`InfinispanEmbeddingStore` が保存したテキストに対する全文検索をサポートします。
+これは `langchain4j-infinispan` モジュールにあります。
+詳細は [Infinispan 統合ページ](/integrations/embedding-stores/infinispan) を参照してください。
 
 ### クエリルーター
 `QueryRouter`は、`Query`を適切な`ContentRetriever`にルーティングする役割を担います。

@@ -13,7 +13,7 @@ sidebar_position: 2
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-anthropic</artifactId>
-    <version>1.23.0</version>
+    <version>1.25.0</version>
 </dependency>
 ```
 
@@ -898,7 +898,7 @@ Anthropic 用 Spring Boot starter をインポート：
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-anthropic-spring-boot4-starter</artifactId>
-    <version>1.23.0-beta33</version>
+    <version>1.25.0-beta35</version>
 </dependency>
 ```
 

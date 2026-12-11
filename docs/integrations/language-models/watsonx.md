@@ -16,9 +16,49 @@ sidebar_position: 22
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-watsonx</artifactId>
-    <version>1.23.0-beta33</version>
+    <version>1.25.0-beta35</version>
 </dependency>
 ```
+
+### Jackson 3
+
+watsonx.ai SDK は、独立したバインディングモジュールを介して JSON を読み書きします。
+`langchain4j-watsonx` は Jackson 2 用の `com.ibm.watsonx:watsonx-ai-jackson2` を導入します。
+`1.24.0-beta34` 以降、アプリケーションが Jackson 3 を使用しており、Jackson 2 を削除したい場合
+（[Jackson 3 の使用](/tutorials/jackson-3)を参照）、これを
+`com.ibm.watsonx:watsonx-ai-jackson3` に置き換えてください。バージョンは
+`langchain4j-watsonx` が依存する `com.ibm.watsonx:watsonx-ai` と同じものにします：
+
+```xml
+<dependency>
+    <groupId>dev.langchain4j</groupId>
+    <artifactId>langchain4j-watsonx</artifactId>
+    <version>1.25.0-beta35</version>
+    <exclusions>
+        <exclusion>
+            <groupId>com.ibm.watsonx</groupId>
+            <artifactId>watsonx-ai-jackson2</artifactId>
+        </exclusion>
+        <exclusion>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+        </exclusion>
+        <exclusion>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-core</artifactId>
+        </exclusion>
+    </exclusions>
+</dependency>
+<dependency>
+    <groupId>com.ibm.watsonx</groupId>
+    <artifactId>watsonx-ai-jackson3</artifactId>
+    <!-- mvn dependency:tree にある com.ibm.watsonx:watsonx-ai と同じバージョン -->
+    <version>0.50.0</version>
+</dependency>
+```
+
+クラスパス上のバインディングは必ず 1 つだけにしてください。1 つもない場合、または両方ある場合、
+watsonx.ai への最初の呼び出しが `Error` で失敗します。
 
 ## 認証
 
@@ -376,8 +416,8 @@ model.chat("What is the capital of Italy?", new StreamingChatResponseHandler() {
 import dev.langchain4j.data.message.UserMessage;
 import dev.langchain4j.model.chat.request.ChatRequest;
 import dev.langchain4j.model.watsonx.WatsonxGatewayChatRequestParameters;
-import com.ibm.watsonx.ai.gateway.chat.ModelGatewayParameters.ReasoningEffort;
-import com.ibm.watsonx.ai.gateway.chat.ModelGatewayParameters.ServiceTier;
+import com.ibm.watsonx.ai.gateway.chat.ModelGatewayChatParameters.ReasoningEffort;
+import com.ibm.watsonx.ai.gateway.chat.ModelGatewayChatParameters.ServiceTier;
 
 ChatRequest request = ChatRequest.builder()
     .messages(UserMessage.from("Solve this step by step."))
@@ -765,7 +805,7 @@ for (ModelDescription model : modelCatalog.listModels()) {
     System.out.println(model.name() + " (" + model.owner() + ")");
 }
 // → gpt-4o (openai)
-// → claude-3-5-sonnet (anthropic)
+// → claude-sonnet-5-5 (anthropic)
 ```
 
 ### ゲートウェイモデルのマッピング（How the gateway models are mapped）

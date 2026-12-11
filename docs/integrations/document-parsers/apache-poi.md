@@ -11,7 +11,7 @@ sidebar_position: 3
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-document-parser-apache-poi</artifactId>
-    <version>1.23.0-beta33</version>
+    <version>1.25.0-beta35</version>
 </dependency>
 ```
 
@@ -19,6 +19,23 @@ sidebar_position: 3
 ## API
 
 - `ApachePoiDocumentParser`
+
+
+## 高度に圧縮されたファイル
+
+Apache POI は、圧縮率をチェックして高度に圧縮された ZIP ベースのドキュメント
+（DOCX、PPTX、XLSX）を拒否します。Apache Tika が同じ JVM 内でドキュメントを解析するか、
+そこでパーサーを作成すると（たとえば `new AutoDetectParser()`。その後そのパーサーを
+Tika の `ForkParser` に渡す場合も同様）、JVM 全体でこのチェックが無効になります。
+また、そのようなドキュメント内のファイル数上限も JVM 全体で 1,000 から 10,000 に引き上げられます。
+同じアプリケーションで `langchain4j-document-parser-apache-tika` や Easy RAG を使用する場合など、
+`ApachePoiDocumentParser` にも影響します。
+
+このチェックがない場合、小さく高度に圧縮されたドキュメントの中には大量のメモリを
+必要とするものがあります。アプリケーションの JVM で発生する `OutOfMemoryError` は、
+ヒープ上限（`-Xmx`）が設定されていてもアプリケーション全体に影響する可能性があります。
+そのため、信頼できないソースのドキュメントを解析する場合は、
+独自のヒープ上限を持つ別プロセスで解析してください。
 
 
 ## 例

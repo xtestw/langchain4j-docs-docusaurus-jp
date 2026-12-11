@@ -68,7 +68,7 @@ LangChain4j の OpenAI モジュールは、ローカルおよびクラウドベ
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-open-ai</artifactId>
-    <version>1.23.0</version>
+    <version>1.25.0</version>
 </dependency>
 ```
 
@@ -77,7 +77,7 @@ LangChain4j の OpenAI モジュールは、ローカルおよびクラウドベ
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-open-ai-spring-boot4-starter</artifactId>
-    <version>1.23.0-beta33</version>
+    <version>1.25.0-beta35</version>
 </dependency>
 ```
 
@@ -225,4 +225,4 @@ ChatModel model = OpenAiChatModel.builder()
         .build();
 ```
 
-1.23.0 より前の LangChain4j バージョンでは、HTTP/1.1 を明示的に設定してください。[HTTP バージョン](/tutorials/customizable-http-client#http-version)を参照してください。
+1.25.0 より前の LangChain4j バージョンでは、HTTP/1.1 を明示的に設定してください。[HTTP バージョン](/tutorials/customizable-http-client#http-version)を参照してください。

@@ -10,7 +10,7 @@ sidebar_position: 1
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-bedrock</artifactId>
-    <version>1.23.0</version>
+    <version>1.25.0</version>
 </dependency>
 ```
 
@@ -94,6 +94,23 @@ StreamingChatModel model = BedrockStreamingChatModel.builder()
 ### 例
 
 - [BedrockStreamingChatModelExample](https://github.com/langchain4j/langchain4j-examples/blob/main/bedrock-examples/src/main/java/converse/BedrockStreamingChatModelExample.java)
+
+## 画像と PDF ファイル
+
+この統合は、画像と PDF ファイルをコンテンツとして Bedrock へ送信します。
+ローカルファイルから作成する場合は、たとえば
+`ImageContent.from(Path.of("cat.png"), "image/png")` または
+`PdfFileContent.from(Path.of("report.pdf"))` を使用します。base64 データからも作成できます。
+URL で指定された画像や PDF ファイルは `UnsupportedFeatureException` で拒否されます。
+[URL で指定されたメディア](/tutorials/chat-and-language-models#media-given-by-url)を参照してください。
+
+Bedrock では各ドキュメントに名前が必要で、1 つのリクエスト内で名前は重複できません。
+ファイルまたは base64 データから作成した PDF ファイルには、`document-` にコンテンツの
+SHA-256 ハッシュ先頭 12 桁の 16 進数を続けた名前が付けられます。
+そのため、同じドキュメントには毎回同じ名前が付き、プロンプトキャッシュも引き続き機能します。
+プロンプト内でドキュメントを参照する場合は、ファイル名ではなく内容または位置を参照してください。
+同じ名前がリクエスト内で複数回現れると、後続の名前には未使用の接尾辞
+（`-2`、`-3` など）が付けられます。
 
 ## Amazon Bedrock ガードレール（Guardrails）
 

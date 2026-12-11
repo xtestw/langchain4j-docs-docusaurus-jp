@@ -1,5 +1,6 @@
 ---
 sidebar_position: 2
+description: "低レベル ChatModel API：LLM にメッセージを送り、応答を読み取り、テキスト、画像、音声、動画、PDF を入力として使います。"
 ---
 
 # チャットと言語モデル
@@ -18,7 +19,7 @@ LLMは現在、2種類のAPIタイプで利用可能です：
 このAPIは現在、チャットAPI（2番目のAPIタイプ）に取って代わられつつあります。
 - `ChatModel`。これらは入力として複数の`ChatMessage`を受け取り、出力として単一の`AiMessage`を返します。
 `ChatMessage`は通常テキストを含みますが、一部のLLMは他のモダリティ（画像、音声など）もサポートしています。
-そのようなチャットモデルの例には、OpenAIの`gpt-4o-mini`やGoogleの`gemini-1.5-pro`があります。
+そのようなチャットモデルの例には、OpenAIの`gpt-4o-mini`やGoogleの`gemini-3.8-flash`があります。
 
 LangChain4jでは`LanguageModel`のサポートはこれ以上拡張されないため、
 すべての新機能では`ChatModel` APIを使用します。
@@ -203,13 +204,24 @@ UserMessage userMessage = UserMessage.from(
 
 #### 画像コンテンツ
 LLMプロバイダーに応じて、`ImageContent`は**リモート**画像のURLから作成するか（上記の例を参照）、
-Base64エンコードされたバイナリデータから作成できます：
+またはアプリケーションに同梱された画像などの Base64 エンコード済みバイナリデータから作成できます：
 ```java
-byte[] imageBytes = readBytes("/home/me/cat.jpg");
+byte[] imageBytes;
+try (InputStream inputStream = MyApp.class.getResourceAsStream("/images/cat.jpg")) {
+    imageBytes = inputStream.readAllBytes();
+}
 String base64Data = Base64.getEncoder().encodeToString(imageBytes);
-ImageContent imageContent = ImageContent.from(base64Data, "image/jpg");
+ImageContent imageContent = ImageContent.from(base64Data, "image/jpeg");
+```
+
+ローカルファイル内の画像を送信するには、ファイルのパスから `ImageContent` を作成します。コンテンツ作成時にファイルが読み込まれ、
+その Base64 エンコードデータが送信されます。
+```java
+ImageContent imageContent = ImageContent.from(Path.of("/home/me/cat.jpg"), "image/jpeg");
 UserMessage userMessage = UserMessage.from(imageContent);
 ```
+
+URL で与えられた画像を使えない統合もあります。[URL で与えられたメディア](#media-given-by-url)を参照してください。
 
 モデルが画像を処理する方法を制御するために、`DetailLevel`列挙型（`LOW`/`HIGH`/`AUTO`オプション）を指定することもできます。
 詳細は[こちら](https://platform.openai.com/docs/guides/vision#low-or-high-fidelity-image-understanding)をご覧ください。
@@ -222,6 +234,50 @@ UserMessage userMessage = UserMessage.from(imageContent);
 
 #### PDFファイルコンテンツ
 `PdfFileContent`は`ImageContent`と似ていますが、PDFファイルのバイナリコンテンツを表します。
+
+#### URL で与えられたメディア {#media-given-by-url}
+ほとんどの統合は、URL で与えられた画像、音声、動画、PDF ファイルを URL そのものとして LLM プロバイダーに送り、
+プロバイダー側がダウンロードします。LangChain4j は URL で与えられたメディアをダウンロードせず、
+URL で与えられたローカルファイル（`file:` URL やファイルパス）も読み取りません。プロバイダーが URL を使えない場合、
+統合にはメディアの内容そのものが必要です。たとえば、次の表の統合は表に挙げた種類の URL だけを転送し、
+それ以外の URL では `UnsupportedFeatureException` を投げます：
+
+| 統合 | プロバイダーへ転送する URL | 内容そのものが必要な場合 |
+|---|---|---|
+| [Amazon Bedrock](/integrations/language-models/amazon-bedrock) | なし | 画像と PDF ファイル |
+| [Ollama](/integrations/language-models/ollama) チャットモデルと [Ollama 意思決定モデル](/integrations/decision-models/ollama) | なし | 画像 |
+| [Cloudflare Workers AI](/integrations/image-models/workers-ai) 画像編集 | なし | 画像 |
+| [Google GenAI](/integrations/language-models/google-genai) チャットモデル | `gs://`、`http://`、`https://` | `file:` URL など、それ以外の URL で与えられたメディア |
+| [Google Vertex AI Gemini](/integrations/language-models/google-vertex-ai-gemini) | `gs://`、`http://`、`https://` | `file:` URL など、それ以外の URL で与えられたメディア |
+
+他の統合でも、一部の種類のメディアの内容が必要になることがあります。各統合のページを参照してください。
+
+そのようなメディアを送るには、ファイルまたはそのバイトからコンテンツを作成します（[画像コンテンツ](#image-content)の例の `imageBytes` と同様）：
+```java
+ImageContent image = ImageContent.from(Path.of("/home/me/cat.jpg"), "image/jpeg");
+PdfFileContent pdf = PdfFileContent.from(Path.of("/home/me/report.pdf"));
+AudioContent audio = AudioContent.from(Path.of("/home/me/speech.mp3"), "audio/mpeg");
+VideoContent video = VideoContent.from(Path.of("/home/me/clip.mp4"), "video/mp4");
+ImageContent imageFromBytes = ImageContent.from(Base64.getEncoder().encodeToString(imageBytes), "image/png");
+```
+
+[永続チャットメモリ](/tutorials/chat-memory#persistence)は、保存済みメッセージをリクエストのたびに再送します。そのような統合が内容を必要とする場合は、
+メディアを URL ではなく内容として保存してください。
+
+メディアが信頼できるサーバー上にある場合は、たとえば JDK の `HttpClient` で自分のコードからダウンロードし、
+そのバイトからコンテンツを作成してください。信頼できる URL だけをダウンロードしてください。エンドユーザー、モデル、
+または取得したコンテンツ由来の URL は、内部サーバーを含む、アプリケーションが到達できる任意のサーバーを指し得ます。
+```java
+HttpClient httpClient = HttpClient.newHttpClient();
+HttpRequest request = HttpRequest.newBuilder(URI.create("https://images.example.com/cat.jpg"))
+        .timeout(Duration.ofSeconds(30))
+        .build();
+HttpResponse<byte[]> response = httpClient.send(request, HttpResponse.BodyHandlers.ofByteArray());
+if (response.statusCode() != 200) {
+    throw new IOException("Cannot download the image: HTTP " + response.statusCode());
+}
+ImageContent image = ImageContent.from(Base64.getEncoder().encodeToString(response.body()), "image/jpeg");
+```
 
 ### ノンブロッキング呼び出し
 
@@ -244,6 +300,9 @@ future はモデルのトランスポートスレッド上で完了するため�
 
 ノンブロッキングパスを実装していないプロバイダーは、スレッドを黙ってブロックするのではなく、
 返される future に格納された `AsyncNotSupportedException` で明示的に失敗します。
+
+`chatAsync(...)` は決して例外を投げません。無効なリクエスト（たとえばメッセージがない場合）を含むあらゆる失敗は、
+返された future を例外付きで完了させます。
 
 ストリーミングや AI Services を含む全体像については、[ノンブロッキングとリアクティブ](/tutorials/non-blocking)を参照してください。
 

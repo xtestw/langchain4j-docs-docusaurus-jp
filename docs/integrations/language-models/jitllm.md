@@ -15,12 +15,12 @@ TornadoVM は、モデルのカーネルを CUDA、OpenCL、または Metal 向�
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-jitllm</artifactId>
-    <version>1.23.0-beta33</version>
+    <version>1.25.0-beta35</version>
 </dependency>
 ```
 
 ```groovy
-implementation 'dev.langchain4j:langchain4j-jitllm:1.23.0-beta33'
+implementation 'dev.langchain4j:langchain4j-jitllm:1.25.0-beta35'
 ```
 
 ## 要件
@@ -48,7 +48,7 @@ JDK 21 では、前者を後者に置き換え、`--enable-preview` を付けて
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-jitllm</artifactId>
-    <version>1.23.0-beta33</version>
+    <version>1.25.0-beta35</version>
     <exclusions>
         <exclusion>
             <groupId>io.github.beehive-lab</groupId>
@@ -60,7 +60,7 @@ JDK 21 では、前者を後者に置き換え、`--enable-preview` を付けて
 <dependency>
     <groupId>io.github.beehive-lab</groupId>
     <artifactId>jitllm</artifactId>
-    <version>1.0.2-jdk21</version>
+    <version>3.1.0-jdk21</version>
 </dependency>
 ```
 

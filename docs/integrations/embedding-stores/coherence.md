@@ -12,7 +12,7 @@ https://coherence.community/
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-coherence</artifactId>
-    <version>1.23.0-beta33</version>
+    <version>1.25.0-beta35</version>
 </dependency>
 ```
 
@@ -39,7 +39,7 @@ Coherence CEのgroupIdは`com.oracle.coherence.ce`で、商用バージョンの
     <dependency>
         <groupId>dev.langchain4j</groupId>
         <artifactId>langchain4j-coherence</artifactId>
-        <version>1.23.0-beta33</version>
+        <version>1.25.0-beta35</version>
     </dependency>
     <dependency>
         <groupId>com.oracle.coherence.ce</groupId>

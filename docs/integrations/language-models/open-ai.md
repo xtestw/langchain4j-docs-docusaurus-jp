@@ -31,7 +31,7 @@ LangChain4j はチャットモデル用に 3 種類の OpenAI 連携を提供し
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-open-ai</artifactId>
-    <version>1.23.0</version>
+    <version>1.25.0</version>
 </dependency>
 ```
 
@@ -40,7 +40,7 @@ LangChain4j はチャットモデル用に 3 種類の OpenAI 連携を提供し
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-open-ai-spring-boot4-starter</artifactId>
-    <version>1.23.0-beta33</version>
+    <version>1.25.0-beta35</version>
 </dependency>
 ```
 

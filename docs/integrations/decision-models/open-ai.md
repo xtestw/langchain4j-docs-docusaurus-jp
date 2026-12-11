@@ -16,7 +16,7 @@ OpenAI Decisions API (`POST /v1/decisions`) テキスト、画像、または
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-open-ai</artifactId>
-    <version>1.23.0</version>
+    <version>1.25.0</version>
 </dependency>
 ```
 
@@ -25,7 +25,7 @@ OpenAI Decisions API (`POST /v1/decisions`) テキスト、画像、または
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-open-ai-official</artifactId>
-    <version>1.23.0-beta33</version>
+    <version>1.25.0-beta35</version>
 </dependency>
 ```
 
@@ -129,7 +129,7 @@ Use the parameters class of the model you call. For example, passing `OpenAiDeci
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-open-ai-spring-boot4-starter</artifactId>
-    <version>1.23.0-beta33</version>
+    <version>1.25.0-beta35</version>
 </dependency>
 ```
 
@@ -189,9 +189,12 @@ DecisionRequest request = DecisionRequest.builder()
         .build();
 ```
 
-画像は、base64 データ、`data:` URL、または OpenAI がダウンロードする公開アクセス可能な `http` または `https` URL にすることができます。
-それ自体 (`ImageContent.from("https://example.com/package.jpg")` など)。詳細レベル `LOW`、`HIGH`、`AUTO`
-サポートされています。 `MEDIUM` および `ULTRA_HIGH` は `UnsupportedFeatureException` で拒否されます。
+画像には、base64 データ、`data:` URL、または OpenAI 自身がダウンロードする公開アクセス可能な `http` / `https` URL を
+指定できます（例: `ImageContent.from("https://example.com/package.jpg")`）。詳細レベルは `LOW`、`HIGH`、`AUTO` が
+サポートされ、`MEDIUM` と `ULTRA_HIGH` は `UnsupportedFeatureException` で拒否されます。詳細レベルを指定せずに
+作成した画像は、その値を付けずに送信されるため、OpenAI のデフォルトが適用されます。JSON から読み戻された画像
+（たとえば永続化されたチャットメモリからの画像）は、保存された詳細レベルを維持します。何も選択されていなかった場合は
+`LOW` です。そのような画像で OpenAI のデフォルトを使用するには、`DetailLevel.AUTO` で作成してください。
 入力は会話、`inputMessages(...)` で設定された `ChatMessage` のリストにすることもできます。として送信されます
 ユーザー メッセージ内の [transcript in JSON](/tutorials/decision-models#conversations) の後に、
 マーカー (`[image 1]:`) が付いたテキスト部分の後の会話。 OpenAI `system`、`user`、および

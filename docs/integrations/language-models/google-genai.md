@@ -22,9 +22,11 @@ https://github.com/googleapis/java-genai
 - [GoogleGenAiEmbeddingModel](#googlegenaiembeddingmodel)
 - [GoogleGenAiImageModel](#googlegenaiimagemodel)
 - [GoogleGenAiTextToSpeechModel](#googlegenaitexttospeechmodel)
+- [GoogleGenAiDecisionModel](#googlegenaidecisionmodel)
 - [リクエストとレスポンスのログ](#request--response-logging)
 - [Batch API](#batch-api)
 - [ツール](#tools)
+    - [独自ツールと組み込みツールの組み合わせ](#combining-your-tools-with-built-in-tools)
 - [コード実行](#code-execution)
 - [JSON Schema / 構造化出力](#json-schema--structured-outputs)
 - [Grounding メタデータ](#grounding-metadata)
@@ -45,7 +47,7 @@ https://github.com/googleapis/java-genai
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-google-genai</artifactId>
-    <version>1.23.0-beta33</version>
+    <version>1.25.0-beta35</version>
 </dependency>
 ```
 
@@ -67,7 +69,41 @@ ChatModel gemini = GoogleGenAiChatModel.builder()
     // .googleCredentials(...) // Optional: explicitly provide credentials
     .projectId("your-google-cloud-project-id")
     .location("us-central1")
-    .modelName("gemini-2.5-flash")
+    .modelName("gemini-3.8-flash")
+    .build();
+```
+
+### API バージョン {#api-version}
+
+LangChain4j が構築するクライアントは、Gemini Developer API の `v1beta` バージョンを呼び出します。別のバージョンを呼び出すには、ビルダーで
+`apiVersion(...)` を設定するか、環境変数 `GOOGLE_GENAI_API_VERSION` を設定します：
+
+```java
+ChatModel gemini = GoogleGenAiChatModel.builder()
+    .apiKey(System.getenv("GOOGLE_AI_GEMINI_API_KEY"))
+    .modelName("gemini-3.8-flash")
+    .apiVersion("v1")
+    .build();
+```
+
+音声生成や明示的なコンテキストキャッシュなどの一部機能、および `gemini-flash-latest` のようなモデルエイリアスは、
+`v1beta` でのみ利用できます。
+
+### 独自の `Client` を使う {#using-your-own-client}
+
+このモジュールの各ビルダーは、事前設定済みの `com.google.genai.Client` も `.client(...)` で受け取ります。その場合の API バージョンは
+クライアント側のものになり、Google GenAI SDK は Gemini Developer API 上でデフォルトで `v1` を使います。
+`v1beta` でのみ利用できる機能を使うには、クライアント側で API バージョンを設定してください：
+
+```java
+Client client = Client.builder()
+    .apiKey(System.getenv("GOOGLE_AI_GEMINI_API_KEY"))
+    .httpOptions(HttpOptions.builder().apiVersion("v1beta").build())
+    .build();
+
+ChatModel gemini = GoogleGenAiChatModel.builder()
+    .client(client)
+    .modelName("gemini-3.8-flash")
     .build();
 ```
 
@@ -336,6 +372,35 @@ WeatherAssistant weatherAssistant = AiServices.builder(WeatherAssistant.class)
 
 String response = weatherAssistant.chat("What is the weather forecast for Tokyo?");
 ```
+
+### 独自ツールと組み込みツールの組み合わせ {#combining-your-tools-with-built-in-tools}
+
+独自ツールは、Google Search、Google Maps、URL コンテキスト、コード実行と同じリクエストで使えます。
+モデルは先に Web を検索したりコードを実行したりしてから、その結果で独自ツールの 1 つを呼び出せます。
+
+```java
+ChatModel gemini = GoogleGenAiChatModel.builder()
+    .apiKey(System.getenv("GOOGLE_AI_GEMINI_API_KEY"))
+    .modelName("gemini-3.8-flash")
+    .enableGoogleSearch(true)
+    .build();
+
+WeatherAssistant weatherAssistant = AiServices.builder(WeatherAssistant.class)
+    .chatModel(gemini)
+    .tools(weatherForecastService)
+    .build();
+
+String response = weatherAssistant.chat("Which city hosts the next Summer Olympics, and what is its weather forecast?");
+```
+
+- Gemini API はこの組み合わせを Gemini 3 モデル以降でのみ受け付け、プレビュー機能として掲載しています。
+- Vertex AI では、`gemini-3.8-flash` と `gemini-3.1-flash-lite` が Google Search またはコード実行と独自ツールの併用を受け付けます。
+  Vertex AI は検索の `toolCall` と `toolResponse` 部分を返さないため、`AiMessage` には実行済みコードだけが残ります。
+- API が返す検索、ページ読み取り、コード実行は `AiMessage` に保持され、次のリクエストで一緒に送られます。
+  これは Gemini API の要件です。それらがないと、モデルが検索を再実行したり、独自ツールの呼び出しを繰り返したりする可能性があるため、
+  返されたままの `AiMessage` をチャットメモリに残してください。
+- これらは会話の以降の各リクエストの入力トークンにも数えられます。`gemini-3.8-flash` での検索は数十トークン程度ですが、
+  Google Maps の結果は数千トークンになることもあります。
 
 ## コード実行（Code Execution）
 
@@ -667,6 +732,26 @@ TextToSpeechResponse response = model.synthesize("""
 話者名で始まらない行は、直前のターンに属するため、テキストは話者から始める必要があります。最初のターンより前のテキストは `IllegalArgumentException` で拒否されます。会話の話者はちょうど 2 人で、`voice` と組み合わせることはできず、`gemini-3.8` のテキスト読み上げモデルが必要です。プレビューモデルはこれを拒否します。話者にプリビルトの音声以上のものが必要な場合、`multiSpeakerVoiceConfig` は SDK の `MultiSpeakerVoiceConfig` を受け取ります。
 
 代わりに `ChatModel` から音声を取得するには、[音声 / オーディオ生成出力](#speech--audio-generation-output)を参照してください。
+
+## GoogleGenAiDecisionModel
+
+`GoogleGenAiDecisionModel` は、`gemini-decision-1` などの Gemini 意思決定モデルを使い、共有のマルチモーダルまたは会話入力に対してはい/いいえ、選択、スケールの質問を評価し、較正された確率を返します。
+
+```java
+DecisionModel decisionModel = GoogleGenAiDecisionModel.builder()
+    .apiKey(System.getenv("GOOGLE_AI_GEMINI_API_KEY"))
+    .modelName("gemini-decision-1")
+    .build();
+
+DecisionResponse response = decisionModel.decide(DecisionRequest.builder()
+    .input("Help! My payouts have been failing for 3 days.")
+    .question("urgent", YesNoQuestion.from("Does this need attention today?"))
+    .build());
+
+double probability = response.yesNo("urgent").probability();
+```
+
+詳細は [Google Gen AI 意思決定モデル](/integrations/decision-models/google-genai) を参照してください。
 
 ## Batch API
 

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 606" width="1200" height="606" role="img" aria-labelledby="title">
+<title id="title">LangChain4jの2つのレベル：基本機能とRAGの低レベル構成要素の上にあるAIサービスとエージェント</title>
+<rect x="8" y="8" width="1184" height="200" rx="30" fill="#FFFFFF" stroke="#4285F4" stroke-width="4"/>
+<text x="600.0" y="46" font-family="'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="28" font-weight="600" fill="#202124" text-anchor="middle" dominant-baseline="central">高レベル</text>
+<rect x="48" y="83" width="532.0" height="95" rx="14" fill="#4285F4"/>
+<text x="314.0" y="130.5" font-family="'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="32" font-weight="500" fill="#FFFFFF" text-anchor="middle" dominant-baseline="central">AIサービス</text>
+<rect x="620.0" y="83" width="532.0" height="95" rx="14" fill="#4285F4"/>
+<text x="886.0" y="130.5" font-family="'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="32" font-weight="500" fill="#FFFFFF" text-anchor="middle" dominant-baseline="central">エージェント</text>
+<rect x="8.0" y="238" width="577.0" height="360" rx="30" fill="#FFFFFF" stroke="#4285F4" stroke-width="4"/>
+<text x="296.5" y="278" font-family="'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="28" font-weight="600" fill="#202124" text-anchor="middle" dominant-baseline="central">低レベル：基本</text>
+<rect x="40.0" y="320" width="244.5" height="74" rx="14" fill="#4285F4"/>
+<text x="162.25" y="357.0" font-family="'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="25" font-weight="500" fill="#FFFFFF" text-anchor="middle" dominant-baseline="central">チャットモデル</text>
+<rect x="308.5" y="320" width="244.5" height="74" rx="14" fill="#4285F4"/>
+<text x="430.75" y="357.0" font-family="'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="25" font-weight="500" fill="#FFFFFF" text-anchor="middle" dominant-baseline="central">チャットメッセージ</text>
+<rect x="40.0" y="414" width="244.5" height="74" rx="14" fill="#4285F4"/>
+<text x="162.25" y="451.0" font-family="'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="25" font-weight="500" fill="#FFFFFF" text-anchor="middle" dominant-baseline="central">チャットメモリ</text>
+<rect x="308.5" y="414" width="244.5" height="74" rx="14" fill="#4285F4"/>
+<text x="430.75" y="451.0" font-family="'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="500" fill="#FFFFFF" text-anchor="middle" dominant-baseline="central">プロンプトテンプレート</text>
+<rect x="40.0" y="508" width="244.5" height="74" rx="14" fill="#4285F4"/>
+<text x="162.25" y="545.0" font-family="'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="25" font-weight="500" fill="#FFFFFF" text-anchor="middle" dominant-baseline="central">ツールとMCP</text>
+<rect x="308.5" y="508" width="244.5" height="74" rx="14" fill="#4285F4"/>
+<text x="430.75" y="545.0" font-family="'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="25" font-weight="500" fill="#FFFFFF" text-anchor="middle" dominant-baseline="central">構造化出力</text>
+<rect x="615.0" y="238" width="577.0" height="360" rx="30" fill="#FFFFFF" stroke="#4285F4" stroke-width="4"/>
+<text x="903.5" y="278" font-family="'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="28" font-weight="600" fill="#202124" text-anchor="middle" dominant-baseline="central">低レベル：RAG</text>
+<rect x="647.0" y="320" width="244.5" height="74" rx="14" fill="#4285F4"/>
+<text x="769.25" y="357.0" font-family="'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="25" font-weight="500" fill="#FFFFFF" text-anchor="middle" dominant-baseline="central">ドキュメントローダー</text>
+<rect x="915.5" y="320" width="244.5" height="74" rx="14" fill="#4285F4"/>
+<text x="1037.75" y="357.0" font-family="'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="25" font-weight="500" fill="#FFFFFF" text-anchor="middle" dominant-baseline="central">ドキュメント分割</text>
+<rect x="647.0" y="414" width="244.5" height="74" rx="14" fill="#4285F4"/>
+<text x="769.25" y="451.0" font-family="'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="25" font-weight="500" fill="#FFFFFF" text-anchor="middle" dominant-baseline="central">埋め込みモデル</text>
+<rect x="915.5" y="414" width="244.5" height="74" rx="14" fill="#4285F4"/>
+<text x="1037.75" y="451.0" font-family="'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="25" font-weight="500" fill="#FFFFFF" text-anchor="middle" dominant-baseline="central">埋め込みストア</text>
+<rect x="647.0" y="508" width="244.5" height="74" rx="14" fill="#4285F4"/>
+<text x="769.25" y="545.0" font-family="'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="500" fill="#FFFFFF" text-anchor="middle" dominant-baseline="central">コンテンツリトリーバー</text>
+<rect x="915.5" y="508" width="244.5" height="74" rx="14" fill="#4285F4"/>
+<text x="1037.75" y="545.0" font-family="'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="25" font-weight="500" fill="#FFFFFF" text-anchor="middle" dominant-baseline="central">リランキングモデル</text>
+</svg>

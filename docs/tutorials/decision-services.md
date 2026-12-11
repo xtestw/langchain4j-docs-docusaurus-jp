@@ -53,7 +53,7 @@ Decision Services は `langchain4j` モジュールの一部です。`DecisionMo
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j</artifactId>
-    <version>1.23.0</version>
+    <version>1.25.0</version>
 </dependency>
 ```
 
@@ -262,7 +262,8 @@ Triage triage(@V("ticket") String ticket, @V("plan") String plan);
 
 ### 画像 {#images}
 
-`Image` 型または `ImageContent` などの `Content` 型のパラメータ、あるいはそれらのコレクションや配列は、
+`Image`、`Audio`、`Video`、`PdfFile` 型、または `ImageContent` などの `Content` 型のパラメータ、
+あるいはそれらのコレクションや配列は、
 意思決定モデルがサポートしていれば、コンテンツ（たとえば画像）として送信されます
 （たとえば [OpenAI](/integrations/decision-models/open-ai)、または Clef などのビジョンモデルと組み合わせた
 [Ollama](/integrations/decision-models/ollama)）。
@@ -277,9 +278,14 @@ interface DamageInspector {
 
 他のパラメータと同様に、コンテンツもパラメータ名で送信され（
 [画像](/tutorials/decision-models#images)を参照）、各意思決定モデルは、その API が期待する形式で送信します。
+音声、動画、PDF ファイルも同じ方法で送信されます。`AudioContent`、`VideoContent`、`PdfFileContent` の
+パラメータ、または `Audio`、`Video`、`PdfFile` のパラメータとして、
+[Google AI Gemini](/integrations/decision-models/google-ai-gemini) など、それらを受け取れる意思決定モデルに送信されます。
+
 `Image` は詳細レベルを `AUTO` にした `ImageContent` として送信されるため、モデルプロバイダーが詳細レベルを選択します。
-別の詳細レベルを指定したい場合は、`ImageContent` を渡してください。
-画像をサポートしない意思決定モデルは、モデルを呼び出す前に `UnsupportedFeatureException` をスローします。
+別の詳細レベルを指定したい場合は、`ImageContent` を渡してください。`Audio`、`Video`、`PdfFile` は、それぞれ
+`AudioContent`、`VideoContent`、`PdfFileContent` として送信されます。
+ある種類のコンテンツをサポートしない意思決定モデルは、モデルを呼び出す前に `UnsupportedFeatureException` をスローします。
 
 ### モデル名とその他のパラメータ
 

@@ -12,7 +12,7 @@ JSON と独自のマッパーをプラグインする方法については、[JS
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-jackson3</artifactId>
-    <version>1.23.0-beta33</version>
+    <version>1.25.0-beta35</version>
 </dependency>
 ```
 
@@ -134,7 +134,7 @@ Jackson 2 によって書き込まれた内容は Jackson 3 によって正し�
 |プロバイダー モジュール — OpenAI、Anthropic、Mistral、Ollama、Gemini、その他 |はい |
 |埋め込みストア、Web 検索、コード実行 |はい |
 | `langchain4j-agentic` |はい |
-| `langchain4j-mcp` |はい、1.23.0 以降 |
+| `langchain4j-mcp` |はい、1.25.0 以降 |
 | `langchain4j-mcp-docker` |いいえ、Docker と通信するために使用される docker-java は Jackson 2 に依存しています。
 | `langchain4j-guardrails` |いいえ - `JsonExtractorOutputGuardrail` は、ガードレールが以前と同じように厳格であるように、意図的に通常の Jackson 2 `ObjectMapper` で解析します。
 | `langchain4j-vespa` |いいえ - HTTP クライアントは Retrofit 独自の Jackson 2 コンバータを使用します。
@@ -145,7 +145,7 @@ Maven の除外は、記述されている依存関係に適用されるため�
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j</artifactId>
-    <version>1.23.0</version>
+    <version>1.25.0</version>
     <exclusions>
         <exclusion>
             <groupId>com.fasterxml.jackson.core</groupId>

@@ -1,5 +1,6 @@
 ---
 sidebar_position: 7
+description: "@Tool またはプログラムでツールを宣言し、AI Services で利用して、LLM に Java メソッドを呼び出させ、その実行方法を制御します。"
 ---
 
 # ツール（関数呼び出し）
@@ -754,8 +755,13 @@ System.out.println(answer); // The square root of 475695037565 is 689706.486532.
 
 `@Tool` アノテーションには、次のフィールドがあります：
 - `name`：ツール名。指定しない場合、メソッド名がツール名として使用されます。
-- `value`：ツールの説明。
+- `description`：ツールの説明。
+- `value`：`description` のエイリアスで、`@Tool("...")` という短縮形に便利です。
+  どちらか一方だけを使用してください。両方を設定すると、AI Service の作成時に `IllegalArgumentException` が発生します。
 - `returnBehavior`：詳細は[こちら](/tutorials/tools#returning-immediately-the-result-of-a-tool-execution-request)を参照してください。
+- `requiresApproval`：`true` の場合、ツールの各呼び出しは実行前に、たとえばユーザーによる承認が必要です。
+  [ツール承認](/tutorials/tool-approval)を参照してください。`AiServices` で構築した AI Service では強制されますが、
+  Quarkus 拡張はまだ対応しておらず、このようなツールも承認なしで実行します。
 - `metadata`：LLM プロバイダー固有のツールメタデータエントリを含む有効な JSON 文字列。
 
 デフォルトでは LLM プロバイダーに送信されず、`ChatModel` を作成する際に、どのメタデータキーを送信するかを明示的に指定する必要があります。
@@ -807,7 +813,7 @@ class ParentTools {
 class ChildTools extends ParentTools {
 
     @Override
-    @Tool(name = "greet_formal", value = "Returns a formal greeting")
+    @Tool(name = "greet_formal", description = "Returns a formal greeting")
     String greet(String name) {
         return "Good day, " + name;
     }
@@ -853,7 +859,7 @@ LLM には、オーバーライドされたメソッドの `@Tool` アノテー�
 ```java
 class ParentTools {
 
-    @Tool(name = "process_text", value = "Processes a text input")
+    @Tool(name = "process_text", description = "Processes a text input")
     String process(String input) {
         return input.toUpperCase();
     }
@@ -861,7 +867,7 @@ class ParentTools {
 
 class ChildTools extends ParentTools {
 
-    @Tool(name = "process_number", value = "Processes a numeric input")
+    @Tool(name = "process_number", description = "Processes a numeric input")
     int process(int input) {
         return input * 2;
     }
@@ -1057,6 +1063,15 @@ AI Service の構築時に `executeToolsConcurrently()` または `executeToolsC
 この時点では LLM がいくつのツールを呼び出すかまだ不明なため、
 同じスレッド内で実行することはできません。
 
+`Executor` がツール呼び出しを拒否した場合（キューが満杯またはシャットダウン済みなどの理由で
+`RejectedExecutionException` をスローした場合）、その呼び出しは失敗したツール呼び出しとして扱われます。
+同じ応答内の他のツール呼び出しは、拒否された呼び出しより後に LLM が要求したものも含めて実行されます。
+AI Service はすべての完了を待ち、拒否されたものを含む各呼び出しについて `ToolExecutedEvent`
+（[可観測性](/tutorials/observability)を参照）を発行してから、`RejectedExecutionException` で失敗します。
+拒否された呼び出しより前に要求されたツールが、呼び出しを終了させるエラーで失敗していた場合は、
+代わりにそのエラーで失敗します。[補償ツールアクション](#compensating-tool-actions)が有効なら、
+拒否後に実行されたものも含め、成功したツール呼び出しは AI Service が失敗する前にロールバックされます。
+
 ### 実行済みツールへのアクセス {#accessing-executed-tools}
 AI Service の呼び出し中に実行されたツールにアクセスしたい場合は、
 戻り値の型を `Result` クラスでラップするだけで簡単に実現できます。
@@ -1117,6 +1132,11 @@ ToolExecutor toolExecutor = (toolExecutionRequest, context) -> ToolExecutionResu
 また、`ToolExecutionResultMessage.attributes()` にも伝播されるため、
 メッセージとともに [`ChatMemory`](/tutorials/chat-memory) に保存されます。
 
+[ツール出力ガードレール](/tutorials/tool-guardrails#tool-output-guardrails)がツール結果を書き換えた場合、
+属性は保持されますが、元の結果に属する生の `ToolExecution.resultObject()` は破棄されます。
+このとき `ToolExecution.isResultReplaced()` は `true` を返すため、破棄されたオブジェクトと、
+ツールがもともと `null` を返した場合を区別できます。
+
 :::note
 メッセージを永続化する `ChatMemoryStore` を使用する場合、メッセージは JSON にシリアライズされます。
 すべての属性値が JSON にシリアライズでき、デシリアライズ後も有用であることを確認してください：
@@ -1126,6 +1146,34 @@ ToolExecutor toolExecutor = (toolExecutionRequest, context) -> ToolExecutionResu
 
 属性はすべてのメッセージについても保存されるため、会話が永続化される場合は、そこに大きな値を入れないようにしてください。
 :::
+
+### ツールをガードする
+
+[ツールガードレール](/tutorials/tool-guardrails)は、ツール実行前に呼び出しの引数を検証または書き換え
+（`ToolInputGuardrail`）、LLM が見る前に結果を検証または書き換えます（`ToolOutputGuardrail`）。
+ツール結果を通じた[間接プロンプトインジェクション](https://genai.owasp.org/llmrisk/llm01-prompt-injection/)
+から保護し、`@Tool` メソッド、プログラムツール、`ToolProvider` ツール、
+[MCP](/tutorials/mcp#guarding-mcp-tools) ツールに同様に適用されます：
+
+```java
+class WebTools {
+
+    @Tool(name = "fetch_page", description = "Fetches a web page")
+    @ToolOutputGuardrails(InjectionOutputGuardrail.class)
+    String fetchPage(@P(name = "url", description = "The URL of the page") String url) {
+        return "<html>...</html>"; // fetch the page here
+    }
+}
+```
+
+### ツール呼び出しを承認する
+
+[ツール承認](/tutorials/tool-approval)により、アプリケーションはツール呼び出しの実行前に、
+実行を許可するか、禁止するか、またはユーザーなどによる承認を先に必要とするかを決定できます。
+ツールを `@Tool(requiresApproval = true)` でマークするか、`ToolCallPolicy` を設定します。
+承認が必要な呼び出しは、AI Service に自動ツール呼び出し承認者（`ToolCallApprover`）があれば、
+まず自動で承認または拒否できます。アプリケーションに残された呼び出しについては、
+AI Service が一時停止して承認対象を返し、アプリケーションが回答とともに再開します。
 
 ### プログラムによるツールの指定
 
@@ -1188,6 +1236,41 @@ Assistant assistant = AiServices.builder(Assistant.class)
     .tools(List.of(tool))
     .build();
 ```
+
+プログラムツールを保護するには、`AiServiceTool` ビルダーで
+[ツールガードレール](/tutorials/tool-guardrails#aiservicetool)を設定します：
+
+```java
+AiServiceTool tool = AiServiceTool.builder()
+        .toolSpecification(toolSpecification)
+        .toolExecutor(toolExecutor)
+        .toolOutputGuardrails(new InjectionOutputGuardrail())
+        .build();
+```
+
+プログラムツールの各呼び出しを実行前に承認する必要がある場合は、
+`AiServiceTool` ビルダーで `requiresApproval(true)` を設定します。
+これは `@Tool(requiresApproval = true)` と同じです（[ツール承認](/tutorials/tool-approval)を参照）：
+
+```java
+AiServiceTool tool = AiServiceTool.builder()
+        .toolSpecification(toolSpecification)
+        .toolExecutor(toolExecutor)
+        .requiresApproval(true)
+        .build();
+```
+
+ソースが未設定の場合、プログラムツールの
+[`ToolSource`](/tutorials/tool-guardrails#telling-the-tools-apart-toolsource)は executor に依存します。
+`DefaultToolExecutor` を使うツールは、クラスのツールメソッド
+（executor の `originalMethod()`）を含む `ToolSource.local(...)` を取得します。
+それ以外はすべて `ToolSource.programmatic()` となるため、グローバルガードレールでは
+`toolName()` で区別します。ローカルメソッドや MCP サーバーを呼ぶプログラムツールには、
+`AiServiceTool` ビルダーの `toolSource(...)` で対応するソース
+（`ToolSource.local(...)` または `ToolSource.mcp(...)`）を設定できます。
+アプリケーション独自のソース種別（例：
+`record A2aToolSource(String agentUrl) implements ToolSource {}`）も同様に設定できます
+（[ツールを区別する](/tutorials/tool-guardrails#telling-the-tools-apart-toolsource)を参照）。
 
 #### プログラムツールの即時リターンを設定する
 
@@ -1256,6 +1339,41 @@ Assistant assistant = AiServices.builder(Assistant.class)
 
 同一AIサービス呼び出し内で、静的に指定されたツール（`@Tool`アノテーションが付与されたメソッドとプログラム的に設定されたツールの両方）と、動的に指定されたツールを混在させることが可能です。
 この場合、すべての静的ツールと動的ツールがマージされます。
+
+#### 動的ツールの呼び出しを承認する
+
+動的ツールの各呼び出しを承認待ちにするには（[ツール承認](/tutorials/tool-approval)を参照）、
+`requiresApproval(true)` を付けた `AiServiceTool` でラップし、`ToolProviderResult` に追加します：
+
+```java
+ToolProvider toolProvider = (toolProviderRequest) -> {
+    AiServiceTool sendEmailTool = AiServiceTool.builder()
+            .toolSpecification(sendEmailSpec)
+            .toolExecutor(sendEmailExecutor)
+            .requiresApproval(true)
+            .build();
+    return ToolProviderResult.builder()
+            .add(sendEmailTool)
+            .build();
+};
+
+Assistant assistant = AiServices.builder(Assistant.class)
+        .chatModel(model)
+        .chatMemory(MessageWindowChatMemory.withMaxMessages(20))
+        .toolProvider(toolProvider)
+        .toolCallPolicy(ToolCallPolicy.forEachToolCall((call, request) -> ToolCallPolicyDecision.allow()))
+        .build();
+```
+
+AI Service には、チャットメモリや `Assistant` インターフェースの再開メソッドなど、
+ツール承認に必要なものがすべて必要です
+（[要件と制限](/tutorials/tool-approval#requirements-and-limitations)を参照）。
+ツールプロバイダーのツールは実行時まで判明しないため、AI Service は構築時に承認を要求し得るもの
+（承認を要求できるポリシー、自動承認者、または承認必須の自前ツール）がある場合にのみ、
+ツール承認向けに構築されます。それ以外では、プロバイダーが承認必須ツールを返した時点で
+`IllegalConfigurationException` により失敗します。上記ポリシーはすべての呼び出しを許可するため、
+マークされたツールだけが承認待ちになります。名前が分かる場合は
+`ToolCallPolicy.requireApprovalFor("sendEmail")` と指定することもできます。
 
 #### 動的ツールの即時返却の設定
 
@@ -1440,6 +1558,12 @@ ToolSpecification toolSpecification = ToolSpecification.builder()
 ツール検索は現在実験的な機能として位置付けられており、将来のリリースで変更される可能性があります。
 :::
 
+:::note
+[ツールガードレール](/tutorials/tool-guardrails#which-tools-are-guarded)は他のツールと同様に、
+ツール検索ツールの呼び出しと結果を検査します。ただし、見つかったツールの仕様は検査せず、
+それらは LLM に見えるツールへ追加されます。
+:::
+
 ### ツール実行リクエストの結果を即座に返す
 
 デフォルトでは、ツール実行リクエストの結果はLLMに送り返され、LLMはその結果を使用してさらに再処理を行います。しかし、状況によっては、そのツール実行リクエストによって生成された結果が、すでにAIサービスの呼び出しの期待される結果を表している場合があります。このような場合、ツールがその結果を即座に直接返すように構成し、LLMによる無駄でリソースを消費する再処理をスキップすることが可能です。これは、次の例のように`@Tool`アノテーションの`returnBehavior`フィールドを構成することで実現できます：
@@ -1490,7 +1614,10 @@ Result<String> result = assistant.chat("How much is 37 plus 87?");
 
 `ChatMemory` を設定した AI Service では、戻り値の型にかかわらず、ツール実行要求と結果が通常のツールと同様にメモリへ保存されます。LLM を再度呼ばないため、最後の `AiMessage` は保存されません。同じメモリを使う後続の呼び出しでは保存した結果が LLM に渡され、トークン数に計上されます。したがって即時返却は機密データを LLM から隠す手段にはなりません。
 
-即時返却では LLM が検査対象の最終回答を生成していないため、出力ガードレールは実行されません。
+即時返却では LLM が検査対象の最終回答を生成していないため、出力ガードレール
+（`@OutputGuardrails`）は実行されません。[ツールガードレール](/tutorials/tool-guardrails)は実行されます。
+ガード後の結果が `Result` に入り、ツール入力または出力ガードレールが拒否した呼び出しは即時返却されず、
+失敗メッセージが LLM に渡されます。
 
 #### 非 `Result` の AI Service メソッド戻り値型
 
@@ -1505,6 +1632,14 @@ AI Service メソッドのシグネチャが `Result` 型を返さない場合�
 
 * 非 null のツール実行結果が複数ある場合、リクエストは `IllegalConfigurationException` で失敗します。
 * ツール実行結果が 1 つあり、それが戻り値型に解決できない場合、リクエストは `IllegalConfigurationException` で失敗します。
+
+ここでいうツール実行結果は `@Tool` メソッドが返した Java オブジェクト
+（`ToolExecution.resultObject()`）であり、LLM が見るテキストではありません。
+プログラム式 `ToolExecutor` や MCP ツールには通常そのようなオブジェクトがなく、結果は `null` とみなされます。
+[ツール出力ガードレール](/tutorials/tool-guardrails#tool-output-guardrails)が結果を書き換えると、
+オブジェクトは破棄されます。その場合 `String` メソッドは書き換え後の結果テキストを受け取り、
+その他の戻り値型は `IllegalConfigurationException` で失敗します。
+このような結果のテキストまたはコンテンツを取得するには `Result` を返してください。
 
 #### 単一応答内の複数ツール呼び出しにおける即時返却ルール
 
@@ -1588,11 +1723,11 @@ LLM が終了ツールを最後以外の位置に置いた場合
 | ハンドラー | ツールが失敗したときに起こること |
 |---------|--------------------------------|
 | `ToolArgumentsErrorHandler.sendExceptionMessageToLlm()` | エラーのメッセージが LLM に送信され、LLM が引数を修正して再試行できます。AI Service の呼び出しは継続します。⚠️ 下記の警告を参照してください。 |
-| `ToolArgumentsErrorHandler.failInvocation()` | エラーが再スローされます。AI Service の呼び出しは失敗し、LLM には何も送信されません。 |
+| `ToolArgumentsErrorHandler.failInvocation()` | エラーが再スローされ、AI Service の呼び出しは失敗します。エラーの内容は LLM に送信されません（ツール呼び出しには `ChatMemory` 内で汎用結果が付きます。[ツールエラーが呼び出しを終了する場合](#when-a-tool-error-ends-the-call)を参照）。 |
 | `ToolExecutionErrorHandler.sendExceptionMessageToLlm()` | ツールがスローした例外のメッセージ（例外が `ToolErrorVisibleToLlm` を実装している場合は `messageForLlm()` のテキスト）が LLM に送信され、LLM が対応できます。AI Service の呼び出しは継続します。⚠️ 下記の警告を参照してください。 |
 | `ToolExecutionErrorHandler.failInvocationUnlessVisibleToLlm()` | `ToolErrorVisibleToLlm` を実装する例外のみが、それらが提供するテキストを使って LLM に表示されます。それ以外のすべての例外は AI Service の呼び出しを失敗させます。[例外ごとに LLM に見せる内容を決める](#deciding-per-exception-what-the-llm-sees)を参照してください。 |
 | `ToolExecutionErrorHandler.sendGenericMessageToLlmUnlessVisibleToLlm(String)` | `ToolErrorVisibleToLlm` を実装する例外は、それらが提供するテキストを使って LLM に表示されます。それ以外のすべての例外では、指定された汎用メッセージが LLM に送信され、例外は WARN レベルでログに記録されます。AI Service の呼び出しは継続します。 |
-| `ToolExecutionErrorHandler.failInvocation()` | 例外が再スローされます。AI Service の呼び出しは失敗し、LLM には何も送信されません。 |
+| `ToolExecutionErrorHandler.failInvocation()` | 例外が再スローされ、AI Service の呼び出しは失敗します。例外の内容は LLM に送信されません（ツール呼び出しには `ChatMemory` 内で汎用結果が付きます。[ツールエラーが呼び出しを終了する場合](#when-a-tool-error-ends-the-call)を参照）。 |
 
 ```java
 Assistant assistant = AiServices.builder(Assistant.class)
@@ -1824,7 +1959,7 @@ Assistant assistant = AiServices.builder(Assistant.class)
         .build();
 ```
 
-**厳格（どの失敗も LLM には届かない）：**
+**厳格（呼び出しを停止し、LLM には例外を一切見せない）：**
 
 ```java
 Assistant assistant = AiServices.builder(Assistant.class)
@@ -1940,11 +2075,52 @@ LLM がユーザーに静かに謝罪するのではなく、問題に気づく�
 今日それを明示的に設定しておけば、その変更がアプリケーションに影響することはありません。
 :::
 
+#### ツールエラーが呼び出しを終了する場合 {#when-a-tool-error-ends-the-call}
+
+エラーハンドラーがツールエラーを再スローすると、AI Service の呼び出しは終了します。
+`failInvocation()` のほか、同期および `TokenStream` モードでの引数エラーのデフォルト、
+`CompletableFuture` および `Flow.Publisher` モードでの実行エラーのデフォルト
+（例外が `ToolErrorVisibleToLlm` を実装する場合を除く）も該当します
+（[ツールエラー](/tutorials/non-blocking#tool-errors)を参照）。
+LLM が存在しないツールを呼び、`hallucinatedToolNameStrategy(...)` の戦略がスローする場合
+（デフォルト。 [ツール名エラーの処理](#handling-tool-name-errors)を参照）、
+`.executeToolsConcurrently(executor)` の executor が呼び出しを拒否する場合、
+ツールガードレールが `fatal(..)` で失敗させる場合
+（[致命的な失敗](/tutorials/tool-guardrails#fatal-failures)）も終了します。
+
+これらの場合、LLM が要求したツール呼び出しは通常の結果を得られません。
+多くの LLM プロバイダーは結果のないツール呼び出しを含む会話を拒否するため、
+エラーがコードへ届く前に、LangChain4j はその LLM 応答の全ツール呼び出しについて
+`ChatMemory` に結果を保存します：
+- 実行済みツールは、ハンドラーが LLM へ送ることを選んだエラーメッセージを含め結果を保持します
+  （[補償](#compensating-tool-actions)が有効ならロールバックを示すメッセージの場合もあります）。
+- [ツール呼び出しポリシーまたは承認者](/tutorials/tool-approval)が拒否した呼び出しは、その結果を保持します。
+- 失敗したツール、またはガードレールが `fatal(..)` で停止したツールは、
+  _"Tool 'chargeCard' failed, so the request was stopped"_ のようなメッセージを受け取ります。
+  エラー自体は含まれないため、例外の内容は LLM へ届きません。
+- 存在しないツールへの呼び出しは
+  _"Tool 'multiply' does not exist, so the request was stopped"_ のようなメッセージを受け取ります。
+- 先行ツールの失敗により実行されなかったツールは、
+  _"Tool 'sendReceipt' was not executed because tool 'chargeCard' failed"_
+  （または _"... because tool 'multiply' does not exist"_）のようなメッセージを受け取ります。
+
+これにより、同じ会話の次の呼び出しでは有効な履歴が送られます。
+ツール出力ガードレールが `fatal(..)` で停止した場合など、「失敗」したツールがその前に実行済みのこともあるため、
+LLM はこのメッセージだけではツールに効果があったか判断できません。
+LLM 応答が `ChatMemory` に保存される前に呼び出しが終了した場合
+（たとえば[ツール呼び出しポリシー](/tutorials/tool-approval)が判断中に失敗した場合）、
+応答も結果も保存されません。結果の保存が失敗すると、`ChatMemory` のエラーはツールエラーの
+suppressed exception に追加され、一部または全部の呼び出しに結果がないままとなり、
+次回の会話を LLM プロバイダーが拒否する可能性があります。
+
 ### 補償ツールアクション
 
 AIサービスがタスクを達成するために複数のツールを使用する場合、1つのツールの失敗によりシステムが不整合な状態になる可能性があります — 一部のツールはすでに正常に実行された一方で、他のツールは実行されていない状態です。例えば、銀行振込では、LLMが受取人の口座に先に入金し、その後、送金元の口座から残高不足で引き落としに失敗すると、受取人に余分なお金が残ることになります。
 
-これを処理するには、**ツールエラー時の補償**を有効にできます。有効にすると、ツールの実行が失敗した場合、補償アクションを宣言している以前に成功したすべてのツール呼び出しが、逆順で自動的に取り消されます。
+これを処理するには、**ツールエラー時の補償**を有効にできます。有効にすると、
+ツール呼び出しが失敗した場合、または AI Service の呼び出しがキャンセルされた場合、
+その AI Service 呼び出しで成功し補償アクションを宣言しているすべてのツール呼び出しが、
+逆順で自動的に取り消されます。
 
 #### `@CompensateFor`による補償アクションの宣言
 
@@ -2015,6 +2191,115 @@ class BankAccountService {
 }
 ```
 
+補償メソッドは通常 `void` を返します。非同期アクションの結果として、
+`CompletableFuture`、`CompletionStage`、または AI Services がアダプター経由で `@Tool` メソッド向けに
+サポートする他の非同期型（たとえば `langchain4j-reactor` モジュールの Reactor `Mono`）も返せます。
+ロールバックはその結果の完了を待って次の補償アクションを実行し、
+エラーで完了した結果は補償アクションの失敗として扱います（下記の注記を参照）。
+
+補償アクションはツールを実行する executor 上では動作しません。
+AI Service メソッドが `CompletableFuture` または `Flow.Publisher` を返す場合、
+LLM 応答を配信するスレッド、呼び出しをキャンセルするスレッド、
+最後のツール呼び出しを完了するスレッドなど、ロールバックを開始するスレッドで動作します。
+したがって、データベース呼び出しなどでブロックする補償アクションは独自の executor で処理し、
+`CompletableFuture` を返すべきです。通常値または `TokenStream` を返す場合、
+AI Service は各補償アクションを待ちます。
+LangChain4j は、executor 上で動くツールのために `ExecutorProvider.captureContext()` が取得した
+コンテキストを付けて補償アクションを実行しません
+（[executor の制御とコンテキスト伝播](/tutorials/non-blocking#controlling-the-executor-and-propagating-context)を参照）。
+補償アクションがそのコンテキストを持つのは、実行スレッドがすでに持っている場合だけです。
+
+#### プログラムで定義したツールの補償アクション {#compensating-actions-of-programmatically-defined-tools}
+
+`@CompensateFor` は `@Tool` アノテーション付きメソッドに適用されます。
+`ToolSpecification` と `ToolExecutor` で設定したツールは `AiServiceTool` から補償アクションを取得します。
+ツール実行を取り消す `ToolCompensatingAction` を設定し、`tools(List<AiServiceTool>)` で登録します：
+
+```java
+class CreditToolExecutor implements ToolExecutor {
+
+    @Override
+    public String execute(ToolExecutionRequest request, Object memoryId) {
+        return credit(request.arguments()); // application method returning a transaction id, e.g. "TX-42"
+    }
+}
+
+AiServiceTool creditTool = AiServiceTool.builder()
+        .toolSpecification(creditToolSpecification)
+        .toolExecutor(new CreditToolExecutor())
+        .compensatingAction(ToolCompensatingAction.from(toolExecution -> {
+            String transactionId = toolExecution.result(); // "TX-42"
+            reverseTransaction(transactionId); // application method
+        }))
+        .build();
+
+// a List<AiServiceTool> variable: tools(List.of(creditTool)) does not compile, as it matches two tools(...) methods
+List<AiServiceTool> tools = List.of(creditTool);
+
+Bank bank = AiServices.builder(Bank.class)
+        .chatModel(chatModel)
+        .tools(tools)
+        .compensateOnToolErrors(true)
+        .build();
+```
+
+アクションには取り消す `ToolExecution` が渡され、元のリクエスト、結果、および AI Service 呼び出しの
+`InvocationContext`（`toolExecution.invocationContext()`）へアクセスできます。
+
+`ToolCompensatingAction.from(...)` はロールバックスレッドでコードを実行し、
+`void` の `@CompensateFor` メソッドと同様にコードが戻るまでブロックします。
+例外をスローすると補償は失敗します。戻った時点で完了とみなすため、
+コードが非同期作業を開始するだけではいけません。非ブロッキングモード
+（`CompletableFuture`、`Flow.Publisher`）でブロッキング I/O を行う場合は、
+`ToolCompensatingAction` を直接実装して `CompletableFuture` を返してください。
+ロールバックは future の完了を待って次へ進みます。失敗した future、例外、`null` future はすべて失敗です：
+
+```java
+.compensatingAction(toolExecution -> bankClient.reverseTransactionAsync(toolExecution.result())) // a CompletableFuture<Void>
+```
+
+ロールバックにはタイムアウトがありません。リモート呼び出しなどで停止し得る場合は、
+`CompletableFuture.orTimeout(...)` などで独自のタイムアウトを設けてください。
+異なる AI Service 呼び出しの補償アクションは同時に動き得るため、スレッドセーフでなければなりません。
+
+ツールに `@CompensateFor` メソッドと `AiServiceTool` の補償アクションの両方がある場合、
+`@CompensateFor` メソッドが使われます。
+
+`tools(Map<ToolSpecification, ToolExecutor>)` で登録したツールには補償アクションがなく、取り消されません。
+`ToolProvider` は補償アクション付き `AiServiceTool` を `ToolProviderResult` で返せます。
+MCP ツールにも適用できます（[MCP](/tutorials/mcp)を参照）。たとえば次の provider は
+`McpToolProvider` のツールを取得し、チケット作成ツールに補償アクションを設定します：
+
+```java
+McpToolProvider mcpToolProvider = McpToolProvider.builder()
+        .mcpClients(mcpClient)
+        .build();
+
+ToolProvider toolProvider = request -> {
+    ToolProviderResult.Builder result = ToolProviderResult.builder();
+    for (AiServiceTool tool : mcpToolProvider.provideTools(request).aiServiceTools()) {
+        if (tool.name().equals("create_ticket")) {
+            tool = tool.toBuilder()
+                    .compensatingAction(ToolCompensatingAction.from(toolExecution -> {
+                        String ticketId = toolExecution.result(); // the result of "create_ticket"
+                        deleteTicket(ticketId); // application method
+                    }))
+                    .build();
+        }
+        result.add(tool);
+    }
+    return result.build();
+};
+
+Assistant assistant = AiServices.builder(Assistant.class)
+        .chatModel(chatModel)
+        .toolProvider(toolProvider)
+        .compensateOnToolErrors(true)
+        .build();
+```
+
+このセクションの残りは、これらの補償アクションにも `@CompensateFor` メソッドと同様に適用されます。
+
 #### 補償の有効化
 
 AI Service を構築する際に `.compensateOnToolErrors(true)` を呼び出します：
@@ -2027,17 +2312,94 @@ Assistant assistant = AiServices.builder(Assistant.class)
         .build();
 ```
 
-この設定により、LLM が `credit("Dmytro", 100)` を呼び出し、その後
-失敗する `withdraw("Mario", 100)` を呼び出した場合、フレームワークは自動的に
-`uncredit("Dmytro", 100)` を呼び出してクレジットを取り消します。フレームワークは例外をスローせず、
-各ツールに対して LLM に情報提供用の結果メッセージを送信します：
-ロールバックされたツールには _"Tool 'credit' was executed successfully but
-was rolled back due to failure of tool 'withdraw'"_ のようなメッセージが送信され、失敗したツールには
-通常のエラーメッセージが送信されます。これにより `ChatMemory` の一貫性が保たれ、LLM が
-次に何をするか（再試行、ユーザーへの通知、または別のアプローチ）を決定できるようになります。
+この設定で LLM が `credit("Dmytro", 100)` の後に失敗する
+`withdraw("Mario", 100)` を呼ぶと、フレームワークは `uncredit("Dmytro", 100)` を呼んで取り消します。
+`withdraw` のエラーが LLM に送信される場合（通常値または `TokenStream` を返すメソッドのデフォルト）、
+AI Service は例外をスローせず、各ツールへ説明的な結果を返します。
+ロールバック済みツールには _"Tool 'credit' was executed successfully but
+was rolled back because tool 'withdraw' failed"_ のようなメッセージが届き、
+失敗したツールには通常のエラーが届きます。これにより `ChatMemory` の一貫性を保ち、
+LLM が再試行、ユーザー通知、別の方法を選べます。
 
-`.compensateOnToolErrors(true)` がない場合、`@CompensateFor` アノテーションが存在しても
-エラーは通常どおり LLM に送信され、補償は行われません。
+エラーを LLM に送るか呼び出しを終了するかはエラーハンドラーが決め
+（[エラー処理](#error-handling)）、デフォルトは戻り値型で異なります：
+- 通常値と `TokenStream` では、ツールがスローしたエラーは LLM に送られ、引数エラーは呼び出しを終了します。
+- `CompletableFuture` と `Flow.Publisher` では、引数エラーは LLM に送られ、
+  実行エラーは呼び出しを終了します。ただし `ToolErrorVisibleToLlm` の例外は除きます
+  （[ツールエラー](/tutorials/non-blocking#tool-errors)）。
+
+ツールエラーが呼び出しを終了する場合、補償アクションを持つ成功済み呼び出しをすべて取り消してから、
+AI Service はそのエラーで失敗します。その前に当該 LLM 応答の全ツール結果を `ChatMemory` に保存します
+（[ツールエラーが呼び出しを終了する場合](#when-a-tool-error-ends-the-call)）。
+存在しないツールの呼び出し、executor による拒否、ツールガードレールの `fatal(..)` でも同様です
+（[補償とツールガードレール](#compensation-and-tool-guardrails)）。
+
+:::tip
+LLM に不正な引数を修正させるには、
+`.toolArgumentsErrorHandler(ToolArgumentsErrorHandler.sendExceptionMessageToLlm())` を設定します。
+LLM に送られる内容については[エラー処理](#error-handling)の警告を参照してください。
+:::
+
+呼び出しのキャンセル時にもロールバックします。返された `CompletableFuture`、
+`Flow.Publisher` の購読、または `TokenStream` コールバックの `StreamingHandle` を `cancel()` した場合です
+（[ストリーミングのキャンセル](/tutorials/ai-services#streaming-cancellation)）。
+最終回答のストリーミング中に停止ボタンを押した場合も、実行済みツールは取り消されます。
+実行中のツールは完了を許され、その後すべての補償可能な成功呼び出しが取り消されるため、
+キャンセルが戻った後もロールバックが続くことがあります。
+まだ executor のスレッド待ちなどで開始していない呼び出しは実行されず、
+`beforeToolExecution`、`afterToolExecution`、`ToolExecutedEvent`、`ToolCompensatedEvent` も発生しません。
+この規則は `CompletableFuture`、`Flow.Publisher`、`TokenStream` で同じです。
+
+`TokenStream` では、実行中のツールや処理中の応答がなければ `cancel()` のスレッドでロールバックし、
+補償完了後に `cancel()` が戻ります。ツール実行中なら最後のツールを完了したスレッド、
+応答処理中なら結果を `ChatMemory` に保存後、その処理スレッドで実行します。
+完全な最終回答がすでに届いて処理中なら、その回答は配信され、何も取り消されません。
+失敗は WARN で記録されます。ロールバックを確認するには
+`ToolCompensatedEvent` を監視します（[可観測性](/tutorials/observability)）。
+失敗時は `compensationError()` がエラーを、成功時は `null` を返します：
+
+```java
+Assistant assistant = AiServices.builder(Assistant.class)
+        .chatModel(model)
+        .tools(new BankAccountService())
+        .compensateOnToolErrors(true)
+        .registerListener((ToolCompensatedEventListener) event -> {
+            if (event.compensationError() != null) {
+                // the tool call event.request() could not be undone: its effects may still be in place
+            }
+        })
+        .build();
+```
+
+`.compensateOnToolErrors(true)` がなければ、`@CompensateFor` や `AiServiceTool` の補償アクションがあっても
+何も取り消されず、エラーは通常どおり処理され、キャンセルは呼び出しを止めるだけです。
+ただし `langchain4j-agentic` の
+[エージェント間補償](/tutorials/agents#cross-agent-compensation)が取り消す場合はあります。
+
+`beforeToolExecution` または `afterToolExecution` がスローすると、すべてのモードでツールの例外と同様に失敗します。
+`afterToolExecution` の場合はツールが実行済みなので、その `ToolExecutedEvent` はエラーとなり、
+他の補償可能なツールとともにロールバックされます。
+
+#### 補償とツールガードレール {#compensation-and-tool-guardrails}
+
+[ツールガードレール](/tutorials/tool-guardrails)はツールエラーと同じ規則に従います。
+**LLM がエラー結果を見ることは、原因を問わず失敗したステップを意味します**。
+
+- **入力**ガードレールの拒否（`failure(..)`）は失敗です。ツール自体は実行されないため取り消されませんが、
+  他の補償可能なツールは取り消されます。
+- **出力**ガードレールが成功結果をエラーに変えた場合（`failure(..)` または `isError == true` の書き換え）も失敗です。
+  ツールは実行済みなので、元の結果を使って他の補償可能なツールとともに取り消されます。
+- `successWith(String)` など `isError == false` の書き換えは、結果をサニタイズするだけでロールバックしません。
+- **致命的**拒否（`fatal(..)`）は呼び出しを終了するツールエラーと同様に、
+  まず補償可能なツールを取り消し、その後ガードレール例外で失敗します。
+
+失敗は現在のツールラウンドだけでなく**呼び出し全体**の補償可能なツールを取り消し、
+[エージェント間補償](/tutorials/agents#cross-agent-compensation)では他のエージェントが先に実行したものも対象です。
+拒否されたツールについて LLM はガードレールメッセージをそのまま受け取り、
+他は通常のロールバック文を受け取ります。イベントには `CompensationReason` の
+`TOOL_INPUT_GUARDRAIL_FAILED` と `TOOL_OUTPUT_GUARDRAIL_FAILED` が入ります。
+読み取り専用ツールの結果をサニタイズするだけなら、ロールバックしない `successWith(..)` を使います。
+全ケースの表は[ツールガードレール](/tutorials/tool-guardrails#compensation)にあります。
 
 #### 検証
 
@@ -2054,8 +2416,17 @@ was rolled back due to failure of tool 'withdraw'"_ のようなメッセージ�
 #### 注意事項と制限
 
 :::note
-補償はベストエフォートです：補償操作自体が例外をスローした場合、それは
-WARN レベルで記録され、残りの補償操作は実行を継続します。
+ロールバックを開始するのはツールエラーまたはキャンセルだけです。
+ツール成功後に LLM 呼び出しの失敗や `maxToolCallingRoundTrips` 超過など別の理由で失敗しても、
+何も取り消されません。
+:::
+
+:::note
+補償はベストエフォートです。補償アクションが失敗（例外、または非同期結果のエラー完了）すると
+WARN で記録され、残りの補償は続行します。`ChatMemory` の結果はロールバック失敗と影響が残る可能性を示し、
+LLM がユーザーへ取り消し済みと伝えないようにします。ツールエラーが呼び出しを終了した場合、
+補償例外はそのツールエラーの suppressed exception にも追加されます。
+`ToolCompensatedEvent.compensationError()` からも取得できます。
 :::
 
 :::note
@@ -2076,9 +2447,11 @@ WARN レベルで記録され、残りの補償操作は実行を継続します
 
 :::note
 
-`@CompensateFor` は `@Tool` アノテーションが付いたメソッドにのみ適用されます。プログラムによる定義や
-動的定義のツール（MCP ツール、`ToolSpecification` 経由で登録されたツールなど）は
-サポートされていません。
+`@CompensateFor` は `@Tool` アノテーション付きメソッドにのみ適用されます。
+プログラムまたは動的に定義したツール（`ToolSpecification` で登録したものなど）は、
+その `AiServiceTool` に補償アクションがあれば補償できます
+（[プログラムで定義したツールの補償アクション](#compensating-actions-of-programmatically-defined-tools)を参照）。
+`AiServiceTool` として提供される MCP ツールにも適用されます。
 :::
 
 :::note

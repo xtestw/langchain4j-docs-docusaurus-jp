@@ -15,7 +15,7 @@ sidebar_position: 7
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-document-parser-docling</artifactId>
-    <version>1.23.0-beta33</version>
+    <version>1.25.0-beta35</version>
 </dependency>
 ```
 
@@ -189,9 +189,8 @@ DoclingDocumentParser parser = DoclingDocumentParser.builder()
 CompletionStage<Document> stage = parser.parseAsync(inputStream);
 ```
 
-`parseAsync` は、入力ストリームの読み取りとリクエストの準備をバックグラウンドスレッド
-（`CompletableFuture.supplyAsync` 経由、つまり共通の
-`ForkJoinPool`）にオフロードするため、呼び出しスレッドをブロックせずに戻ります。解析された
+`parseAsync` は、executor 上で入力ストリームを読み取り、Docling を呼び出して `Document` を構築します
+（[スレッドの選択](#スレッドの選択)を参照）。そのため、呼び出しスレッドをブロックせずに戻ります。解析された
 `Document`、または任意の失敗（`null`/空のストリーム、リクエスト構築エラー、
 Docling 呼び出しからのエラー）は、返される stage を通じて配信されます。例外をスローするのではなく
 例外的に完了するため、リアクティブな呼び出し側は
@@ -203,10 +202,38 @@ Docling 呼び出しからのエラー）は、返される stage を通じて�
 Uni.createFrom().completionStage(() -> parser.parseAsync(inputStream));
 ```
 
-> **スレッドについて。** `parseAsync` が制御するのは入力ストリームを読むスレッドだけです。Docling のネットワーク呼び出しは `DoclingServeApi` 実装が所有するスレッドで実行されます。リファレンスクライアント `docling-serve-client` は `CompletableFuture` のデフォルト非同期 executor（通常は共通 `ForkJoinPool`）でタスクを送信、ポーリングし、結果を取得します。専用プールや仮想スレッドを使うには、次のようにクライアント構築時に executor を設定します。クライアントは executor を終了しないため、呼び出し元がライフサイクルを管理します。フレームワークが提供する別の `DoclingServeApi` 実装では、この設定が無視または拒否される場合があります。
+#### スレッドの選択
+
+デフォルトでは、`parseAsync` は LangChain4j がすべてのバックグラウンド処理に使用する executor 上で動作します。
+Java 21 以降ではタスクごとに新しい仮想スレッド、Java 17 から 20 では上限なしのスレッドプールを使用します。
+アプリケーションやフレームワークは `ExecutorProvider` SPI を使用して、LangChain4j 全体の executor を
+置き換えられます。このパーサーだけに特定の executor を使用するには、ビルダーで設定します：
+
+```java
+Executor executor = Executors.newFixedThreadPool(4);
+
+DoclingDocumentParser parser = DoclingDocumentParser.builder()
+        .doclingClient(api)
+        .executor(executor)
+        .build();
+```
+
+パーサーはこの executor を終了しないため、そのライフサイクルは呼び出し元が管理します。
+
+executor は `parseAsync` にのみ適用されます。`parse` は呼び出しスレッド上で動作するため、
+パーサーの executor のスレッドから安全に呼び出せます。
+
+> **スレッドについて。** パーサーの executor はパーサー自身の処理を実行します。
+> Docling のネットワーク呼び出しは `DoclingServeApi` 実装が所有するスレッドで実行されます。
+> リファレンスクライアント `docling-serve-client` は `CompletableFuture` のデフォルト非同期
+> executor（通常は共通 `ForkJoinPool`）でタスクを送信、ポーリングし、結果を取得します。
+> 独自の executor（専用プールや仮想スレッドなど）を使用するには、次のようにクライアント構築時に設定します。
+> クライアントは executor を終了しないため、呼び出し元がライフサイクルを管理します。
+> フレームワーク統合が提供する別の `DoclingServeApi` 実装では、この設定が無視または拒否される場合があります。
 
 ```java
 Executor executor = Executors.newVirtualThreadPerTaskExecutor();
+
 DoclingServeApi api = DoclingServeApi.builder()
         .baseUrl("http://localhost:5001")
         .asyncExecutor(executor)

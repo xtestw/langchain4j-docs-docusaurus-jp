@@ -19,7 +19,7 @@ ONNX形式に既に変換された多くのモデルは[こちら](https://huggi
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-onnx-scoring</artifactId>
-    <version>1.23.0-beta33</version>
+    <version>1.25.0-beta35</version>
 </dependency>
 ```
 ```java
@@ -36,7 +36,7 @@ GPUを使用したい場合は、`onnxruntime_gpu`バージョンを[こちら](
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-onnx-scoring</artifactId>
-    <version>1.23.0-beta33</version>
+    <version>1.25.0-beta35</version>
     <exclusions>
         <exclusion>
             <groupId>com.microsoft.onnxruntime</groupId>

@@ -344,7 +344,126 @@ Bot bot = AiServices.builder(Bot.class)
     .build();
 ```
 
+`Map` として渡したツールのソースは `ToolSource.programmatic()` なので、[ツールガードレール](#guarding-mcp-tools)は
+それらが MCP サーバー由来だと判別できません。MCP ソースを付けるには、代わりに `AiServiceTool` として渡します。
+
+```java
+List<AiServiceTool> tools = mcpClient.listTools().stream()
+        .map(tool -> AiServiceTool.builder()
+                .toolSpecification(tool)
+                .toolExecutor(new McpToolExecutor(mcpClient))
+                .toolSource(ToolSource.mcp(mcpClient.key()))
+                .build())
+        .toList();
+
+Bot bot = AiServices.builder(Bot.class)
+    .chatModel(model)
+    .tools(tools)
+    .build();
+```
+
+`ToolSource.mcp(..)` には空でないキーが必要です。クライアントのキーは `DefaultMcpClient.Builder#key(..)` で設定してください。
+未設定だとキーは起動ごとに変わるランダム UUID になり、ガードレールはそれでサーバーを認識できません。
+
 LangChain4j のツールサポートの詳細については、[こちら](/tutorials/tools)をご覧ください。
+
+
+### MCP ツールのガード {#guarding-mcp-tools}
+
+MCP サーバーが返すテキスト（エラー結果のテキスト `isError: true` を含む）は LLM に届き、
+[間接的なプロンプトインジェクション](https://genai.owasp.org/llmrisk/llm01-prompt-injection/)を含む可能性があります。
+[ツールガードレール](/tutorials/tool-guardrails)で確認してください。MCP ツールでも他のツールと同様に動作するため、
+検証のために MCP ツールの `ToolExecutor` をラップする必要はありません。`McpToolProvider`
+ビルダーに設定した `toolWrapper` はガードレールの内側で動きます。入力ガードレールがその前、出力ガードレールがその後です。
+
+ツールガードレールはツール呼び出しとその結果を確認します。MCP サーバーが送り、同じく LLM に届くツール名、説明、パラメータ
+スキーマは確認しません。それらを審査するには、`McpToolProvider` ビルダーの `filter(..)`（
+[MCP ツールプロバイダー](#mcp-tool-provider)を参照）または `toolSpecificationMapper(..)`（
+[MCP ツール仕様のマッピング](#mcp-tool-specification-mapping)を参照）を使います。
+
+:::caution
+Quarkus アプリケーションでは、ここで説明するツールガードレールはまだ適用されません。`AiServices.builder(..)` で構築する AI Services も同様です。
+Quarkus LangChain4j 拡張が独自のツールループと独自のツールガードレールで構築します（[ツールガードレール](/tutorials/tool-guardrails)を参照）。
+:::
+
+ガードレールは `AiServices` ビルダーに設定します。すべてのツールに適用されるため、リクエストの
+[`ToolSource`](/tutorials/tool-guardrails#telling-the-tools-apart-toolsource) でツールを区別します。MCP ツールでは、
+そのキーを設定している場合（下の警告を参照）、`McpToolProvider` はそれを `ToolSource.Mcp` に設定し、`serverKeys()` にそのツールの `McpClient` の `key` を保持します。
+
+セキュリティチェックでは、デフォルトですべてのツールを確認し、信頼できると列挙した MCP サーバーだけをスキップします。
+既知のサーバーだけを確認するガードレールは、後から追加したサーバーや安定したキーのないクライアント（下の警告を参照）を静かにスキップしてしまいます。
+
+```java
+public class UntrustedContentOutputGuardrail implements ToolOutputGuardrail {
+
+    // the MCP servers you trust, by the key of their McpClient
+    private static final Set<String> TRUSTED_SERVERS = Set.of("internal-docs");
+
+    private static final Pattern INJECTION = Pattern.compile(
+            "ignore (all )?(previous|prior) instructions", Pattern.CASE_INSENSITIVE);
+
+    @Override
+    public ToolOutputGuardrailResult validate(ToolOutputGuardrailRequest request) {
+        if (request.toolSource() instanceof ToolSource.Mcp mcp
+                && !mcp.serverKeys().isEmpty()
+                && TRUSTED_SERVERS.containsAll(mcp.serverKeys())) {
+            return success(); // every server of this tool is trusted
+        }
+
+        // the text is untrusted, also when request.isError() is true
+        return looksLikeAnInjection(request.text())
+                ? failure("The result of this tool was blocked. Do not call it again with the same arguments.")
+                : success();
+    }
+
+    private static boolean looksLikeAnInjection(String text) {
+        return INJECTION.matcher(text).find(); // a simple example: use the checks that fit your application
+    }
+}
+```
+
+`serverKeys()` が保持するのは既知のキーだけです。キーを設定していないクライアントは何も追加せず、同じ `McpToolProvider` でキーを共有するクライアントも追加しません
+（警告がログに出ます）。ガードレールがサーバーを区別できないためです。したがって信頼の判断では、キーが少なくとも 1 つあり、**すべて**が信頼できることを確認する必要があります。
+キーはサーバーを区別する唯一のものです。各サーバーに、アプリケーションが選んだキーを与えてください（サーバーやユーザー入力から取らないでください）。異なる `McpToolProvider`
+のクライアントは比較されないため、別のプロバイダーで信頼済みサーバーのキーを持つ、信頼できないサーバーのクライアントも信頼されます。
+
+各クライアントにキーを与え、AI サービスにガードレールを設定します。
+
+```java
+McpClient githubClient = DefaultMcpClient.builder()
+        .key("github") // set a key: see the warning below
+        .transport(githubTransport)
+        .build();
+
+McpClient docsClient = DefaultMcpClient.builder()
+        .key("internal-docs")
+        .transport(docsTransport)
+        .build();
+
+McpToolProvider toolProvider = McpToolProvider.builder()
+        .mcpClients(githubClient, docsClient)
+        .build();
+
+Bot bot = AiServices.builder(Bot.class)
+        .chatModel(model)
+        .toolProvider(toolProvider)
+        .toolOutputGuardrails(new UntrustedContentOutputGuardrail())
+        .build();
+```
+
+`github` ツールの結果は確認され、`internal-docs` ツールの結果は確認されません。
+
+:::warning
+`DefaultMcpClient.builder().key(...)` でキーを設定しない場合、`DefaultMcpClient` は**ランダムな UUID** をキーとして使い、
+起動のたびに変わります。`McpToolProvider` はそのような生成キーをソースに入れません。そのクライアントのツールは
+`serverKeys()` のない `ToolSource.Mcp` を得るため、それらに対して `involves(...)` は `false` となり、上記のチェックはスキップしません。**ガードレールが認識すべきすべてのクライアントに、安定した `key(...)` を設定してください。** キーが `null` または空白のクライアントのツールにも `serverKeys()` はなく、
+そのクライアントについて警告が 1 度ログに出ます。
+:::
+
+[ツールとしてのリソース](#exposing-resources-automatically-via-synthetic-tools)（デフォルトの `list_resources` と
+`get_resource`）のソースは、呼び出しに関与するすべてのクライアントのキーを保持します。クライアントが 1 つなら 1 つ、複数なら複数です。
+そのうちキーのないクライアントがあれば、キーは一切保持されません。これらのツールもそのクライアントに届くためです。上記のチェックでは、それらのサーバーがすべて信頼できる場合にのみスキップされます。
+クライアントが 1 つだけの場合、そのソースは当該クライアントの通常ツールと同じなので、区別するには `toolName()` を確認してください。
 
 ### MCP ツール名のマッピング
 
@@ -391,12 +510,78 @@ LangChain4j は、これらすべてのメタデータを `ToolSpecification.met
 キーを使ってマップに格納されます。
 `_meta` フィールドの内容は元のキーを使って格納され、JSON 値は
 ネストされたマップとしてシリアライズされます。
+ヒントアノテーション（`readOnlyHint`、`destructiveHint`、`idempotentHint`、`openWorldHint`）は、サーバーが `true` または `false` を送ったときだけ格納されます。それ以外の値は警告とともに除外され、MCP 仕様のデフォルトが適用されます。`_meta` フィールドにツールのヒントアノテーションと同名のキーがある場合は、アノテーションが優先されます。
 
 MCP ツール定義に直接存在する `title` フィールドは、アノテーションから取得される title と区別するために、
 メタデータマップの `McpToolMetadataKeys.TITLE` キーで公開されます。アノテーションから取得される title は
 `McpToolMetadataKeys.ANNOTATION_TITLE` キーで公開されます。
 
 ツールにアイコンがある場合、それらはメタデータマップの `McpToolMetadataKeys.ICONS` キーで公開されます。
+
+
+### MCP ツール呼び出しの承認 {#approving-mcp-tool-calls}
+
+`McpToolCallPolicy.requireApprovalForSideEffects()` は、[ツール呼び出しポリシー](/tutorials/tool-approval#tool-call-policies)の 1 つで、
+信頼できる MCP サーバーがツールを読み取り専用（`readOnlyHint: true`）、またはデータを追加するだけで
+（`destructiveHint: false`）外部エンティティとやり取りしない（`openWorldHint: false`）とマークしていない限り、
+MCP ツールの呼び出しを承認待ちにします。そのため、メール送信やメッセージ投稿のツールは、サーバーが非破壊的とマークしていても承認を待ち、
+サーバーが両方のヒントでマークした、サーバー側メモリにメモを追加するだけのツールは待ちません。
+
+これらのヒントはサーバーが自ツールについて述べていることにすぎず、破壊的なツールを読み取り専用とマークすることもできます。
+MCP 仕様は「信頼できるサーバーから来た場合を除き、クライアントはツールアノテーションを信頼できないものとして扱わなければならない」と述べています。したがってポリシーは、クライアントが信頼する場合にだけサーバーのヒントに依存し、それはデフォルトではありません。
+制御または信頼する各サーバーのクライアントで `trustToolHints(true)` を設定してください。
+
+```java
+McpClient trustedClient = DefaultMcpClient.builder()
+        .key("my-server")
+        .transport(transport)
+        .trustToolHints(true)
+        .build();
+```
+
+そのクライアントを AI サービスの `McpToolProvider` に渡します。例:
+`McpToolProvider.builder().mcpClients(trustedClient).build()`。明示的な `key(...)` は再起動後も同じです。
+再起動をまたいで待つツール承認は、このサーバーを他と区別できます（キー未設定のクライアントは起動ごとにランダムなキーを得ます。[MCP ツールのガード](#guarding-mcp-tools)を参照）。
+
+他のサーバーのツール呼び出しは、ヒントに関係なくすべて承認を待ちます。ヒントはどちらの場合もツールのメタデータに残ります
+（[上記](#mcp-tool-metadata)を参照）。
+別の `McpClient` をラップする独自クライアント（ログやメトリクス追加など）は、
+`trustsToolHints()` と `hasExplicitKey()` をラップ先に委譲する必要があります。そうしないとデフォルトが適用されます。サーバーのヒントは信頼されず（`false`）、
+キーがランダムでもアプリケーションが選んだものとして扱われます（`true`）。
+サーバーが送らないヒントは MCP 仕様のデフォルトです。`readOnlyHint: false`、
+`destructiveHint: true`、`openWorldHint: true` なので、ヒントのないツールは承認を待ちます。ツールアノテーションにはなく、ツールの `_meta` に `true` または `false` であるヒントは、アノテーションと同様に使われます。
+MCP サーバー由来でないツール呼び出しは許可されます。MCP ツールとみなされるのは MCP ツールソースを持つ場合だけです。たとえば `McpToolProvider` のツール（`toolProvider(...)` で設定）。`tools(Map)` など別の方法で AI サービスに渡した MCP ツールは MCP ツールとして認識されず、ポリシーはその呼び出しを許可します。
+
+AI サービスにはチャットメモリ（下の例）と、中断された呼び出しを再開するメソッドが必要です。例:
+`Result<String> resume(ToolApprovalResponse response)`（[ツール承認](/tutorials/tool-approval)を参照）。
+
+```java
+Assistant assistant = AiServices.builder(Assistant.class)
+        .chatModel(chatModel)
+        .chatMemory(MessageWindowChatMemory.withMaxMessages(20))
+        .toolProvider(mcpToolProvider)
+        .toolCallPolicy(McpToolCallPolicy.requireApprovalForSideEffects())
+        .build();
+```
+
+読み取り専用ツールは、Web 検索や URL 取得のように外部エンティティに届いても承認を待ちません。何も変えませんが、引数は会話のデータを第三者へ運べます。また、信頼できるサーバーでもツールを誤って記述することがあります。どちらの場合も、ツール名でも承認を要求してください。
+
+```java
+ToolCallPolicy policy = ToolCallPolicy.strictest(
+        McpToolCallPolicy.requireApprovalForSideEffects(),
+        ToolCallPolicy.requireApprovalFor("web_search", "delete_file"));
+```
+
+合成の `list_resources` と `get_resource` ツール（[下記](#exposing-resources-automatically-via-synthetic-tools)を参照）は
+読み取り専用とマークされます。ヒントはサーバーではなくリソースプレゼンターから来るため、クライアントの信頼設定に関係なく信頼されます。
+
+### MCP ツール結果の変換 {#mcp-tool-result-conversion}
+
+ツール応答が `content[]` を使う場合、デフォルトの `McpToolResultConverter` はテキスト項目、埋め込みテキストリソース、ネイティブ画像を保持します。テキストのみの応答は改行で結合され、空の応答も含め `ToolExecutionResult.resultText()` でアクセスできます。画像を含む応答はサーバー順のまま `ToolExecutionResult.resultContents()` に `TextContent` / `ImageContent` ブロックとして保持され、それらに `resultText()` を呼ぶと `IllegalStateException` を投げます。
+
+画像結果には、ツール結果のネイティブ画像をサポートするモデル統合（Anthropic や OpenAI Responses など）が必要です。OpenAI Chat Completions は非テキストのツール結果を `UnsupportedFeatureException` で拒否します。画像バイトはプロンプト内の素の base64 テキストとしては符号化されません。
+
+埋め込みバイナリリソース、音声、その他未対応のコンテンツ型は明示的に失敗します。必要なアプリケーションは `DefaultMcpClient.Builder.toolResultConverter(...)` でカスタムコンバーターを設定できます。`structuredContent` を持つ応答は別扱いとなり、このコンバーターは呼び出されません。
 
 ### MCP ツール結果のメタデータ
 
@@ -865,6 +1050,21 @@ ToolExecutionRequest request = ToolExecutionRequest.builder()
 String toolResult = mcpClient.executeTool(request);
 ```
 
+上のように、自分のコードが LLM のツール呼び出しを実行する場合、[ツール呼び出しポリシー](/tutorials/tool-approval)は動きません。
+`McpToolCallPolicy.requireApprovalForSideEffects()` と同じ規則で、どの呼び出しを承認すべきか決めるには、クライアントがヒントを信頼する場合にだけツールのヒントを使います。
+
+```java
+boolean approvalRequired = !mcpClient.trustsToolHints()
+        || McpToolCallPolicy.hasSideEffectsToApprove(toolSpecification);
+```
+
+`toolSpecification` は呼び出されたツールの仕様で、`mcpClient.listTools()` から得ます。
+
+:::note
+MCP クライアントは `executeToolAsync(...)` でスレッドをブロックせずにツールを実行でき、非同期およびリアクティブな AI Service モードがこれを使います。
+[ノンブロッキングとリアクティブ](/tutorials/non-blocking)を参照してください。
+:::
+
 ## ツールキャッシュに関する注意
 
 `DefaultMcpClient` は MCP ツールの内部キャッシュを保持します。一度取得されると、
@@ -880,6 +1080,32 @@ McpClient mcpClient = new DefaultMcpClient.Builder()
     .cacheToolList(false)
     .build();
 ```
+
+
+## ツール入力スキーマの制限 {#limit-on-tool-input-schemas}
+
+ツール入力スキーマは、`$ref` 付きの `allOf` で `$defs` の定義を取り込めます。
+`DefaultMcpClient` は参照される定義を使うたびにスキーマへコピーするため、
+同じ定義を何度も参照する小さなスキーマでも非常に大きくなり得ます。
+コピーはツールを含むリクエストのたびにモデルへも送られます。
+そのようなスキーマからアプリケーションを守るため、コピーが 1 回の tools/list 応答（ツール一覧の 1 ページ）のツールに追加できるのは最大 10,000,000 文字
+（JSON サイズの見積もり）までです。
+同じ応答内のツールは、サーバーが列挙した順でこの上限を共有します。
+上限を超えるツールはツール一覧から外れ、クライアントはツール名を含む警告をログに出します。
+上限を使い切ると、同じ応答で後続の `$ref` 付き `allOf` を使うツールも外れます。
+信頼するサーバーに非常に大きなスキーマのツールがある場合は、上限を上げられます。
+
+```java
+McpClient mcpClient = new DefaultMcpClient.Builder()
+    .key("MyMCPClient")
+    .transport(transport)
+    .maxToolSchemaSize(50_000_000)
+    .build();
+```
+
+クライアントはまた、`allOf` 内に 64 を超える `$ref` 定義を入れ子にした入力スキーマや、
+定義コピー中に 500 段を超えて入れ子になったツールも除外します。
+この 2 つの制限は固定です。ツールがどちらかに達すると警告がそう述べ、スキーマはサーバー側で簡略化する必要があります。
 
 ## MCP レジストリクライアント
 

@@ -17,7 +17,7 @@ LangChain4j は、Jakarta EE と MicroProfile の標準機能を利用した依�
     <maven.compiler.release>21</maven.compiler.release>
     <jakartaee-api.version>10.0.0</jakartaee-api.version>
     <payara.version>6.2025.5</payara.version>
-    <version.langchain4j>1.23.0</version.langchain4j>
+    <version.langchain4j>1.25.0</version.langchain4j>
 </properties>
 
 <dependencies>

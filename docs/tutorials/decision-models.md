@@ -25,6 +25,8 @@ sidebar_position: 39
 - **ゲーティング**：このメッセージはスパムか？ この回答に個人データが含まれているか？ このクエリは検索が必要か？
 - **採点**：このインシデントはどれほど緊急か？ 顧客はどれほど苛立っているか？ この回答は質問にどれだけうまく答えているか？
   （[信頼度カスケードのエージェンティックパターン](/tutorials/agents#confidence-cascade-agentic-pattern)を参照）
+- **段階的なオーケストレーション**：次にどのエージェントを呼び出すのが最も有用か？ 目標は達成されたか？
+  （[意思決定スケジューラーのエージェンティックパターン](/tutorials/agents#decision-scheduler-agentic-pattern)を参照）
 - **エージェンティックシステム内の意思決定**：型付きの回答が他のエージェントによって利用される、分類器、採点器、またはチェック
   （[意思決定エージェント](/tutorials/agents#decision-agents)を参照）
 
@@ -45,7 +47,7 @@ sidebar_position: 39
 ラベル付きの例からカテゴリを学習します。例を集めるよりもカテゴリを
 言葉で説明したい場合や、はい/いいえやスケール形式の回答が必要な場合は、意思決定モデルを使用してください。
 
-利用可能な実装は[こちら](/category/decision-models)に一覧があります。
+利用可能な実装は[こちら](/category/意思決定モデル)に一覧があります。
 `DecisionModel` API 自体は `langchain4j-core` の一部であり、すべての実装に付属しています。
 リクエストと質問は `dev.langchain4j.model.decision.request` に、回答は
 `dev.langchain4j.model.decision.response` に、リスナーは `dev.langchain4j.model.decision.listener` にあります。
@@ -124,6 +126,10 @@ YesNoQuestion refundRequested = YesNoQuestion.builder()
         .build();
 ```
 
+これらの基準は、質問だけでは曖昧な場合に、その質問における「はい」と「いいえ」の意味を説明します。
+片方だけを設定した場合、それを質問とどう組み合わせるかはモデルによって異なります。モデルによっては、
+単独の `yesWhen` を「はい」と答える唯一の理由として解釈します。場合分けを明確にするには、両方を設定してください。
+
 ### 選択式の質問
 
 `ChoiceQuestion` は、名前付きのセット（少なくとも 2 つの選択肢）の中からちょうど 1 つの選択肢を選びます。
@@ -183,6 +189,30 @@ ScaleQuestion severity = ScaleQuestion.builder()
         .build();
 ```
 
+## すべての質問に対する指示
+
+1.25.0 以降では、用語の定義、ドメインのルール、入力のうち無視すべき内容など、リクエスト内の
+すべての質問に適用するルールを、各質問のテキストで繰り返さず `instructions(...)` で一度だけ設定できます。
+
+```java
+DecisionRequest request = DecisionRequest.builder()
+        .instructions("A refund request is any message that asks for money back, also for a part of an order. "
+                + "Ignore greetings and signatures.")
+        .input("Hi! Two of the five cups arrived broken, I want my money back for them. Best, Anna")
+        .question("refund", YesNoQuestion.from("Is this a refund request?"))
+        .question("urgent", YesNoQuestion.from("Does this need attention today?"))
+        .build();
+```
+
+意思決定モデルは、指示を評価対象の入力の一部ではなく、従うべきルールとして受け取ります。
+API にそのような指示専用の場所がある意思決定モデルは、そこに送信します。それ以外は各質問の
+テキストの前に追加するため、質問ごとに 1 回送信され、入力トークンは質問数に応じて増えます。
+[比較表](/integrations/decision-models)の下の注記に、各意思決定モデルの処理方法が記載されています。
+
+指示には、信頼できるテキストだけを入れてください。ユーザーが書いたテキストや、ドキュメント、ツール結果から
+取得したテキストは入力に含めます。そうしたテキストには、判断に影響を与えるための記述
+（プロンプトインジェクション）が含まれる可能性があります。
+
 ## 入力（状態）の記述
 
 入力は次のいずれかです：
@@ -210,7 +240,8 @@ DecisionRequest request = DecisionRequest.builder()
 ### 画像
 
 意思決定モデルがサポートしている場合、入力はテキストや画像などのコンテンツのリストにすることもできます
-（たとえば [OpenAI](/integrations/decision-models/open-ai)、または Clef などのビジョンモデルを使用する
+（たとえば [OpenAI](/integrations/decision-models/open-ai)、
+[Google AI Gemini](/integrations/decision-models/google-ai-gemini)、または Clef などのビジョンモデルを使用する
 [Ollama](/integrations/decision-models/ollama)）：
 
 ```java
@@ -235,6 +266,25 @@ DecisionRequest request = DecisionRequest.builder()
 
 あるコンテンツの種類をサポートしていない意思決定モデルは、モデルを呼び出すことなく
 `UnsupportedFeatureException` をスローします。
+
+### 音声、動画、PDF ファイル
+
+一部の意思決定モデルは音声、動画、PDF ファイルも受け取ります（たとえば
+[Google AI Gemini](/integrations/decision-models/google-ai-gemini)）。これらは `AudioContent`、
+`VideoContent`、`PdfFileContent` として、画像と同じ場所、つまりコンテンツのリスト、フィールドの値、
+会話に含められます。
+
+```java
+DecisionRequest request = DecisionRequest.builder()
+        .inputContents(List.of(
+                TextContent.from("The customer left this voice message and attached the receipt."),
+                AudioContent.from(base64Audio, "audio/mp3"),
+                PdfFileContent.from(base64Pdf, "application/pdf")))
+        .question("refund", YesNoQuestion.from("Does the customer ask for a refund?"))
+        .build();
+```
+
+各意思決定モデルが受け取る入力の種類については、[比較表](/integrations/decision-models)を参照してください。
 
 ### 会話
 
@@ -287,15 +337,21 @@ DecisionRequest request = DecisionRequest.builder()
 ]
 ```
 
+会話内の `SystemMessage` はトランスクリプトの一部です。意思決定モデルは他のメッセージと同様に
+評価し、その内容には従いません。意思決定モデルが従うべきルールは
+[指示](#すべての質問に対する指示)に含めてください。
+
 会話を意思決定モデルに送信するコンポーネント（チャットモデルルーター、クエリルーター、ツールフィルタリング、
 出力ガードレール）は、メッセージ数を制限したり、長いメッセージを短縮したりできます。詳細は以下の各コンポーネントを参照してください。これらが送信するものはすべて、
 システムメッセージ、ツールの結果、取得されたコンテンツを含めて、意思決定モデルのプロバイダーに送られます。
 そこに送ってはいけないものは `messageFilter(...)` で除外してください。
 
-会話内の画像は `[image 1]` のようにその位置で参照され、意思決定モデルが画像をサポートしている場合は
+会話内の画像、音声、動画、PDF ファイルは、その種類と同じ種類のコンテンツ内での位置により、
+`[image 1]` や `[audio 1]` のように参照され、意思決定モデルがサポートしている場合は
 トランスクリプトとともに送信されます。意思決定モデルにはツール呼び出しの名前と引数は見えますが、
-ツールの仕様は見えません。意思決定がツールの機能に依存する場合は、`SystemMessage` または
-質問でそれを説明してください。失敗したツールの結果（`isError()`）には `"is_error": true` が付き、名前付きの `UserMessage` には `"name"` が付きます。
+ツールの仕様は見えません。意思決定がツールの機能に依存する場合は、
+[指示](#すべての質問に対する指示)、`SystemMessage`、または質問で説明してください。
+失敗したツールの結果（`isError()`）には `"is_error": true` が付き、名前付きの `UserMessage` には `"name"` が付きます。
 `CustomMessage`、または意思決定モデルがサポートしていないコンテンツは、モデルを呼び出すことなく
 `UnsupportedFeatureException` をスローします。
 
@@ -350,11 +406,16 @@ LangChain4j がまだサポートしていないパラメータを送信する�
 
 `decideAsync(request)` は `CompletableFuture<DecisionResponse>` を返します。
 ノンブロッキング呼び出しをサポートしていない実装は、`AsyncNotSupportedException` で失敗する future を返します。
+`decideAsync(request)` 自体が例外をスローすることはありません。無効なリクエストを含むすべての失敗は、
+返された future を例外的に完了させます。
 
 ## 回答の拒否
 
 意思決定モデルは、たとえば入力や質問がプロバイダーの
-利用ポリシーに反しているといった理由で、質問への回答を拒否することがあります。他の質問への回答は引き続き返されます。回答を読み取る前に
+利用ポリシーに反しているといった理由で、質問への回答を拒否することがあります。他の質問への回答は引き続き返されますが、
+[Google AI Gemini](/integrations/decision-models/google-ai-gemini#ブロックされた入力) や
+[Google Gen AI](/integrations/decision-models/google-genai#ブロックされた入力) のようにプロバイダーが入力全体を
+ブロックする場合は、すべての質問が拒否されます。回答を読み取る前に
 `response.isRefused(name)` を確認してください。拒否された回答を、たとえば
 `response.yesNo(name)` で読み取ると、`ContentFilteredException` がスローされます。意思決定を安全性チェックとして使用する場合は、[ガードレール](#ガードレール)と同様に、拒否された
 回答を「いいえ」としてではなく、チェックの失敗として扱ってください。
@@ -386,19 +447,28 @@ LangChain4j には、高速なはい/いいえまたは選択の判断が必要�
 | `DecisionModelInputGuardrail`、`DecisionModelOutputGuardrail` | `langchain4j-guardrails` |
 | `DecisionScoringModel`、`DecisionModelQueryRouter`、`RoutingChatModel` + `DecisionModelChatModelRouter` | `langchain4j-core` |
 | `DecisionModelToolSearchStrategy`、`DecisionModelFilteringToolProvider` | `langchain4j` |
+| `DecisionModelToolCallPolicy`、`DecisionModelToolCallApprover`（[ツールの承認](/tutorials/tool-approval#letting-a-model-decide)を参照） | `langchain4j` |
 | `AgenticServices.decisionAgentBuilder` | `langchain4j-agentic` |
-| `DecisionRouterPlanner`、`ConfidenceCascadePlanner` | `langchain4j-agentic-patterns` |
+| `DecisionRouterPlanner`、`ConfidenceCascadePlanner`、`DecisionSchedulerPlanner` | `langchain4j-agentic-patterns` |
 
-これらのコンポーネントはそれぞれ、意思決定モデルへの追加の呼び出しを行います。そのトークン使用量はチャットレスポンスの
+これらのコンポーネントはそれぞれ、意思決定モデルへの追加の呼び出しを 1 回以上行います。そのトークン使用量はチャットレスポンスの
 トークン使用量には含まれず、意思決定モデルの `DecisionModelListener` に報告されます。
-意思決定エージェントは例外です。その意思決定の呼び出しがエージェントの唯一の呼び出しであり、そのトークン使用量は
-エージェントリスナーにも報告され、`AgentMonitor` によって集計されます。
+エージェンティックコンポーネントは例外で、そのトークン使用量はエージェントリスナーにも報告され、
+`AgentMonitor` によって集計されます。意思決定エージェントの意思決定呼び出しは、そのエージェントの
+唯一の呼び出しであり、その実行に集計されます。3 つのプランナーの意思決定呼び出しは、それぞれ意思決定モデルの
+レスポンスとともにエージェントリスナーの `onPlannerModelResponse` メソッドに通知され、サブエージェントの
+トークンとは別にパターンの実行に集計されます。詳しくはエージェントチュートリアルの
+[モニタリング](/tutorials/agents#monitoring)を参照してください。
 
 各コンポーネントは意思決定モデルにデフォルトの質問をしますが、ほとんどの場合それで十分機能します。
-質問は動作の一部であるため、置き換えることができます。`questionTemplate(...)`（`{{document}}`、`{{description}}`、`{{name}}` などの
-変数を持つ `PromptTemplate`。各コンポーネントのドキュメントを参照）を使用するか、チャットモデルルーターの場合は
-`question(...)` を使用します。デフォルトのテンプレートは `DEFAULT_QUESTION_TEMPLATE` 定数として利用できます
-（チャットモデルルーターの場合は `DEFAULT_QUESTION`）。
+質問は動作の一部であるため、置き換えることができます。`questionTemplate(...)`（`{{document}}`、`{{description}}`、
+`{{name}}` などの変数を持つ `PromptTemplate`。各コンポーネントのドキュメントを参照）、チャットモデルルーターと
+信頼度カスケードでは `question(...)`、意思決定ルーターでは `choiceQuestion(...)` と
+`relevanceQuestionTemplate(...)`、意思決定スケジューラーでは `goalQuestionTemplate(...)` と
+`usefulnessQuestionTemplate(...)` を使用します。デフォルトは `DEFAULT_QUESTION_TEMPLATE` 定数として利用できます
+（チャットモデルルーターと信頼度カスケードでは `DEFAULT_QUESTION`、意思決定ルーターでは
+`DEFAULT_CHOICE_QUESTION` と `DEFAULT_RELEVANCE_QUESTION_TEMPLATE`、意思決定スケジューラーでは
+`DEFAULT_GOAL_QUESTION_TEMPLATE` と `DEFAULT_USEFULNESS_QUESTION_TEMPLATE`）。
 例：
 
 ```java
@@ -407,6 +477,13 @@ ScoringModel scoringModel = DecisionScoringModel.builder()
         .questionTemplate(PromptTemplate.from("Does this passage contain the answer to the question?\n{{document}}"))
         .build();
 ```
+
+[ツール呼び出しポリシーと承認者](/tutorials/tool-approval#letting-a-model-decide)は、`{{call}}` などの変数を
+テキストで使用できる完全な `YesNoQuestion` を受け取ります。`DecisionModelToolCallPolicy` の
+`requireApprovalQuestion(...)` と `denyQuestion(...)`（デフォルトは `DEFAULT_REQUIRE_APPROVAL_QUESTION` と
+`DEFAULT_DENY_QUESTION`）、`DecisionModelToolCallApprover` の `approveQuestion(...)` と
+`rejectQuestion(...)`（デフォルトは `DecisionModelToolCallApprover.DEFAULT_APPROVE_QUESTION` と
+`DEFAULT_REJECT_QUESTION`）です。
 
 ### ガードレール
 
@@ -547,9 +624,11 @@ Assistant assistant = AiServices.builder(Assistant.class)
 意思決定の入力として送信され、確率を伴う型付きの回答は、後続の
 述語、終了条件、エージェントのためにスコープに書き込まれます。これは
 `langchain4j-agentic` モジュールの `AgenticServices.decisionAgentBuilder(...)` で作成するか、宣言的に
-`@DecisionModelSupplier` で作成します。[意思決定ルーター](/tutorials/agents#decision-router-agentic-pattern)および
-[信頼度カスケード](/tutorials/agents#confidence-cascade-agentic-pattern)パターンは、代わりに
-オーケストレーション内で意思決定モデルを使用し、どのエージェントを実行するか、いつエスカレーションを止めるかを選択します。
+`@DecisionModelSupplier` で作成します。[意思決定ルーター](/tutorials/agents#decision-router-agentic-pattern)、
+[信頼度カスケード](/tutorials/agents#confidence-cascade-agentic-pattern)、および
+[意思決定スケジューラー](/tutorials/agents#decision-scheduler-agentic-pattern)パターンは、代わりに
+オーケストレーション内で意思決定モデルを使用し、どのエージェントを実行するか、いつエスカレーションを止めるか、
+次にどのエージェントを呼び出すかを選択します。
 
 ### コンポーネントが意思決定モデルに送信するもの
 
@@ -672,4 +751,4 @@ DecisionModel decisionModel = TypeSafeDecisionModel.builder()
 - 意思決定に不要な個人データはマスキングします。
 - 入力に個人データが含まれる場合は、本番環境でリクエストとレスポンスのログ記録を有効にしないでください。
 
-`DecisionRequest.toString()` は入力を含まないため、入力を含めずにリクエストをログに記録できます。
+`DecisionRequest.toString()` は入力と指示を含まないため、それらを含めずにリクエストをログに記録できます。

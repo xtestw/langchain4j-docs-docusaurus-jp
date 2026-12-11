@@ -32,7 +32,7 @@ Ollamaの詳細については、以下をご覧ください：
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-ollama</artifactId>
-    <version>1.23.0</version>
+    <version>1.25.0</version>
 </dependency>
 
 <dependency>
@@ -311,7 +311,7 @@ Ollama の Spring Boot starter をインポートします：
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-ollama-spring-boot4-starter</artifactId>
-    <version>1.23.0-beta33</version>
+    <version>1.25.0-beta35</version>
 </dependency>
 ```
 
@@ -487,6 +487,13 @@ ChatResponse chatResponse = ollamaChatModel.chat(ChatRequest.builder().messages(
 
 System.out.println(chatResponse.aiMessage().text()); // "Yes" (meaning risk detected by Granite Guardian)
 ```
+
+### 画像
+
+Ollama には各画像の実データが必要です。ローカルファイルから作成する場合は、たとえば
+`ImageContent.from(Path.of("cat.png"), "image/png")` を使用します。base64 データからも作成できます。
+URL で指定された画像は `UnsupportedFeatureException` で拒否されます。
+[URL で指定されたメディア](/tutorials/chat-and-language-models#media-given-by-url)を参照してください。
 
 ### 決定モデル（Decision models）
 

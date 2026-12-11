@@ -25,7 +25,7 @@ LangChain4jは画像生成のためにOpenAIとの3つの異なる統合を提�
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-open-ai</artifactId>
-    <version>1.23.0</version>
+    <version>1.25.0</version>
 </dependency>
 ```
 
@@ -34,7 +34,7 @@ LangChain4jは画像生成のためにOpenAIとの3つの異なる統合を提�
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-open-ai-spring-boot4-starter</artifactId>
-    <version>1.23.0-beta33</version>
+    <version>1.25.0-beta35</version>
 </dependency>
 ```
 

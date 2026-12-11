@@ -22,7 +22,7 @@ API キーは不要で、リクエストごとの費用もかかりません。`
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-ollama</artifactId>
-    <version>1.23.0</version>
+    <version>1.25.0</version>
 </dependency>
 ```
 
@@ -152,15 +152,11 @@ Ollama は画像を入力の残りの部分とは別に受け取るため、入�
 フィールドをまたいで 1 から番号が振られるため、質問から参照できます（例: 「[image 2] は
 [image 1] と同じ品物を写していますか？」）。この `[image N]` の規則は Ollama ではなく LangChain4j のものです。
 
-画像は、base64 データとして、または `http`、`https`、`file` の URL で指定できます。URL の場合、画像はリクエストの送信前に、
-呼び出しスレッド上（`decideAsync()` の場合も同様）でアプリケーションによってダウンロードまたは読み込まれます。`data:` URL は
-サポートされていません。音声などの他のコンテンツは、Ollama を呼び出す前に `UnsupportedFeatureException` で拒否されます。
-
-:::caution
-ユーザー、ツール、取得したコンテンツなど、信頼できないソースからの画像 URL を渡さないでください。アプリケーションが
-任意の `http` URL をダウンロードし、任意のローカル `file` URL を読み込んで、その内容を Ollama に送信してしまいます。そのような
-画像は自分でダウンロードして確認し、base64 データとして渡してください。
-:::
+Ollama には各画像の実データが必要です。ローカルファイルから作成する場合は、たとえば
+`ImageContent.from(Path.of("photo.jpg"), "image/jpeg")` を使用します（コンテンツの作成時にファイルが読み込まれます）。
+または base64 データから作成できます。URL で指定された画像は、Ollama を呼び出す前に
+`UnsupportedFeatureException` で拒否されます。[URL で指定されたメディア](/tutorials/chat-and-language-models#media-given-by-url)を
+参照してください。音声などの他のコンテンツも `UnsupportedFeatureException` で拒否されます。
 
 ## 質問と回答
 
