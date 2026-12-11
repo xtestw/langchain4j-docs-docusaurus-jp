@@ -14,7 +14,7 @@ JVector は、グラフベースのインデックスを使用して高性能な
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-community-jvector</artifactId>
-    <version>1.23.0-beta33</version>
+    <version>1.25.0-beta35</version>
 </dependency>
 ```
 

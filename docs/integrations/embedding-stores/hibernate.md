@@ -13,7 +13,7 @@ LangChain4j は [Hibernate](https://github.com/hibernate/hibernate-orm) とシ�
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-hibernate</artifactId>
-    <version>1.23.0-beta33</version>
+    <version>1.25.0-beta35</version>
 </dependency>
 ```
 
@@ -25,17 +25,17 @@ LangChain4j は [Hibernate](https://github.com/hibernate/hibernate-orm) とシ�
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-hibernate-milvus</artifactId>
-    <version>1.23.0-beta33</version>
+    <version>1.25.0-beta35</version>
 </dependency>
 ```
 
 ## Gradle 依存関係
 
-```implementation 'dev.langchain4j:langchain4j-hibernate:1.23.0-beta33'```
+```implementation 'dev.langchain4j:langchain4j-hibernate:1.25.0-beta35'```
 
 and for Milvus
 
-```implementation 'dev.langchain4j:langchain4j-hibernate-milvus:1.23.0-beta33'```
+```implementation 'dev.langchain4j:langchain4j-hibernate-milvus:1.25.0-beta35'```
 
 ## APIs
 

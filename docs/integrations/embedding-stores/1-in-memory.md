@@ -17,7 +17,7 @@ JSONの文字列やファイルへの保存と復元も可能です。
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j</artifactId>
-    <version>1.23.0</version>
+    <version>1.25.0</version>
 </dependency>
 ```
 

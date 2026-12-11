@@ -16,21 +16,21 @@ Mavenプロジェクトの`pom.xml`
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j</artifactId>
-    <version>1.23.0</version>
+    <version>1.25.0</version>
 </dependency>
 
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-mistral-ai</artifactId>
-    <version>1.23.0</version>
+    <version>1.25.0</version>
 </dependency>
 ```
 
 Gradleプロジェクトの`build.gradle`
 
 ```groovy
-implementation 'dev.langchain4j:langchain4j:1.23.0'
-implementation 'dev.langchain4j:langchain4j-mistral-ai:1.23.0'
+implementation 'dev.langchain4j:langchain4j:1.25.0'
+implementation 'dev.langchain4j:langchain4j-mistral-ai:1.25.0'
 ```
 #### APIキーの設定
 MistralAI APIキーをプロジェクトに追加します。以下のコードで```ApiKeys.java```クラスを作成できます

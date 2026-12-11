@@ -38,7 +38,7 @@ LangChain4jは埋め込みモデルを使用するためにOpenAIとの4つの�
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-open-ai-official</artifactId>
-    <version>1.23.0-beta33</version>
+    <version>1.25.0-beta35</version>
 </dependency>
 ```
 

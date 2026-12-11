@@ -308,7 +308,7 @@ LangChain4jには「Easy RAG」機能があり、RAGを始めるのをできる�
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-easy-rag</artifactId>
-    <version>1.23.0-beta33</version>
+    <version>1.25.0-beta35</version>
 </dependency>
 ```
 - 使用方法

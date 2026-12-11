@@ -140,25 +140,25 @@
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/integrations/chat-memory-stores/</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/integrations/code-execution-engines/azure-acads</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/integrations/code-execution-engines/graalvm-polyglot</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/integrations/code-execution-engines/judge0</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -188,67 +188,67 @@
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/integrations/decision-models/typesafe</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/integrations/document-loaders/amazon-s3</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/integrations/document-loaders/azure-blob-storage</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/integrations/document-loaders/classpath</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/integrations/document-loaders/file-system</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/integrations/document-loaders/github</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/integrations/document-loaders/google-cloud-storage</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/integrations/document-loaders/playwright</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/integrations/document-loaders/selenium</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/integrations/document-loaders/tencent-cos</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/integrations/document-loaders/url</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -278,37 +278,37 @@
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/integrations/document-parsers/markdown</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/integrations/document-parsers/text</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/integrations/document-parsers/yaml</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/integrations/embedding-models/amazon-bedrock</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/integrations/embedding-models/azure-open-ai</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/integrations/embedding-models/cohere</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -338,7 +338,7 @@
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/integrations/embedding-models/hugging-face</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -350,31 +350,31 @@
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/integrations/embedding-models/jina</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/integrations/embedding-models/jlama</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/integrations/embedding-models/local-ai</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/integrations/embedding-models/mistral-ai</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/integrations/embedding-models/nomic</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -386,13 +386,13 @@
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/integrations/embedding-models/open-ai</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/integrations/embedding-models/open-ai-official</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -410,19 +410,19 @@
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/integrations/embedding-models/voyage-ai</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/integrations/embedding-models/watsonx</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/integrations/embedding-models/workers-ai</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -476,13 +476,13 @@
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/integrations/embedding-stores/azure-cosmos-mongo-vcore</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/integrations/embedding-stores/azure-cosmos-nosql</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -500,7 +500,7 @@
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/integrations/embedding-stores/chroma</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -542,7 +542,7 @@
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/integrations/embedding-stores/elasticsearch</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -554,13 +554,13 @@
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/integrations/embedding-stores/hibernate</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/integrations/embedding-stores/in-memory</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -572,25 +572,25 @@
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/integrations/embedding-stores/jvector</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/integrations/embedding-stores/mariadb</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/integrations/embedding-stores/milvus</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/integrations/embedding-stores/mongodb-atlas</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -608,13 +608,13 @@
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/integrations/embedding-stores/opensearch</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/integrations/embedding-stores/oracle</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -626,13 +626,13 @@
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/integrations/embedding-stores/pinecone</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/integrations/embedding-stores/qdrant</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -650,7 +650,7 @@
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/integrations/embedding-stores/tablestore</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -716,7 +716,7 @@
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/integrations/image-models/azure-dall-e</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -746,7 +746,7 @@
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/integrations/image-models/open-ai-official</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -842,13 +842,13 @@
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/integrations/language-models/gpullama3-java</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/integrations/language-models/hugging-face</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -860,13 +860,13 @@
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/integrations/language-models/jlama</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/integrations/language-models/local-ai</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -878,7 +878,7 @@
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/integrations/language-models/oci-genai</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -908,7 +908,7 @@
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/integrations/language-models/qianfan</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -920,7 +920,7 @@
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/integrations/language-models/workers-ai</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -950,7 +950,7 @@
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/integrations/scoring-reranking-models/cohere</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -962,25 +962,25 @@
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/integrations/scoring-reranking-models/jina-ai</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/integrations/scoring-reranking-models/vertex-ai</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/integrations/scoring-reranking-models/voyage-ai</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/integrations/scoring-reranking-models/watsonx</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -998,13 +998,13 @@
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/integrations/web-search-engines/google-custom-search</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/integrations/web-search-engines/searchapi</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -1016,7 +1016,7 @@
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/integrations/web-search-engines/tavily</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -1202,7 +1202,7 @@
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/tutorials/skills</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>

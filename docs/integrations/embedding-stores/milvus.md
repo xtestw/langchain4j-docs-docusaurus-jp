@@ -43,7 +43,7 @@ Milvus Java SDK の `MilvusClientV2` API をベースに構築されています
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-milvus-v2</artifactId>
-    <version>1.23.0-beta33</version>
+    <version>1.25.0-beta35</version>
 </dependency>
 ```
 
@@ -172,7 +172,7 @@ Milvus Java SDK の古い `MilvusServiceClient`（v1）API をベースに構築
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-milvus</artifactId>
-    <version>1.23.0-beta33</version>
+    <version>1.25.0-beta35</version>
 </dependency>
 ```
 

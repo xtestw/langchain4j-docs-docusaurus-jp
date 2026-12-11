@@ -75,7 +75,7 @@ LangChain4j BOM の追加も推奨します:
     <dependency>
         <groupId>dev.langchain4j</groupId>
         <artifactId>langchain4j-bom</artifactId>
-        <version>1.23.0-beta33</version>
+        <version>1.25.0-beta35</version>
         <type>pom</type>
     </dependency>
 </dependencyManagement>

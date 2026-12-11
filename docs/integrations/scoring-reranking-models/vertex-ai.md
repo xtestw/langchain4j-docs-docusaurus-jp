@@ -20,7 +20,7 @@ Google Cloud Vertex AI ランキングAPIは、特定のクエリに対して取
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-vertex-ai</artifactId>
-    <version>1.23.0-beta33</version>
+    <version>1.25.0-beta35</version>
 </dependency>
 ```
 
