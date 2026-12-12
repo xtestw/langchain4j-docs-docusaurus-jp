@@ -4,14 +4,14 @@ title: Java における AI エージェント
 description: "LangChain4j で Java の AI エージェントを構築：ツール付きエージェント、ワークフロー、スーパーバイザーエージェント、その他のエージェント型パターン、A2A と MCP。永続化、ヒューマンインザループ、本番向けオブザーバビリティに対応。"
 ---
 
-# Java における AI エージェント
+# Java における AI エージェント {#ai-agents-in-java}
 
 このページは、LangChain4j で Java の AI エージェントを構築する概要です。エージェントとは何か、
 構築方法、本番での動かし方、何にどの依存関係を追加するか、を説明します。
 すべてのオプションとさらに多くの例がある完全なガイドは
 [エージェントとエージェント型 AI](/tutorials/agents) を参照してください。
 
-## AI エージェントとは？
+## AI エージェントとは？ {#what-is-an-ai-agent}
 
 AI エージェントは、大規模言語モデル（LLM）を使い、複数のステップで目標に向かって進むプログラムです。
 各ステップでモデルは次に何をするかを決めます。ツール（自分のコードのメソッド、またはリモートサービス）を呼ぶ、
@@ -27,9 +27,9 @@ AI エージェントは、大規模言語モデル（LLM）を使い、複数�
 LangChain4j は両方をサポートし、混ぜることもできます。ワークフローに自律エージェントを含めたり、
 自律エージェントがワークフローを呼んだりできます。
 
-## LangChain4j でエージェントを構築する方法
+## LangChain4j でエージェントを構築する方法 {#ways-to-build-an-agent-with-langchain4j}
 
-### ツール付き AI Service
+### ツール付き AI Service {#an-ai-service-with-tools}
 
 [ツール](/tutorials/tools)付きの [AI Service](/tutorials/ai-services) は、すでに単純なエージェントです。
 Java インターフェースとして記述し、Java メソッドをツールとして渡します：
@@ -68,7 +68,7 @@ LangChain4j がループを実行します。メッセージをモデルに送�
 ツールは [MCP](/tutorials/mcp)（Model Context Protocol）サーバーから来ることもあります。
 多くの場合これで十分です。ここから始めてください。
 
-### ワークフロー
+### ワークフロー {#workflows}
 
 タスクに複数のステップがあり、それぞれに独自の指示がある場合、`langchain4j-agentic` モジュールで
 各ステップをエージェントとして定義し、[ワークフロー](/tutorials/agents#workflow-patterns)にまとめられます：
@@ -81,13 +81,13 @@ LangChain4j がループを実行します。メッセージをモデルに送�
 ワークフローは入れ子にできます。ワークフローのステップを別のワークフローにできます。
 下記のようにビルダーで定義するか、アノテーション（[宣言的 API](/tutorials/agents#declarative-api)）で定義できます。
 
-### スーパーバイザーエージェント
+### スーパーバイザーエージェント {#a-supervisor-agent}
 
 [スーパーバイザーエージェント](/tutorials/agents#pure-agentic-ai)は、リクエストと一連のエージェントを受け取ります。
 次にどのエージェントを呼ぶかをモデルに尋ね、呼び出し、リクエストが終わるまで繰り返します。
 手順を事前に決められないときに使います。
 
-### その他のエージェント型パターン
+### その他のエージェント型パターン {#more-agentic-patterns}
 
 `langchain4j-agentic-patterns` モジュールは、エージェントを協調させる追加の方法を提供します：
 ゴール指向計画（GOAP）、ピアツーピア、黒板、投票、討論、信念-欲求-意図（BDI）、
@@ -96,14 +96,14 @@ LangChain4j がループを実行します。メッセージをモデルに送�
 組み込みワークフローを含むすべてのパターンは同じ `Planner` インターフェースに対して書かれており、
 実装して独自パターンを作れます。
 
-### リモートエージェントとツール：A2A と MCP
+### リモートエージェントとツール：A2A と MCP {#remote-agents-and-tools-a2a-and-mcp}
 
 - `langchain4j-agentic-a2a` モジュールは、[A2A（Agent2Agent）プロトコル](/tutorials/agents#a2a-integration)
   経由で他サービス上のエージェントを呼び、ローカルエージェントのように使います。
 - `langchain4j-agentic-mcp` モジュールは、MCP サーバーの単一ツールを
   [ワークフローのエージェント](/tutorials/agents#mcp-based-tool-agents)にします。
 
-## 小さな例
+## 小さな例 {#a-small-example}
 
 ここには 2 つのエージェントがあります。1 つは短い物語を書き、もう 1 つは読者向けに書き直します。
 エージェントは AI Service と同様のインターフェースで、`@Agent` アノテーションが説明と
@@ -163,7 +163,7 @@ SupervisorAgent supervisor = AgenticServices.supervisorBuilder()
 String result = supervisor.invoke("Write a story about a dragon who is afraid of fire, for children");
 ```
 
-## 本番でエージェントを動かす
+## 本番でエージェントを動かす {#running-agents-in-production}
 
 LangChain4j のエージェント向けツール群は本番向けに作られています。本番のエージェントは長く動き、
 人を待ち、途中で失敗し、観測される必要があります。それを扱うのが次の部分です：
@@ -199,7 +199,7 @@ LangChain4j のエージェント向けツール群は本番向けに作られ�
 - **テスト。** エージェントは任意の `ChatModel` を取るため、`langchain4j-test` のモックモデルで
   実モデルを呼ばずにテストできます。[テスト](/tutorials/testing)を参照してください。
 
-## どの依存関係を追加するか
+## どの依存関係を追加するか {#which-dependency-to-add}
 
 | 必要なもの | Artifact |
 |---|---|
@@ -233,7 +233,7 @@ LangChain4j のエージェント向けツール群は本番向けに作られ�
 エージェント関連モジュールは `-beta` バージョンです。API は将来のリリースでまだ変わる可能性があります。
 モジュール版を揃えるには、[はじめに](/get-started)にあるように `langchain4j-bom` を使ってください。
 
-## 次のステップ
+## 次のステップ {#next-steps}
 
 - [エージェントとエージェント型 AI](/tutorials/agents)：完全ガイド。
 - [何をいつ使うか](/when-to-use-what)：AI Services、エージェント、低レベル API。

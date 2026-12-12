@@ -2,9 +2,9 @@
 sidebar_position: 1
 ---
 
-# Azure ACA Dynamic Sessions
+# Azure ACA Dynamic Sessions {#azure-aca-dynamic-sessions}
 
-## Maven 依存関係
+## Maven 依存関係 {#maven-dependency}
 
 ```xml
 <dependency>
@@ -14,10 +14,10 @@ sidebar_position: 1
 </dependency>
 ```
 
-## API
+## API {#apis}
 
 - `SessionsREPLTool`
 
-## 例
+## 例 {#examples}
 
 - [SessionsREPLToolTest](https://github.com/langchain4j/langchain4j/blob/main/code-execution-engines/langchain4j-code-execution-engine-azure-acads/src/test/java/dev/langchain4j/code/azure/acads/SessionsREPLToolTest.java)

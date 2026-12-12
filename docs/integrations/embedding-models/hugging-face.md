@@ -2,12 +2,12 @@
 sidebar_position: 8
 ---
 
-# Hugging Face
+# Hugging Face {#hugging-face}
 
 - https://huggingface.co/docs/api-inference/index
 - https://huggingface.co/docs/api-inference/detailed_parameters#feature-extraction-task
 
-## Maven依存関係
+## Maven依存関係 {#maven-dependency}
 
 ```xml
 <dependency>
@@ -17,11 +17,11 @@ sidebar_position: 8
 </dependency>
 ```
 
-## API
+## API {#apis}
 
 - `HuggingFaceEmbeddingModel`
 
 
-## 例
+## 例 {#examples}
 
 - [HuggingFaceEmbeddingModelExample](https://github.com/langchain4j/langchain4j-examples/blob/main/other-examples/src/main/java/embedding/model/HuggingFaceEmbeddingModelExample.java)

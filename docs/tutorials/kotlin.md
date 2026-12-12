@@ -2,7 +2,7 @@
 sidebar_position: 29
 ---
 
-# Kotlinサポート
+# Kotlinサポート {#kotlin-support}
 
 :::warning
 **Kotlinユーザー向けの破壊的変更。** `ChatModel`は、Javaメンバー
@@ -27,7 +27,7 @@ val response: ChatResponse = model.chatAsync(request, Dispatchers.IO)
 [Kotlin](https://kotlinlang.org)はJVM（およびその他のプラットフォーム）を対象とする静的型付け言語で、Javaライブラリとの[相互運用性](https://kotlinlang.org/docs/reference/java-interop.html)を備えた簡潔でエレガントなコードを可能にします。
 LangChain4jはKotlinの[拡張機能](https://kotlinlang.org/docs/extensions.html)と[型安全ビルダー](https://kotlinlang.org/docs/type-safe-builders.html)を活用して、Java APIをKotlin固有の便利な機能で強化します。これにより、ユーザーは既存のJavaクラスをKotlin向けにカスタマイズした追加機能で拡張できます。
 
-## はじめに
+## はじめに {#chatmodel-extensions}
 
 プロジェクトの依存関係に`langchain4j-kotlin`モジュールを追加します：
 ```xml
@@ -50,7 +50,7 @@ LangChain4jはKotlinの[拡張機能](https://kotlinlang.org/docs/extensions.htm
 </dependency>
 ```
 
-## ChatModel拡張機能
+## ChatModel拡張機能 {#streaming-use-case}
 
 このKotlinコードは、[コルーチンとサスペンド関数](https://kotlinlang.org/docs/coroutines-basics.html)と[型安全ビルダー](https://kotlinlang.org/docs/type-safe-builders.html)を使用してLangChain4jの[`ChatModel`](https://docs.langchain4j.dev/tutorials/chat-and-language-models)と対話する方法を示しています。
 
@@ -95,7 +95,7 @@ fun <B : DefaultChatRequestParameters.Builder<*>> parameters(
 }
 ```
 
-## ストリーミングのユースケース
+## ストリーミングのユースケース {#compiler-compatibility}
 
 `StreamingChatModel`拡張機能は、AIモデルによって生成されるレスポンスを段階的に処理する必要があるユースケースに機能を提供します。これは、チャットインターフェース、ライブエディタ、またはトークンごとのストリーミング対話を必要とするシステムなど、リアルタイムフィードバックを必要とするアプリケーションで特に有用です。
 Kotlinコルーチンを使用して、`chatFlow`拡張関数は言語モデルからのストリーミングレスポンスを構造化されたキャンセル可能な`Flow`シーケンスに変換し、コルーチンフレンドリーなノンブロッキング実装を可能にします。
@@ -130,7 +130,7 @@ runBlocking { // must run in a coroutine context
 
 例として[このテスト](https://github.com/langchain4j/langchain4j/blob/main/langchain4j-kotlin/src/test/kotlin/dev/langchain4j/kotlin/model/chat/StreamingChatModelExtensionsKtTest.kt)をご覧ください。
 
-## コンパイラの互換性
+## コンパイラの互換性 {#upgrading-from-earlier-versions}
 
 Kotlinでツールを定義する場合、メソッドパラメータに対するJavaリフレクションのためのメタデータを保持するように、Kotlinコンパイルが[`javaParameters`](https://kotlinlang.org/docs/gradle-compiler-options.html#attributes-specific-to-jvm)を`true`に設定するように構成されていることを確認してください。この設定は、ツール仕様で正しい引数名を維持するために必要です。
 

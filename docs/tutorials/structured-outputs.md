@@ -5,7 +5,7 @@ title: "Java における構造化出力"
 sidebar_label: "構造化出力"
 ---
 
-# 構造化出力（Structured Outputs）
+# 構造化出力（Structured Outputs） {#structured-outputs}
 
 :::note
 「Structured Outputs」という用語は多義的で、次の 2 つを指すことがあります。
@@ -36,7 +36,7 @@ Currently unmarried, he devotes his time to studying ancient runes.
 - [プロンプティング](/tutorials/structured-outputs#prompting)
 
 
-## JSON Schema
+## JSON Schema {#json-schema}
 一部の LLM プロバイダー（現在は Amazon Bedrock、Azure OpenAI、Google AI Gemini、Mistral、Ollama、OpenAI）では、
 望ましい出力に対して [JSON schema](https://json-schema.org/overview/what-is-jsonschema) を指定できます。
 サポートされているすべての LLM プロバイダーは、[こちら](/integrations/language-models) の 「JSON Schema」列で確認できます。
@@ -51,7 +51,7 @@ JSON schema は LLM プロバイダー API へのリクエスト内の専用属�
 LangChain4j は、低レベル `ChatModel` API
 と高レベル AI Service API の両方で JSON Schema 機能をサポートしています。
 
-### `ChatModel` で JSON Schema を使う
+### `ChatModel` で JSON Schema を使う {#using-json-schema-with-chatmodel}
 
 低レベル `ChatModel` API では、`ChatRequest` を作成する際に
 LLM プロバイダー非依存の `ResponseFormat` と `JsonSchema` を使って JSON schema を指定できます。
@@ -159,7 +159,7 @@ JSON schema の構造は `JsonSchemaElement` インターフェースで定義�
 - `JsonNullSchema` - nullable 型のサポート用。
 - `JsonRawSchema` - 独自に完全定義した JSON schema を使う場合。
 
-#### `JsonObjectSchema`
+#### `JsonObjectSchema` {#jsonobjectschema}
 
 `JsonObjectSchema` はネストされたプロパティを持つオブジェクトを表します。
 通常は `JsonSchema` のルート要素です。
@@ -208,7 +208,7 @@ JsonSchemaElement rootElement = JsonObjectSchema.builder()
 [JsonObjectSchema](https://github.com/langchain4j/langchain4j/blob/main/langchain4j-core/src/main/java/dev/langchain4j/model/chat/request/json/JsonObjectSchema.java)
 の Javadoc を参照してください。
 
-#### `JsonStringSchema`
+#### `JsonStringSchema` {#jsonstringschema}
 
 `JsonStringSchema` を作成する例:
 ```java
@@ -217,7 +217,7 @@ JsonSchemaElement stringSchema = JsonStringSchema.builder()
         .build();
 ```
 
-#### `JsonIntegerSchema`
+#### `JsonIntegerSchema` {#jsonintegerschema}
 
 `JsonIntegerSchema` を作成する例:
 ```java
@@ -226,7 +226,7 @@ JsonSchemaElement integerSchema = JsonIntegerSchema.builder()
         .build();
 ```
 
-#### `JsonNumberSchema`
+#### `JsonNumberSchema` {#jsonnumberschema}
 
 `JsonNumberSchema` を作成する例:
 ```java
@@ -235,7 +235,7 @@ JsonSchemaElement numberSchema = JsonNumberSchema.builder()
         .build();
 ```
 
-#### `JsonBooleanSchema`
+#### `JsonBooleanSchema` {#jsonbooleanschema}
 
 `JsonBooleanSchema` を作成する例:
 ```java
@@ -244,7 +244,7 @@ JsonSchemaElement booleanSchema = JsonBooleanSchema.builder()
         .build();
 ```
 
-#### `JsonEnumSchema`
+#### `JsonEnumSchema` {#jsonenumschema}
 
 `JsonEnumSchema` を作成する例:
 ```java
@@ -254,7 +254,7 @@ JsonSchemaElement enumSchema = JsonEnumSchema.builder()
         .build();
 ```
 
-#### `JsonArraySchema`
+#### `JsonArraySchema` {#jsonarrayschema}
 
 文字列の配列を定義する `JsonArraySchema` の作成例:
 ```java
@@ -268,7 +268,7 @@ JsonSchemaElement arraySchema = JsonArraySchema.builder()
         .build();
 ```
 
-#### `JsonReferenceSchema`
+#### `JsonReferenceSchema` {#jsonreferenceschema}
 
 `JsonReferenceSchema` は再帰のサポートに使えます。
 ```java
@@ -298,7 +298,7 @@ JsonObjectSchema jsonObjectSchema = JsonObjectSchema.builder()
 `JsonReferenceSchema` は現在、Azure OpenAI、Mistral、OpenAI のみがサポートしています。
 :::
 
-#### `JsonAnyOfSchema`
+#### `JsonAnyOfSchema` {#jsonanyofschema}
 
 `JsonAnyOfSchema` はポリモーフィズムのサポートに使えます。
 ```java
@@ -350,7 +350,7 @@ System.out.println(chatResponse.aiMessage().text()); // {"shapes":[{"radius":5},
 `JsonAnyOfSchema` は現在、OpenAI、Azure OpenAI、Google AI Gemini のみがサポートしています。
 :::
 
-#### `JsonRawSchema`
+#### `JsonRawSchema` {#jsonrawschema}
 
 既存の schema 文字列から `JsonRawSchema` を作成する例:
 
@@ -374,11 +374,11 @@ JsonRawSchema schema = JsonRawSchema.from(rawSchema);
 
 :::note
 `JsonRawSchema` は現在、Amazon Bedrock、Azure OpenAI、Mistral、Ollama、OpenAI、OpenAI Official、Google AI Gemini のみがサポートしています。
-Google AI Gemini については、特に [Response JSON Schema](/integrations/language-models/google-ai-gemini/#response-json-schema) の例を参照してください。
+Google AI Gemini については、特に [Response JSON Schema](/integrations/language-models/google-ai-gemini#response-schema) の例を参照してください。
 :::
 
 
-#### 説明の追加
+#### 説明の追加 {#adding-description}
 
 `JsonReferenceSchema` を除くすべての `JsonSchemaElement` サブタイプには `description` プロパティがあります。
 LLM が望ましい出力を返さない場合は、説明を付けて
@@ -389,7 +389,7 @@ JsonSchemaElement stringSchema = JsonStringSchema.builder()
         .build();
 ```
 
-#### 制限事項
+#### 制限事項 {#limitations}
 
 `ChatModel` で JSON Schema を使う場合、いくつかの制限があります。
 - サポートされている Amazon Bedrock、Azure OpenAI、Google AI Gemini、Mistral、Ollama、OpenAI モデルでのみ動作します。
@@ -398,7 +398,7 @@ Google AI Gemini、Mistral、Ollama では、モデルの作成/ビルド時に 
 - `JsonReferenceSchema` と `JsonAnyOfSchema` は現在、Azure OpenAI、Mistral、OpenAI のみがサポートしています。
 
 
-### AI Services で JSON Schema を使う
+### AI Services で JSON Schema を使う {#using-json-schema-with-ai-services}
 
 [AI Services](/tutorials/ai-services) を使うと、より簡単に、より少ないコードで同じことを実現できます。
 ```java
@@ -513,7 +513,7 @@ LLM が応答すると、出力はオブジェクトに解析され、AI Service
 および [こちら](https://github.com/langchain4j/langchain4j/blob/main/langchain4j/src/test/java/dev/langchain4j/service/AiServicesWithJsonSchemaWithDescriptionsIT.java)
 にあります。
 
-#### 必須とオプション
+#### 必須とオプション {#required-and-optional}
 
 デフォルトでは、生成される `JsonSchema` 内のすべてのフィールドとサブフィールドは**_オプション_**と見なされます。
 これは、十分な情報がない場合に LLM が幻覚を起こし、合成データでフィールドを埋めがちだからです
@@ -546,7 +546,7 @@ interface PersonExtractor {
 デフォルトですべてのフィールドとサブフィールドは**_必須_**と見なされる点に注意してください。
 :::
 
-#### 説明の追加
+#### 説明の追加 {#adding-description}
 
 LLM が望ましい出力を返さない場合、クラスとフィールドに `@Description` を付けて
 より詳しい指示や正しい出力の例を LLM に与えることができます。例:
@@ -577,7 +577,7 @@ enum Priority {
 ```
 :::
 
-#### ポリモーフィック型
+#### ポリモーフィック型 {#polymorphic-types}
 
 AI Service メソッドはポリモーフィック型を返せます。つまり、実行時に LLM が具象サブタイプを
 決定する基底型です。次の 2 つの形式がサポートされています。
@@ -754,7 +754,7 @@ schema 生成は明確なメッセージ付きで失敗します。修正オプ�
 - フィールドが意図的にサブタイプの一部である場合は `@JsonTypeInfo(visible = true)` を設定する、または
 - サブタイプ上のフィールドが識別子の情報源である場合は `@JsonTypeInfo(include = As.EXISTING_PROPERTY)` を使う。
 
-#### 制限事項
+#### 制限事項 {#limitations}
 
 AI Services で JSON Schema を使う場合、いくつかの制限があります。
 - サポートされている Amazon Bedrock、Azure OpenAI、Google AI Gemini、Mistral、Ollama、OpenAI モデルでのみ動作します。
@@ -773,14 +773,14 @@ AI Services で JSON Schema を使う場合、いくつかの制限がありま�
   AI Service は[プロンプティング](/tutorials/structured-outputs#prompting)にフォールバックします。
 
 
-## プロンプティング + JSON Mode
+## プロンプティング + JSON Mode {#prompting--json-mode}
 
 詳細情報は近日公開予定です。
 当面は[このセクション](/tutorials/ai-services#json-mode)
 および[この記事](https://glaforge.dev/posts/2024/11/18/data-extraction-the-many-ways-to-get-llms-to-spit-json-content/)を参照してください。
 
 
-## プロンプティング
+## プロンプティング {#prompting}
 
 プロンプティングを使う場合（JSON schema サポートが有効でない限りこれがデフォルトの選択です）、
 AI Service はフォーマット指示を自動生成し、`UserMessage` の末尾に追加して
@@ -795,7 +795,7 @@ LLM と LLM プロバイダーが上記の方法をサポートしている場�
 :::
 
 
-## サポートされる型
+## サポートされる型 {#supported-types}
 
 | 型                                                       | JSON Schema | プロンプティング |
 |------------------------------------------------------------|-------------|-----------|
@@ -846,5 +846,5 @@ interface Assistant {
 }
 ```
 
-## 関連チュートリアル
+## 関連チュートリアル {#related-tutorials}
 - [Data extraction: The many ways to get LLMs to spit JSON content](https://glaforge.dev/posts/2024/11/18/data-extraction-the-many-ways-to-get-llms-to-spit-json-content/) by [Guillaume Laforge](https://glaforge.dev/about/)

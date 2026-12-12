@@ -2,12 +2,12 @@
 sidebar_position: 20
 ---
 
-# Xinference
+# Xinference {#xinference}
 
 - https://inference.readthedocs.io/
 
 
-## Maven依存関係
+## Maven依存関係 {#maven-dependency}
 
 `1.0.0-alpha1`以降：
 
@@ -36,13 +36,13 @@ sidebar_position: 20
 ```
 
 
-## API
+## API {#apis}
 
 - `XinferenceChatModel`
 - `XinferenceStreamingChatModel`
 
 
-## 例
+## 例 {#examples}
 
 - [XinferenceChatModelIT](https://github.com/langchain4j/langchain4j-community/blob/main/models/langchain4j-community-xinference/src/test/java/dev/langchain4j/community/model/xinference/XinferenceChatModelIT.java)
 - [XinferenceStreamingChatModelIT](https://github.com/langchain4j/langchain4j-community/blob/main/models/langchain4j-community-xinference/src/test/java/dev/langchain4j/community/model/xinference/XinferenceStreamingChatModelIT.java)

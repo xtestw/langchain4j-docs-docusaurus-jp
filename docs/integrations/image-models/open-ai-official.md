@@ -2,7 +2,7 @@
 sidebar_position: 4
 ---
 
-# OpenAI 公式 SDK
+# OpenAI 公式 SDK {#openai-official-sdk}
 
 :::note
 
@@ -16,7 +16,7 @@ LangChain4jは画像生成のためにOpenAIとの3つの異なる統合を提�
 
 :::
 
-## この統合のユースケース
+## この統合のユースケース {#use-cases-for-this-integration}
 
 この統合は[OpenAI Java SDK GitHubリポジトリ](https://github.com/openai/openai-java)を使用し、以下によって提供されるすべてのOpenAIモデルで動作します：
 
@@ -25,13 +25,13 @@ LangChain4jは画像生成のためにOpenAIとの3つの異なる統合を提�
 
 また、OpenAI APIをサポートするモデルでも動作します。
 
-## OpenAIドキュメント
+## OpenAIドキュメント {#openai-documentation}
 
 - [OpenAI Java SDK GitHubリポジトリ](https://github.com/openai/openai-java)
 - [OpenAI APIドキュメント](https://platform.openai.com/docs/introduction)
 - [OpenAI APIリファレンス](https://platform.openai.com/docs/api-reference)
 
-## Maven依存関係
+## Maven依存関係 {#maven-dependency}
 
 ```xml
 <dependency>
@@ -41,11 +41,11 @@ LangChain4jは画像生成のためにOpenAIとの3つの異なる統合を提�
 </dependency>
 ```
 
-## モデルの設定
+## モデルの設定 {#configuring-the-models}
 
 OpenAIモデルを使用するには、通常、エンドポイントURL、APIキー、モデル名が必要です。これはモデルがホストされている場所によって異なり、この統合はいくつかの自動設定で簡単にします：
 
-### 一般的な設定
+### 一般的な設定 {#generic-configuration}
 
 ```java
 import com.openai.models.images.ImageModel;
@@ -63,11 +63,11 @@ ImageModel model = OpenAiOfficialImageModel.builder()
         .build();
 ```
 
-### Azure OpenAIとGitHub Modelsのための特定の設定
+### Azure OpenAIとGitHub Modelsのための特定の設定 {#specific-configurations-for-microsoft-foundry-and-github-models}
 
 [OpenAI 公式チャットモデル](/integrations/language-models/open-ai-official)の設定と同様に、`isAzure()`および`isGitHubModels()`メソッドを使用して、Azure OpenAIおよびGitHub Modelsで`OpenAiOfficialImageModel`を設定できます。
 
-#### Azure OpenAI
+#### Azure OpenAI {#microsoft-foundry}
 
 ```java
 ImageModel model = OpenAiOfficialImageModel.builder()
@@ -80,7 +80,7 @@ ImageModel model = OpenAiOfficialImageModel.builder()
 
 [OpenAI 公式チャットモデル](/integrations/language-models/open-ai-official)のドキュメントで説明されているように、「パスワードレス」認証を使用することもできます。
 
-#### GitHub Models
+#### GitHub Models {#github-models}
 
 ```java
 ImageModel model = OpenAiOfficialImageModel.builder()
@@ -89,7 +89,7 @@ ImageModel model = OpenAiOfficialImageModel.builder()
         .build();
 ```
 
-## モデルの使用
+## モデルの使用 {#using-the-models}
 
 モデルが設定されたら、それを使用して画像を生成できます：
 

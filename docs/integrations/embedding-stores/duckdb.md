@@ -2,11 +2,11 @@
 sidebar_position: 11
 ---
 
-# DuckDB
+# DuckDB {#duckdb}
 
 https://duckdb.org/
 
-## Maven 依存関係
+## Maven 依存関係 {#maven-dependency}
 
 ```xml
 <dependency>
@@ -16,11 +16,11 @@ https://duckdb.org/
 </dependency>
 ```
 
-## API
+## API {#apis}
 
 - `DuckDBEmbeddingStore`
 
-## 例
+## 例 {#examples}
 
 ```java
 // Init Model and Store

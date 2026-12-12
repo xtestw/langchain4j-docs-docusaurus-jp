@@ -2,12 +2,12 @@
 sidebar_position: 9
 ---
 
-# Jina
+# Jina {#jina}
 
 https://jina.ai/
 
 
-## Maven依存関係
+## Maven依存関係 {#maven-dependency}
 
 ```xml
 <dependency>
@@ -17,11 +17,11 @@ https://jina.ai/
 </dependency>
 ```
 
-## API
+## API {#apis}
 
 - `JinaEmbeddingModel`
 
-## 機能
+## 機能 {#capabilities}
 
 - **マルチモーダル**（`jina-clip-v2`、`jina-embeddings-v4` — モデル名から自動検出）：テキストと画像を埋め込みます。
   Jina は入力項目ごとに1つのモダリティのみを埋め込みます（テキストと画像が交互に含まれる入力を統合**しません**）。
@@ -35,6 +35,6 @@ https://jina.ai/
 
 リクエスト/レスポンス API とマルチモーダルの使い方については、[埋め込みモデル](/tutorials/rag#embedding-model)を参照してください。
 
-## 例
+## 例 {#examples}
 
 - [JinaEmbeddingModelIT](https://github.com/langchain4j/langchain4j/blob/main/langchain4j-jina/src/test/java/dev/langchain4j/model/jina/JinaEmbeddingModelIT.java)

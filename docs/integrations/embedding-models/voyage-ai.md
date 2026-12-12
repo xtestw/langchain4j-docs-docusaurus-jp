@@ -2,9 +2,9 @@
 sidebar_position: 19
 ---
 
-# Voyage AI
+# Voyage AI {#voyage-ai}
 
-## Maven依存関係
+## Maven依存関係 {#maven-dependency}
 
 ```xml
 <dependency>
@@ -14,11 +14,11 @@ sidebar_position: 19
 </dependency>
 ```
 
-## API
+## API {#apis}
 
 - `VoyageAiEmbeddingModel`
 
-## 機能
+## 機能 {#capabilities}
 
 - **マルチモーダル**（`voyage-multimodal-3`、`voyage-multimodal-3.5` — モデル名から自動検出）：
   テキストと画像を共有のベクトル空間に埋め込みます。テキストと画像が交互に含まれる入力は、1つの埋め込みに統合されます。
@@ -33,7 +33,7 @@ sidebar_position: 19
 
 リクエスト/レスポンス API とマルチモーダルの使い方については、[埋め込みモデル](/tutorials/rag#embedding-model)を参照してください。
 
-## 例
+## 例 {#examples}
 
 - [VoyageAiEmbeddingModelIT](https://github.com/langchain4j/langchain4j/blob/main/langchain4j-voyage-ai/src/test/java/dev/langchain4j/model/voyageai/VoyageAiEmbeddingModelIT.java)
 - [VoyageAiEmbeddingModelExample](https://github.com/langchain4j/langchain4j-examples/blob/main/voyage-ai-examples/src/main/java/VoyageAiEmbeddingModelExample.java)

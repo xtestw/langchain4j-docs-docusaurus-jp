@@ -3,7 +3,7 @@ sidebar_position: 2
 description: "低レベル ChatModel API：LLM にメッセージを送り、応答を読み取り、テキスト、画像、音声、動画、PDF を入力として使います。"
 ---
 
-# チャットと言語モデル
+# チャットと言語モデル {#chat-and-language-models}
 
 :::note
 このページでは低レベルのLLM APIについて説明します。
@@ -93,7 +93,7 @@ ChatRequest chatRequest = ChatRequest.builder()
 ChatResponse chatResponse = chatModel.chat(chatRequest);
 ```
 
-### `ChatMessage`の種類
+### `ChatMessage`の種類 {#types-of-chatmessage}
 現在、メッセージの各「ソース」に対応する5種類のチャットメッセージがあります：
 
 - `UserMessage`：ユーザーからのメッセージです。
@@ -144,7 +144,7 @@ LLMは他の種類のメッセージよりも`SystemMessage`に注意を払う�
 内容に応じて、`UserMessage`を作成する方法は複数あります。
 最も単純なものは`new UserMessage("Hi")`または`UserMessage.from("Hi")`です。
 
-### 複数の`ChatMessage`
+### 複数の`ChatMessage` {#multiple-chatmessages}
 では、なぜ1つだけでなく、複数の`ChatMessage`を入力として提供する必要があるのでしょうか？
 これは、LLMが本質的にステートレスであり、会話の状態を維持しないためです。
 したがって、マルチターン会話をサポートしたい場合は、会話の状態を管理する必要があります。
@@ -168,7 +168,7 @@ AiMessage secondAiMessage = model.chat(firstUserMessage, firstAiMessage, secondU
 これらのメッセージを手動で維持および管理するのは面倒です。
 そのため、`ChatMemory`の概念が存在し、[次のセクション](/tutorials/chat-memory)で説明します。
 
-### マルチモダリティ
+### マルチモダリティ {#multimodality}
 
 `UserMessage`にはテキストだけでなく、他の種類のコンテンツも含めることができます。
 `UserMessage`には`List<Content> contents`が含まれています。
@@ -190,7 +190,7 @@ UserMessage userMessage = UserMessage.from(
 ChatResponse response = model.chat(userMessage);
 ```
 
-#### テキストコンテンツ
+#### テキストコンテンツ {#text-content}
 `TextContent`は、プレーンテキストを表し、単一の`String`をラップする最も単純な形式の`Content`です。
 `UserMessage.from(TextContent.from("Hello!"))`は`UserMessage.from("Hello!")`と同等です。
 
@@ -202,7 +202,7 @@ UserMessage userMessage = UserMessage.from(
 );
 ```
 
-#### 画像コンテンツ
+#### 画像コンテンツ {#image-content}
 LLMプロバイダーに応じて、`ImageContent`は**リモート**画像のURLから作成するか（上記の例を参照）、
 またはアプリケーションに同梱された画像などの Base64 エンコード済みバイナリデータから作成できます：
 ```java
@@ -226,13 +226,13 @@ URL で与えられた画像を使えない統合もあります。[URL で与�
 モデルが画像を処理する方法を制御するために、`DetailLevel`列挙型（`LOW`/`HIGH`/`AUTO`オプション）を指定することもできます。
 詳細は[こちら](https://platform.openai.com/docs/guides/vision#low-or-high-fidelity-image-understanding)をご覧ください。
 
-#### 音声コンテンツ
+#### 音声コンテンツ {#audio-content}
 `AudioContent`は`ImageContent`と似ていますが、音声コンテンツを表します。
 
-#### 動画コンテンツ
+#### 動画コンテンツ {#video-content}
 `VideoContent`は`ImageContent`と似ていますが、動画コンテンツを表します。
 
-#### PDFファイルコンテンツ
+#### PDFファイルコンテンツ {#pdf-file-content}
 `PdfFileContent`は`ImageContent`と似ていますが、PDFファイルのバイナリコンテンツを表します。
 
 #### URL で与えられたメディア {#media-given-by-url}
@@ -279,7 +279,7 @@ if (response.statusCode() != 200) {
 ImageContent image = ImageContent.from(Base64.getEncoder().encodeToString(response.body()), "image/jpeg");
 ```
 
-### ノンブロッキング呼び出し
+### ノンブロッキング呼び出し {#non-blocking-calls}
 
 :::note
 実験的機能です。この API には `@Experimental` アノテーションが付いており、将来のリリースで変更される可能性があります。
@@ -306,7 +306,7 @@ future はモデルのトランスポートスレッド上で完了するため�
 
 ストリーミングや AI Services を含む全体像については、[ノンブロッキングとリアクティブ](/tutorials/non-blocking)を参照してください。
 
-### Kotlin拡張機能
+### Kotlin拡張機能 {#kotlin-extensions}
 
 :::warning
 **Kotlinユーザー向けの破壊的変更。** `ChatModel`は、Javaメンバー

@@ -2,11 +2,11 @@
 sidebar_position: 18
 ---
 
-# Oracle
+# Oracle {#oracle}
 Oracle Embedding Storeは、Oracle Databaseの
 [AI Vector Search機能](https://docs.oracle.com/en/database/oracle/oracle-database/23/vecse/overview-ai-vector-search.html)と統合します。
 
-## Maven依存関係
+## Maven依存関係 {#maven-dependency}
 
 ```xml
 <dependency>
@@ -17,17 +17,17 @@ Oracle Embedding Storeは、Oracle Databaseの
 </dependency>
 ```
 
-## API
+## API {#apis}
 
 - `OracleEmbeddingStore`
 - `OracleChatMemoryStore`
 
 
-## 例
+## 例 {#examples}
 
 - [OracleEmbeddingStoreExample](https://github.com/langchain4j/langchain4j-examples/blob/main/oracle-example/src/main/java/OracleEmbeddingStoreExample.java)
 
-## 使い方
+## 使い方 {#usage}
 
 このストアのインスタンスは、ビルダーを構成して作成できます。ビルダーには
 DataSourceと埋め込みテーブルの提供が必要です。2つのベクトル間の距離は、
@@ -132,7 +132,7 @@ OracleEmbeddingStore.builder()
 
 Oracle AI Vector Searchの詳細については、[ドキュメント](https://docs.oracle.com/en/database/oracle/oracle-database/23/vecse/overview-ai-vector-search.html)を参照してください。
 
-## チャットメモリ
+## チャットメモリ {#chat-memory}
 
 `OracleChatMemoryStore`を使用すると、Oracle Databaseにチャットメモリを永続化できます。
 

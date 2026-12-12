@@ -2,7 +2,7 @@
 sidebar_position: 30
 ---
 
-# ArcadeDB
+# ArcadeDB {#arcadedb}
 
 https://arcadedb.com/
 
@@ -13,7 +13,7 @@ langchain4j 統合は 2 つの動作モードをサポートします：
 - **リモートモード** — HTTP 経由で ArcadeDB サーバーに接続します。本番デプロイメントや共有インフラに適しています。
 - **組み込みモード** — 同一 JVM 内で ArcadeDB をプロセス内実行します。サーバーや Docker コンテナは不要で、データベースはローカルファイルシステムに保存されます。テスト、デスクトップアプリケーション、または単一プロセスのワークロードに理想的です。
 
-## Maven依存関係
+## Maven依存関係 {#maven-dependency}
 
 ```xml
 <dependency>
@@ -25,11 +25,11 @@ langchain4j 統合は 2 つの動作モードをサポートします：
 
 注意：これはコミュニティ統合モジュールです。プロジェクト構成に langchain4j-community リポジトリを追加する必要がある場合があります。
 
-## API
+## API {#apis}
 
 - `ArcadeDBEmbeddingStore`
 
-## 機能
+## 機能 {#features}
 
 - **2 つの動作モード**：リモート（ArcadeDB サーバーへの HTTP クライアント）または組み込み（ArcadeDB がプロセス内で動作、サーバー不要）
 - **マルチモデルデータベース**：embedding を ArcadeDB のグラフモデル内の頂点として保存し、ドキュメント、キーバリュー、時系列データと共存可能
@@ -41,13 +41,13 @@ langchain4j 統合は 2 つの動作モードをサポートします：
 - **バッチ操作**：1 回の呼び出しで複数の embedding を追加
 - **柔軟な削除**：ID 別、フィルター別、またはすべてクリアして embedding を削除
 
-## 基本的な使い方
+## 基本的な使い方 {#basic-usage}
 
-### リモートモード
+### リモートモード {#remote-mode}
 
 リモートモードは稼働中の ArcadeDB サーバーに接続します。ローカルで起動するには [Docker で ArcadeDB を実行する](#running-arcadedb-with-docker) を参照してください。
 
-#### 既存のデータベースに接続する
+#### 既存のデータベースに接続する {#connect-to-an-existing-database}
 
 ```java
 EmbeddingStore<TextSegment> embeddingStore = ArcadeDBEmbeddingStore.builder()
@@ -60,7 +60,7 @@ EmbeddingStore<TextSegment> embeddingStore = ArcadeDBEmbeddingStore.builder()
     .build();
 ```
 
-#### データベースを自動作成する
+#### データベースを自動作成する {#auto-create-the-database}
 
 ```java
 EmbeddingStore<TextSegment> embeddingStore = ArcadeDBEmbeddingStore.builder()
@@ -74,7 +74,7 @@ EmbeddingStore<TextSegment> embeddingStore = ArcadeDBEmbeddingStore.builder()
     .build();
 ```
 
-### 組み込みモード
+### 組み込みモード {#embedded-mode}
 
 組み込みモードは同一 JVM 内で ArcadeDB を実行します。サーバーは不要です — データベースを保存するローカルファイルシステム上のパスを指定するだけです。データベースがまだ存在しない場合は自動的に作成されます。
 
@@ -105,7 +105,7 @@ try {
 }
 ```
 
-### Embedding の追加と検索
+### Embedding の追加と検索 {#add-and-search-embeddings}
 
 検索 API は両モードで同一です：
 
@@ -125,9 +125,9 @@ EmbeddingSearchRequest request = EmbeddingSearchRequest.builder()
 List<EmbeddingMatch<TextSegment>> matches = embeddingStore.search(request).matches();
 ```
 
-## 設定オプション
+## 設定オプション {#configuration-options}
 
-### リモートモード
+### リモートモード {#remote-mode}
 
 ```java
 EmbeddingStore<TextSegment> embeddingStore = ArcadeDBEmbeddingStore.builder()
@@ -146,7 +146,7 @@ EmbeddingStore<TextSegment> embeddingStore = ArcadeDBEmbeddingStore.builder()
     .build();
 ```
 
-### 組み込みモード
+### 組み込みモード {#embedded-mode}
 
 ```java
 ArcadeDBEmbeddingStore embeddingStore = ArcadeDBEmbeddingStore.embeddedBuilder()
@@ -159,7 +159,7 @@ ArcadeDBEmbeddingStore embeddingStore = ArcadeDBEmbeddingStore.embeddedBuilder()
     .build();
 ```
 
-### パラメータのガイドライン
+### パラメータのガイドライン {#parameter-guidelines}
 
 **共有パラメータ（両モード）：**
 
@@ -186,7 +186,7 @@ ArcadeDBEmbeddingStore embeddingStore = ArcadeDBEmbeddingStore.embeddedBuilder()
 - **databasePath**：組み込みデータベースが保存されるディレクトリへのパス。存在しない場合は自動作成されます
 - **database**：あるいは、パスの代わりに既存の `com.arcadedb.database.Database` インスタンスを直接指定します
 
-## メタデータフィルタリング
+## メタデータフィルタリング {#metadata-filtering}
 
 ArcadeDB はメタデータによる検索結果のフィルタリングをサポートします。フィルターはベクトルインデックス検索の後に適用されます。
 
@@ -203,7 +203,7 @@ EmbeddingSearchRequest request = EmbeddingSearchRequest.builder()
 List<EmbeddingMatch<TextSegment>> matches = embeddingStore.search(request).matches();
 ```
 
-### サポートされるフィルタータイプ
+### サポートされるフィルタータイプ {#supported-filter-types}
 
 **比較演算子：**
 - `IsEqualTo`、`IsNotEqualTo`
@@ -214,7 +214,7 @@ List<EmbeddingMatch<TextSegment>> matches = embeddingStore.search(request).match
 **論理演算子：**
 - `And`、`Or`、`Not`
 
-## 削除操作
+## 削除操作 {#removal-operations}
 
 ```java
 // Remove by list of IDs
@@ -227,7 +227,7 @@ embeddingStore.removeAll(new IsEqualTo("source", "old-source"));
 embeddingStore.removeAll();
 ```
 
-## 現在の制限事項
+## 現在の制限事項 {#current-limitations}
 
 - **近似検索**：HNSW インデックスは近似です。ほぼ同一のベクトルを多数含む非常に大きな結果セットでは、一部のドキュメントが返されない場合があります
 - **インメモリでのフィルター適用**：メタデータフィルターはインデックスレベルではなく、ベクトル検索後にインメモリで適用されます。フィルターによる削減を見込んで、store は要求件数の最大 5 倍の結果を取得します
@@ -235,7 +235,7 @@ embeddingStore.removeAll();
 - **文字列コンテンツフィルターなし**：文字列ベースのコンテンツフィルター（例：`ContainsString`）はサポートされていません。上記のメタデータフィルタータイプのみ利用可能です
 - **組み込みモードでは類似度関数を選択不可**：組み込みビルダーは `similarityFunction` オプションを公開しません。インデックスはデフォルトのメトリクスを使用します
 
-## Docker で ArcadeDB を実行する
+## Docker で ArcadeDB を実行する {#running-arcadedb-with-docker}
 
 リモートモードで必要です。最速の始め方：
 
@@ -261,7 +261,7 @@ EmbeddingStore<TextSegment> embeddingStore = ArcadeDBEmbeddingStore.builder()
     .build();
 ```
 
-## 例
+## 例 {#examples}
 
 - 統合テストの例については、[langchain4j-community-arcadedb モジュール](https://github.com/langchain4j/langchain4j-community/tree/main/embedding-stores/langchain4j-community-arcadedb/src/test/java) のテストファイルを確認してください
 - [langchain4j-examples プロジェクト](https://github.com/langchain4j/langchain4j-examples) にもいくつかの例があります

@@ -2,21 +2,21 @@
 sidebar_position: 8
 ---
 
-# Google Vertex AI Gemini
+# Google Vertex AI Gemini {#google-vertex-ai-gemini}
 
 Vertex AIはGoogle Cloudの完全管理型AI開発プラットフォームであり、旧世代（PaLM2）と新世代（Gemini）を含むGoogleの大規模生成モデルへのアクセスを提供します。
 
 Vertex AIを利用するには、まずGoogle Cloud Platformアカウントを作成する必要があります。
 
-## はじめに
+## はじめに {#get-started}
 
-### Google Cloudアカウントの作成
+### Google Cloudアカウントの作成 {#create-google-cloud-account}
 
 Google Cloudを初めて利用する場合は、以下のページの「Get set up on Google Cloud」ドロップダウンメニューにある「[create an account]」ボタンをクリックして新しいアカウントを作成できます：
 
 [アカウントを作成する](https://cloud.google.com/vertex-ai/generative-ai/docs/start/quickstarts/quickstart-multimodal#new-to-google-cloud)
 
-### Google Cloud Platformアカウント内でプロジェクトを作成する
+### Google Cloud Platformアカウント内でプロジェクトを作成する {#create-a-project-within-your-google-cloud-platform-account}
 
 Google Cloudアカウント内で新しいプロジェクトを作成し、以下の手順に従ってVertex AI APIを有効にします：
 
@@ -24,13 +24,13 @@ Google Cloudアカウント内で新しいプロジェクトを作成し、以�
 
 将来のAPI呼び出しに必要となるため、`PROJECT_ID`をメモしておいてください。
 
-### Google Cloud認証戦略の選択
+### Google Cloud認証戦略の選択 {#select-the-google-cloud-authentication-strategy}
 
 Google CloudサービスとAPIに対してアプリケーションが認証を行う方法はいくつかあります。例えば、[サービスアカウント](https://cloud.google.com/docs/authentication/provide-credentials-adc#local-key)を作成し、環境変数`GOOGLE_APPLICATION_CREDENTIALS`を認証情報を含むJSONファイルのパスに設定することができます。
 
 すべての認証戦略は[こちら](https://cloud.google.com/docs/authentication/provide-credentials-adc)で確認できます。ただし、ローカルテストを簡単にするために、ここでは`gcloud`ユーティリティを使用した認証を使用します。
 
-### Google Cloud CLIのインストール（オプション）
+### Google Cloud CLIのインストール（オプション） {#install-google-cloud-cli-optional}
 
 クラウドプロジェクトにローカルからアクセスするには、[インストール手順](https://cloud.google.com/sdk/docs/install)に従って`gcloud`ツールをインストールできます。GNU/Linuxオペレーティングシステムの場合、インストール手順は次のとおりです：
 
@@ -60,7 +60,7 @@ gcloud auth application-default login
 
 この認証方法は、`vertex-ai`（埋め込みモデル、PaLM2）と`vertex-ai-gemini`（Gemini）の両方のパッケージと互換性があります。
 
-## 依存関係の追加
+## 依存関係の追加 {#add-dependencies}
 
 始めるには、プロジェクトの`pom.xml`に次の依存関係を追加します：
 
@@ -78,7 +78,7 @@ gcloud auth application-default login
 implementation 'dev.langchain4j:langchain4j-vertex-ai-gemini:1.25.0-beta35'
 ```
 
-### サンプルコードを試す：
+### サンプルコードを試す： {#try-out-an-example-code}
 
 [テキスト予測のためのチャットモデルの使用例](https://github.com/langchain4j/langchain4j-examples/blob/main/vertex-ai-gemini-examples/src/main/java/VertexAiGeminiChatModelExamples.java)
 
@@ -158,7 +158,7 @@ model.chat("Why is the sky blue?", onPartialResponse(System.out::print));
 model.chat("Why is the sky blue?", onPartialResponseAndError(System.out::print, Throwable::printStackTrace));
 ```
 
-### 利用可能なモデル
+### 利用可能なモデル {#available-models}
 
 | モデル名                   | 説明                                                                                                | 入力                                         | プロパティ                                           |
 |---------------------------|-----------------------------------------------------------------------------------------------------|----------------------------------------------|-----------------------------------------------------|
@@ -179,7 +179,7 @@ Caused by: io.grpc.StatusRuntimeException:
   `projects/{YOUR_PROJECT_ID}/locations/us-central1/publishers/google/models/gemini-ultra`
 ```
 
-## 設定
+## 設定 {#configuration}
 
 ```java
 ChatModel model = VertexAiGeminiChatModel.builder()
@@ -210,11 +210,11 @@ ChatModel model = VertexAiGeminiChatModel.builder()
 
 同じパラメータはストリーミングチャットモデルでも利用可能です。
 
-## その他の例
+## その他の例 {#more-examples}
 
 Geminiは`マルチモーダル`モデルであり、テキストだけでなく、画像、音声、動画ファイル、およびPDFも入力として受け付けます。
 
-### 画像の内容を説明する
+### 画像の内容を説明する {#describing-the-content-of-an-image}
 
 ```java
 ChatModel model = VertexAiGeminiChatModel.builder()
@@ -243,7 +243,7 @@ UserMessage userMessage = UserMessage.from(
 );
 ```
 
-### PDFドキュメントについて質問する
+### PDFドキュメントについて質問する {#asking-questions-about-a-pdf-document}
 
 ```java
 var model = VertexAiGeminiChatModel.builder()
@@ -262,7 +262,7 @@ UserMessage message = UserMessage.from(
 ChatResponse response = model.chat(message);
 ```
 
-### ツール呼び出し
+### ツール呼び出し {#tool-calling}
 
 ```java
 ChatModel model = VertexAiGeminiChatModel.builder()
@@ -294,7 +294,7 @@ ChatResponse response = model.chat(request);
 
 並列関数呼び出しもサポートされており、モデルが単一の応答で複数のツール実行リクエストを行うよう要求することができます。
 
-### AiServicesによるツールサポート
+### AiServicesによるツールサポート {#tool-support-with-aiservices}
 
 `AiServices`を使用して、ツールを活用した独自のアシスタントを作成できます。
 次の例では、数学計算を行う`Calculator`ツール、アシスタントの契約を指定する`Assistant`インターフェース、
@@ -328,7 +328,7 @@ Assistant assistant = AiServices.builder(Assistant.class)
 String answer = assistant.chat("How much is 74589613588 + 4786521789?");
 ```
 
-### Google検索結果による回答の根拠付け
+### Google検索結果による回答の根拠付け {#grounding-responses-with-google-search-results}
 
 LLMは必ずしもすべての質問に対する答えを知っているわけではありません！
 特に最後のトレーニング以降に発生した最近のイベントや情報については、なおさらです。
@@ -345,7 +345,7 @@ var modelWithSearch = VertexAiGeminiChatModel.builder()
 String resp = modelWithSearch.chat("What is the score of yesterday's football match from Paris Saint Germain?");
 ```
 
-### Vertex AI Search結果による回答の根拠付け
+### Vertex AI Search結果による回答の根拠付け {#grounding-responses-with-vertex-ai-search-results}
 
 プライベートな内部情報、ドキュメント、データを扱う場合、
 [Vertex AI Search データストア](https://cloud.google.com/generative-ai-app-builder/docs/create-data-store-es)を使用してそれらのドキュメントを保持できます。
@@ -360,7 +360,7 @@ var modelWithSearch = VertexAiGeminiChatModel.builder()
     .build();
 ```
 
-### JSON構造化出力
+### JSON構造化出力 {#json-structured-output}
 
 Geminiに有効なJSON出力のみを返すよう依頼できます：
 
@@ -377,7 +377,7 @@ String jsonResponse = modelWithResponseMimeType.chat(userMessage).content().text
 // {"name": "Klaus", "surname": "Heisler"}
 ```
 
-### JSONスキーマによる厳格なJSON構造化出力
+### JSONスキーマによる厳格なJSON構造化出力 {#strict-json-structured-output-with-json-schemas}
 
 `responseMimeType("application/json")`を使用しても、プロンプトが希望するJSON出力を正確に記述していない場合、
 モデルは応答方法において少し創造的になる可能性があります。
@@ -457,7 +457,7 @@ var model = VertexAiGeminiChatModel.builder()
 この場合、暗黙的なレスポンスMIMEタイプは`text/x.enum`に設定されます
 （これは公式に登録されたMIMEタイプではありません）。
 
-### 安全設定の指定
+### 安全設定の指定 {#specify-safety-settings}
 
 有害なコンテンツをフィルタリングまたはブロックしたい場合は、異なるしきい値レベルで安全設定を設定できます：
 
@@ -477,7 +477,7 @@ var model = VertexAiGeminiChatModel.builder()
     .build();
 ```
 
-### カスタム認証
+### カスタム認証 {#custom-authentication}
 
 カスタムのGoogle Cloud認証情報を指定できます：
 
@@ -496,17 +496,13 @@ var model = VertexAiGeminiChatModel.builder()
     .build();
 ```
 
-## 参考資料
+## 参考資料 {#references}
 
 [利用可能なロケーション](https://cloud.google.com/vertex-ai/generative-ai/docs/learn/locations#available-regions)
 
 [マルチモーダル機能](https://cloud.google.com/vertex-ai/generative-ai/docs/multimodal/overview#multimodal_models)
 
 
-## 例
+## 例 {#examples}
 
 - [Google Vertex AI Gemini の例](https://github.com/langchain4j/langchain4j-examples/tree/main/vertex-ai-gemini-examples/src/main/java)
-
-
-
-

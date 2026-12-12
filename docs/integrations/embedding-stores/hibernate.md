@@ -2,11 +2,11 @@
 sidebar_position: 19
 ---
 
-# Hibernate
+# Hibernate {#hibernate}
 
 LangChain4j は [Hibernate](https://github.com/hibernate/hibernate-orm) とシームレスに統合され、開発者は Hibernate がサポートするすべてのデータベースにベクトル埋め込みを直接保存およびクエリできます。この統合は、セマンティック検索、RAG などのアプリケーションに最適です。
 
-## Maven 依存関係
+## Maven 依存関係 {#maven-dependency}
 
 ```xml
 
@@ -29,7 +29,7 @@ LangChain4j は [Hibernate](https://github.com/hibernate/hibernate-orm) とシ�
 </dependency>
 ```
 
-## Gradle 依存関係
+## Gradle 依存関係 {#gradle-dependency}
 
 ```implementation 'dev.langchain4j:langchain4j-hibernate:1.25.0-beta35'```
 
@@ -37,13 +37,13 @@ and for Milvus
 
 ```implementation 'dev.langchain4j:langchain4j-hibernate-milvus:1.25.0-beta35'```
 
-## APIs
+## APIs {#apis}
 
 - `HibernateEmbeddingStore`
 
-## Parameter Summary
+## Parameter Summary {#parameter-summary}
 
-### Generic store
+### Generic store {#generic-store}
 
 When using just the `EmbeddingStore` API without wanting to worry about Hibernate specifics, like entity class definition
 and the configuration of Hibernate, this kind of store is preferred.
@@ -70,7 +70,7 @@ To configure it, use either `HibernateEmbeddingStore.dynamicBuilder()` or `Hiber
 | `distanceFunction`  | The distance function to use for vector search. Supports varies based on database: <ul><li>**COSINE**</li><li>**EUCLIDEAN**</li><li>**EUCLIDEAN_SQUARED**</li><li>**MANHATTAN**</li><li>**INNER_PRODUCT**</li><li>**NEGATIVE_INNER_PRODUCT**</li><li>**HAMMING**</li><li>**JACCARD**</li></ul>                                                                                                 | `COSINE`      | Optional. If not set, a default configuration is used with `COSINE`.                                                                                                                                                                                                                                                                         |
 | `queryHints`        | Hibernate query hints applied to every search, for example a consistency level for Milvus. They are not applied when embeddings are added or removed. A hint set here replaces the default hint of the database kind with the same name. See the Milvus section below. | None (Milvus: session consistency level) | Optional |
 
-### Entity store
+### Entity store {#entity-store}
 
 To make use of an existing Hibernate entity model in the `EmbeddingStore` API, or to apply data model customizations,
 the entity store is preferred.
@@ -89,12 +89,12 @@ To configure it, use either `HibernateEmbeddingStore.builder()`.
 | `distanceFunction`              | The distance function to use for vector search. Supports varies based on database: <ul><li>**COSINE**</li><li>**EUCLIDEAN**</li><li>**EUCLIDEAN_SQUARED**</li><li>**MANHATTAN**</li><li>**INNER_PRODUCT**</li><li>**NEGATIVE_INNER_PRODUCT**</li><li>**HAMMING**</li><li>**JACCARD**</li></ul> | `COSINE`      | Optional. If not set, the entity is scanned for an attribute annotated with `@EmbeddingVector` and the `distance` value is used, or if that is missing, the default configuration is used with `COSINE`. |
 | `queryHints`                    | Hibernate query hints applied to every search, for example a consistency level for Milvus. They are not applied when embeddings are added or removed. A hint set here replaces the default hint of the database kind with the same name. See the Milvus section below. | None (Milvus: session consistency level) | Optional |
 
-## Examples
+## Examples {#examples}
 
 To demonstrate the capabilities, you can e.g. use a Dockerized PostgreSQL setup. It leverages Testcontainers to
 run PostgreSQL with PGVector.
 
-#### Quick Start with Docker
+#### Quick Start with Docker {#quick-start-with-docker}
 
 To quickly set up a PostgreSQL instance with the PGVector extension, you can use the following Docker command:
 
@@ -102,7 +102,7 @@ To quickly set up a PostgreSQL instance with the PGVector extension, you can use
 docker run --rm --name langchain4j-postgres-test-container -p 5432:5432 -e POSTGRES_USER=my_user -e POSTGRES_PASSWORD=my_password pgvector/pgvector
 ```
 
-#### Explanation of the Command:
+#### Explanation of the Command: {#explanation-of-the-command}
 
 - ```docker run```: Runs a new container.
 - ```--rm```: Automatically removes the container after it stops, ensuring no residual data.
@@ -164,7 +164,7 @@ HibernateEmbeddingStore embeddingStore = HibernateEmbeddingStore.dynamicBuilder(
 
 不要になったら `HibernateEmbeddingStore` を閉じることを忘れないでください。これにより、基盤となる Hibernate リソースが閉じられます。
 
-#### カスタム Hibernate エンティティ
+#### カスタム Hibernate エンティティ {#custom-hibernate-entity}
 
 データモデルをカスタマイズしたい場合、または既存のエンティティを `EmbeddingStore` のソースとして再利用したい場合は、
 アノテーション `@EmbeddingVector`、`@EmbeddedText`、`@UnmappedMetadata`、`@MetadataAttribute` を使用して、
@@ -301,22 +301,22 @@ embeddingStore.search(
             .equalTo(2L));
 ```
 
-## Hibernate を使用した完全な RAG 例
+## Hibernate を使用した完全な RAG 例 {#complete-rag-example-with-hibernate}
 
 このセクションでは、Hibernate 統合と PGVector 拡張機能付きの PostgreSQL を使用して、
 セマンティック検索のための完全な Retrieval-Augmented Generation（RAG）システムを構築する方法を示します。
 
-### 概要
+### 概要 {#overview}
 
 RAG システムは 2 つの主要なステージで構成されます。
 1. **インデックス作成ステージ（オフライン）**: ドキュメントを読み込み、チャンクに分割し、埋め込みを生成して pgvector に保存
 2. **検索ステージ（オンライン）**: ユーザークエリを埋め込み、類似チャンクを検索し、コンテキストを LLM プロンプトに注入
 
-### 前提条件
+### 前提条件 {#prerequisites}
 
 PGVector 付きの PostgreSQL インスタンスが実行中であることを確認してください（上記の Docker セットアップを参照）。
 
-### 1. ドキュメント取り込み（インデックス作成ステージ）
+### 1. ドキュメント取り込み（インデックス作成ステージ） {#1-document-ingestion-indexing-stage}
 
 この例では、ドキュメントを読み込み、チャンクに分割し、埋め込みを pgvector に保存する方法を示します。
 
@@ -368,7 +368,7 @@ EmbeddingStoreIngestor.builder()
 System.out.println("Document ingested successfully!");
 ```
 
-### 2. クエリ（検索ステージ）
+### 2. クエリ（検索ステージ） {#2-querying-retrieval-stage}
 
 この例では、ユーザーの質問で RAG システムをクエリする方法を示します。
 
@@ -426,11 +426,11 @@ String answer = chatModel.chat(promptWithContext);
 System.out.println("Answer: " + answer);
 ```
 
-### 本番環境での考慮事項
+### 本番環境での考慮事項 {#production-considerations}
 
 実世界での使用に基づく、本番デプロイメント向けの重要な考慮事項を以下に示します。
 
-#### 1. コネクションプーリング
+#### 1. コネクションプーリング {#1-connection-pooling}
 本番環境では、個別の接続パラメータではなく、コネクションプーリング付きの `DataSource` を使用してください。
 
 ```java
@@ -453,7 +453,7 @@ EmbeddingStore<TextSegment> embeddingStore = HibernateEmbeddingStore.dynamicData
         .build();
 ```
 
-#### 2. インデックスの最適化
+#### 2. インデックスの最適化 {#2-index-optimization}
 大規模データセット（埋め込み数が 10 万超）では、クエリ性能を向上させるために PostgreSQL で IVFFlat インデックスを有効にしてください。
 
 ```java
@@ -467,12 +467,12 @@ HibernateEmbeddingStore embeddingStore = HibernateEmbeddingStore.dynamicBuilder(
 **注意**: 大規模データセットでのインデックス作成には時間がかかることがあります。クエリ速度とインデックスビルド時間のバランスを取ってください。
 **注意**: インデックスのメンテナンスはデータ取り込みを遅くする可能性があるため、大量のデータを取り込む際はインデックスを削除して再作成することを検討してください。
 
-#### 3. チャンクサイズの調整
+#### 3. チャンクサイズの調整 {#3-chunk-size-tuning}
 ユースケースに基づいて異なるチャンクサイズを試してください。
 - **小さいチャンク（200〜300 トークン）**: より高い精度、より具体的な回答
 - **大きいチャンク（500〜800 トークン）**: より多くのコンテキスト、ただし関連性が低下する可能性
 
-#### 4. エラーハンドリング
+#### 4. エラーハンドリング {#4-error-handling}
 データベース接続の失敗は常に適切に処理してください。
 
 ```java
@@ -484,7 +484,7 @@ try {
 }
 ```
 
-#### 5. カスタム Hibernate エンティティの DDL
+#### 5. カスタム Hibernate エンティティの DDL {#5-custom-hibernate-entity-ddl}
 カスタム Hibernate エンティティを使用する場合、DDL の管理はあなたが担当します。
 インデックスを作成するために `import.sql` ファイルを作成することを検討してください。例（PostgreSQL）:
 
@@ -497,7 +497,7 @@ create index if not exists my_entity_ivfflat_index
 
 他のデータベースのベクトルインデックスは、構文とオプションが異なります。詳細については、各データベースプロバイダーのドキュメントを参照してください。
 
-##### DB2
+##### DB2 {#db2}
 
 詳細については、[ベクトルインデックスの記事](https://community.ibm.com/community/user/blogs/christian-garcia-arellano/2025/10/04/vector-indexes-in-db2-an-early-preview) を参照してください。
 
@@ -506,7 +506,7 @@ create vector index my_entity_vector_index
     on my_entity(embedding) with distance cosine;
 ```
 
-##### MariaDB
+##### MariaDB {#mariadb}
 
 詳細については、[`create index` ステートメントのドキュメント](https://mariadb.com/docs/server/reference/sql-statements/data-definition/create/create-index) を参照してください。
 
@@ -515,11 +515,11 @@ create vector index if not exists my_entity_vector_index
     on my_entity(embedding) distance=cosine;
 ```
 
-##### MySQL
+##### MySQL {#mysql}
 
 MySQL HeatWave は[インデックスを自動作成](https://dev.mysql.com/doc/heatwave/en/mys-hw-genai-vector-index-creation.html)するため、手動でのインデックス作成は不要です。
 
-##### PostgreSQL
+##### PostgreSQL {#postgresql}
 
 詳細については、[pgvector ドキュメント](https://github.com/pgvector/pgvector?tab=readme-ov-file#indexing) を参照してください。
 
@@ -528,7 +528,7 @@ create index if not exists my_entity_ivfflat_index
     on my_entity using ivfflat(embedding vector_cosine_ops) with (lists = 1);
 ```
 
-##### CockroachDB
+##### CockroachDB {#cockroachdb}
 
 詳細については、[CockroachDB ドキュメント](https://www.cockroachlabs.com/docs/v26.2/vector-indexes) を参照してください。
 
@@ -537,7 +537,7 @@ create vector index if not exists my_entity_ivfflat_index
     on my_entity (embedding vector_cosine_ops);
 ```
 
-##### Oracle
+##### Oracle {#oracle}
 
 詳細については、[`create index` ステートメントのドキュメント](https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/create-vector-index.html) を参照してください。
 
@@ -546,7 +546,7 @@ create vector index my_entity_vector_index
     on my_entity(embedding) organization neighbor partitions with distance cosine;
 ```
 
-##### SQL Server
+##### SQL Server {#sql-server}
 
 詳細については、[`create vector index` ステートメントのドキュメント](https://learn.microsoft.com/en-us/sql/t-sql/statements/create-vector-index-transact-sql?view=sql-server-ver17) を参照してください。
 
@@ -555,7 +555,7 @@ create vector index my_entity_vector_index
     on my_entity(embedding) with (metric='cosine');
 ```
 
-##### SAP HANA
+##### SAP HANA {#sap-hana}
 
 詳細については、[`create vector index` ステートメントのドキュメント](https://help.sap.com/docs/hana-cloud-database/sap-hana-cloud-sap-hana-database-sql-reference-guide/create-vector-index-statement-data-definition?locale=en-US) を参照してください。
 
@@ -564,7 +564,7 @@ create hnsw vector index my_entity_vector_index
     on my_entity(embedding) with similarity function cosine_similarity;
 ```
 
-## Hibernate NoSQL のセットアップ
+## Hibernate NoSQL のセットアップ {#setup-for-hibernate-nosql}
 
 [Hibernate NoSQL](https://github.com/hibernate/hibernate-nosql) を使用すると、Hibernate ORM で NoSQL データベースを扱えます。
 データベースごとに 1 つのアーティファクトが提供されており、LangChain4j もデータベースごとに対応するアーティファクトを 1 つ提供しています。
@@ -579,7 +579,7 @@ NoSQL データベースのデータベース種別は自動検出されない�
 * Milvus：`langchain4j-hibernate-milvus` アーティファクトの `MilvusDatabaseKind.INSTANCE`
   （パッケージ `dev.langchain4j.store.embedding.hibernate.milvus`）
 
-### Milvus
+### Milvus {#milvus}
 
 ```java
 import dev.langchain4j.data.segment.TextSegment;

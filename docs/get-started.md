@@ -9,7 +9,7 @@ description: JavaプロジェクトにLangChain4jを追加し、モデルと会�
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 
-# はじめる
+# はじめる {#get-started}
 
 このガイドでは、空のJavaプロジェクトから始めて、会話を記憶し、独自のJavaコードを呼び出すAIサービスを構築します。
 
@@ -22,13 +22,13 @@ Quarkus、Spring Boot、Helidon、Micronautには、それぞれ専用の統合�
 AIサービスを接続するため、これらの部分については各フレームワークのガイドに従ってください。
 :::
 
-## 前提条件
+## 前提条件 {#prerequisites}
 
 - Java 17以降。
 - [OpenAI APIキー](https://platform.openai.com/api-keys)。
-  ローカルマシンで動作するモデルを使用したい場合は、後述の[ローカルモデルを使用する](#ローカルモデルを使用する)をご覧ください。
+  ローカルマシンで動作するモデルを使用したい場合は、後述の[ローカルモデルを使用する](#use-a-local-model)をご覧ください。
 
-## 1. 依存関係を追加する
+## 1. 依存関係を追加する {#1-add-the-dependencies}
 
 LangChain4jは、多数の[LLMプロバイダー](/integrations/language-models/)、
 [埋め込み（ベクトル）ストア](/integrations/embedding-stores)などとの統合を提供しています。
@@ -140,7 +140,7 @@ implementation 'dev.langchain4j:langchain4j-open-ai'
 ```
 </details>
 
-## 2. モデルと会話する
+## 2. モデルと会話する {#2-chat-with-a-model}
 
 誤って公開されないように、OpenAI APIキーはコード内ではなく環境変数に保存します。
 ```java
@@ -169,7 +169,7 @@ System.out.println(answer); // Hello World
 `ChatModel`は低レベルAPIであり、各メッセージを自分で制御します。
 多くのアプリケーションでは、代わりに高レベルAPIであるAIサービスを使用します。
 
-## 3. AIサービスを作成する
+## 3. AIサービスを作成する {#3-create-an-ai-service}
 
 必要なものをJavaインターフェースとして記述すると、LangChain4jが実装します。
 ```java
@@ -191,7 +191,7 @@ AIサービスのメソッドは複数のパラメーターを受け取ったり
 `String`の代わりに独自のクラスやレコードを返したりすることもできます。
 詳しくは[AIサービス](/tutorials/ai-services)と[構造化出力](/tutorials/structured-outputs)をご覧ください。
 
-## 4. モデルにツールを与える
+## 4. モデルにツールを与える {#4-give-the-model-a-tool}
 
 ツールを使うと、モデルからJavaコードを呼び出せます。メソッドに`@Tool`を付けて役割を説明し、
 ステップ3のものに代えて、このツールを組み込んだ`assistant`を構築します。
@@ -223,7 +223,7 @@ String answer = assistant.chat("Where is my order 12345?");
 詳しくは[パラメーター名](/tutorials/tools#parameter-name)をご覧ください。
 そのほかの情報は[ツール](/tutorials/tools)、MCPサーバーのツールを使用する方法は[MCP](/tutorials/mcp)をご覧ください。
 
-## 5. 会話を記憶する
+## 5. 会話を記憶する {#5-remember-the-conversation}
 
 デフォルトでは、各呼び出しは独立しており、モデルは以前のメッセージを見ることができません。
 会話を保持するためにチャットメモリを追加し、前のステップの`assistant`を置き換えます。
@@ -297,7 +297,7 @@ public class GetStarted {
 
 </details>
 
-## ローカルモデルを使用する
+## ローカルモデルを使用する {#use-a-local-model}
 
 ローカルマシンでモデルを実行するには、[Ollama](https://ollama.com/)をインストールし、
 モデルをダウンロード（例：`ollama pull llama3.2`）して、Ollamaの依存関係を追加します。
@@ -335,7 +335,7 @@ ChatModel model = OllamaChatModel.builder()
 モデルとその統合は、使用する機能に対応している必要があります。たとえばツールには、
 ツール呼び出しに対応したモデルが必要です（比較表の「Tools」列を参照）。
 
-## 次のステップ
+## 次のステップ {#next-steps}
 
 - [AIサービス](/tutorials/ai-services)：AIサービスでできることのすべて。
 - [RAG（検索拡張生成）](/tutorials/rag)：独自のドキュメントに基づいて質問に回答します。

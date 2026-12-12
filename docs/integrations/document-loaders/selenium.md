@@ -2,10 +2,10 @@
 sidebar_position: 5
 ---
 
-# Selenium
+# Selenium {#selenium}
 
 
-## Maven依存関係
+## Maven依存関係 {#maven-dependency}
 
 ```xml
 <dependency>
@@ -16,11 +16,11 @@ sidebar_position: 5
 ```
 
 
-## API
+## API {#apis}
 
 - `SeleniumDocumentLoader`
 
 
-## 例
+## 例 {#examples}
 
 - [SeleniumDocumentLoaderIT](https://github.com/langchain4j/langchain4j/blob/main/document-loaders/langchain4j-document-loader-selenium/src/test/java/dev/langchain4j/data/document/loader/selenium/SeleniumDocumentLoaderIT.java)

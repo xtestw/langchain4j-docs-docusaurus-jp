@@ -2,10 +2,10 @@
 sidebar_position: 3
 ---
 
-# Apache POI
+# Apache POI {#apache-poi}
 
 
-## Maven依存関係
+## Maven依存関係 {#maven-dependency}
 
 ```xml
 <dependency>
@@ -16,12 +16,12 @@ sidebar_position: 3
 ```
 
 
-## API
+## API {#apis}
 
 - `ApachePoiDocumentParser`
 
 
-## 高度に圧縮されたファイル
+## 高度に圧縮されたファイル {#highly-compressed-files}
 
 Apache POI は、圧縮率をチェックして高度に圧縮された ZIP ベースのドキュメント
 （DOCX、PPTX、XLSX）を拒否します。Apache Tika が同じ JVM 内でドキュメントを解析するか、
@@ -38,6 +38,6 @@ Tika の `ForkParser` に渡す場合も同様）、JVM 全体でこのチェッ
 独自のヒープ上限を持つ別プロセスで解析してください。
 
 
-## 例
+## 例 {#examples}
 
 - [ApachePoiDocumentParserTest](https://github.com/langchain4j/langchain4j/blob/main/document-parsers/langchain4j-document-parser-apache-poi/src/test/java/dev/langchain4j/data/document/parser/apache/poi/ApachePoiDocumentParserTest.java)

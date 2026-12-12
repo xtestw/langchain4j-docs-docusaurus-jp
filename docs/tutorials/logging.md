@@ -2,13 +2,13 @@
 sidebar_position: 30
 ---
 
-# ロギング
+# ロギング {#logging}
 
 LangChain4jは[SLF4J](https://www.slf4j.org/)をロギングに使用しており、
 [Logback](https://logback.qos.ch/)や[Log4j](https://logging.apache.org/log4j/2.x/index.html)など、
 お好みのロギングバックエンドを接続できます。
 
-## 純粋なJava
+## 純粋なJava {#quarkus}
 
 モデルのインスタンスを作成する際に`.logRequests(true)`と`.logResponses(true)`を設定することで、
 LLMへの各リクエストとレスポンスのロギングを有効にできます：
@@ -29,7 +29,7 @@ OpenAiChatModel.builder()
 </dependency>
 ```
 
-## Quarkus
+## Quarkus {#spring-boot}
 
 [Quarkus統合](/tutorials/quarkus-integration)を使用する場合、
 ロギングは`application.properties`ファイルで設定されます：
@@ -46,7 +46,7 @@ quarkus.log.file.enable = false
 Quarkus Dev UIでも設定および変更できます。
 Dev UIは`http://localhost:8080/q/dev-ui`で利用できます。
 
-## Spring Boot
+## Spring Boot {#sensitive-data-in-logs}
 
 [Spring Boot統合](/tutorials/spring-boot-integration)を使用する場合、
 ロギングは`application.properties`ファイルで設定されます：

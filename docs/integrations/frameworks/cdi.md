@@ -2,15 +2,15 @@
 sidebar_position: 9
 ---
 
-# LangChain4J CDI
+# LangChain4J CDI {#langchain4j-cdi}
 
 [LangChain4J CDI](https://github.com/langchain4j/langchain4j-cdi) は、AI サービスを Jakarta EE および MicroProfile アプリケーションに直接注入します。
 
-## ドキュメント
+## ドキュメント {#documentation}
 
 完全なドキュメントは **[langchain4j.github.io/langchain4j-cdi](https://langchain4j.github.io/langchain4j-cdi/)** で利用できます。
 
-## 機能
+## 機能 {#features}
 
 - **AI Service Injection** — `@RegisterAIService` を使って AI サービスを CDI bean として宣言
 - **Agentic Topologies** — マルチエージェントワークフロー向けの 11 のトポロジー別アノテーション（`@RegisterSimpleAgent`、`@RegisterSequenceAgent`、`@RegisterLoopAgent` など）
@@ -21,7 +21,7 @@ sidebar_position: 9
 - **Expression Language** — アノテーション内の `${...}`（MicroProfile Config）および `#{...}`（Jakarta EL）式を解決
 - **Guardrails** — AI サービス連携の入出力検証
 
-## サポートされるランタイム
+## サポートされるランタイム {#supported-runtimes}
 
 | Runtime | Extension Type |
 |---------|---------------|

@@ -2,13 +2,13 @@
 sidebar_position: 10
 ---
 
-# watsonx.ai
+# watsonx.ai {#watsonxai}
 
 - [watsonx.ai API Reference](https://cloud.ibm.com/apidocs/watsonx-ai)
 - [watsonx.ai Java SDK](https://github.com/IBM/watsonx-ai-java-sdk)
 - [watsonx.ai Java SDK documentation](https://ibm.github.io/watsonx-ai-java-sdk/services/model-gateway/image-generation)
 
-## Maven の依存関係
+## Maven の依存関係 {#maven-dependency}
 
 ```xml
 <dependency>
@@ -18,13 +18,13 @@ sidebar_position: 10
 </dependency>
 ```
 
-## Model Gateway
+## Model Gateway {#model-gateway}
 
 画像生成は、IBM watsonx.ai の **Model Gateway** を通じてのみ利用できます。Model Gateway は OpenAI 互換の画像エンドポイントを公開し、そこに登録されたプロバイダーがホストするモデルにリクエストをルーティングします。対応する基盤モデル（foundation model）はないため、`WatsonxGatewayImageModel` がこの統合における唯一の画像モデルです。
 
 > **注意:** 使用する前に、管理者がゲートウェイを設定しておく必要があります。渡す `modelName` は、すべてゲートウェイに登録済みの ID でなければなりません。
 
-## WatsonxGatewayImageModel
+## WatsonxGatewayImageModel {#watsonxgatewayimagemodel}
 
 `WatsonxGatewayImageModel` は LangChain4j の `ImageModel` インターフェースを実装しています。インスタンスを作成するには、次を指定します。
 
@@ -49,7 +49,7 @@ ImageModel imageModel = WatsonxGatewayImageModel.builder()
 Image image = imageModel.generate("A futuristic city at sunset").content();
 ```
 
-### 複数の画像を生成する
+### 複数の画像を生成する {#generating-more-than-one-image}
 
 ```java
 Response<List<Image>> response = imageModel.generate("A futuristic city at sunset", 3);
@@ -61,7 +61,7 @@ for (Image image : response.content()) {
 
 1 回のリクエストで受け付けられる画像の枚数はモデルによって異なるため、あるモデルで許可される値が別のモデルでは拒否されることがあります。
 
-### 生成した画像を保存する
+### 生成した画像を保存する {#saving-the-generated-image}
 
 画像は、モデルや要求されたレスポンス形式に応じて、リンクまたは Base64 データのいずれかで返されます。
 
@@ -81,7 +81,7 @@ if (image.base64Data() != null) {
 
 モデルが生成した画像の形式を報告する場合、`mimeType()` にその形式（例: `image/png`）が格納されます。
 
-## パラメータ
+## パラメータ {#parameters}
 
 すべてのパラメータは、ビルダーで一度設定すれば、すべてのリクエストに適用されます。
 
@@ -114,7 +114,7 @@ ImageModel imageModel = WatsonxGatewayImageModel.builder()
     .build();
 ```
 
-### リクエストごとのパラメータ
+### リクエストごとのパラメータ {#per-request-parameters}
 
 同じ値は、`ModelGatewayImageParameters` を使ってリクエストごとに渡すこともできます。渡したパラメータは、ビルダーで設定したものを置き換えます。両者はマージされません。
 
@@ -138,7 +138,7 @@ Response<List<Image>> response = imageModel.generate("A futuristic city at sunse
 
 `n` と `partialImages` はここでのみ指定でき、ビルダーにはありません。画像の枚数は、`generate(prompt, n)` を通じて、すでに LangChain4j の画像リクエスト API の一部になっています。また、エンドポイントは結果をストリーミングしないため、`partialImages` は効果がありません。
 
-## モデル固有の動作
+## モデル固有の動作 {#model-specific-behavior}
 
 ゲートウェイはリクエストをモデルのプロバイダーに転送するため、すべてのパラメータがすべてのモデルで有効になるわけではありません。
 
@@ -150,7 +150,7 @@ Response<List<Image>> response = imageModel.generate("A futuristic city at sunse
 
 パラメータを設定しなかった場合に適用されるデフォルトは、`responseFormat` が `url`、`outputFormat` が `jpeg`、`size` が `1024x1024`、`quality` が `auto`、画像は 1 枚のみです。
 
-## トークン使用量
+## トークン使用量 {#token-usage}
 
 トークン使用量は、プロンプトのトークンを数えるモデルでのみ報告されるため、`response.tokenUsage()` は `null` になる場合があります。
 
@@ -162,11 +162,11 @@ if (response.tokenUsage() != null) {
 }
 ```
 
-## サポートされない操作
+## サポートされない操作 {#unsupported-operations}
 
 このエンドポイントはプロンプトからの画像生成のみを行うため、`ImageModel` インターフェースの編集メソッドに対応する機能はありません。`edit(Image, String)` または `edit(Image, Image, String)` を呼び出すと、`IllegalArgumentException` がスローされます。
 
-## 認証
+## 認証 {#authentication}
 
 Watsonx.ai は、`Authenticator` インターフェースによる認証をサポートしています。
 
@@ -178,7 +178,7 @@ Watsonx.ai は、`Authenticator` インターフェースによる認証をサ�
 
 `WatsonxGatewayImageModel` やその他のサービスのビルダーは、`.apiKey(...)` によるショートカット、または `.authenticator(...)` による完全な `Authenticator` インスタンスのいずれかを受け付けます。
 
-### 例
+### 例 {#example}
 
 ```java
 WatsonxGatewayImageModel.builder()

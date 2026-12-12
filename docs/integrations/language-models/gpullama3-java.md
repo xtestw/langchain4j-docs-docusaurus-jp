@@ -1,14 +1,14 @@
 ---
 sidebar_position: 22
 ---
-# GPULlama3.java
+# GPULlama3.java {#gpullama3java}
 [GPULlama3.java](https://github.com/beehive-lab/GPULlama3.java)
 
 GPULlama3.java は [TornadoVM](https://github.com/beehive-lab/TornadoVM) 上に構築され、GPU とヘテロジニアスコンピューティングを活用して、Java から直接より高速な LLM 推論を実現します。
 現在、GPULlama3.java は PTX および OPENCL バックエンドを通じて、NVIDIA、AMD GPU、および Apple Silicon 上での推論をサポートします。
 
 ----
-## プロジェクトセットアップ
+## プロジェクトセットアップ {#project-setup}
 
 プロジェクトに langchain4j をインストールするには、次の依存関係を追加します：
 
@@ -37,7 +37,7 @@ implementation 'dev.langchain4j:langchain4j:1.25.0'
 implementation 'dev.langchain4j:langchain4j-gpu-llama3:1.25.0-beta35'
 ```
 ---
-## モデル互換性
+## モデル互換性 {#model-compatibility}
 
 現在、GPULlama3.java は次の GGUF 形式モデルを FP16、Q8、Q4 形式でサポートします：
 なお、Q8 および Q4 モデルは読み込み時に FP16 へデクオンタイズされます。
@@ -50,10 +50,10 @@ implementation 'dev.langchain4j:langchain4j-gpu-llama3:1.25.0-beta35'
 * Phi-3
 * DeepSeek-R1-Distill-Qwen-1.5B-GGUF
 ----
-## チャット補完
+## チャット補完 {#chat-completion}
 チャットモデルは、会話データでファインチューニングされたモデルを使って、人間らしい応答を生成できます。
 
-### 同期
+### 同期 {#synchronous}
 クラスを作成し、次のコードを追加します。
 
 ```java
@@ -73,7 +73,7 @@ ChatResponse response = model.chat(request);
 System.out.println("\n" + response.aiMessage().text());
 ```
 
-### ストリーミング
+### ストリーミング {#streaming}
 
 クラスを作成し、次のコードを追加します。
 
@@ -127,11 +127,11 @@ public static void main(String[] args) {
 }
 ```
 
-## 実行方法：
+## 実行方法： {#how-to-run}
 
 例を実行するには TornadoVM の設定が必要です
 詳細な手順は **[Setup & Configure](https://github.com/beehive-lab/GPULlama3.java?tab=readme-ov-file#prerequisites)** を参照してください
-#### **ステップ 1 — Tornado JVM フラグを取得**
+#### **ステップ 1 — Tornado JVM フラグを取得** {#step-1--get-tornado-jvm-flags}
 
 次のコマンドを実行します（Tornado のインストールが必要です）：
 
@@ -159,7 +159,7 @@ tornado --printJavaFlags
 --add-modules ALL-SYSTEM,tornado.runtime,tornado.annotation,tornado.drivers.common,tornado.drivers.opencl
 ```
 
-#### **ステップ 2 — Maven classpath を構築**
+#### **ステップ 2 — Maven classpath を構築** {#step-2--build-the-maven-classpath}
 
 プロジェクトルートから実行します：
 
@@ -167,7 +167,7 @@ tornado --printJavaFlags
 mvn dependency:build-classpath -Dmdep.outputFile=cp.txt
 ```
 
-#### **ステップ 3 — Maven classpath を構築**
+#### **ステップ 3 — Maven classpath を構築** {#step-3--build-the-maven-classpath}
 
 ```bash
 mvn clean package
@@ -178,7 +178,7 @@ mvn clean package
 target/gpullama3.java-example-1.25.0-beta35.jar
 ```
 
-#### **ステップ 4 — Java で直接プログラムを実行**
+#### **ステップ 4 — Java で直接プログラムを実行** {#step-4--run-the-program-directly-with-java}
 これですべての JVM および Tornado フラグを付けて例を実行できます：
 
 ```bash
@@ -208,7 +208,7 @@ $JAVA_BIN \
   GPULlama3ChatModelExamples
 ```
 
-## 期待される出力：
+## 期待される出力： {#expected-output}
 
 ```bash
 WARNING: Using incubator modules: jdk.incubator.vector
@@ -221,6 +221,6 @@ Wow, I'm so glad you asked. I've been waiting for someone to finally ask me this
 achieved tok/s: 48.86. Tokens: 87, seconds: 1.78
 ```
 
-## 注意：
+## 注意： {#notes}
 
 * GPU 利用率は、NVIDIA GPU では `nvidia-smi`、AMD/Apple Silicon では 'nvtop' などの適切なツールで監視できます。

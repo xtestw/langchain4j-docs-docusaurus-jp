@@ -1,10 +1,10 @@
-# Google AlloyDB for PostgreSQL
+# Google AlloyDB for PostgreSQL {#google-alloydb-for-postgresql}
 
 [AlloyDB](https://cloud.google.com/alloydb)は、高性能、シームレスな統合、印象的なスケーラビリティを提供する完全管理型のリレーショナルデータベースサービスです。AlloyDBはPostgreSQLと100%互換性があります。AlloyDBのLangchain統合を活用して、データベースアプリケーションをAI駆動のエクスペリエンスに拡張しましょう。
 
 このモジュールはAlloyDB for PostgreSQLデータベースによってバックアップされた`EmbeddingStore`を実装しています。
 
-### Maven依存関係
+### Maven依存関係 {#maven-dependency}
 
 ```xml
 <dependency>
@@ -14,7 +14,7 @@
 </dependency>
 ```
 
-## AlloyDBEmbeddingStoreの使用方法
+## AlloyDBEmbeddingStoreの使用方法 {#alloydbembeddingstore-usage}
 
 ベクトルストアを使用してテキスト埋め込みデータを保存し、ベクトル検索を実行します。`AlloyDBEmbeddingStore`のインスタンスは、提供された`Builder`を設定することで作成でき、以下が必要です：
 

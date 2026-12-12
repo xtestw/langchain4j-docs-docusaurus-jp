@@ -2,7 +2,7 @@
 sidebar_position: 4
 ---
 
-# ChatGLM
+# ChatGLM {#chatglm}
 
 https://github.com/THUDM/ChatGLM-6B
 
@@ -10,7 +10,7 @@ ChatGLMは清華大学によってリリースされたオープンなバイリ�
 
 ChatGLM2、ChatGLM3、GLM4については、それらのAPIはOpenAIと互換性があります。`langchain4j-zhipu-ai`を参照するか、`langchain4j-open-ai`を使用できます。
 
-## Maven依存関係
+## Maven依存関係 {#maven-dependency}
 
 :::note
 `1.0.0-alpha1`以降、`langchain4j-chatglm`は`langchain4j-community`に移行し、`langchain4j-community-chatglm`に名前が変更されました。
@@ -53,7 +53,7 @@ ChatGLM2、ChatGLM3、GLM4については、それらのAPIはOpenAIと互換性
 ```
 
 
-## API
+## API {#apis}
 
 以下のコードを使用して`ChatGlmChatModel`をインスタンス化できます：
 
@@ -71,6 +71,6 @@ ChatModel model = ChatGlmChatModel.builder()
 `ChatGlmChatModel`は関数呼び出しと構造化出力をサポートしていません。[index](index.md)を参照してください。
 :::
 
-## 例
+## 例 {#examples}
 
 - [ChatGlmChatModelIT](https://github.com/langchain4j/langchain4j-community/blob/main/models/langchain4j-community-chatglm/src/test/java/dev/langchain4j/community/model/chatglm/ChatGlmChatModelIT.java)

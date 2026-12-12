@@ -4,7 +4,7 @@ title: 何をいつ使うか
 description: "LangChain4j での構築方法の選び方：AI サービス、エージェント（ワークフローまたはスーパーバイザー）、低レベル ChatModel API、フレームワーク統合、Easy RAG またはカスタム RAG パイプライン。"
 ---
 
-# 何をいつ使うか
+# 何をいつ使うか {#when-to-use-what}
 
 LangChain4j は、同じものを異なるレベルで構築するいくつかの方法を提供します。
 このページはその選択を助けます。要するに：
@@ -15,7 +15,7 @@ LangChain4j は、同じものを異なるレベルで構築するいくつか�
 エージェントは AI サービスのように構築され、AI サービスは `ChatModel` を呼び出し、どの部分も置き換えたり
 カスタマイズしたりできます。
 
-## 概要
+## 概要 {#overview}
 
 | やりたいこと | 使うもの | 開始ページ |
 |---|---|---|
@@ -24,9 +24,9 @@ LangChain4j は、同じものを異なるレベルで構築するいくつか�
 | コードが定義した順序で、それぞれ独自の指示を持つ複数のステップを実行する | エージェント型ワークフロー | [ワークフロー](/tutorials/agents#workflow-patterns) |
 | 次にどのエージェントを呼ぶかをモデルに決めさせる | スーパーバイザーエージェント | [スーパーバイザー](/tutorials/agents#pure-agentic-ai) |
 | すべてのメッセージとリクエストを自分で制御する | 低レベル `ChatModel` API | [チャットと言語モデル](/tutorials/chat-and-language-models) |
-| Quarkus、Spring Boot、Helidon、Micronaut、Jakarta EE で LangChain4j を使う | フレームワーク向け統合 | [フレームワーク](#プレーン-java-かフレームワーク統合か) |
+| Quarkus、Spring Boot、Helidon、Micronaut、Jakarta EE で LangChain4j を使う | フレームワーク向け統合 | [フレームワーク](#plain-java-or-a-framework-integration) |
 
-## AI サービス：ここから始める
+## AI サービス：ここから始める {#ai-services-start-here}
 
 [AI サービス](/tutorials/ai-services) は、LangChain4j が実装してくれる Java インターフェースです。
 必要なものを宣言すると、LangChain4j がリクエストをモデルに送り、回答をメソッドの戻り値の型に変換します。
@@ -45,7 +45,7 @@ Assistant assistant = AiServices.builder(Assistant.class)
         .build();
 ```
 
-ここでの `OrderTools` は、[はじめる](/get-started#4-モデルにツールを与える) にあるように、
+ここでの `OrderTools` は、[はじめる](/get-started#4-give-the-model-a-tool) にあるように、
 `@Tool` でアノテートされたメソッドを持つクラスです。
 同じインターフェースに、[ツール](/tutorials/tools)、[チャットメモリ](/tutorials/chat-memory)、
 [RAG](/tutorials/rag)、[ガードレール](/tutorials/guardrails)、[構造化出力](/tutorials/structured-outputs)
@@ -55,7 +55,7 @@ Assistant assistant = AiServices.builder(Assistant.class)
 ほとんどの機能には AI サービスを使ってください。アシスタント、チャットボット、データ抽出、分類、要約、
 およびモデルが少数のツールを必要とするタスクです。エージェントを後で構築する予定がある場合も含め、ここが最良の出発点です。
 
-## エージェント：1 つの AI サービスでは足りないとき
+## エージェント：1 つの AI サービスでは足りないとき {#agents-when-one-ai-service-is-not-enough}
 
 `langchain4j-agentic` モジュールは、複数のエージェントを 1 つのシステムにまとめます。各エージェントは AI サービスのように定義します。
 次のような場合に検討してください。
@@ -74,7 +74,7 @@ Assistant assistant = AiServices.builder(Assistant.class)
 概要は [Java における AI エージェント](/tutorials/ai-agents-in-java)、完全なガイドは
 [エージェントとエージェント型 AI](/tutorials/agents) を参照してください。
 
-## 低レベル API：完全な制御
+## 低レベル API：完全な制御 {#the-low-level-api-full-control}
 
 AI サービスの下には構成要素があります。[`ChatModel`](/tutorials/chat-and-language-models)、
 `SystemMessage` や `UserMessage` などのメッセージ、[`ChatMemory`](/tutorials/chat-memory)、
@@ -99,7 +99,7 @@ String answer = response.aiMessage().text();
 この制御が必要なとき、または LangChain4j の上に独自の抽象を構築するときは、低レベル API を使ってください。
 レベルを混在させることもできます。AI サービスは独自の `ChatMemory`、`ContentRetriever`、またはツール実行器を使えます。
 
-## プレーン Java かフレームワーク統合か
+## プレーン Java かフレームワーク統合か {#plain-java-or-a-framework-integration}
 
 LangChain4j はプレーン Java で動作します。このサイトの例のように、ビルダーでモデルと AI サービスを作成します。
 アプリケーションがフレームワークを使う場合、その統合は設定からモデルを作成し、
@@ -114,7 +114,7 @@ AI サービスを注入可能にします。
 概念はどこでも同じです（AI サービス、ツール、チャットメモリ、RAG、エージェント）。したがってこのサイトで学ぶ内容は
 通用します。すでに使っているフレームワークの統合を使い、フレームワークがなければプレーン Java を使ってください。
 
-## RAG：Easy RAG またはカスタムパイプライン
+## RAG：Easy RAG またはカスタムパイプライン {#rag-easy-rag-or-a-custom-pipeline}
 
 自分のドキュメントから質問に答えるために、LangChain4j は複数のレベルで [RAG](/tutorials/rag)
 （検索拡張生成）を提供します。
@@ -128,7 +128,7 @@ AI サービスを注入可能にします。
 
 Easy RAG から始め、必要になったら部品を 1 つずつ置き換えることができます。
 
-## 次のステップ
+## 次のステップ {#next-steps}
 
 - [はじめる](/get-started)：ツールとチャットメモリ付きの最初の AI サービスを構築する。
 - [AI サービス](/tutorials/ai-services)：AI サービスができることすべて。

@@ -2,12 +2,12 @@
 sidebar_position: 12
 ---
 
-# LocalAI
+# LocalAI {#localai}
 
 https://localai.io/
 
 
-## Maven 依存関係
+## Maven 依存関係 {#maven-dependency}
 
 ```xml
 <dependency>
@@ -18,7 +18,7 @@ https://localai.io/
 ```
 
 
-## API
+## API {#apis}
 
 - `LocalAiChatModel`
 - `LocalAiStreamingChatModel`
@@ -26,7 +26,7 @@ https://localai.io/
 - `LocalAiStreamingLanguageModel`
 
 
-## 例
+## 例 {#examples}
 
 - [LocalAiChatModelIT](https://github.com/langchain4j/langchain4j/blob/main/langchain4j-local-ai/src/test/java/dev/langchain4j/model/localai/LocalAiChatModelIT.java)
 - [LocalAiStreamingChatModelIT](https://github.com/langchain4j/langchain4j/blob/main/langchain4j-local-ai/src/test/java/dev/langchain4j/model/localai/LocalAiStreamingChatModelIT.java)

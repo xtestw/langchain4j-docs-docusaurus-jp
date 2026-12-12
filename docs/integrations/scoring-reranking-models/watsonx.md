@@ -2,13 +2,13 @@
 sidebar_position: 7
 ---
 
-# watsonx.ai
+# watsonx.ai {#watsonxai}
 
 - [watsonx.ai API Reference](https://cloud.ibm.com/apidocs/watsonx-ai#text-rerank)
 - [watsonx.ai Java SDK](https://github.com/IBM/watsonx-ai-java-sdk)
 - [watsonx.ai Java SDK ドキュメント](https://ibm.github.io/watsonx-ai-java-sdk/services/rerank-service)
 
-## Maven依存関係
+## Maven依存関係 {#maven-dependency}
 
 ```xml
 <dependency>
@@ -18,7 +18,7 @@ sidebar_position: 7
 </dependency>
 ```
 
-## 認証
+## 認証 {#authentication}
 
 Watsonx.ai は `Authenticator` インターフェースによる認証をサポートしています。
 
@@ -30,7 +30,7 @@ Watsonx.ai は `Authenticator` インターフェースによる認証をサポ�
 
 `WatsonxScoringModel` やその他のサービスビルダーは、`.apiKey(...)` によるショートカット、または `.authenticator(...)` による完全な `Authenticator` インスタンスのいずれかを受け付けます。
 
-### 例
+### 例 {#example}
 ```java
 WatsonxScoringModel.builder()
     .baseUrl(CloudRegion.FRANKFURT)
@@ -53,9 +53,9 @@ WatsonxScoringModel.builder()
     .build();
 ```
 
-### カスタム HttpClient と SSL 設定
+### カスタム HttpClient と SSL 設定 {#custom-httpclient-and-ssl-configuration}
 
-#### カスタム HttpClient の使用
+#### カスタム HttpClient の使用 {#using-a-custom-httpclient}
 
 すべてのサービスと認証子は、ビルダーパターンを通じてカスタムの `HttpClient` インスタンスをサポートしています。これは特に Cloud Pak for Data 環境で便利で、カスタムの TLS/SSL 設定、プロキシ設定、その他の HTTP クライアントのプロパティを構成する必要がある場合があります。
 
@@ -83,7 +83,7 @@ EmbeddingModel embeddingModel = WatsonxEmbeddingModel.builder()
 
 > **注意：** Cloud Pak for Data でカスタムの `HttpClient` を使用する場合は、すべてのリクエストで一貫した HTTP の動作を確保するために、サービスビルダーと認証子ビルダーの両方に設定してください。
 
-#### SSL 検証の無効化
+#### SSL 検証の無効化 {#disabling-ssl-verification}
 
 SSL 証明書の検証だけを無効にしたい場合は、カスタムの `HttpClient` を指定する代わりに `verifySsl(false)` オプションを使用できます：
 
@@ -104,24 +104,24 @@ EmbeddingModel embeddingModel = WatsonxEmbeddingModel.builder()
     .build();
 ```
 
-### IBM Cloud API キーの作成方法
+### IBM Cloud API キーの作成方法 {#how-to-create-an-ibm-cloud-api-key}
 
 [https://cloud.ibm.com/iam/apikeys](https://cloud.ibm.com/iam/apikeys) で **Create +** をクリックすると、API キーを作成できます。
 
-### プロジェクト ID の確認方法
+### プロジェクト ID の確認方法 {#how-to-find-your-project-id}
 
 1. [https://dataplatform.cloud.ibm.com/projects/?context=wx](https://dataplatform.cloud.ibm.com/projects/?context=wx) にアクセスします  
 2. プロジェクトを開きます  
 3. **Manage** タブに移動します  
 4. **Details** セクションから **Project ID** をコピーします 
 
-## WatsonxScoringModel
+## WatsonxScoringModel {#watsonxscoringmodel}
 
 `WatsonxScoringModel` は、IBM watsonx.ai モデルを使用した LangChain4j の `ScoringModel` の実装を提供します。
 
 ユーザーのクエリとの関連性に基づいて、ドキュメント（またはテキストセグメント）のリストをランク付けする場合に特に便利です。
 
-### 例
+### 例 {#example}
 
 ```java
 ScoringModel scoringModel = WatsonxScoringModel.builder()
@@ -144,11 +144,11 @@ System.out.println(scores);
 
 > 🔗 [利用可能な rerank モデル ID を表示](https://dataplatform.cloud.ibm.com/docs/content/wsj/analyze-data/fm-models-embed.html?context=wx&audience=wdp#rerank)
 
-## オブザーバビリティ
+## オブザーバビリティ {#observability}
 
 `WatsonxScoringModel.builder().listeners(...)` で[リスナー](/tutorials/observability#scoringmodel-listener)をアタッチして、
 リクエスト、レスポンス、エラーを監視します。
 
-## 例
+## 例 {#examples}
 
 - [WatsonxScoringModelTest](https://github.com/langchain4j/langchain4j-examples/blob/main/watsonx-ai-examples/src/main/java/WatsonxScoringModelTest.java)

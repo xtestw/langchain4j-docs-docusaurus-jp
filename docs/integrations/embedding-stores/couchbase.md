@@ -2,12 +2,12 @@
 sidebar_position: 10
 ---
 
-# Couchbase
+# Couchbase {#couchbase}
 
 https://www.couchbase.com/
 
 
-## Maven依存関係
+## Maven依存関係 {#maven-dependency}
 
 ```xml
 <dependency>
@@ -17,19 +17,19 @@ https://www.couchbase.com/
 </dependency>
 ```
 
-## API
+## API {#apis}
 
 - `CouchbaseEmbeddingStore`
 
 
-## 例
+## 例 {#examples}
 
 - [CouchbaseEmbeddingStoreExample](https://github.com/langchain4j/langchain4j-examples/blob/main/couchbase-example/src/main/java/CouchbaseEmbeddingStoreExample.java)
 
-## Couchbase埋め込みストア
+## Couchbase埋め込みストア {#couchbase-embedding-store}
 Couchbase langchain4j統合は、各埋め込みを別々のドキュメントに保存し、FTSベクトルインデックスを使用して保存されたベクトルに対してクエリを実行します。現在、埋め込みとそのメタデータの保存、および埋め込みの削除をサポートしています。このチュートリアルを書いている時点では、ベクトル検索によって選択された埋め込みをメタデータでフィルタリングすることはサポートされていませんでした。埋め込みストア統合はまだ活発に開発中であり、デフォルトの設定は本番環境での使用には推奨されていないことに注意してください。
 
-### Couchbaseクラスターへの接続
+### Couchbaseクラスターへの接続 {#connecting-to-couchbase-cluster}
 ビルダークラスを使用してcouchbase埋め込みストアを初期化できます。初期化には以下のパラメータが必要です：
 - クラスター接続文字列
 - クラスターユーザー名
@@ -76,10 +76,10 @@ CouchbaseEmbeddingStore embeddingStore = CouchbaseEmbeddingStore.builder()
         .build();
 ```
 
-### ベクトルインデックス
+### ベクトルインデックス {#vector-index}
 埋め込みストアは、ベクトル類似度検索を実行するためにFTSベクトルインデックスを使用します。クラスター上に存在しないベクトルインデックス名が指定された場合、ストアは指定された初期化設定に基づいて、デフォルト構成で新しいインデックスを作成しようとします。作成されたインデックスの設定は手動で確認し、特定のユースケースに合わせて調整することをお勧めします。ベクトル検索とFTSインデックスの構成の詳細については、[Couchbaseドキュメント](https://docs.couchbase.com/server/current/vector-search/vector-search.html)を参照してください。
 
-### ドキュメントの埋め込み
+### ドキュメントの埋め込み {#embedding-documents}
 この統合は、保存されたすべての埋め込みに一意の`UUID`ベースの識別子を自動的に割り当てます。以下は埋め込みドキュメントの例です（読みやすさのためにベクトルフィールドの値は省略されています）：
 
 ```json
@@ -100,7 +100,7 @@ CouchbaseEmbeddingStore embeddingStore = CouchbaseEmbeddingStore.builder()
 
 これらの埋め込みは開発者が選択した埋め込みモデルで生成され、結果のベクトル値はモデル固有です。
 
-## Couchbaseでの埋め込みの保存
+## Couchbaseでの埋め込みの保存 {#storing-embeddings-in-couchbase}
 埋め込みモデルで生成された埋め込みは、`CouchbaseEmbeddingStore`クラスの`add`および`addAll`メソッドを使用してcouchbaseに保存できます：
 ```java
 EmbeddingModel embeddingModel = new AllMiniLmL6V2EmbeddingModel();
@@ -116,7 +116,7 @@ embeddingStore.add(embedding2, segment2);
 Thread.sleep(1000); // to be sure that embeddings were persisted
 ```
 
-## 関連する埋め込みのクエリ
+## 関連する埋め込みのクエリ {#querying-relevant-embeddings}
 ストアにいくつかの埋め込みを追加した後、クエリベクトルを使用してストア内の関連する埋め込みを見つけることができます。
 ここでは、埋め込みモデルを使用して「what is your favorite sport?」というフレーズのベクトルを生成しています。得られたベクトルを使用して、データベース内で最も関連性の高い回答を見つけます：
 ```java
@@ -135,7 +135,7 @@ System.out.println(embeddingMatch.score()); // 0.81442887
 System.out.println(embeddingMatch.embedded().text()); // I like football.
 ```
 
-## 埋め込みの削除
+## 埋め込みの削除 {#deleting-embeddings}
 Couchbase埋め込みストアは、識別子による埋め込みの削除もサポートしています。例えば：
 ```java
 embeddingStore.remove(embeddingMatch.id())

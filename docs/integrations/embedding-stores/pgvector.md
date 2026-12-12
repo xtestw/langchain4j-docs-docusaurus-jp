@@ -3,13 +3,13 @@ sidebar_position: 19
 description: "Java で pgvector 付き PostgreSQL を埋め込みストアとして使う：Maven / Gradle 設定、すべての builder パラメータ、完全な RAG 例、ハイブリッド（ベクトル + キーワード）検索。"
 ---
 
-# PGVector
+# PGVector {#pgvector}
 
 LangChain4j は [PGVector](https://github.com/pgvector/pgvector) とシームレスに統合され、開発者は
 ベクトル埋め込みを PostgreSQL に直接保存・照会できます。この連携はセマンティック検索、
 RAG などのアプリケーションに最適です。
 
-## Maven依存関係
+## Maven依存関係 {#maven-dependency}
 
 ```xml
 
@@ -20,15 +20,15 @@ RAG などのアプリケーションに最適です。
 </dependency>
 ```
 
-## Gradle依存関係
+## Gradle依存関係 {#gradle-dependency}
 
 ```implementation 'dev.langchain4j:langchain4j-pgvector:1.25.0-beta35'```
 
-## APIs
+## APIs {#apis}
 
 - `PgVectorEmbeddingStore`
 
-## Parameter Summary
+## Parameter Summary {#parameter-summary}
 
 | Plain Java Property     | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                    | Default Value   | Required/Optional                                                                                                                                                                                                                                                                 |
 |-------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -49,12 +49,12 @@ RAG などのアプリケーションに最適です。
 | `textSearchConfig`      | PostgreSQL text search configuration name used for keyword search (e.g., `simple`, `english`, `german`). Only applies when `searchMode` is `HYBRID`.                                                                                                                                                                                                                                                                                                  | `simple`        | Optional. Only used in HYBRID search mode.                                                                                                                                                                                                                                        |
 | `metadataStorageConfig` | Configuration object for handling metadata associated with embeddings. Supports three storage modes: <ul><li>**COLUMN_PER_KEY**: For static metadata when you know the metadata keys in advance.</li><li>**COMBINED_JSON**: For dynamic metadata when you don't know the metadata keys in advance. Stores data as JSON. (Default)</li><li>**COMBINED_JSONB**: Similar to JSON, but stored in binary format for optimized querying on large datasets.</li></ul> | `COMBINED_JSON` | Optional. If not set, a default configuration is used with `COMBINED_JSON`.                                                                                                                                                                                                       |
 
-## Examples
+## Examples {#examples}
 
 To demonstrate the capabilities of PGVector, you can use a Dockerized PostgreSQL setup. It leverages Testcontainers to
 run PostgreSQL with PGVector.
 
-#### Quick Start with Docker
+#### Quick Start with Docker {#quick-start-with-docker}
 
 To quickly set up a PostgreSQL instance with the PGVector extension, you can use the following Docker command:
 
@@ -62,7 +62,7 @@ To quickly set up a PostgreSQL instance with the PGVector extension, you can use
 docker run --rm --name langchain4j-postgres-test-container -p 5432:5432 -e POSTGRES_USER=my_user -e POSTGRES_PASSWORD=my_password pgvector/pgvector
 ```
 
-#### Explanation of the Command:
+#### Explanation of the Command: {#explanation-of-the-command}
 
 - ```docker run```: Runs a new container.
 - ```--rm```: Automatically removes the container after it stops, ensuring no residual data.
@@ -119,21 +119,21 @@ EmbeddingStore<TextSegment> embeddingStore = PgVectorEmbeddingStore.builder()
 Use the first example if you just want the minimal configuration to get started quickly.
 The second example shows how you can leverage all available builder parameters for more control and customization.
 
-## Complete RAG Example with PGVector
+## Complete RAG Example with PGVector {#complete-rag-example-with-pgvector}
 
 This section demonstrates how to build a complete Retrieval-Augmented Generation (RAG) system using PostgreSQL with the PGVector extension for semantic search.
 
-### Overview
+### Overview {#overview}
 
 A RAG system consists of two main stages:
 1. **Indexing Stage (Offline)**: Load documents, split into chunks, generate embeddings, and store in pgvector
 2. **Retrieval Stage (Online)**: Embed user query, search similar chunks, inject context into LLM prompt
 
-### Prerequisites
+### Prerequisites {#prerequisites}
 
 Ensure you have a PostgreSQL instance with PGVector running (see Docker setup above).
 
-### 1. Document Ingestion (Indexing Stage)
+### 1. Document Ingestion (Indexing Stage) {#1-document-ingestion-indexing-stage}
 
 This example shows how to load documents, split them into chunks, and store embeddings in pgvector:
 
@@ -184,7 +184,7 @@ EmbeddingStoreIngestor.builder()
 System.out.println("Document ingested successfully!");
 ```
 
-### 2. クエリ（検索段階）
+### 2. クエリ（検索段階） {#2-querying-retrieval-stage}
 
 ユーザーの質問で RAG システムに問い合わせる例です:
 
@@ -240,11 +240,11 @@ String answer = chatModel.chat(promptWithContext);
 System.out.println("Answer: " + answer);
 ```
 
-### 本番環境での考慮事項
+### 本番環境での考慮事項 {#production-considerations}
 
 実運用に基づき、本番デプロイで重要な考慮事項を挙げます:
 
-#### 1. コネクションプーリング
+#### 1. コネクションプーリング {#1-connection-pooling}
 本番環境では、個別の接続パラメータではなく、コネクションプーリング付きの `DataSource` を使ってください:
 
 ```java
@@ -266,7 +266,7 @@ EmbeddingStore<TextSegment> embeddingStore = PgVectorEmbeddingStore.datasourceBu
         .build();
 ```
 
-#### 2. インデックス最適化
+#### 2. インデックス最適化 {#2-index-optimization}
 大規模データセット（埋め込み 10 万件超）では、クエリ性能向上のため IVFFlat インデックスを有効にしてください:
 
 ```java
@@ -279,7 +279,7 @@ EmbeddingStore<TextSegment> embeddingStore = PgVectorEmbeddingStore.builder()
 
 **注意**: 大規模データセットではインデックス作成に時間がかかることがあります。クエリ速度とインデックス構築時間のバランスを取ってください。
 
-#### 3. メタデータ保存
+#### 3. メタデータ保存 {#3-metadata-storage}
 大規模データセットでより良いクエリ性能を得るには、メタデータ保存に JSONB を使ってください:
 
 ```java
@@ -291,12 +291,12 @@ EmbeddingStore<TextSegment> embeddingStore = PgVectorEmbeddingStore.builder()
         .build();
 ```
 
-#### 4. チャンクサイズの調整
+#### 4. チャンクサイズの調整 {#4-chunk-size-tuning}
 ユースケースに応じて異なるチャンクサイズを試してください:
 - **小さめのチャンク（200–300 トークン）**: 精度が高く、より具体的な回答
 - **大きめのチャンク（500–800 トークン）**: より多くのコンテキストだが、関連性が下がる可能性
 
-#### 5. エラー処理
+#### 5. エラー処理 {#5-error-handling}
 データベース接続失敗は常に適切に処理してください:
 
 ```java
@@ -308,17 +308,17 @@ try {
 }
 ```
 
-### ハイブリッド検索（ベクトル + キーワード）
+### ハイブリッド検索（ベクトル + キーワード） {#hybrid-search-vector--keyword}
 
 PGVector は、ベクトル類似度検索と PostgreSQL の全文キーワード検索を組み合わせた **ハイブリッド検索** をサポートします。セマンティック理解と正確なキーワード一致の両方を活かすため、ベクトルのみの検索より良い結果になることが多いです。
 
-#### ハイブリッド検索を使うべき場合
+#### ハイブリッド検索を使うべき場合 {#when-to-use-hybrid-search}
 
 - セマンティック類似度と正確なキーワード一致の両方が必要なとき
 - ドメイン固有の用語、製品名、専門用語を含むクエリ向け
 - RAG アプリケーションでの検索精度向上のため
 
-#### 設定
+#### 設定 {#configuration}
 
 `searchMode` パラメータを設定してハイブリッド検索を有効にします:
 
@@ -339,7 +339,7 @@ EmbeddingStore<TextSegment> embeddingStore = PgVectorEmbeddingStore.builder()
         .build();
 ```
 
-#### 使い方
+#### 使い方 {#usage}
 
 ハイブリッド検索を使うときは、埋め込みとクエリテキストの **両方** を渡す必要があります:
 
@@ -361,7 +361,7 @@ EmbeddingSearchRequest request = EmbeddingSearchRequest.builder()
 List<EmbeddingMatch<TextSegment>> results = embeddingStore.search(request);
 ```
 
-#### 仕組み
+#### 仕組み {#how-it-works}
 
 ハイブリッド検索は **Reciprocal Rank Fusion（RRF）** で結果を結合します:
 
@@ -392,7 +392,7 @@ Score = 1/(80+1) + 1/(80+1)
 - 順位が下がるにつれスコアは 0 に近づき、**1.0 には達しません**。
 - RRF スコアは順位ベースであり、ベクトルのみ検索のコサイン類似度（0.0–1.0）と直接比較できません。
 
-#### ベクトルのみ検索との主な違い
+#### ベクトルのみ検索との主な違い {#key-differences-from-vector-only-search}
 
 | 観点 | ベクトル検索 | ハイブリッド検索 |
 |--------|--------------|---------------|
@@ -400,7 +400,7 @@ Score = 1/(80+1) + 1/(80+1)
 | **スコア種別** | コサイン類似度（0.0–1.0） | RRF 順位ベーススコア（最大 `≈ 2/(k+1)`；k=60 で約 0.033） |
 | **得意な用途** | セマンティック類似度、言い換え | 正確なキーワード + セマンティック意味 |
 
-#### RRF パラメータの調整
+#### RRF パラメータの調整 {#tuning-rrf-parameter}
 
 `rrfK` パラメータを調整してランキング感度を制御します:
 

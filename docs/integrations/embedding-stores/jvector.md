@@ -2,13 +2,13 @@
 sidebar_position: 32
 ---
 
-# JVector
+# JVector {#jvector}
 
 https://github.com/jbellis/jvector
 
 JVector は、グラフベースのインデックスを使用して高性能な近似最近傍（ANN）検索を提供する、純 Java の組み込みベクトル検索エンジンです。DiskANN と HNSW アルゴリズム族を融合し、精度とパフォーマンスのトレードオフを設定可能な高速類似度検索を提供します。
 
-## Maven依存関係
+## Maven依存関係 {#maven-dependency}
 
 ```xml
 <dependency>
@@ -20,11 +20,11 @@ JVector は、グラフベースのインデックスを使用して高性能な
 
 注意：これはコミュニティ統合モジュールです。プロジェクト構成に langchain4j-community リポジトリを追加する必要がある場合があります。
 
-## API
+## API {#apis}
 
 - `JVectorEmbeddingStore`
 
-## 機能
+## 機能 {#features}
 
 - **純 Java 実装**：ネイティブ依存関係は不要で、Java が動作する場所ならどこでも実行可能
 - **グラフベースのインデックス**：Vamana アルゴリズム付きの HNSW 階層を使用した高性能 ANN 検索
@@ -35,9 +35,9 @@ JVector は、グラフベースのインデックスを使用して高性能な
 - **ディスク永続化**：インデックスのオプションの保存/読み込み機能
 - **動的更新**：インデックス作成後も embedding の追加と削除が可能
 
-## 基本的な使い方
+## 基本的な使い方 {#basic-usage}
 
-### インメモリストア
+### インメモリストア {#in-memory-store}
 
 シンプルなインメモリ embedding store を作成：
 
@@ -47,7 +47,7 @@ EmbeddingStore<TextSegment> store = JVectorEmbeddingStore.builder()
     .build();
 ```
 
-### 永続化ストア
+### 永続化ストア {#persistent-store}
 
 ディスク永続化付きの embedding store を作成：
 
@@ -66,7 +66,7 @@ store.add(embedding, textSegment);
 
 `persistencePath` を指定して store を作成すると、その場所にファイルが存在する場合、インデックスが自動的にディスクから読み込まれます。
 
-## 設定オプション
+## 設定オプション {#configuration-options}
 
 JVector はパフォーマンスを調整するための複数のビルダーオプションを提供します：
 
@@ -82,7 +82,7 @@ EmbeddingStore<TextSegment> store = JVectorEmbeddingStore.builder()
     .build();
 ```
 
-### パラメータのガイドライン
+### パラメータのガイドライン {#parameter-guidelines}
 
 - **dimension**：embedding モデルの出力次元と一致させる必要があります（必須）
 - **maxDegree**：ノードあたりのグラフ接続数を制御します。値を大きくすると再現率が向上しますが、メモリ使用量が増えます。推奨：16（デフォルト）
@@ -94,7 +94,7 @@ EmbeddingStore<TextSegment> store = JVectorEmbeddingStore.builder()
   - `COSINE` - コサイン類似度用
   - `EUCLIDEAN` - ユークリッド距離用
 
-## 永続化
+## 永続化 {#persistence}
 
 JVector はインデックスのディスクへの保存と読み込みをサポートします：
 
@@ -123,13 +123,13 @@ JVectorEmbeddingStore loadedStore = JVectorEmbeddingStore.builder()
 - `{path}.graph` - ベクトルを含むグラフインデックス構造
 - `{path}.metadata` - Embedding ID、テキストセグメント、メタデータ
 
-## 現在の制限事項
+## 現在の制限事項 {#current-limitations}
 
 - **メタデータフィルタリングなし**：JVector は検索操作中にメタデータで検索結果をフィルタリングすることをサポートしていません。すべてのフィルタリングは検索後に行う必要があります。
 - **変更時のインデックス再構築**：embedding の追加または削除によりインデックスが無効になり、次回の検索時に再構築されます。最高のパフォーマンスを得るには、可能な限り追加をバッチ処理してください。
 - **次元は一致必須**：すべての embedding は、store 作成時に指定された次元と同じである必要があります。
 
-## パフォーマンス特性
+## パフォーマンス特性 {#performance-characteristics}
 
 JVector は次の用途向けに最適化されています：
 - **高速類似度検索**：検索は対数時間計算量
@@ -143,7 +143,7 @@ JVector は次の用途向けに最適化されています：
 - インデックスを完全に制御したい本番デプロイメント
 - 別途データベースを使わずにディスク永続化が必要なアプリケーション
 
-## 例
+## 例 {#examples}
 
 - サンプルコードは [JVector ソースリポジトリ](https://github.com/jbellis/jvector/tree/main/jvector-examples) にあります
 - LangChain4j 固有の統合例については、[langchain4j-community-jvector モジュール](https://github.com/langchain4j/langchain4j-community/tree/main/embedding-stores/langchain4j-community-jvector/src/test/java) のテストファイルを確認してください

@@ -2,10 +2,10 @@
 sidebar_position: 5
 ---
 
-# Playwright
+# Playwright {#playwright}
 
 
-## Maven 依存関係
+## Maven 依存関係 {#maven-dependency}
 
 ```xml
 <dependency>
@@ -17,11 +17,11 @@ sidebar_position: 5
 ```
 
 
-## API
+## API {#apis}
 
 - `PlaywrightDocumentLoader`
 
 
-## 例
+## 例 {#examples}
 
 - [PlaywrightDocumentLoaderIT](https://github.com/langchain4j/langchain4j/blob/main/document-loaders/langchain4j-document-loader-playwright/src/test/java/dev/langchain4j/data/document/loader/playwright/PlaywrightDocumentLoaderIT.java)

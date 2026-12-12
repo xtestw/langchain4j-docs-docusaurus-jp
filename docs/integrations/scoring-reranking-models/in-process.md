@@ -2,7 +2,7 @@
 sidebar_position: 1
 ---
 
-# プロセス内（ONNX）
+# プロセス内（ONNX） {#in-process-onnx}
 
 LangChain4jは、[ONNXランタイム](https://onnxruntime.ai/docs/get-started/with-java.html)を利用した、同じJavaプロセス内で実行されるローカルスコアリング（再ランキング）モデルを提供しています。
 
@@ -12,7 +12,7 @@ ONNX形式である限り、[Hugging Face](https://huggingface.co/)などの多�
 
 ONNX形式に既に変換された多くのモデルは[こちら](https://huggingface.co/Xenova)で利用可能です。
 
-### 使用方法
+### 使用方法 {#usage}
 
 デフォルトでは、スコアリング（再ランキング）モデルはCPUを使用します。
 ```xml

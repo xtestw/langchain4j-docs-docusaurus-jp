@@ -2,12 +2,12 @@
 sidebar_position: 18
 ---
 
-# MariaDB Vector
+# MariaDB Vector {#mariadb-vector}
 
 https://mariadb.com/kb/en/vector-overview
 
 
-## Maven 依存関係
+## Maven 依存関係 {#maven-dependency}
 
 ```xml
 <dependency>
@@ -18,6 +18,6 @@ https://mariadb.com/kb/en/vector-overview
 ```
 
 
-## API
+## API {#apis}
 
 - `MariaDbEmbeddingStore`

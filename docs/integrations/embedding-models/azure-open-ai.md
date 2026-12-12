@@ -2,7 +2,7 @@
 sidebar_position: 3
 ---
 
-# Azure OpenAI
+# Azure OpenAI {#azure-openai}
 
 :::note
 
@@ -19,9 +19,9 @@ LangChain4jは埋め込みモデルを使用するためにOpenAIとの4つの�
 Azure OpenAIはいくつかの埋め込みモデル（`text-embedding-3-small`、`text-embedding-ada-002`など）を提供しており、
 これらはテキストや画像を次元ベクトル空間に変換するために使用できます。
 
-## Maven依存関係
+## Maven依存関係 {#maven-dependency}
 
-### 通常のJava
+### 通常のJava {#plain-java}
 ```xml
 <dependency>
     <groupId>dev.langchain4j</groupId>
@@ -30,7 +30,7 @@ Azure OpenAIはいくつかの埋め込みモデル（`text-embedding-3-small`�
 </dependency>
 ```
 
-### Spring Boot
+### Spring Boot {#spring-boot}
 ```xml
 <dependency>
     <groupId>dev.langchain4j</groupId>
@@ -39,9 +39,9 @@ Azure OpenAIはいくつかの埋め込みモデル（`text-embedding-3-small`�
 </dependency>
 ```
 
-## `AzureOpenAiEmbeddingModel`の作成
+## `AzureOpenAiEmbeddingModel`の作成 {#creating-azureopenaiembeddingmodel}
 
-### 通常のJava
+### 通常のJava {#plain-java}
 ```java
 EmbeddingModel model = AzureOpenAiEmbeddingModel.builder()
         .apiKey(System.getenv("AZURE_OPENAI_KEY"))
@@ -51,7 +51,7 @@ EmbeddingModel model = AzureOpenAiEmbeddingModel.builder()
         .build();
 ```
 
-### Spring Boot
+### Spring Boot {#spring-boot}
 `application.properties`に追加：
 ```properties
 langchain4j.azure-open-ai.embedding-model.endpoint=https://langchain4j.openai.azure.com/
@@ -67,6 +67,6 @@ langchain4j.azure-open-ai.embedding-model.customHeaders=...
 ```
 
 
-## 例
+## 例 {#examples}
 
 - [AzureOpenAiEmbeddingModelExamples](https://github.com/langchain4j/langchain4j-examples/blob/main/azure-open-ai-examples/src/main/java/AzureOpenAiEmbeddingModelExamples.java)

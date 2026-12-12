@@ -2,7 +2,7 @@
 sidebar_position: 13
 ---
 
-# Infinispan
+# Infinispan {#infinispan}
 
 Infinispan はオープンソース（Apache 2）のインメモリ Key-Value データベース兼キャッシュで、
 プレーンテキストから構造化オブジェクトまで、ほぼあらゆる種類のデータを保持できます。
@@ -19,7 +19,7 @@ https://infinispan.org/
 
 Infinispan Server 15.2 以降では、メタデータフィルタリングがサポートされています。
 
-## Maven Dependency
+## Maven Dependency {#maven-dependency}
 
 ```xml
 <dependency>
@@ -30,7 +30,7 @@ Infinispan Server 15.2 以降では、メタデータフィルタリングがサ
 ```
 
 
-## APIs
+## APIs {#apis}
 
 - `InfinispanEmbeddingStore`
 - `InfinispanChatMemoryStore`
@@ -44,7 +44,7 @@ Infinispan Hot Rod クライアントの非同期 API を使用するため、�
 I/O スレッドで完了するため、後続のチェーン処理ではブロッキング処理を実行しないでください。
 [ノンブロッキングとリアクティブ](/tutorials/non-blocking)も参照してください。
 
-### InfinispanChatMemoryStore
+### InfinispanChatMemoryStore {#infinispanchatmemorystore}
 
 Infinispan キャッシュをバックエンドに持つ `ChatMemoryStore` です。メッセージは
 `ChatMessageSerializer` を使用して JSON にシリアライズされ、マルチモーダルコンテンツ
@@ -65,7 +65,7 @@ InfinispanChatMemoryStore store = InfinispanChatMemoryStore.builder()
     .build();
 ```
 
-### InfinispanContentRetriever
+### InfinispanContentRetriever {#infinispancontentretriever}
 
 Infinispan の全文検索（Hibernate Search / Lucene を利用した Ickle クエリ）を使って関連コンテンツを
 取得する `ContentRetriever` です。クエリに埋め込みモデルは不要です。ベクトル類似検索の代わりに、
@@ -109,7 +109,7 @@ store.remoteCache().getRemoteCacheManager().administration().updateIndexSchema("
 store.remoteCache().getRemoteCacheManager().administration().reindexCache("my-cache");
 ```
 
-#### カスタムテキストフィールドアノテーション
+#### カスタムテキストフィールドアノテーション {#custom-text-field-annotation}
 
 デフォルトでは、`InfinispanEmbeddingStore` はテキストフィールドに `@Basic(projectable=true)` を使用します
 （ベクトル検索に全文解析は不要です）。全文検索を有効にするには、
@@ -132,7 +132,7 @@ InfinispanEmbeddingStore store = InfinispanEmbeddingStore.builder()
 利用可能なアナライザーとアノテーションオプションの完全な一覧は、
 [Infinispan インデックスドキュメント](https://infinispan.org/docs/stable/titles/query/query.html)を参照してください。
 
-## Spring Boot
+## Spring Boot {#spring-boot}
 
 LangChain4j には Infinispan 用の Spring Boot starter が 2 つあります。
 Infinispan サーバーへ接続する `InfinispanEmbeddingStore` Bean を作成します。
@@ -158,7 +158,7 @@ Spring Boot 4 の場合：
 </dependency>
 ```
 
-### Infinispan クライアントのバージョン
+### Infinispan クライアントのバージョン {#infinispan-client-version}
 
 埋め込みストアには Infinispan クライアント 16 以降が必要です。Spring Boot 3.5 と 4.0 が管理するのは
 Infinispan 15.2 のため、新しいバージョンを自分で設定する必要があります。設定しない場合、
@@ -182,7 +182,7 @@ ext['infinispan.version'] = '16.3.1'
 独自の `<dependencyManagement>` セクションで `spring-boot-dependencies` をインポートする場合は、
 その前に 16.x の `org.infinispan:infinispan-bom` をインポートしてください。
 
-### 設定
+### 設定 {#configuration}
 
 埋め込みの次元数と、サーバーが `localhost:11222` にない場合は接続先を設定します：
 
@@ -227,7 +227,7 @@ langchain4j.infinispan.embedding-store.dimension=384
 同じ次元数を異なる設定で使用する場合は、それぞれに独自の `package-name` を設定してください。
 設定しないと、互いのスキーマを上書きします。
 
-### 独自のクライアント設定
+### 独自のクライアント設定 {#your-own-client-configuration}
 
 starter は `ConfigurationBuilder` Bean から Hot Rod クライアントを構築します。
 TLS、複数サーバー、その他のクライアント設定を使用するには、この Bean を自分で定義します。
@@ -262,6 +262,6 @@ class InfinispanConfig {
 その場合、starter は Bean を作成しません。
 
 
-## Examples
+## Examples {#examples}
 
 - [InfinispanEmbeddingStoreExample](https://github.com/langchain4j/langchain4j-examples/blob/main/infinispan-example/src/main/java/InfinispanEmbeddingStoreExample.java)

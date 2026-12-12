@@ -2,7 +2,7 @@
 sidebar_position: 1
 ---
 
-# プロセス内（ONNX）
+# プロセス内（ONNX） {#in-process-onnx}
 
 LangChain4jは、Mavenの依存関係としてパッケージ化されたいくつかの人気のあるローカル埋め込みモデルを提供しています。
 これらは[ONNXランタイム](https://onnxruntime.ai/docs/get-started/with-java.html)を利用しており、
@@ -41,7 +41,7 @@ Embedding embedding = response.content();
 すべての埋め込みモデルの完全なリストは[こちら](https://github.com/langchain4j/langchain4j-embeddings)で確認できます。
 
 
-## 並列化
+## 並列化 {#parallelization}
 
 デフォルトでは、埋め込みプロセスは利用可能なすべてのCPUコアを使用して並列化されるため、
 各`TextSegment`は別々のスレッドで埋め込まれます。
@@ -58,7 +58,7 @@ EmbeddingModel embeddingModel = new AllMiniLmL6V2QuantizedEmbeddingModel(executo
 
 GPUを使用した埋め込みはまだサポートされていません。
 
-## カスタムモデル
+## カスタムモデル {#custom-models}
 
 ONNX形式である限り、[Hugging Face](https://huggingface.co/)などの多くのモデルを使用できます。
 
@@ -84,6 +84,6 @@ Response<Embedding> response = embeddingModel.embed("test");
 Embedding embedding = response.content();
 ```
 
-## 例
+## 例 {#examples}
 
 - [InProcessEmbeddingModelExamples](https://github.com/langchain4j/langchain4j-examples/blob/main/other-examples/src/main/java/embedding/model/InProcessEmbeddingModelExamples.java)

@@ -2,10 +2,10 @@
 sidebar_position: 2
 ---
 
-# Azure Blob Storage
+# Azure Blob Storage {#azure-blob-storage}
 
 
-## Maven依存関係
+## Maven依存関係 {#maven-dependency}
 
 ```xml
 <dependency>
@@ -16,11 +16,11 @@ sidebar_position: 2
 ```
 
 
-## API
+## API {#apis}
 
 - `AzureBlobStorageDocumentLoader`
 
 
-## 例
+## 例 {#examples}
 
 - [AzureBlobStorageDocumentLoaderIT](https://github.com/langchain4j/langchain4j/blob/main/document-loaders/langchain4j-document-loader-azure-storage-blob/src/test/java/dev/langchain4j/data/document/loader/azure/storage/blob/AzureBlobStorageDocumentLoaderIT.java)

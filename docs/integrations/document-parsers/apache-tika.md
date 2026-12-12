@@ -2,10 +2,10 @@
 sidebar_position: 2
 ---
 
-# Apache Tika
+# Apache Tika {#apache-tika}
 
 
-## Maven依存関係
+## Maven依存関係 {#maven-dependency}
 
 ```xml
 <dependency>
@@ -16,12 +16,12 @@ sidebar_position: 2
 ```
 
 
-## API
+## API {#apis}
 
 - `ApacheTikaDocumentParser`
 
 
-## 使用方法
+## 使用方法 {#usage}
 
 `ApacheTikaDocumentParser` はドキュメントの形式（PDF、DOC、DOCX、PPT、PPTX、XLS、XLSX、および
 [その他多数](https://tika.apache.org/3.0.0/formats.html)）を検出し、テキストを抽出します：
@@ -44,7 +44,7 @@ DocumentParser parser = ApacheTikaDocumentParser.builder()
 `metadataSupplier`、`parseContextSupplier`）も受け取ります。これらはドキュメントを解析するたびに一度呼び出されます。
 
 
-## 抽出文字数の上限
+## 抽出文字数の上限 {#maximum-number-of-extracted-characters}
 
 デフォルトでは、パーサーは 1 つのドキュメントから最大 10,000,000 文字のテキストを抽出します。
 この文字数には、各段落の後などに Tika がテキストへ追加する改行やその他の空白も含まれます。
@@ -76,7 +76,7 @@ List<Document> documents = FileSystemDocumentLoader.loadDocuments(
 ```
 
 
-## 信頼できないソースのドキュメント
+## 信頼できないソースのドキュメント {#documents-from-untrusted-sources}
 
 この上限が制限するのは抽出されるテキスト量です。Tika がドキュメントを読み取るために必要な
 すべてのメモリを制限するものではありません。小さく高度に圧縮されたドキュメントの中には、
@@ -97,6 +97,6 @@ Tika が JVM 内でドキュメントを解析するか、そこでパーサー�
 10,000 に引き上げられます。同じ JVM 内の `ApachePoiDocumentParser` にも影響します。
 
 
-## 例
+## 例 {#examples}
 
 - [ApacheTikaDocumentParserTest](https://github.com/langchain4j/langchain4j/blob/main/document-parsers/langchain4j-document-parser-apache-tika/src/test/java/dev/langchain4j/data/document/parser/apache/tika/ApacheTikaDocumentParserTest.java)

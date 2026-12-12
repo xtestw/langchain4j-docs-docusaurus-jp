@@ -2,7 +2,7 @@
 sidebar_position: 9
 ---
 
-# Ollama 画像生成
+# Ollama 画像生成 {#ollama-image-generation}
 
 :::warning
 
@@ -10,7 +10,7 @@ Ollama の画像生成は実験的です。Ollama API および LangChain4j 統�
 
 :::
 
-## Maven 依存関係
+## Maven 依存関係 {#maven-dependency}
 
 ```xml
 <dependency>
@@ -20,7 +20,7 @@ Ollama の画像生成は実験的です。Ollama API および LangChain4j 統�
 </dependency>
 ```
 
-## API
+## API {#api}
 
 - `OllamaImageModel`
 
@@ -28,7 +28,7 @@ Ollama の画像生成は実験的です。Ollama API および LangChain4j 統�
 
 実験的な画像生成機能をサポートする Ollama のバージョンとモデルが必要です。通常のテキストモデルは画像ではなくテキストを返し、`OllamaImageGenerationException` で失敗します。
 
-## 使い方
+## 使い方 {#usage}
 
 ```java
 ImageModel imageModel = OllamaImageModel.builder()
@@ -46,7 +46,7 @@ byte[] imageBytes = Base64.getDecoder().decode(image.base64Data());
 Files.write(Path.of("ollama-image.png"), imageBytes);
 ```
 
-## パラメータ
+## パラメータ {#parameters}
 
 | Parameter           | Description                                                                                 | Type                  |
 |---------------------|---------------------------------------------------------------------------------------------|-----------------------|

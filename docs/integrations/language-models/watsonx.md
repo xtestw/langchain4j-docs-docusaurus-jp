@@ -2,7 +2,7 @@
 sidebar_position: 22
 ---
 
-# watsonx.ai
+# watsonx.ai {#watsonxai}
 
 - [watsonx.ai API リファレンス](https://cloud.ibm.com/apidocs/watsonx-ai#chat-completions)
 - [watsonx.ai Java SDK](https://github.com/IBM/watsonx-ai-java-sdk)
@@ -10,7 +10,7 @@ sidebar_position: 22
 
 この統合は **IBM watsonx.ai Java SDK** の上に構築されています。以下で説明する各モデルは、その SDK のサービスのいずれかをラップしています。LangChain4j に固有ではない動作（トークンキャッシュ、リトライ、HTTP クライアントのチューニングなど）の詳細が必要な場合は、[SDK ドキュメント](https://ibm.github.io/watsonx-ai-java-sdk/)を参照してください。
 
-## Maven 依存関係
+## Maven 依存関係 {#maven-dependency}
 
 ```xml
 <dependency>
@@ -20,7 +20,7 @@ sidebar_position: 22
 </dependency>
 ```
 
-### Jackson 3
+### Jackson 3 {#jackson-3}
 
 watsonx.ai SDK は、独立したバインディングモジュールを介して JSON を読み書きします。
 `langchain4j-watsonx` は Jackson 2 用の `com.ibm.watsonx:watsonx-ai-jackson2` を導入します。
@@ -60,7 +60,7 @@ watsonx.ai SDK は、独立したバインディングモジュールを介し�
 クラスパス上のバインディングは必ず 1 つだけにしてください。1 つもない場合、または両方ある場合、
 watsonx.ai への最初の呼び出しが `Error` で失敗します。
 
-## 認証
+## 認証 {#authentication}
 
 Watsonx.ai は `Authenticator` インターフェースによる認証をサポートしています。
 
@@ -74,7 +74,7 @@ Watsonx.ai は `Authenticator` インターフェースによる認証をサポ�
 
 トークンのキャッシュと更新は透過的に処理されます。トークンは最初のリクエストで取得されてキャッシュされ、有効期限が切れる前に更新されるため、そのライフサイクルを管理する必要はありません。同じ `Authenticator` インスタンスを複数のモデルに渡すと、それらが 1 つのキャッシュされたトークンを共有できます。認証器とそのパラメータの完全な一覧については、[SDK 認証ガイド](https://ibm.github.io/watsonx-ai-java-sdk/authentication)を参照してください。
 
-### 例
+### 例 {#example}
 ```java
 import dev.langchain4j.model.chat.ChatModel;
 import dev.langchain4j.model.watsonx.WatsonxChatModel;
@@ -104,9 +104,9 @@ WatsonxChatModel.builder()
     .build();
 ```
 
-### カスタム HttpClient と SSL 設定
+### カスタム HttpClient と SSL 設定 {#custom-httpclient-and-ssl-configuration}
 
-#### カスタム HttpClient の使用
+#### カスタム HttpClient の使用 {#using-a-custom-httpclient}
 
 すべてのサービスと認証器は、ビルダーパターンを通じてカスタム `HttpClient` インスタンスをサポートします。これは、カスタム TLS/SSL 設定、プロキシ設定、またはその他の HTTP クライアントプロパティを構成する必要がある Cloud Pak for Data 環境で特に有用です。
 
@@ -136,7 +136,7 @@ EmbeddingModel embeddingModel = WatsonxEmbeddingModel.builder()
 
 > 🔗 [SDK の HTTP クライアントガイド](https://ibm.github.io/watsonx-ai-java-sdk/advanced/http-client)（プライベートトラストストアから `SSLContext` を構築する方法を含む）。
 
-#### SSL 検証の無効化
+#### SSL 検証の無効化 {#disabling-ssl-verification}
 
 SSL 証明書の検証を無効にするだけでよい場合は、カスタム `HttpClient` を提供する代わりに `verifySsl(false)` オプションを使用できます：
 
@@ -157,18 +157,18 @@ EmbeddingModel embeddingModel = WatsonxEmbeddingModel.builder()
     .build();
 ```
 
-### IBM Cloud API キーの作成方法
+### IBM Cloud API キーの作成方法 {#how-to-create-an-ibm-cloud-api-key}
 
 [https://cloud.ibm.com/iam/apikeys](https://cloud.ibm.com/iam/apikeys) で **Create +** をクリックして API キーを作成できます。
 
-### Project ID の確認方法
+### Project ID の確認方法 {#how-to-find-your-project-id}
 
 1. [https://dataplatform.cloud.ibm.com/projects/?context=wx](https://dataplatform.cloud.ibm.com/projects/?context=wx) にアクセスする  
 2. プロジェクトを開く  
 3. **Manage** タブに移動する  
 4. **Details** セクションから **Project ID** をコピーする  
 
-## WatsonxChatModel
+## WatsonxChatModel {#watsonxchatmodel}
 
 `WatsonxChatModel` クラスを使用すると、LangChain4j 内に完全にカプセル化された `ChatModel` インターフェースのインスタンスを作成できます。
 インスタンスを作成するには、必須パラメータを指定する必要があります。
@@ -182,7 +182,7 @@ EmbeddingModel embeddingModel = WatsonxEmbeddingModel.builder()
 
 > オンデマンドでデプロイしたモデルを呼び出すには、代わりに [`WatsonxDeploymentChatModel`](#deployed-models-on-demand-deployment) を使用してください。
 
-### 例
+### 例 {#example}
 
 ```java
 import dev.langchain4j.model.chat.ChatModel;
@@ -204,7 +204,7 @@ System.out.println(answer);
 
 > 🔗 [利用可能なモデルを表示](https://dataplatform.cloud.ibm.com/docs/content/wsj/analyze-data/fm-models.html?context=wx#ibm-provided)
 
-## WatsonxStreamingChatModel
+## WatsonxStreamingChatModel {#watsonxstreamingchatmodel}
 
 `WatsonxStreamingChatModel` は、LangChain4j 内で IBM watsonx.ai のストリーミングサポートを提供します。トークンが生成されるにつれて処理したい場合に有用で、チャット UI や長いテキスト生成などのリアルタイムアプリケーションに最適です。
 
@@ -212,7 +212,7 @@ System.out.println(answer);
 
 > オンデマンドでデプロイしたモデルを呼び出すには、代わりに [`WatsonxDeploymentStreamingChatModel`](#deployed-models-on-demand-deployment) を使用してください。
 
-### 例
+### 例 {#example}
 
 ```java
 import dev.langchain4j.model.chat.StreamingChatModel;
@@ -250,7 +250,7 @@ model.chat("What is the capital of Italy?", new StreamingChatResponseHandler() {
 
 > 🔗 [利用可能なモデルを表示](https://dataplatform.cloud.ibm.com/docs/content/wsj/analyze-data/fm-models.html?context=wx#ibm-provided)
 
-## デプロイ済みモデル（オンデマンドデプロイ）（Deployed models (on-demand deployment)）
+## デプロイ済みモデル（オンデマンドデプロイ）（Deployed models (on-demand deployment)） {#deployed-models-on-demand-deployment}
 
 IBM watsonx.ai では、組織が専有して使用できる専用ハードウェア上に、ファウンデーションモデルをオンデマンドでデプロイできます。これらのデプロイ済みモデルは `deploymentId` で指定され、ファウンデーションモデルのカタログとは別の watsonx.ai エンドポイントで提供されるため、LangChain4j はそれらを専用のクラスのペア、`WatsonxDeploymentChatModel` と `WatsonxDeploymentStreamingChatModel` として公開しています。
 
@@ -264,7 +264,7 @@ IBM watsonx.ai では、組織が専有して使用できる専用ハードウ�
 
 > **注意：** `deploymentId` は、モデルの構築時に固定される接続レベルの設定です。デプロイのエンドポイントを選択するため、`WatsonxChatRequestParameters` を通じてリクエストごとに上書きすることはできません。
 
-### WatsonxDeploymentChatModel
+### WatsonxDeploymentChatModel {#watsonxdeploymentchatmodel}
 
 ```java
 import dev.langchain4j.model.chat.ChatModel;
@@ -283,7 +283,7 @@ String answer = chatModel.chat("Hello from watsonx.ai");
 System.out.println(answer);
 ```
 
-### WatsonxDeploymentStreamingChatModel
+### WatsonxDeploymentStreamingChatModel {#watsonxdeploymentstreamingchatmodel}
 
 ```java
 import dev.langchain4j.model.chat.StreamingChatModel;
@@ -320,13 +320,13 @@ model.chat("What is the capital of Italy?", new StreamingChatResponseHandler() {
 
 > 🔗 [オンデマンドデプロイモデルの詳細](https://dataplatform.cloud.ibm.com/docs/content/wsj/analyze-data/deploy-on-demand-overview.html?context=wx&audience=wdp)
 
-## モデルゲートウェイ（Model Gateway）
+## モデルゲートウェイ（Model Gateway） {#model-gateway}
 
 IBM watsonx.ai の **Model Gateway** は、OpenAI 互換のチャットエンドポイントを公開しており、単一の watsonx.ai のエントリーポイントの背後で、複数のプロバイダー（たとえば OpenAI、Anthropic、または登録したサードパーティのプロバイダー）がホストするモデルにリクエストをルーティングできます。LangChain4j は `WatsonxGatewayChatModel` と `WatsonxGatewayStreamingChatModel` を通じてこれと統合します。
 
 > **注意：** ゲートウェイは使用前に管理者が設定する必要があります。渡す各 `modelName` は、ゲートウェイにすでに登録されている ID でなければなりません。
 
-### WatsonxGatewayChatModel
+### WatsonxGatewayChatModel {#watsonxgatewaychatmodel}
 
 インスタンスを作成するには、次を指定します：
 
@@ -350,7 +350,7 @@ String answer = chatModel.chat("Hello from the watsonx.ai Model Gateway");
 System.out.println(answer);
 ```
 
-### WatsonxGatewayStreamingChatModel
+### WatsonxGatewayStreamingChatModel {#watsonxgatewaystreamingchatmodel}
 
 `WatsonxGatewayStreamingChatModel` は、ゲートウェイのストリーミングサポートを提供します。`WatsonxGatewayChatModel` と同じ設定を使用し、
 レスポンスはハンドラーを通じて段階的に配信されます。
@@ -387,7 +387,7 @@ model.chat("What is the capital of Italy?", new StreamingChatResponseHandler() {
 });
 ```
 
-### ゲートウェイ専用パラメータ（Gateway-only parameters）
+### ゲートウェイ専用パラメータ（Gateway-only parameters） {#gateway-only-parameters}
 
 各 watsonx.ai チャットサービスには独自の `ChatRequestParameters` 実装があり、そのサービスが受け付けるパラメータだけを公開します：
 
@@ -431,7 +431,7 @@ ChatRequest request = ChatRequest.builder()
 String answer = chatModel.chat(request).aiMessage().text();
 ```
 
-### レスポンスメタデータ（Response metadata）
+### レスポンスメタデータ（Response metadata） {#response-metadata}
 
 すべての watsonx.ai チャットレスポンスは `WatsonxChatResponseMetadata` を持ちます。そのうち 3 つのフィールドは Model Gateway によってのみ設定され、その他のサービスでは `null` のままです：
 
@@ -447,7 +447,7 @@ metadata.systemFingerprint(); // provider system fingerprint (gateway only)
 metadata.cached();            // whether the response was served from cache (gateway only)
 ```
 
-## インラインモデレーション（Inline moderation）
+## インラインモデレーション（Inline moderation） {#inline-moderation}
 
 `WatsonxChatModel` と `WatsonxStreamingChatModel` は、モデレーションサービスへの追加の呼び出しなしに、回答の生成中にチャットリクエストの入力と出力をスクリーニングできます。スクリーニングは `moderations(...)` ビルダーメソッドで有効にします。
 
@@ -491,7 +491,7 @@ ChatModeration.builder()
     .build();
 ```
 
-### マッチ結果の読み取り（Reading the matches）
+### マッチ結果の読み取り（Reading the matches） {#reading-the-matches}
 
 マッチ結果は、レスポンスの `WatsonxChatResponseMetadata` で報告されます。
 
@@ -529,7 +529,7 @@ static String mask(String text, ModerationResult result) {
 }
 ```
 
-### 検出器によってブロックされた入力（Input blocked by a detector）
+### 検出器によってブロックされた入力（Input blocked by a detector） {#input-blocked-by-a-detector}
 
 検出器にマッチした入力は、生成をブロックします。LangChain4j はこれを `ContentFilteredException` として報告し、その原因は SDK が発生させた `ModerationException` であるため、ブロックを引き起こした各検出器のマッチ結果には引き続きアクセスできます。
 
@@ -547,7 +547,7 @@ try {
 
 `WatsonxStreamingChatModel` では、同じ例外が `onError(...)` に渡されます。
 
-### 単一リクエストのモデレーション（Moderation of a single request）
+### 単一リクエストのモデレーション（Moderation of a single request） {#moderation-of-a-single-request}
 
 `WatsonxChatRequestParameters` は同じ設定を持ち、ビルダーで設定されたものより優先されます。
 
@@ -569,7 +569,7 @@ ChatRequest request = ChatRequest.builder()
 
 > 🔗 [SDK コンテンツモデレーション](https://ibm.github.io/watsonx-ai-java-sdk/services/chat-service#content-moderation)（各検出器のオプションの完全な一覧）。
 
-## ツール統合
+## ツール統合 {#tool-integration}
 
 すべての watsonx.ai チャットモデル（`WatsonxChatModel`、`WatsonxStreamingChatModel`、`WatsonxDeploymentChatModel`、`WatsonxDeploymentStreamingChatModel`、`WatsonxGatewayChatModel`、`WatsonxGatewayStreamingChatModel`）は **LangChain4j Tools** をサポートしており、モデルが `@Tool` アノテーション付きの Java メソッドを呼び出せるようにします。
 
@@ -613,7 +613,7 @@ System.out.println(answer);
 > **注意:** 選択したモデルがツール使用をサポートしていることを確認してください。
 ---
 
-## 構造化出力（Structured Outputs）
+## 構造化出力（Structured Outputs） {#structured-outputs}
 
 すべての watsonx.ai チャットモデルは、レスポンスを JSON スキーマに制約できます。LangChain4j の一般的なドキュメントは[こちら](/tutorials/structured-outputs)にあり、このセクションでは watsonx.ai 固有の動作を説明します。
 
@@ -641,7 +641,7 @@ ChatModel chatModel = WatsonxChatModel.builder()
 
 JSON スキーマのルート要素は、`JsonObjectSchema` または `JsonRawSchema` でなければなりません。他のルート要素の場合、リクエストは `IllegalArgumentException` で失敗します。
 
-## Thinking / Reasoning 出力の有効化
+## Thinking / Reasoning 出力の有効化 {#enabling-thinking--reasoning-output}
 
 一部の基盤モデルは、レスポンスの一部として内部の*reasoning*（*thinking* とも呼ばれる）ステップを含めることができます。  
 モデルによっては、この reasoning は**最終レスポンスと同じテキストに埋め込まれている**場合もあれば、`watsonx.ai` から専用フィールドで**別途返される**場合もあります。  
@@ -656,7 +656,7 @@ JSON スキーマのルート要素は、`JsonObjectSchema` または `JsonRawSc
 
 > `thinking(...)` ビルダーメソッドは、`WatsonxChatModel`、`WatsonxStreamingChatModel`、`WatsonxDeploymentChatModel`、`WatsonxDeploymentStreamingChatModel` で利用できます。Model Gateway はこれを受け付けないため、ゲートウェイのモデルでは代わりに [`reasoningEffort(...)`](#gateway-only-parameters) を使用してください。
 
-### reasoning とレスポンスを一緒に返すモデル
+### reasoning とレスポンスを一緒に返すモデル {#models-that-return-reasoning-and-response-together}
 
 モデルが同じテキスト文字列で reasoning とレスポンスを出力する場合は **`ExtractionTags`** を使用します。  
 タグは、reasoning と最終レスポンスを分離するために使用される XML 風のマーカーを定義します。
@@ -666,12 +666,12 @@ JSON スキーマのルート要素は、`JsonObjectSchema` または `JsonRawSc
 - **推論タグ：** `<think>` - モデルの内部推論を含みます。  
 - **レスポンスタグ：** `<response>` - ユーザー向けの回答を含みます。  
 
-#### 動作
+#### 動作 {#behavior}
 
 - **両方のタグ**が指定されている場合、それらを直接使用して reasoning とレスポンスのセグメントを抽出します。  
 - **reasoning タグのみ**が指定されている場合、そのタグの外側にあるすべてがレスポンスと見なされます。  
 
-#### **ibm/granite-3-3-8b-instruct** の例
+#### **ibm/granite-3-3-8b-instruct** の例 {#example-for-ibmgranite-3-3-8b-instruct}
 
 ```java
 ChatModel chatModel = WatsonxChatModel.builder()
@@ -693,12 +693,12 @@ System.out.println(aiMessage.thinking());
 System.out.println(aiMessage.text());
 ```
 
-### reasoning とレスポンスを別々に返すモデル
+### reasoning とレスポンスを別々に返すモデル {#models-that-return-reasoning-and-response-separately}
 
 既に reasoning とレスポンスを別フィールドとして返すモデルでは、生成中にモデルが適用する reasoning の量を制御するために **`ThinkingEffort`** を使用します。
 あるいは、ブールフラグを使用して有効にします。
 
-#### **openai/gpt-oss-120b** の例
+#### **openai/gpt-oss-120b** の例 {#example-for-openaigpt-oss-120b}
 
 ```java
 ChatModel chatModel = WatsonxChatModel.builder()
@@ -722,7 +722,7 @@ ChatModel chatModel = WatsonxChatModel.builder()
     .build();
 ```
 
-### ストリーミングの例
+### ストリーミングの例 {#streaming-example}
 
 ```java
 StreamingChatModel model = WatsonxStreamingChatModel.builder()
@@ -760,12 +760,12 @@ model.chat(chatRequest, new StreamingChatResponseHandler() {
 > - reasoning とレスポンスを単一のテキスト文字列に埋め込むモデルには `ExtractionTags` を使用します。  
 > - 既に reasoning とレスポンスを自動的に分離するモデルには `ThinkingEffort` または `thinking(true)` を使用します。  
 
-## WatsonxModelCatalog
+## WatsonxModelCatalog {#watsonxmodelcatalog}
 
 `WatsonxModelCatalog` は、IBM watsonx.ai 上で利用可能なすべての基盤モデルをプログラムで発見・一覧表示する方法を提供します。
 LangChain4j の `ModelCatalog` インターフェースを実装しており、各モデルに関する詳細情報を取得できます。
 
-### 例
+### 例 {#example}
 
 ```java
 import dev.langchain4j.model.catalog.ModelCatalog;
@@ -782,13 +782,13 @@ var models = modelCatalog.listModels();
 
 > 🔗 [SDK ファウンデーションモデルサービス](https://ibm.github.io/watsonx-ai-java-sdk/services/foundation-model-service)
 
-## WatsonxGatewayModelCatalog
+## WatsonxGatewayModelCatalog {#watsonxgatewaymodelcatalog}
 
 `WatsonxGatewayModelCatalog` は、`WatsonxModelCatalog` の [Model Gateway](#model-gateway) 版です。watsonx.ai がホストするファウンデーションモデルを一覧表示する代わりに、ゲートウェイに設定されているモデルを、そこに登録されたすべてのプロバイダーにわたって集約して一覧表示します。LangChain4j の `ModelCatalog` インターフェースも実装しています。
 
 返される各 `ModelDescription` の `name()` は、`WatsonxGatewayChatModel.modelName(...)` と `WatsonxGatewayStreamingChatModel.modelName(...)` に渡す識別子です。ゲートウェイ管理者がモデルの**エイリアス**を定義している場合はそのエイリアス、そうでない場合はプロバイダー側のモデル ID です。
 
-### 例
+### 例 {#example}
 
 ```java
 import dev.langchain4j.model.catalog.ModelCatalog;
@@ -808,7 +808,7 @@ for (ModelDescription model : modelCatalog.listModels()) {
 // → claude-sonnet-5-5 (anthropic)
 ```
 
-### ゲートウェイモデルのマッピング（How the gateway models are mapped）
+### ゲートウェイモデルのマッピング（How the gateway models are mapped） {#how-the-gateway-models-are-mapped}
 
 | `ModelDescription` | ゲートウェイのフィールド | 備考 |
 |---|---|---|
@@ -821,13 +821,13 @@ for (ModelDescription model : modelCatalog.listModels()) {
 | `maxInputTokens()` | `metadata.context_window` | 管理者がメタデータを設定していない場合は `null` |
 | `maxOutputTokens()` | - | 常に `null`。ゲートウェイはこれを返しません |
 
-## WatsonxTokenCountEstimator
+## WatsonxTokenCountEstimator {#watsonxtokencountestimator}
 
 `WatsonxTokenCountEstimator` は、watsonx.ai のトークン化エンドポイントを呼び出すことで LangChain4j の `TokenCountEstimator` インターフェースを実装しており、
 カウントはローカルの近似値ではなく、モデル自身のトークナイザーから得られます。
 そのため、`modelName(...)` は必須です。
 
-### 例
+### 例 {#example}
 
 ```java
 import dev.langchain4j.model.TokenCountEstimator;
@@ -849,7 +849,7 @@ int tokenCount = tokenCountEstimator.estimateTokenCountInText("Hello from watson
 
 > 🔗 [SDK トークン化サービス](https://ibm.github.io/watsonx-ai-java-sdk/services/tokenization-service)
 
-## WatsonxModerationModel
+## WatsonxModerationModel {#watsonxmoderationmodel}
 
 `WatsonxModerationModel` は、IBM watsonx.ai を使用した LangChain4j の `ModerationModel` インターフェース実装を提供します。  
 **検出器（detectors）** を通じて、テキスト内の機密、安全でない、またはポリシー違反のコンテンツを自動的に検出・フラグ付けできます。
@@ -860,7 +860,7 @@ int tokenCount = tokenCountEstimator.estimateTokenCountInText("Hello from watson
 - **Hap** – ヘイト、虐待、または冒涜を検出  
 - **GraniteGuardian** – リスクのあるまたは有害な言語を検出  
 
-### 例
+### 例 {#example}
 
 ```java
 ModerationModel model = WatsonxModerationModel.builder()
@@ -873,7 +873,7 @@ ModerationModel model = WatsonxModerationModel.builder()
 Response<Moderation> response = model.moderate("...");
 ```
 
-### メタデータ
+### メタデータ {#metadata}
 
 各モデレーションレスポンスには、検出に関する追加コンテキストを提供する `metadata` マップが含まれます。  
 
@@ -896,12 +896,12 @@ System.out.println("Score: " + metadata.get("score"));
 > 🔗 [SDK 検出サービス](https://ibm.github.io/watsonx-ai-java-sdk/services/detection-service)（すべての
 > 検出器とそのオプションの完全な一覧）。
 
-## 環境変数による設定
+## 環境変数による設定 {#configuration-via-environment-variables}
 
 基盤となる SDK の内部 HTTP 動作は、コードを変更することなく、環境変数でカスタマイズできます。
 これらの設定はオプションであり、変数が明示的に定義されていない場合は適切なデフォルト値が使用されます。
 
-### リトライ設定
+### リトライ設定 {#retry-configuration}
 
 HTTP リクエストは、一時的な障害や認証トークンの期限切れの場合に自動的にリトライされます。  
 リトライ動作は次の環境変数でカスタマイズできます。
@@ -913,7 +913,7 @@ HTTP リクエストは、一時的な障害や認証トークンの期限切れ
 | `WATSONX_RETRY_STATUS_CODES_BACKOFF_ENABLED` | 一時的なリトライに対する指数バックオフを有効化 | `true` |
 | `WATSONX_RETRY_STATUS_CODES_INITIAL_INTERVAL_MS` | 初期リトライ間隔（ミリ秒、指数バックオフの基準として使用） | `20` |
 
-### HTTP IO エグゼキュータ設定
+### HTTP IO エグゼキュータ設定 {#http-io-executor-configuration}
 
 ストリーミングレスポンスと HTTP レスポンス処理は、内部 IO エグゼキュータによって処理されます。  
 デフォルトでは、Java 21 以降では仮想スレッドが、Java 17〜20 ではキャッシュされたスレッドプールが使用されます。
@@ -926,7 +926,7 @@ HTTP リクエストは、一時的な障害や認証トークンの期限切れ
 
 > 🔗 [SDK 環境変数の完全なリファレンス](https://ibm.github.io/watsonx-ai-java-sdk/advanced/environment-variables)
 
-## エラー処理（Error Handling）
+## エラー処理（Error Handling） {#error-handling}
 
 SDK が発生させる watsonx.ai のエラーは、標準的な LangChain4j の例外に変換されるため、他のプロバイダーと同じ方法で処理できます。
 マッピングは、watsonx.ai が返すエラーコードに基づいて行われます：
@@ -954,11 +954,11 @@ try {
 > 🔗 [SDK の例外階層](https://ibm.github.io/watsonx-ai-java-sdk/advanced/error-handling)（基盤となる
 > `WatsonxException` とその `statusCode()`、`errorCode()`、`traceId()` は、`getCause()` を通じて利用できます）。
 
-## Quarkus
+## Quarkus {#quarkus}
 
 詳細は[こちら](https://docs.quarkiverse.io/quarkus-langchain4j/dev/watsonx-chat-model.html)を参照してください。
 
-## 例
+## 例 {#examples}
 
 - [WatsonxChatModelTest](https://github.com/langchain4j/langchain4j-examples/blob/main/watsonx-ai-examples/src/main/java/WatsonxChatModelTest.java)
 - [WatsonxChatModelReasoningTest](https://github.com/langchain4j/langchain4j-examples/blob/main/watsonx-ai-examples/src/main/java/WatsonxChatModelReasoningTest.java)

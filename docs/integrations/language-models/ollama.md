@@ -3,9 +3,9 @@ sidebar_position: 14
 description: "Java で Ollama によるローカル LLM：チャットとストリーミングモデル、JSON モードと構造化出力、thinking、画像、Testcontainers 上の Ollama。"
 ---
 
-# Ollama
+# Ollama {#ollama}
 
-### Ollamaとは？
+### Ollamaとは？ {#what-is-ollama}
 
 Ollamaは、大規模言語モデルをローカル（CPUおよびGPUモード）で簡単にセットアップして実行できる高度なAIツールです。Ollamaを使用すると、ユーザーはLlama 2などの強力な言語モデルを活用し、独自のモデルをカスタマイズして作成することもできます。Ollamaは、モデルの重み、設定、データをModelfileで定義された単一のパッケージにバンドルします。GPUの使用を含むセットアップと設定の詳細を最適化します。
 
@@ -14,7 +14,7 @@ Ollamaの詳細については、以下をご覧ください：
 - https://ollama.ai/
 - https://github.com/jmorganca/ollama
 
-### 講演
+### 講演 {#talks}
 
 [Docker Con 23](https://www.dockercon.com/2023/program)でのプレゼンテーションをご覧ください：
 
@@ -24,7 +24,7 @@ Ollamaの詳細については、以下をご覧ください：
 
 <iframe width="640" height="480" src="https://www.youtube.com/embed/jib1wjgIaa4" title="this open source project has a bright future" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
 
-### はじめに
+### はじめに {#get-started}
 
 始めるには、プロジェクトの`pom.xml`に以下の依存関係を追加してください：
 
@@ -260,7 +260,7 @@ class OllamaStreamingChatLocalModelTest {
 }
 ```
 
-### パラメータ
+### パラメータ {#parameters}
 
 `OllamaChatModel`と`OllamaStreamingChatModel`クラスは、ビルダーパターンを使用して以下のパラメータでインスタンス化できます：
 
@@ -295,7 +295,7 @@ class OllamaStreamingChatLocalModelTest {
 | `supportedCapabilities` | `AiServices` API が使用するモデル機能のセット（`OllamaChatModel` のみサポート） | `Set<Capability>` | RESPONSE_FORMAT_JSON_SCHEMA |
 | `maxRetries` | API 呼び出しが失敗した場合の最大リトライ回数。 | `Integer` |  |
 
-#### 使用例
+#### 使用例 {#usage-example}
 ```java
 OllamaChatModel ollamaChatModel = OllamaChatModel.builder()
     .baseUrl("http://localhost:11434")
@@ -305,7 +305,7 @@ OllamaChatModel ollamaChatModel = OllamaChatModel.builder()
     .build();
 ```
 
-#### Spring Bootでの使用例
+#### Spring Bootでの使用例 {#usage-example-with-spring-boot}
 
 Ollama の Spring Boot starter をインポートします：
 ```xml
@@ -329,7 +329,7 @@ langchain4j.ollama.chat-model.temperature=0.8
 langchain4j.ollama.chat-model.timeout=PT60S
 ```
 
-### JSONモード
+### JSONモード {#json-mode}
 
 ```java
 OllamaChatModel ollamaChatModel = OllamaChatModel.builder()
@@ -341,9 +341,9 @@ OllamaChatModel ollamaChatModel = OllamaChatModel.builder()
     .build();
 ```
 
-### 構造化出力
+### 構造化出力 {#structured-outputs}
 
-#### ビルダーを使用したJSONスキーマ定義
+#### ビルダーを使用したJSONスキーマ定義 {#json-schema-definition-using-builder}
 
 ```java
 OllamaChatModel ollamaChatModel = OllamaChatModel.builder()
@@ -368,7 +368,7 @@ OllamaChatModel ollamaChatModel = OllamaChatModel.builder()
     .build();
 ```
 
-#### ChatRequest APIを使用したJSONスキーマ
+#### ChatRequest APIを使用したJSONスキーマ {#json-schema-using-chatrequest-api}
 
 ```java
 OllamaChatModel ollamaChatModel = OllamaChatModel.builder()
@@ -410,7 +410,7 @@ String jsonFormattedResponse = chatResponse.aiMessage().text();
 ```
 
 
-### AiServicesでのJsonスキーマ
+### AiServicesでのJsonスキーマ {#json-schema-with-aiservices}
 
 `OllamaChatModel`が`RESPONSE_FORMAT_JSON_SCHEMA`のサポート機能で作成されると、`AIService`はインターフェースの戻り値から自動的にスキーマを生成します。詳細は[構造化出力](/tutorials/structured-outputs.md#using-json-schema-with-ai-services)をご覧ください。
 
@@ -422,7 +422,7 @@ OllamaChatModel ollamaChatModel = OllamaChatModel.builder()
     .build();
 ```
 
-### コンテキストウィンドウを超えるプロンプト（Prompts that exceed the context window）
+### コンテキストウィンドウを超えるプロンプト（Prompts that exceed the context window） {#prompts-that-exceed-the-context-window}
 
 デフォルトでは、Ollama はプロンプトのうちコンテキストウィンドウに収まらない部分を切り捨て、残りの部分から回答します。レスポンスは通常の `200` であり、`promptEvalCount` は切り捨て後のプロンプトを数えるため、レスポンスにもトークン使用量にも、入力が失われたことは表れません。
 
@@ -439,7 +439,7 @@ ChatModel model = OllamaChatModel.builder()
 
 これは、会話がツール結果ごとに増えていくマルチターンのエージェントループで役立ちます。そうした場面では、プロンプトが黙って短縮されるほうが、リクエストが失敗するよりも悪い結果になります。`truncate` を未設定のままにすると、サーバーのデフォルトが維持されます。
 
-### Thinking / 推論（Reasoning）
+### Thinking / 推論（Reasoning） {#thinking--reasoning}
 
 [Thinking](https://ollama.com/blog/thinking) 機能がサポートされており、次のパラメータで制御されます：
 - `think`：LLM が思考するかどうか、またどのように思考するかを制御します：
@@ -458,7 +458,7 @@ ChatModel model = OllamaChatModel.builder()
         .build();
 ```
 
-### カスタムメッセージ
+### カスタムメッセージ {#custom-messages}
 
 `OllamaChatModel`と`OllamaStreamingChatModel`は、標準のチャットメッセージタイプに加えてカスタムチャットメッセージをサポートしています。
 カスタムメッセージを使用して、任意の属性を持つメッセージを指定できます。これは、
@@ -489,14 +489,14 @@ ChatResponse chatResponse = ollamaChatModel.chat(ChatRequest.builder().messages(
 System.out.println(chatResponse.aiMessage().text()); // "Yes" (meaning risk detected by Granite Guardian)
 ```
 
-### 画像
+### 画像 {#images}
 
 Ollama には各画像の実データが必要です。ローカルファイルから作成する場合は、たとえば
 `ImageContent.from(Path.of("cat.png"), "image/png")` を使用します。base64 データからも作成できます。
 URL で指定された画像は `UnsupportedFeatureException` で拒否されます。
 [URL で指定されたメディア](/tutorials/chat-and-language-models#media-given-by-url)を参照してください。
 
-### 決定モデル（Decision models）
+### 決定モデル（Decision models） {#decision-models}
 
 Ollama は決定モデルも実行できます。決定モデルは、はい/いいえ、選択、尺度の質問に確率で回答します。
 詳細は [Ollama 決定モデル](/integrations/decision-models/ollama)を参照してください。

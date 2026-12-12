@@ -2,7 +2,7 @@
 sidebar_position: 36
 ---
 
-# Non-blocking and Reactive（ノンブロッキングとリアクティブ）
+# Non-blocking and Reactive（ノンブロッキングとリアクティブ） {#non-blocking-and-reactive}
 
 :::note
 非同期およびリアクティブのサポートは実験的なものです。このページの非同期およびリアクティブ API には
@@ -18,7 +18,7 @@ API や動作は今後のリリースで変更される可能性があります�
 多数の同時のやり取りを処理する必要がある場合、LangChain4j は同じやり取りをブロックせずに実行できます。AI Service のメソッドで
 異なる**戻り値の型**を宣言するだけで選択できます。インターフェースの他の部分は何も変更する必要はありません。
 
-## 4 つのモード
+## 4 つのモード {#the-four-modes}
 
 | 戻り値の型 | 性質 |
 |---|---|
@@ -44,7 +44,7 @@ interface Assistant {
 }
 ```
 
-## ブロックせずに 1 つのレスポンスを取得する
+## ブロックせずに 1 つのレスポンスを取得する {#getting-one-response-without-blocking}
 
 ```java
 CompletableFuture<String> future = assistant.chatAsync("Tell me a joke");
@@ -62,7 +62,7 @@ future は、モデル自身のスレッド（HTTP モデルの場合は、レ�
 独自の `Executor` を渡してください: `future.thenApplyAsync(fn, executor)`。
 :::
 
-## 回答をストリーミングする
+## 回答をストリーミングする {#streaming-the-answer}
 
 `Flow.Publisher<String>` を返すメソッドは、回答のテキストをチャンクごとにストリーミングします。
 
@@ -72,7 +72,7 @@ Flow.Publisher<String> publisher = assistant.chatStreaming("Tell me a joke");
 
 publisher は**コールド（cold）**です。サブスクライブするまで何も起こらず、サブスクリプションごとに新しいやり取りが開始されます。
 
-## 起きることすべてをストリーミングする
+## 起きることすべてをストリーミングする {#streaming-everything-that-happens}
 
 `Flow.Publisher<AiServiceStreamingEvent>` は、回答のテキストだけでなく、やり取り全体を公開します。これは、コールバックベースの `TokenStream` が
 提供するのと同じ情報です。
@@ -153,7 +153,7 @@ Mutiny の `Uni`/`Multi` は、まだサポートされていません。接続�
 [AI Services](/tutorials/ai-services#flux)を参照してください。これはこの機能より前から存在し、ここで説明している
 ノンブロッキングのパスには含まれず、すべてのプロバイダーで動作します。
 
-## ノンブロッキングであるべきもの
+## ノンブロッキングであるべきもの {#what-has-to-be-non-blocking}
 
 ノンブロッキングは、すべてのレイヤーで成り立つ必要があります。どこか 1 か所でもブロックするステップがあると、呼び出し全体が再びブロッキングになります。各レイヤーには、
 既存のブロッキングメソッドに加えて、対応する非同期のメソッドがあります。
@@ -179,7 +179,7 @@ future または publisher は、コンポーネント名と不足している�
 `AsyncNotSupportedException` は `UnsupportedFeatureException` の一種であるため、1 つの catch 節で、どちらの
 「サポートされない」ケースも捕捉でき、再試行されることはありません。
 
-## 避けられないブロッキングコード
+## 避けられないブロッキングコード {#blocking-code-you-cannot-avoid}
 
 ツールは典型的なケースです。データベースやブロッキングする HTTP API を呼び出すツールを、ノンブロッキングにすることはできません。そのような
 ツールはオフロードされるため、モデル自身のスレッドをブロックすることはありません。
@@ -209,7 +209,7 @@ RAG では、`retrieveAsync` を実装していないリトリーバーは、黙
 `DefaultRetrievalAugmentor` または
 `EmbeddingStoreContentRetriever` で `offloadBlocking(true)` を指定して、オフロードを選択できます。
 
-## 同期モードとは異なるデフォルト
+## 同期モードとは異なるデフォルト {#defaults-that-differ-from-the-synchronous-modes}
 
 非同期およびリアクティブのモードは、同じやり取りを別のスレッドで実行しているだけではありません。いくつかのデフォルトは
 意図的に異なっています。既存のメソッドを移行する場合は、これらを確認してください。
@@ -221,7 +221,7 @@ RAG では、`retrieveAsync` を実装していないリトリーバーは、黙
 | ツールの**引数の解析**エラー | **呼び出しを失敗させる** | LLM に返される |
 | `@Moderate` | サポートされる | AI Service の作成時に拒否される |
 
-### ツールのエラー
+### ツールのエラー {#tool-errors}
 
 2 つのツールエラーのデフォルトは、意図的に逆になっています。*実行*の失敗を LLM に送ると、ツールのバグがあなたから隠され、
 モデルがそれを回避して回答をでっち上げることを促してしまいます。そのため、非同期モードでは、例外自体が LLM に伝えてよい内容を示している場合を除き、
@@ -243,13 +243,13 @@ AiServices.builder(Assistant.class)
 
 これらのハンドラーでできることについては、[エラー処理](/tutorials/tools#error-handling)を参照してください。
 
-### ツールの並行性
+### ツールの並行性 {#tool-concurrency}
 
 これらのモードでは、ツールは常に `Executor` 上で実行されるため、1 つの LLM レスポンスに含まれる複数のツール呼び出しは、同時に
 実行されます。ツールが並行して実行しても安全でない場合は、シングルスレッドの executor を渡してください。
 `executeToolsConcurrently(Executors.newSingleThreadExecutor())`。
 
-### イベントの順序
+### イベントの順序 {#event-ordering}
 
 リアクティブなパスでは、ツールは `CompleteToolCallEvent` が発行されるとすぐに開始されるため、ラウンドの残りの部分と
 重なります。そのため、あるラウンドの `BeforeToolExecutionEvent` / `AfterToolExecutionEvent` が、そのラウンドの
@@ -361,14 +361,14 @@ public CapturedContext captureContext() {
 [ネストした呼び出しのリンク](/tutorials/observability#linking-nested-invocations)を参照してください。
 :::
 
-## モデルのリスナーはブロックしてはならない
+## モデルのリスナーはブロックしてはならない {#model-listeners-must-not-block}
 
 `ChatModelListener` と `EmbeddingModelListener` のコールバックは、モデル自身のスレッドで同期的に呼び出され、
 オフロードされることはありません。非同期およびリアクティブ API では、これはトランスポートの I/O ワーカーを意味します。そこで
 ブロッキング I/O を行うリスナーは、そのワーカーを停止させ、実行中のすべての呼び出しのスループットを低下させます。そのような処理は、コールバックの内部から
 独自の executor にオフロードしてください。[オブザーバビリティ](/tutorials/observability)を参照してください。
 
-## プロバイダーのサポート
+## プロバイダーのサポート {#provider-support}
 
 :::warning
 **ノンブロッキングのモードは、それを実装しているプロバイダーでのみ機能します。** 他のプロバイダーに対して
@@ -394,7 +394,7 @@ public CapturedContext captureContext() {
 オプトインしていないプロバイダーでも、同期 API と `TokenStream` API には影響がありません。これらは
 これまでどおり動作します。
 
-### 呼び出し内のその他すべても同様
+### 呼び出し内のその他すべても同様 {#the-same-applies-to-everything-else-in-the-call}
 
 そのモードをサポートするチャットモデルは必要条件ですが、十分条件ではありません。やり取りのどこか 1 か所でもブロッキングのコンポーネントがあれば、
 呼び出しは同じように失敗します。実際には、次のようになります。
@@ -417,7 +417,7 @@ public CompletableFuture<InputGuardrailResult> validateAsync(InputGuardrailReque
 }
 ```
 
-### Spring Boot
+### Spring Boot {#spring-boot}
 
 `Flux<String>` は、❌ の行にあるものも含め、**すべての**プロバイダーで引き続き動作します。これは、このページで説明しているノンブロッキングのパスではなく、
 `langchain4j-reactor` の `TokenStream` ベースのアダプターが処理するためです。

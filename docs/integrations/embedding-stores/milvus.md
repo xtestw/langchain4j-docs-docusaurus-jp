@@ -2,12 +2,12 @@
 sidebar_position: 14
 ---
 
-# Milvus
+# Milvus {#milvus}
 
 [Milvus](https://milvus.io/) はオープンソースのベクトルデータベースです。LangChain4j は、これを
 `EmbeddingStore` として使用し、埋め込みを永続化して類似度検索を実行できます。
 
-## 2 つの Milvus モジュール
+## 2 つの Milvus モジュール {#two-milvus-modules}
 
 現在、Milvus 連携モジュールは **2 つ** あります。これらは独立しており、併用できます。
 
@@ -32,12 +32,12 @@ Milvus サーバーのバージョンを指すものではありません。こ�
 
 ---
 
-## `langchain4j-milvus-v2`（推奨）
+## `langchain4j-milvus-v2`（推奨） {#langchain4j-milvus-v2-recommended}
 
 Milvus Java SDK の `MilvusClientV2` API をベースに構築されています。密ベクトル検索、疎ベクトル検索、ハイブリッド
 （密 + 疎）検索をサポートします。Milvus の組み込み BM25 全文疎ベクトルも含まれます。
 
-### Maven 依存関係
+### Maven 依存関係 {#maven-dependency}
 
 ```xml
 <dependency>
@@ -47,11 +47,11 @@ Milvus Java SDK の `MilvusClientV2` API をベースに構築されています
 </dependency>
 ```
 
-### API
+### API {#api}
 
 - `MilvusV2EmbeddingStore`
 
-### 基本的な使い方 — 密ベクトル検索
+### 基本的な使い方 — 密ベクトル検索 {#basic-usage--dense-vector-search}
 
 これは標準的な `EmbeddingStore` の使い方です。検索モードのデフォルトは `VECTOR`（密のみ）です。
 
@@ -71,7 +71,7 @@ EmbeddingSearchResult<TextSegment> result = store.search(
                 .build());
 ```
 
-### ハイブリッド検索（密 + 疎）
+### ハイブリッド検索（密 + 疎） {#hybrid-search-dense--sparse}
 
 ハイブリッド検索は、密ベクトル検索と疎ベクトル検索を組み合わせ、結果をリランカー
 （デフォルトは Reciprocal Rank Fusion）でマージします。`searchMode(HYBRID)` で有効にします。
@@ -81,7 +81,7 @@ EmbeddingSearchResult<TextSegment> result = store.search(
 - **`BM25`（デフォルト）** — Milvus がテキストから疎ベクトルを自動的に計算します。テキストを渡すだけです。
 - **`CUSTOM`** — 疎ベクトルを自分で用意します（例：BGE-M3 モデルから）。
 
-#### オプション A — 組み込み BM25（テキスト → 疎ベクトル、Milvus が計算）
+#### オプション A — 組み込み BM25（テキスト → 疎ベクトル、Milvus が計算） {#option-a--built-in-bm25-text--sparse-computed-by-milvus}
 
 ```java
 MilvusV2EmbeddingStore store = MilvusV2EmbeddingStore.builder()
@@ -105,7 +105,7 @@ MilvusV2EmbeddingSearchRequest request = MilvusV2EmbeddingSearchRequest.milvusBu
 EmbeddingSearchResult<TextSegment> result = store.search(request);
 ```
 
-#### オプション B — カスタム疎ベクトル（例：BGE-M3）
+#### オプション B — カスタム疎ベクトル（例：BGE-M3） {#option-b--custom-sparse-vectors-eg-bge-m3}
 
 ```java
 MilvusV2EmbeddingStore store = MilvusV2EmbeddingStore.builder()
@@ -139,7 +139,7 @@ EmbeddingSearchResult<TextSegment> result = store.search(request);
 両者は互換性がなく、モードを切り替えるには新しいコレクションが必要です。
 :::
 
-### Zilliz Cloud への接続
+### Zilliz Cloud への接続 {#connecting-to-zilliz-cloud}
 
 ```java
 MilvusV2EmbeddingStore store = MilvusV2EmbeddingStore.builder()
@@ -152,7 +152,7 @@ MilvusV2EmbeddingStore store = MilvusV2EmbeddingStore.builder()
 
 `.milvusClient(client)` を使って、独自の `MilvusClientV2` インスタンスを渡すこともできます。
 
-### 互換性
+### 互換性 {#compatibility}
 
 - Milvus Server **2.5.x 以降** を推奨します（BM25 全文検索には 2.5 以上、ハイブリッド検索には 2.4 以上が必要です）。
 - 統合テストは、Milvus 2.6 および 3.x に対して毎晩実行されています。
@@ -161,12 +161,12 @@ MilvusV2EmbeddingStore store = MilvusV2EmbeddingStore.builder()
 
 ---
 
-## `langchain4j-milvus`（レガシー）
+## `langchain4j-milvus`（レガシー） {#langchain4j-milvus-legacy}
 
 Milvus Java SDK の古い `MilvusServiceClient`（v1）API をベースに構築されています。密ベクトル検索のみをサポートします。LangChain4j 2.0 で削除される予定です
 （上記の注記を参照）。新規プロジェクトでは `langchain4j-milvus-v2` を優先してください。
 
-### Maven 依存関係
+### Maven 依存関係 {#maven-dependency}
 
 ```xml
 <dependency>
@@ -176,11 +176,11 @@ Milvus Java SDK の古い `MilvusServiceClient`（v1）API をベースに構築
 </dependency>
 ```
 
-### API
+### API {#api}
 
 - `MilvusEmbeddingStore`
 
-### 作成方法
+### 作成方法 {#creation}
 
 `MilvusEmbeddingStore` を作成する方法は 2 つあります：
 
@@ -232,12 +232,12 @@ MilvusEmbeddingStore store = MilvusEmbeddingStore.builder()
     .build();
 ```
 
-### 互換性
+### 互換性 {#compatibility}
 
 - ストアは作成時に Milvus サーバーのバージョンを一度だけ読み取ります。Milvus サーバーを新しいメジャーバージョンにアップグレードした後は、アプリケーションを再起動してください。
 
 ---
 
-## 例
+## 例 {#examples}
 
 - [MilvusEmbeddingStoreExample](https://github.com/langchain4j/langchain4j-examples/blob/main/milvus-example/src/main/java/MilvusEmbeddingStoreExample.java)

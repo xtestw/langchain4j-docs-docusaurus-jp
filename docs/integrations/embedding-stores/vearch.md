@@ -2,12 +2,12 @@
 sidebar_position: 24
 ---
 
-# Vearch
+# Vearch {#vearch}
 
 https://github.com/vearch/vearch
 
 
-## Maven依存関係
+## Maven依存関係 {#maven-dependency}
 
 :::note
 :::
@@ -37,9 +37,9 @@ https://github.com/vearch/vearch
 </dependencyManagement>
 ```
 
-## API
+## API {#apis}
 
-### `1.0.0-alpha1`以前
+### `1.0.0-alpha1`以前 {#100-alpha1-and-later}
 
 :::note
 * `1.0.0-alpha1`以前の`langchain4j-vearch`は`Vearch`の[古いAPI](https://vearch.readthedocs.io/zh-cn/v3.3.x/overview.html)を使用しており、vearch 3.4.xバージョンでは非推奨です。
@@ -151,6 +151,6 @@ VearchEmbeddingStore embeddingStore = VearchEmbeddingStore.builder()
 ```
 
 
-## 例
+## 例 {#examples}
 
 - [VearchEmbeddingStoreIT](https://github.com/langchain4j/langchain4j/blob/main/langchain4j-vearch/src/test/java/dev/langchain4j/store/embedding/vearch/VearchEmbeddingStoreIT.java)

@@ -2,13 +2,13 @@
 sidebar_position: 10
 ---
 
-# Hugging Face
+# Hugging Face {#hugging-face}
 
 [Hugging Face Inference Providers](https://huggingface.co/docs/inference-providers/index)を使用するには、
 `langchain4j-open-ai` モジュールをインポートする必要があります。Hugging Face Inference Providers API は OpenAI 互換であるためです。
 
 
-## Maven依存関係
+## Maven依存関係 {#maven-dependency}
 
 ```xml
 <dependency>
@@ -18,7 +18,7 @@ sidebar_position: 10
 </dependency>
 ```
 
-## 例
+## 例 {#examples}
 
 ```java
 ChatModel model = OpenAiChatModel.builder()

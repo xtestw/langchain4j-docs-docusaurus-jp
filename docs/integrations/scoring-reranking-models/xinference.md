@@ -2,12 +2,12 @@
 sidebar_position: 6
 ---
 
-# Xinference
+# Xinference {#xinference}
 
 - https://inference.readthedocs.io/
 
 
-## Maven依存関係
+## Maven依存関係 {#maven-dependency}
 
 `0.37.0`以降：
 
@@ -35,11 +35,11 @@ sidebar_position: 6
 </dependencyManagement>
 ```
 
-## API
+## API {#apis}
 
 - `XinferenceScoringModel`
 
 
-## 例
+## 例 {#examples}
 
 - [XinferenceScoringModelIT](https://github.com/langchain4j/langchain4j-community/blob/main/models/langchain4j-community-xinference/src/test/java/dev/langchain4j/community/model/xinference/XinferenceScoringModelIT.java)

@@ -2,16 +2,16 @@
 sidebar_position: 5
 ---
 
-# Azure CosmosDB NoSQL
+# Azure CosmosDB NoSQL {#azure-cosmosdb-nosql}
 
 https://azure.microsoft.com/en-us/products/cosmos-db/
 
 
-## Maven依存関係
+## Maven依存関係 {#maven-dependency}
 
 LangChain4j では、通常の Java アプリケーションまたは Spring Boot アプリケーションで Azure CosmosDB NoSQL を使用できます。
 
-### 通常の Java
+### 通常の Java {#plain-java}
 
 ```xml
 <dependency>
@@ -21,7 +21,7 @@ LangChain4j では、通常の Java アプリケーションまたは Spring Boo
 </dependency>
 ```
 
-### Spring Boot
+### Spring Boot {#spring-boot}
 
 **Spring Boot 3：**
 
@@ -56,11 +56,11 @@ langchain4j.azure.cosmos-nosql.dimensions=1536
 AzureCosmosDbNoSqlEmbeddingStore embeddingStore;
 ```
 
-## API
+## API {#apis}
 
 - `AzureCosmosDbNoSqlEmbeddingStore`
 
 
-## 例
+## 例 {#examples}
 
 - [AzureCosmosDbNoSqlEmbeddingStoreIT](https://github.com/langchain4j/langchain4j/blob/main/langchain4j-azure-cosmos-nosql/src/test/java/dev/langchain4j/store/embedding/azure/cosmos/nosql/AzureCosmosDbNoSqlEmbeddingStoreIT.java)

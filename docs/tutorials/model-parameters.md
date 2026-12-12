@@ -2,7 +2,7 @@
 sidebar_position: 4
 ---
 
-# モデルパラメータ
+# モデルパラメータ {#model-parameters}
 
 選択するモデルとプロバイダーによって、以下を定義する多数のパラメータを調整できます：
 - モデルの出力：生成されるコンテンツ（テキスト、画像）の創造性または決定論的なレベル、
@@ -31,7 +31,7 @@ OpenAI LLMのパラメータの完全なリストは、[OpenAI言語モデルペ
 - ビルダーパターン：ここでは、各パラメータの値を指定できます。
 
 
-## モデルビルダー
+## モデルビルダー {#model-builder}
 ビルダーパターンを使用して、モデルの利用可能なすべてのパラメータを次のように設定できます：
 ```java
 OpenAiChatModel model = OpenAiChatModel.builder()
@@ -44,7 +44,7 @@ OpenAiChatModel model = OpenAiChatModel.builder()
         .build();
 ```
 
-## Quarkusでのパラメータ設定
+## Quarkusでのパラメータ設定 {#setting-parameters-in-quarkus}
 Quarkusアプリケーションでのlangchain4jパラメータは、`application.properties`ファイルで次のように設定できます：
 ```
 quarkus.langchain4j.openai.api-key=${OPENAI_API_KEY}
@@ -63,7 +63,7 @@ localhost:8080/q/dev-ui（またはアプリケーションをデプロイする
 
 Quarkus統合の詳細については[こちら](/tutorials/quarkus-integration)を参照してください。
 
-## Spring Bootでのパラメータ設定
+## Spring Bootでのパラメータ設定 {#setting-parameters-in-spring-boot}
 [Spring Bootスターター](https://github.com/langchain4j/langchain4j-spring)のいずれかを使用している場合、
 `application.properties`ファイルでモデルパラメータを次のように設定できます：
 ```

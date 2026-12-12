@@ -2,7 +2,7 @@
 sidebar_position: 15
 ---
 
-# MongoDB Atlas
+# MongoDB Atlas {#mongodb-atlas}
 
 [MongoDB Atlas](https://www.mongodb.com/docs/atlas/) は、AWS、Azure、GCP で利用できる
 フルマネージドのクラウドデータベースです。MongoDB のドキュメントデータに対する
@@ -22,7 +22,7 @@ MongoDB Atlas ドキュメントの
 [Get Started with the LangChain4j Integration](https://www.mongodb.com/docs/atlas/atlas-vector-search/ai-integrations/langchain4j/)
 チュートリアルを参照してください。
 
-## 前提条件
+## 前提条件 {#prerequisites}
 
 Atlas Vector Search を使用するには、デプロイメントで次のいずれかの MongoDB Server バージョンが
 稼働している必要があります。
@@ -40,7 +40,7 @@ RAG アプリケーションでは、チャットモデル機能を持つサー�
 [OpenAI](https://openai.com/api/) や
 [HuggingFace](https://huggingface.co/) のモデル）の API キーも必要です。
 
-## 環境とインストール
+## 環境とインストール {#environment-and-installation}
 
 1. お好みの IDE で新しい Java アプリケーションを作成します。
 2. LangChain4j と MongoDB Java Sync Driver をインストールするため、
@@ -84,7 +84,7 @@ LangChain4j BOM の追加も推奨します:
 </dependencyManagement>
 ```
 
-## MongoDB Atlas を Embedding Store として使う
+## MongoDB Atlas を Embedding Store として使う {#use-mongodb-atlas-as-an-embedding-store}
 
 1. [埋め込みモデル](https://docs.langchain4j.dev/category/embedding-models)をインスタンス化します。
 2. MongoDB Atlas を埋め込みストアとしてインスタンス化します。
@@ -141,7 +141,7 @@ MongoDbEmbeddingStore embeddingStore = MongoDbEmbeddingStore.builder()
         .build();
 ```
 
-## データを MongoDB に保存する
+## データを MongoDB に保存する {#store-data-in-mongodb}
 
 次のコードは、ドキュメントを埋め込みストアに永続化する方法を示します。
 `embed()` メソッドは、ドキュメント内の `text` フィールド値に対する埋め込みを生成します。
@@ -171,7 +171,7 @@ for (Document doc : docs) {
 }
 ```
 
-## セマンティック / 類似度検索を実行する
+## セマンティック / 類似度検索を実行する {#perform-semanticsimilarity-searches}
 
 次のコードは、クエリをベクトルに変換し、意味的に類似したドキュメントを返す
 検索リクエストの作成方法を示します。結果の `EmbeddingMatch` インスタンスには、
@@ -198,7 +198,7 @@ for (EmbeddingMatch<TextSegment> embeddingMatch : matches) {
 }
 ```
 
-### メタデータフィルタリング
+### メタデータフィルタリング {#metadata-filtering}
 
 `EmbeddingSearchRequest` をビルドする際に `filter()` メソッドを使うと、
 メタデータフィルタリングを実装できます。`filter()` メソッドは
@@ -216,20 +216,20 @@ EmbeddingSearchRequest searchRequest = EmbeddingSearchRequest.builder()
         .build();
 ```
 
-## RAG
+## RAG {#rag}
 
 MongoDB Atlas をベクトルストアとして RAG を実装する手順については、Atlas ドキュメント内の
 LangChain4j チュートリアルの
 [Use Your Data to Answer Questions](https://www.mongodb.com/docs/atlas/atlas-vector-search/ai-integrations/langchain4j/#use-your-data-to-answer-questions)
 セクションを参照してください。
 
-## API ドキュメント
+## API ドキュメント {#api-documentation}
 
 -   [MongoDB Atlas Embedding Store Integration](https://docs.langchain4j.dev/apidocs/dev/langchain4j/store/embedding/mongodb/package-summary.html)
 
 -   [MongoDB Java Sync Driver](https://mongodb.github.io/mongo-java-driver/5.4/apidocs/mongodb-driver-sync/index.html)
 
-## 参考リンク
+## 参考リンク {#useful-links}
 
 -   [Get Started with the LangChain4j Integration](https://www.mongodb.com/docs/atlas/atlas-vector-search/ai-integrations/langchain4j/)
 -   [How to Make a RAG Application With LangChain4j](https://dev.to/mongodb/how-to-make-a-rag-application-with-langchain4j-1mad)

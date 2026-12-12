@@ -3,7 +3,7 @@ sidebar_position: 6
 description: "LangChain4j の AI Services：プレーンな Java インターフェースを宣言し、チャットメモリ、ツール、RAG、構造化出力を含む LLM 実装を LangChain4j に任せます。"
 ---
 
-# AIサービス
+# AIサービス {#ai-services}
 
 ここまでは、`ChatModel`、`ChatMessage`、`ChatMemory` などの低レベルコンポーネントを扱ってきました。
 このレベルで作業すると非常に柔軟で完全な自由度が得られますが、同時に大量のボイラープレートコードを書かざるを得なくなります。
@@ -23,7 +23,7 @@ LLM 駆動のアプリケーションでは、通常、単一のコンポーネ�
 LangChain4j では現在、2 つのチェーン（`ConversationalChain` と `ConversationalRetrievalChain`）のみが実装されており、
 現時点ではこれ以上追加する予定はありません。
 
-## AIサービス
+## AIサービス {#ai-services}
 
 私たちは、Java 向けに調整された別のソリューションとして、AIサービスを提案します。
 アイデアは、LLM やその他のコンポーネントとのやり取りの複雑さを、シンプルな API の背後に隠すことです。
@@ -47,7 +47,7 @@ AIサービスは、やり取りを往復させるステートフルなチャッ
 
 まずは、可能な限りシンプルな AIサービスを見てみましょう。その後、より複雑な例を探ります。
 
-## 最もシンプルな AIサービス
+## 最もシンプルな AIサービス {#simplest-ai-service}
 
 まず、入力として `String` を受け取り、`String` を返す単一のメソッド `chat` を持つインターフェースを定義します。
 ```java
@@ -83,7 +83,7 @@ String answer = assistant.chat("Hello");
 System.out.println(answer); // Hello, how can I help you?
 ```
 
-## どのように動作するのか？
+## どのように動作するのか？ {#how-does-it-work}
 
 インターフェースの `Class` を低レベルコンポーネントとともに `AiServices` に渡すと、
 `AiServices` はこのインターフェースを実装するプロキシオブジェクトを作成します。
@@ -94,17 +94,17 @@ System.out.println(answer); // Hello, how can I help you?
 `chat` メソッドの出力型が `String` であるため、`ChatModel` が `AiMessage` を返した後、
 `chat` メソッドから返される前に `String` に変換されます。
 
-## Quarkus アプリケーションにおける AIサービス
+## Quarkus アプリケーションにおける AIサービス {#ai-services-in-quarkus-application}
 [LangChain4j Quarkus 拡張](https://docs.quarkiverse.io/quarkus-langchain4j/dev/index.html)
 は、Quarkus アプリケーションでの AIサービスの利用を大幅に簡素化します。
 
 詳細は[こちら](https://docs.quarkiverse.io/quarkus-langchain4j/dev/ai-services.html)をご覧ください。
 
-## Spring Boot アプリケーションにおける AIサービス
+## Spring Boot アプリケーションにおける AIサービス {#ai-services-in-spring-boot-application}
 [LangChain4j Spring Boot starter](/tutorials/spring-boot-integration/#spring-boot-starter-for-declarative-ai-services)
 は、Spring Boot アプリケーションでの AIサービスの利用を大幅に簡素化します。
 
-## @SystemMessage
+## @SystemMessage {#systemmessage}
 
 では、より複雑な例を見てみましょう。
 LLM にスラングで返信させるように強制します 😉
@@ -145,7 +145,7 @@ interface Friend {
 メソッドに宣言された `@SystemMessage` は、インターフェースに宣言されたものより優先されます。
 親インターフェースのみに宣言された `@SystemMessage` は、子の AIサービスインターフェースには継承されません。
 
-### システムメッセージプロバイダー
+### システムメッセージプロバイダー {#system-message-provider}
 システムメッセージは、システムメッセージプロバイダーを使って動的に定義することもできます：
 ```java
 Friend friend = AiServices.builder(Friend.class)
@@ -155,11 +155,11 @@ Friend friend = AiServices.builder(Friend.class)
 ```
 ご覧のとおり、チャットメモリ ID（ユーザーまたは会話）に基づいて異なるシステムメッセージを提供できます。
 
-### システムメッセージトランスフォーマー
+### システムメッセージトランスフォーマー {#system-message-transformer}
 
 システムメッセージトランスフォーマーを使うと、毎回の呼び出しでシステムメッセージを動的に変更できます。
 タイミングは、`@SystemMessage` または `systemMessageProvider` から解決された後、
-[`chatRequestTransformer`](#プログラムによる-chatrequest-の書き換え) が実行される前です。
+[`chatRequestTransformer`](#programmatic-chatrequest-rewriting) が実行される前です。
 システムメッセージがどのように設定されたかに関係なく、内容を追加または前置する必要がある場合に便利です。
 
 ```java
@@ -184,7 +184,7 @@ Friend friend = AiServices.builder(Friend.class)
     .build();
 ```
 
-## @UserMessage
+## @UserMessage {#usermessage}
 
 では、使用しているモデルがシステムメッセージをサポートしていない、
 あるいはその目的で `UserMessage` を使いたいと仮定しましょう。
@@ -220,7 +220,7 @@ Quarkus または Spring Boot と一緒に LangChain4j を使用する場合、`
 `@UserMessage` もリソースからプロンプトテンプレートを読み込めます：
 `@UserMessage(fromResource = "my-prompt-template.txt")`
 
-## プログラムによる ChatRequest の書き換え
+## プログラムによる ChatRequest の書き換え {#programmatic-chatrequest-rewriting}
 
 状況によっては、`ChatRequest` を LLM に送信する前に変更すると便利な場合があります。たとえば、ユーザーメッセージに追加のコンテキストを付け加えたり、外部条件に基づいてシステムメッセージを変更したりする必要があるかもしれません。
 
@@ -235,7 +235,7 @@ Assistant assistant = AiServices.builder(Assistant.class)
 
 必要な `ChatRequest` 変換を実装するために `ChatMemory` にもアクセスする必要がある場合は、`chatRequestTransformer` メソッドを `BiFunction<ChatRequest, Object, ChatRequest>` で設定することもできます。この関数に渡される第 2 引数はメモリ ID です。
 
-## ChatRequestParameters
+## ChatRequestParameters {#chatrequestparameters}
 
 もう一つの自由度は、呼び出しごとにパラメータ（例：temperature、toolsChoice、最大トークン数など）を設定できることです。たとえば、一部のリクエストをより「創造的」に（高い temperature）、他のリクエストをより決定論的に（低い temperature）したい場合があります。
 
@@ -274,7 +274,7 @@ String answer = assistant.chat("Hi there!", customParams);
 
 AIサービスメソッドの引数として渡された `ChatRequestParameters` は、前のセクションで説明した `chatRequestTransformer` にも伝播されるため、必要に応じてそこでアクセスおよび変更することもできます。
 
-## 有効な AIサービスメソッドの例
+## 有効な AIサービスメソッドの例 {#examples-of-valid-ai-service-methods}
 
 以下は、有効な AIサービスメソッドの例です。
 
@@ -356,7 +356,7 @@ String chat(@V("answerInstructions") String answerInstructions, @V("country") St
 ```
 </details>
 
-## マルチモーダリティ
+## マルチモーダリティ {#multimodality}
 
 テキストコンテンツに加えて、またはテキストコンテンツの代わりに、
 AIサービスメソッドは 1 つまたは複数の `Content` または `List<Content>` 引数を受け入れることができます：
@@ -391,7 +391,7 @@ AIサービスは、パラメータ宣言の順序ですべてのコンテンツ
 を確認してください。
 
 
-## 戻り値の型
+## 戻り値の型 {#return-types}
 
 AIサービスメソッドは、次の型のいずれかを返すことができます：
 - `String` —— この場合、LLM が生成した出力は処理/解析なしで返されます
@@ -442,7 +442,7 @@ ChatResponse chatResponse = result.finalResponse();
 ```
 :::
 
-## 構造化出力
+## 構造化出力 {#structured-outputs}
 
 LLM から構造化出力（例：`String` 内の非構造化テキストではなく、複雑な Java オブジェクト）を
 受け取りたい場合は、
@@ -454,7 +454,7 @@ AIサービスメソッドの戻り値の型を `String` から別の型に変�
 
 いくつかの例：
 
-### 戻り値の型としての `boolean`
+### 戻り値の型としての `boolean` {#boolean-as-return-type}
 
 ```java
 interface SentimentAnalyzer {
@@ -470,7 +470,7 @@ boolean positive = sentimentAnalyzer.isPositive("It's wonderful!");
 // true
 ```
 
-### 戻り値の型としての `Enum`
+### 戻り値の型としての `Enum` {#enum-as-return-type}
 ```java
 enum Priority {
     CRITICAL, HIGH, LOW
@@ -495,7 +495,7 @@ Priority priority = priorityAnalyzer.analyzePriority("The main payment gateway i
 通常はより高速で低コストです。
 :::
 
-### 戻り値の型としての POJO
+### 戻り値の型としての POJO {#pojo-as-a-return-type}
 ```java
 class Person {
 
@@ -535,7 +535,7 @@ Person person = personExtractor.extractPersonFrom(text);
 System.out.println(person); // Person { firstName = "John", lastName = "Doe", birthDate = 1968-07-04, address = Address { ... } }
 ```
 
-## JSON モード
+## JSON モード {#json-mode}
 
 カスタム POJO を抽出する場合（実際には JSON で、それが POJO に解析されます）、
 モデル設定で「JSON モード」を有効にすることを推奨します。
@@ -669,7 +669,7 @@ OllamaChatModel.builder()
 [その他の例](https://github.com/langchain4j/langchain4j-examples/blob/main/other-examples/src/main/java/OtherServiceExamples.java)
 
 
-## ストリーミング
+## ストリーミング {#streaming}
 
 `TokenStream` 戻り値の型を使用すると、AIサービスは[トークンごとにレスポンスをストリーミング](/tutorials/response-streaming)できます。
 `Flow.Publisher` 戻り値の型は、呼び出しスレッドをブロックせずに同じインタラクションをストリーミングします。
@@ -712,7 +712,7 @@ tokenStream
 futureResponse.join(); // Blocks the main thread until the streaming process (running in another thread) is complete
 ```
 
-### ストリーミングのキャンセル
+### ストリーミングのキャンセル {#streaming-cancellation}
 
 ストリーミングをキャンセルするには、任意のスレッドから `TokenStream` の `cancel()` を呼び出します：
 ```java
@@ -790,7 +790,7 @@ LLM への追加リクエストは送られません。AI Service が `.compensa
 構築されている場合、キャンセルはすでに成功したツール呼び出しもロールバックします
 （[補償ツールアクション](/tutorials/tools#compensating-tool-actions)を参照）。
 
-### Flux
+### Flux {#flux}
 `TokenStream` の代わりに `Flux<String>` を使用することもできます。
 （`Flow.Publisher<String>` なら、追加のモジュールなしで同じストリームが得られます。
 [ノンブロッキングとリアクティブ](/tutorials/non-blocking)を参照してください。）
@@ -816,7 +816,7 @@ interface Assistant {
 [ストリーミングの例](https://github.com/langchain4j/langchain4j-examples/blob/main/other-examples/src/main/java/ServiceWithStreamingExample.java)
 
 
-## チャットメモリ
+## チャットメモリ {#chat-memory}
 
 AIサービスは、以前のやり取りを「記憶」するために[チャットメモリ](/tutorials/chat-memory)を使用できます：
 ```java
@@ -879,7 +879,7 @@ AIサービスメソッドに `@MemoryId` でアノテーションされたパ�
 - [ユーザーごとの永続化 ChatMemory の例](https://github.com/langchain4j/langchain4j-examples/blob/main/other-examples/src/main/java/ServiceWithPersistentMemoryForEachUserExample.java)
 
 
-## ツール（関数呼び出し）
+## ツール（関数呼び出し） {#tools-function-calling}
 
 AIサービスは、LLM が使用できるツールで設定できます：
 
@@ -910,7 +910,7 @@ LangChain4j はこれらのメソッドを自動的に実行します。
 ツールの詳細は[こちら](/tutorials/tools#high-level-tool-api)をご覧ください。
 
 
-## RAG
+## RAG {#rag}
 
 AIサービスは、[ナイーブ RAG](/tutorials/rag#naive-rag) を有効にするために `ContentRetriever` で設定できます：
 ```java
@@ -942,7 +942,7 @@ Assistant assistant = AiServices.builder(Assistant.class)
     .build();
 ```
 
-### ツールとしての RAG
+### ツールとしての RAG {#rag-as-a-tool}
 
 デフォルトでは、コンテンツ検索はすべてのユーザークエリに対して実行されます。
 あるいは、検索をツールのような能力として扱い、モデルが追加のコンテキストが必要と判断したときだけ呼び出すこともできます。
@@ -950,7 +950,7 @@ Assistant assistant = AiServices.builder(Assistant.class)
 
 これを実装するには、`ContentRetriever` を `@Tool` 内にカプセル化し、AiServices に登録します。これにより、LLM はツールの説明に基づいて検索をトリガーするかどうかを自律的に判断できます。
 
-#### 1. 検索ツールの定義
+#### 1. 検索ツールの定義 {#1-define-the-retrieval-tool}
 
 `ContentRetriever` をラップするクラスを作成します。  
 `@Tool` の説明は重要です。LLM にいつ検索を呼び出すかを伝えるためです。
@@ -980,7 +980,7 @@ static class SearchTool {
 }
 ```
 
-#### 2. ツールを AiServices に登録
+#### 2. ツールを AiServices に登録 {#2-register-the-tool-with-aiservices}
 
 グローバルな RetrievalAugmentor を使う代わりに、検索ロジックをツールとして登録します。
 
@@ -991,7 +991,7 @@ Assistant assistant = AiServices.builder(Assistant.class)
         .build();
 ```
 
-#### 3. 期待される動作
+#### 3. 期待される動作 {#3-expected-behavior}
 
 LLM はツールの説明に対してユーザーの意図を評価し、検索を実行するかどうかを決定します。
 
@@ -1019,7 +1019,7 @@ RAG の詳細は[こちら](/tutorials/rag)をご覧ください。
 その他の RAG の例は[こちら](https://github.com/langchain4j/langchain4j-examples/tree/main/rag-examples/src/main/java)で確認できます。
 
 
-## 自動モデレーション
+## 自動モデレーション {#chaining-multiple-ai-services}
 
 AIサービスは、コンテンツモデレーションを自動的に実行できます。不適切なコンテンツが検出されると、元の `Moderation` オブジェクトを含む `ModerationException` がスローされます。
 このオブジェクトには、フラグが立てられた特定のテキストなど、フラグ付きコンテンツに関する情報が含まれます。
@@ -1036,7 +1036,7 @@ Assistant assistant = AiServices.builder(Assistant.class)
 
 [例](https://github.com/langchain4j/langchain4j-examples/blob/main/other-examples/src/main/java/ServiceWithAutoModerationExample.java)
 
-## 複数の AIサービスのチェーン
+## 複数の AIサービスのチェーン {#testing}
 LLM 駆動アプリケーションのロジックが複雑になるほど、
 ソフトウェア開発で一般的な慣行と同様に、それを小さな部分に分解することが重要になります。
 
@@ -1142,10 +1142,10 @@ System.out.println(answer); // At Miles of Smiles, we provide a wide range of se
 長期的には各特定のサブタスク向けに小さな専門モデルをファインチューンしたりすることもできます。
 
 
-## テスト
+## テスト {#chains-legacy}
 
 - [カスタマーサポートエージェントの統合テストの例](https://github.com/langchain4j/langchain4j-examples/blob/main/customer-support-agent-example/src/test/java/dev/langchain4j/example/CustomerSupportAgentIT.java)
 
 
-## 関連チュートリアル
+## 関連チュートリアル {#related-tutorials}
 - [LangChain4j AiServices Tutorial](https://www.sivalabs.in/langchain4j-ai-services-tutorial/) by [Siva](https://www.sivalabs.in/)

@@ -2,11 +2,11 @@
 sidebar_position: 1
 ---
 
-# Google Custom Search
+# Google Custom Search {#google-custom-search}
 
 https://programmablesearchengine.google.com/
 
-## Maven依存関係
+## Maven依存関係 {#maven-dependency}
 
 ```xml
 
@@ -17,10 +17,10 @@ https://programmablesearchengine.google.com/
 </dependency>
 ```
 
-## API
+## API {#apis}
 
 - `GoogleCustomWebSearchEngine`
 
-## 例
+## 例 {#examples}
 
 - [ウェブ検索を使用した高度なRAG](https://github.com/langchain4j/langchain4j-examples/blob/main/rag-examples/src/main/java/_3_advanced/_08_Advanced_RAG_Web_Search_Example.java)

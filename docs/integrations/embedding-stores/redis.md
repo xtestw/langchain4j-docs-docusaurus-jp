@@ -2,16 +2,16 @@
 sidebar_position: 22
 ---
 
-# Redis
+# Redis {#redis}
 
 https://redis.io/
 
 
-## Maven依存関係
+## Maven依存関係 {#maven-dependency}
 
 LangChain4jでRedisを使用するには、プレーンJavaまたはSpring Bootアプリケーションで使用できます。
 
-### プレーンJava
+### プレーンJava {#plain-java}
 
 :::note
 `1.0.0-beta1`以降、`langchain4j-redis`は`langchain4j-community`に移行し、
@@ -40,7 +40,7 @@ LangChain4jでRedisを使用するには、プレーンJavaまたはSpring Boot�
 </dependency>
 ```
 
-### Spring Boot
+### Spring Boot {#spring-boot}
 
 :::note
 `1.0.0-beta1`以降、`langchain4j-redis-spring-boot-starter`は`langchain4j-community`に移行し、
@@ -87,11 +87,11 @@ LangChain4jでRedisを使用するには、プレーンJavaまたはSpring Boot�
 ```
 
 
-## API
+## API {#apis}
 
 - `RedisEmbeddingStore`
 
 
-## 例
+## 例 {#examples}
 
 - [RedisEmbeddingStoreExample](https://github.com/langchain4j/langchain4j-examples/blob/main/redis-example/src/main/java/RedisEmbeddingStoreExample.java)

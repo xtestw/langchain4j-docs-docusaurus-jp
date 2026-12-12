@@ -2,11 +2,11 @@
 sidebar_position: 9
 ---
 
-# Oracle Coherence
+# Oracle Coherence {#oracle-coherence}
 
 https://coherence.community/
 
-## Maven依存関係
+## Maven依存関係 {#maven-dependency}
 
 ```xml
 <dependency>
@@ -48,11 +48,11 @@ Coherence CEのgroupIdは`com.oracle.coherence.ce`で、商用バージョンの
 </dependencies>
 ```
 
-## API
+## API {#apis}
 
 - `CoherenceEmbeddingStore`
 - `CoherenceChatMemoryStore`
 
-## 例
+## 例 {#examples}
 
 - [CoherenceEmbeddingStoreExample](https://github.com/langchain4j/langchain4j-examples/blob/main/oracle-coherence-example/src/main/java/CoherenceEmbeddingStoreExample.java)

@@ -3,7 +3,7 @@ sidebar_position: 5
 description: "LangChain4j の低レベルストリーミング API である StreamingChatModel と StreamingChatResponseHandler を使い、Java で LLM 応答をトークン単位でストリーミングします。"
 ---
 
-# レスポンスのストリーミング
+# レスポンスのストリーミング {#response-streaming}
 
 :::note
 このページでは、低レベル LLM API によるレスポンスのストリーミングについて説明します。
@@ -54,7 +54,7 @@ LLM プロバイダーによっては、部分的な思考テキストは 1 つ�
 または `onPartialToolCall(PartialToolCall, PartialToolCallContext)` が呼び出されます（いずれかを実装すれば十分です）。
 - LLM が単一のツール呼び出しのストリーミングを完了したとき：`onCompleteToolCall(CompleteToolCall)` が呼び出されます。
 - プロバイダーが上記の型付きコールバックのいずれにもまだ公開されていない生のストリーミングイベントを発行したとき：
-`onUnmappedRawEvent(Object)` が呼び出されます。下記の[未マッピングの生イベント](#未マッピングの生イベント)を参照してください。
+`onUnmappedRawEvent(Object)` が呼び出されます。下記の[未マッピングの生イベント](#unmapped-raw-events)を参照してください。
 - LLM が生成を完了したとき：`onCompleteResponse(ChatResponse)` が呼び出されます。
 `ChatResponse` オブジェクトには完全なレスポンス（`AiMessage`）および `ChatResponseMetadata` が含まれます。
 - エラーが発生したとき：`onError(Throwable error)` が呼び出されます。
@@ -122,7 +122,7 @@ import static dev.langchain4j.model.LambdaStreamingResponseHandler.onPartialResp
 model.chat("Tell me a joke", onPartialResponseAndError(System.out::print, Throwable::printStackTrace));
 ```
 
-## リアクティブ API
+## リアクティブ API {#reactive-api}
 
 :::note
 実験的機能です。この API には `@Experimental` アノテーションが付いており、将来のリリースで変更される可能性があります。
@@ -136,7 +136,7 @@ Flow.Publisher<ChatModelStreamingEvent> publisher = model.chat(chatRequest);
 ```
 
 ストリームは、`PartialThinking`、`PartialResponse`、`PartialToolCall`、`CompleteToolCall` の各イベントを到着し次第発行し、
-その間に `RawStreamingEvent` が挟まる場合があります（下記の[未マッピングの生イベント](#未マッピングの生イベント)を参照）。最後に、
+その間に `RawStreamingEvent` が挟まる場合があります（下記の[未マッピングの生イベント](#unmapped-raw-events)を参照）。最後に、
 組み立て済みの `ChatResponse` を保持する単一の終端イベント `CompleteResponse` を発行します。テキストのみを発行する
 便利なオーバーロードもあります：
 
@@ -163,7 +163,7 @@ LLM のレスポンスは意味のある形でスロットリングできない�
 ツール実行や RAG コンテンツも公開する AI Service レベルの同等機能については、
 [ノンブロッキングとリアクティブ](/tutorials/non-blocking)を参照してください。
 
-## 未マッピングの生イベント
+## 未マッピングの生イベント {#unmapped-raw-events}
 
 :::note
 これは高度なユースケース向けの実験的機能です。API は将来変更される可能性があります。
@@ -222,7 +222,7 @@ model.chat(userMessage, new StreamingChatResponseHandler() {
 [AI Services](/tutorials/ai-services#streaming) を使用する場合、同じイベントは
 `TokenStream.onUnmappedRawEvent(Consumer<Object>)` コールバック経由で利用できます。
 
-## ストリーミングのキャンセル
+## ストリーミングのキャンセル {#streaming-cancellation}
 
 ストリーミングをキャンセルしたい場合は、次のいずれかのメソッドから行えます：
 - `onPartialResponse(PartialResponse, PartialResponseContext)`

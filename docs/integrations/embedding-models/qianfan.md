@@ -2,16 +2,16 @@
 sidebar_position: 18
 ---
 
-# Qianfan
+# Qianfan {#qianfan}
 
 [百度智能云千帆大模型](https://console.bce.baidu.com/qianfan/ais/console/applicationConsole/application)
 ![image](https://github.com/langchain4j/langchain4j/assets/95265298/600f8006-4484-4a75-829c-c8c16a3130c2)
 
-## Maven依存関係
+## Maven依存関係 {#maven-dependency}
 
 LangChain4jでDashScopeを通常のJavaまたはSpring Bootアプリケーションで使用できます。
 
-### 通常のJava
+### 通常のJava {#plain-java}
 
 :::note
 `1.0.0-alpha1`以降、`langchain4j-qianfan`は`langchain4j-community`に移行し、`langchain4j-community-qianfan`に名前が変更されました。
@@ -37,7 +37,7 @@ LangChain4jでDashScopeを通常のJavaまたはSpring Bootアプリケーショ
 </dependency>
 ```
 
-### Spring Boot
+### Spring Boot {#spring-boot}
 
 :::note
 `1.0.0-alpha1`以降、`langchain4j-qianfan-spring-boot-starter`は`langchain4j-community`に移行し、
@@ -83,11 +83,11 @@ LangChain4jでDashScopeを通常のJavaまたはSpring Bootアプリケーショ
 </dependencyManagement>
 ```
 
-## API
+## API {#apis}
 
 - `QianfanEmbeddingModel`
 
 
-## 例
+## 例 {#examples}
 
 - [QianfanEmbeddingModelIT](https://github.com/langchain4j/langchain4j-community/blob/main/models/langchain4j-community-qianfan/src/test/java/dev/langchain4j/community/model/qianfan/QianfanEmbeddingModelIT.java)

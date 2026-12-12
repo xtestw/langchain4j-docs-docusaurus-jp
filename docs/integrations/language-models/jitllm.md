@@ -2,14 +2,14 @@
 sidebar_position: 23
 ---
 
-# jitLLM
+# jitLLM {#jitllm}
 
 [jitLLM](https://github.com/beehive-lab/jitllm) は、GGUF 形式の LLM を JVM 内で実行します。
 [TornadoVM](https://github.com/beehive-lab/TornadoVM) を通じて GPU 上で実行します。
 TornadoVM は、モデルのカーネルを CUDA、OpenCL、または Metal 向けに JIT コンパイルします。CPU 上での実行も可能です。
 別途推論サーバーを用意する必要はありません。
 
-## プロジェクトのセットアップ
+## プロジェクトのセットアップ {#project-setup}
 
 ```xml
 <dependency>
@@ -23,7 +23,7 @@ TornadoVM は、モデルのカーネルを CUDA、OpenCL、または Metal 向�
 implementation 'dev.langchain4j:langchain4j-jitllm:1.25.0-beta35'
 ```
 
-## 要件
+## 要件 {#requirements}
 
 * JDK 21 以降。JDK 21 の場合は、[JDK 21 での実行](#running-on-jdk-21)を参照してください。
 * GGUF 形式のモデル（FP16、Q8_0、または Q4_0）。サポートされるファミリーには、Llama 3、Mistral、Qwen 2.5、Qwen 3、
@@ -64,7 +64,7 @@ JDK 21 では、前者を後者に置き換え、`--enable-preview` を付けて
 </dependency>
 ```
 
-## チャット
+## チャット {#chat}
 
 ```java
 try (JitLLMChatModel model = JitLLMChatModel.builder()
@@ -78,7 +78,7 @@ try (JitLLMChatModel model = JitLLMChatModel.builder()
 モデルはビルド時にロードされ、`close()` が呼び出されるまで、GPU メモリを含むメモリを保持し続けます。
 一度だけビルドして、再利用してください。
 
-## ストリーミング
+## ストリーミング {#streaming}
 
 ```java
 try (JitLLMStreamingChatModel model = JitLLMStreamingChatModel.builder()
@@ -110,7 +110,7 @@ try (JitLLMStreamingChatModel model = JitLLMStreamingChatModel.builder()
 ストリーミングは、`onPartialResponse(PartialResponse, PartialResponseContext)` で取得できる `StreamingHandle` を通じて
 停止できます。
 
-## GPU での実行
+## GPU での実行 {#running-on-a-gpu}
 
 ```bash
 tornado --jvm="-Duse.tornadovm=true --add-modules jdk.incubator.vector -Dtornado.device.memory=8GB" \
@@ -121,7 +121,7 @@ tornado --jvm="-Duse.tornadovm=true --add-modules jdk.incubator.vector -Dtornado
 この方法で JVM を起動すると、モデルは TornadoVM SDK が提供するバックエンドを使って GPU 上で実行されます。
 `onGPU(false)` は CPU を強制し、`onGPU(true)` は、JVM が TornadoVM 経由で起動されていない場合にビルド時に失敗します。
 
-## 設定
+## 設定 {#configuration}
 
 | ビルダーのメソッド             | デフォルト                                              | 説明                                                                                                         |
 |----------------------------|------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------|
@@ -143,7 +143,7 @@ tornado --jvm="-Duse.tornadovm=true --add-modules jdk.incubator.vector -Dtornado
 1 つのモデルインスタンスを複数のスレッドで使用できますが、一度に生成できるレスポンスは 1 つだけです。
 同時に届いたリクエストは、互いに待機します。
 
-## 機能
+## 機能 {#capabilities}
 
 * キャンセル可能なストリーミング。
 * 同期およびストリーミングのツール。1 つのレスポンスに複数のツール呼び出しを含めることもできます。
@@ -154,7 +154,7 @@ tornado --jvm="-Duse.tornadovm=true --add-modules jdk.incubator.vector -Dtornado
 * サポートされないもの: JSON レスポンス形式、`ToolChoice.REQUIRED`、画像、および `modelName`、`topK`、
   `frequencyPenalty`、`presencePenalty` パラメータ。
 
-## GPULlama3.java からの移行
+## GPULlama3.java からの移行 {#migrating-from-gpullama3java}
 
 jitLLM は [GPULlama3.java](/integrations/language-models/gpullama3-java) の後継であり、`langchain4j-jitllm` は
 非推奨となった `langchain4j-gpu-llama3` モジュールを置き換えるものです。

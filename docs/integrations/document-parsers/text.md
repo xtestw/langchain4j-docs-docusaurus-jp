@@ -2,10 +2,10 @@
 sidebar_position: 1
 ---
 
-# テキスト
+# テキスト {#text}
 
 
-## Maven依存関係
+## Maven依存関係 {#maven-dependency}
 
 ```xml
 <dependency>
@@ -16,11 +16,11 @@ sidebar_position: 1
 ```
 
 
-## API
+## API {#apis}
 
 - `TextDocumentParser`
 
 
-## 例
+## 例 {#examples}
 
 - [TextDocumentParserTest](https://github.com/langchain4j/langchain4j/blob/main/langchain4j/src/test/java/dev/langchain4j/data/document/parser/TextDocumentParserTest.java)

@@ -2,7 +2,7 @@
 sidebar_position: 16
 ---
 
-# OpenAI公式SDK
+# OpenAI公式SDK {#openai-official-sdk}
 
 :::note
 
@@ -16,7 +16,7 @@ LangChain4jはチャットモデル用に3つの異なるOpenAI統合を提供�
 
 :::
 
-## この統合のユースケース
+## この統合のユースケース {#use-cases-for-this-integration}
 
 この統合は[OpenAI Java SDK GitHubリポジトリ](https://github.com/openai/openai-java)を使用し、次から提供されるすべてのOpenAIモデルで動作します：
 
@@ -26,13 +26,13 @@ LangChain4jはチャットモデル用に3つの異なるOpenAI統合を提供�
 
 DeepSeekなど、OpenAI APIをサポートするモデルでも動作します。
 
-## OpenAIドキュメント
+## OpenAIドキュメント {#openai-documentation}
 
 - [OpenAI Java SDK GitHub Repository](https://github.com/openai/openai-java)
 - [OpenAI API Documentation](https://platform.openai.com/docs/introduction)
 - [OpenAI API Reference](https://platform.openai.com/docs/api-reference)
 
-## Maven依存関係
+## Maven依存関係 {#maven-dependency}
 
 ```xml
 <dependency>
@@ -42,7 +42,7 @@ DeepSeekなど、OpenAI APIをサポートするモデルでも動作します�
 </dependency>
 ```
 
-## モデルの設定
+## モデルの設定 {#configuring-the-models}
 
 :::note
 この設定、および次の使用方法のセクションは、非ストリーミングモード（「ブロッキング」または「同期」モードとも呼ばれます）向けです。
@@ -52,7 +52,7 @@ DeepSeekなど、OpenAI APIをサポートするモデルでも動作します�
 OpenAIモデルを使用するには、通常エンドポイントURL、APIキー、モデル名が必要です。これはモデルのホスト場所によって異なり、この統合は
 自動構成により設定を容易にしようとします：
 
-### 汎用設定
+### 汎用設定 {#generic-configuration}
 
 ```java
 import com.openai.models.ChatModel;
@@ -70,7 +70,7 @@ ChatModel model = OpenAiOfficialChatModel.builder()
         .build();
 ```
 
-### OpenAI設定
+### OpenAI設定 {#openai-configuration}
 
 OpenAIの`baseUrl`（`https://api.openai.com/v1`）がデフォルトのため、省略できます：
 
@@ -81,9 +81,9 @@ ChatModel model = OpenAiOfficialChatModel.builder()
         .build();
 ```
 
-### Azure OpenAI設定
+### Azure OpenAI設定 {#azure-openai-configuration}
 
-#### 汎用設定
+#### 汎用設定 {#generic-configuration}
 
 Azure OpenAIでは`baseUrl`の設定が必須で、URLが`openai.azure.com`で終わる場合はAzure OpenAIが自動検出されます：
 
@@ -106,23 +106,23 @@ ChatModel model = OpenAiOfficialChatModel.builder()
         .build();
 ```
 
-#### パスワードレス認証
+#### パスワードレス認証 {#passwordless-authentication}
 
 「パスワードレス」認証を使用してAzure OpenAIに認証できます。APIキーを管理しないため、より安全です。
 
 そのためには、まずAzure OpenAIインスタンスがマネージドIDをサポートするよう構成し、次にこのアプリケーションにアクセス権を付与します。例：
 
 ```bash
-# Enable system managed identity on the Azure OpenAI instance
+# Enable system managed identity on the Azure OpenAI instance {#enable-system-managed-identity-on-the-azure-openai-instance}
 az cognitiveservices account identity assign \
     --name <your-openai-instance-name> \
     --resource-group <your-resource-group>
 
-# Get your logged-in identity
+# Get your logged-in identity {#get-your-logged-in-identity}
 az ad signed-in-user show \
     --query id -o tsv
     
-# Give access to the Azure OpenAI instance
+# Give access to the Azure OpenAI instance {#give-access-to-the-azure-openai-instance}
 az role assignment create \
     --role "Cognitive Services OpenAI User" \
     --assignee <your-logged-identity-from-the-previous-command> \
@@ -140,7 +140,7 @@ az role assignment create \
 
 APIキーが構成されていない場合、LangChain4jは自動的にAzure OpenAIのパスワードレス認証を使用します。
 
-### GitHub Models設定
+### GitHub Models設定 {#github-models-configuration}
 
 GitHub Modelsでは、デフォルトの`baseUrl`（`https://models.inference.ai.azure.com`）を使用できます：
 
@@ -173,11 +173,11 @@ ChatModel model = OpenAiOfficialChatModel.builder()
 
 この最後の構成は使いやすく、`GITHUB_TOKEN`環境変数がコードやGitHubログに露出しないため、より安全です。
 
-## モデルの使用
+## モデルの使用 {#using-the-models}
 
 前のセクションでは、`ChatModel` インターフェースを実装する `OpenAiOfficialChatModel` オブジェクトを作成しました。
 
-[AI Service](https://docs.langchain4j.dev/tutorials/spring-boot-integration/#langchain4j-spring-boot-starter)で使用するか、Javaアプリケーションで直接使用できます。
+[AI Service](https://docs.langchain4j.dev/tutorials/spring-boot-integration#spring-boot-starters)で使用するか、Javaアプリケーションで直接使用できます。
 
 この例では、Spring Beanとしてオートワイヤリングされています：
 
@@ -198,13 +198,13 @@ class ChatModelController {
 }
 ```
 
-## 構造化出力
+## 構造化出力 {#structured-outputs}
 [構造化出力](https://openai.com/index/introducing-structured-outputs-in-the-api/)機能は
 [ツール](/tutorials/tools)と[レスポンスフォーマット](/tutorials/ai-services#json-mode)の両方でサポートされています。
 
 構造化出力の詳細は[こちら](/tutorials/structured-outputs)をご覧ください。
 
-### 構造化出力 for Tools
+### 構造化出力 for Tools {#structured-outputs-for-tools}
 ツールの構造化出力機能を有効にするには、モデル構築時に`.strictTools(true)`を設定します：
 
 ```java
@@ -217,7 +217,7 @@ OpenAiOfficialChatModel.builder()
 これにより、現在のOpenAIの制限により、すべてのツールパラメータが必須（JSONスキーマでは`required`）になり、
 JSON スキーマ内の各 `object` に `additionalProperties=false` が設定されます。
 
-### 構造化出力 for Response Format
+### 構造化出力 for Response Format {#structured-outputs-for-response-format}
 AIサービス使用時にレスポンスフォーマット用の構造化出力機能を有効にするには、
 モデル構築時に`supportedCapabilities(Set.of(RESPONSE_FORMAT_JSON_SCHEMA))`と`.strictJsonSchema(true)`を設定します：
 
@@ -235,7 +235,7 @@ OpenAiChatModel.builder()
 
 この場合、AIサービスは指定されたPOJOからJSONスキーマを自動生成し、LLMに渡します。
 
-## モデルの設定 for streaming
+## モデルの設定 for streaming {#configuring-the-models-for-streaming}
 
 :::note
 上記の 2 つのセクションでは、非ストリーミングモード（「ブロッキング」または「同期」モードとも呼ばれます）でのモデルの設定方法を詳しく説明しました。
@@ -254,14 +254,14 @@ StreamingChatModel model = OpenAiOfficialStreamingChatModel.builder()
 
 非ストリーミング設定セクションで詳述されているように、特定の`isAzure()`および`isGitHubModels()`メソッドを使用して、Azure OpenAIまたはGitHub Modelsの使用を強制することもできます。
 
-## プロンプトキャッシュ（Prompt Caching）
+## プロンプトキャッシュ（Prompt Caching） {#prompt-caching}
 
 OpenAI は、長く繰り返されるプロンプトのプレフィックスをキャッシュし、キャッシュの読み取りを入力料金のごく一部で課金します。
 以下の制御は、Chat Completions API のモデルと Responses API のモデルの両方で機能します。
 
 プロンプトキャッシュの詳細は[こちら](https://developers.openai.com/api/docs/guides/prompt-caching)を参照してください。
 
-### `promptCacheKey` と `promptCacheOptions`
+### `promptCacheKey` と `promptCacheOptions` {#promptcachekey-and-promptcacheoptions}
 
 `promptCacheKey` は任意の文字列で、ルーティングを誘導し、関連するリクエストがキャッシュエントリを保持するマシンに到達する可能性を高めます。リクエストを特定のマシンに固定するものではなく、キャッシュヒットを保証するものでもありません。
 
@@ -302,7 +302,7 @@ OpenAiOfficialChatModel model = OpenAiOfficialChatModel.builder()
 `promptCacheOptions.ttl` は `promptCacheRetention`（`gpt-5.6` より古いモデルに適用）より優先されます。
 OpenAI は、両方を含むリクエストを拒否します。
 
-### `promptCacheBreakpoint`
+### `promptCacheBreakpoint` {#promptcachebreakpoint}
 
 `SystemMessage`、`UserMessage`、`ToolExecutionResultMessage` はそれぞれ、プロンプトキャッシュのブレークポイントとしてマークできます。プロンプトキャッシュはプレフィックスベースであるため、ブレークポイントはマークされたメッセージの**最後のコンテンツブロック**に適用され、そのメッセージまでのすべてがキャッシュされるプレフィックスになります。
 
@@ -332,7 +332,7 @@ SystemMessage systemMessage = SystemMessage.builder()
 
 各リクエストは最大 4 回のキャッシュ書き込みをサポートし、そのうち 1 回は `implicit` モードで消費されます。
 
-### キャッシュのトークン数の読み取り
+### キャッシュのトークン数の読み取り {#reading-cache-token-counts}
 
 `OpenAiOfficialTokenUsage.InputTokensDetails` は、プロンプトキャッシュから読み取られた入力トークン数と書き込まれた入力トークン数を報告します：
 
@@ -345,7 +345,7 @@ tokenUsage.inputTokensDetails().cacheWriteTokens();  // tokens written to the ca
 
 モデルプロバイダーが報告しなかった場合、`cacheWriteTokens()` は `null` を返します。これは、報告されたゼロとは区別されます。
 
-## OpenAI Responses API
+## OpenAI Responses API {#openai-responses-api}
 
 :::note
 この機能は実験的であり、将来のリリースで変更される可能性があります。
@@ -353,7 +353,7 @@ tokenUsage.inputTokensDetails().cacheWriteTokens();  // tokens written to the ca
 
 OpenAIの[Responses API](https://platform.openai.com/docs/api-reference/responses)（`/v1/responses`）は、Chat Completions APIの代替です。
 
-### `OpenAiOfficialResponsesChatModel`の作成
+### `OpenAiOfficialResponsesChatModel`の作成 {#creating-openaiofficialresponseschatmodel}
 
 ```java
 ChatModel model = OpenAiOfficialResponsesChatModel.builder()
@@ -362,7 +362,7 @@ ChatModel model = OpenAiOfficialResponsesChatModel.builder()
         .build();
 ```
 
-### `OpenAiOfficialResponsesStreamingChatModel`の作成
+### `OpenAiOfficialResponsesStreamingChatModel`の作成 {#creating-openaiofficialresponsesstreamingchatmodel}
 
 ```java
 StreamingChatModel model = OpenAiOfficialResponsesStreamingChatModel.builder()
@@ -384,7 +384,7 @@ StreamingChatModel model = OpenAiOfficialResponsesStreamingChatModel.builder()
         .build();
 ```
 
-### `OpenAiOfficialResponsesChatRequestParameters`
+### `OpenAiOfficialResponsesChatRequestParameters` {#openaiofficialresponseschatrequestparameters}
 
 `OpenAiOfficialResponsesChatRequestParameters`は`DefaultChatRequestParameters`を拡張し、Responses API固有のフィールドを追加します：
 `previousResponseId`、`maxToolCalls`、`parallelToolCalls`、`topLogprobs`、`truncation`、`include`、
@@ -405,7 +405,7 @@ ChatRequest chatRequest = ChatRequest.builder()
         .build();
 ```
 
-### 思考 / 推論
+### 思考 / 推論 {#thinking--reasoning}
 OpenAIの推論モデル（例：`gpt-5.4`、`gpt-5-mini`）は、
 [推論サマリー](https://developers.openai.com/api/docs/guides/reasoning#reasoning-summaries)
 をサポートします。
@@ -443,7 +443,7 @@ StreamingChatModel model = OpenAiOfficialResponsesStreamingChatModel.builder()
 ——OpenAIはターン間でそれを破棄します。モデルの推論状態をターン間で実際に保持するには
 （例：ツール呼び出しの間）、以下で説明する暗号化推論を使用してください。
 
-#### 暗号化推論（コンテキスト内で推論を保持）
+#### 暗号化推論（コンテキスト内で推論を保持） {#encrypted-reasoning-keeping-reasoning-in-context}
 
 `store`が`false`（デフォルト）の場合、または組織がゼロデータ保持の場合、
 モデルの推論コンテキストはターン間で失われます。
@@ -493,7 +493,7 @@ ChatResponse response2 = model.chat(ChatRequest.builder()
 
 これは`OpenAiOfficialResponsesStreamingChatModel`でも同様に動作します。
 
-### `OpenAiOfficialResponsesChatResponseMetadata`
+### `OpenAiOfficialResponsesChatResponseMetadata` {#openaiofficialresponseschatresponsemetadata}
 
 Responses APIのレスポンスメタデータは、標準の`ChatResponseMetadata`を超える追加フィールドを提供します：
 
@@ -510,7 +510,7 @@ metadata.completedAt();      // Timestamp when the response was completed
 metadata.serviceTier();      // Service tier used for the request
 ```
 
-## バッチ処理（Batch Processing）
+## バッチ処理（Batch Processing） {#batch-processing}
 
 `OpenAiOfficialBatchChatModel` は、コアの `BatchChatModel` インターフェースを実装し、[OpenAI Batch API](https://platform.openai.com/docs/guides/batch) を通じて多数のチャットリクエストを非同期に処理します。料金は標準のトークン単価の 50% です。
 

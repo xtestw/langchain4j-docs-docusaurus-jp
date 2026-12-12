@@ -5,7 +5,7 @@ title: "Java におけるツールと関数呼び出し"
 sidebar_label: "ツール（関数呼び出し）"
 ---
 
-# ツール（関数呼び出し）
+# ツール（関数呼び出し） {#tools-function-calling}
 
 テキスト生成に加えて、一部のLLMは操作をトリガーすることもできます。
 
@@ -130,13 +130,13 @@ LLMは、いつツールを呼び出すか、どのように呼び出すかを�
 ツール/関数呼び出しは [JSON モード](/tutorials/ai-services#json-mode) とは異なることに注意してください。
 :::
 
-# 2つの抽象化レベル
+# 2つの抽象化レベル {#2-levels-of-abstraction}
 
 LangChain4j はツールを使用するための2つの抽象化レベルを提供します：
 - 低レベル：`ChatModel` と `ToolSpecification` API を使用
 - 高レベル：[AI Services](/tutorials/ai-services) と `@Tool` アノテーションが付いた Java メソッドを使用
 
-## 低レベルツール API
+## 低レベルツール API {#low-level-tool-api}
 
 低レベルでは、`ChatModel` の `chat(ChatRequest)` メソッドを使用できます。
 `StreamingChatModel` にも同様のメソッドがあります。
@@ -156,7 +156,7 @@ LangChain4j はツールを使用するための2つの抽象化レベルを提�
 ツールに関する詳細情報を提供することをお勧めします：
 明確な名前、包括的な説明、各パラメータの説明など。
 
-### ツール仕様の作成
+### ツール仕様の作成 {#creating-tool-specification}
 
 `ToolSpecification` を作成するには2つの方法があります：
 
@@ -195,7 +195,7 @@ class WeatherTools {
 List<ToolSpecification> toolSpecifications = ToolSpecifications.toolSpecificationsFrom(WeatherTools.class);
 ```
 
-### JSON シリアライゼーション
+### JSON シリアライゼーション {#json-serialization}
 
 `ToolSpecification` は、`toJson()` メソッドと `fromJson()` メソッドを使用して JSON にシリアライズし、元に戻すことができます。
 これは、例えばツール仕様をデータベースに保存したり、ネットワーク経由で転送したりする場合に便利です。
@@ -211,7 +211,7 @@ ToolSpecification deserialized = ToolSpecification.fromJson(json);
 `META-INF/services/dev.langchain4j.spi.agent.tool.ToolSpecificationJsonCodecFactory`に登録することで、
 SPIを介して独自の`ToolSpecificationJsonCodec`実装を提供できます。
 
-### `ChatModel` の使用
+### `ChatModel` の使用 {#using-chatmodel}
 
 `List<ToolSpecification>`を取得したら、モデルを呼び出すことができます：
 ```java
@@ -250,7 +250,7 @@ ChatRequest request2 = ChatRequest.builder()
 ChatResponse response2 = model.chat(request2);
 ```
 
-#### マルチモーダルツール結果
+#### マルチモーダルツール結果 {#multimodal-tool-results}
 
 `ToolExecutionResultMessage` は、画像などの非テキストコンテンツも保持できます。
 `text()` を使用するだけでなく、`contents()` を備えたビルダーも使用できます：
@@ -273,7 +273,7 @@ ToolExecutionResultMessage toolExecutionResultMessage = ToolExecutionResultMessa
 プロバイダーのサポート状況の詳細については、[画像とマルチモーダルコンテンツの返却](/tutorials/tools#returning-images-and-multimodal-content)を参照してください。
 :::
 
-### `StreamingChatModel` の使用
+### `StreamingChatModel` の使用 {#using-streamingchatmodel}
 
 `List<ToolSpecification>` を取得したら、モデルを呼び出すことができます：
 ```java
@@ -336,7 +336,7 @@ LLMが複数のツール呼び出しを開始した場合、`index`は増加し�
 完全なレスポンスのストリーミングが終了し、`onCompleteResponse(ChatResponse)`が呼び出されると、
 `ChatResponse`内の`AiMessage`には、ストリーミング中に発生したすべてのツール呼び出しが含まれます。
 
-## 高レベルツールAPI
+## 高レベルツールAPI {#high-level-tool-api}
 
 高レベルの抽象化では、任意のJavaメソッドに`@Tool`アノテーションを付与し、
 [AIサービス](/tutorials/ai-services#tools-function-calling)を作成する際に指定できます。
@@ -361,13 +361,13 @@ public String getWebPageContent(@P("URL of the page") String url) {
 }
 ```
 
-### ツールメソッドの制限
+### ツールメソッドの制限 {#tool-method-limitations}
 
 `@Tool` で注釈されたメソッドは:
 - 静的メソッドまたは非静的メソッドのいずれかを使用できます
 - 任意の可視性（public、private など）を持つことができます
 
-### ツールメソッドのパラメータ
+### ツールメソッドのパラメータ {#tool-method-parameters}
 
 `@Tool` で注釈されたメソッドは、さまざまな型の任意の数のパラメータを受け入れることができます:
 - プリミティブ型: `int`、`double` など
@@ -380,7 +380,7 @@ public String getWebPageContent(@P("URL of the page") String url) {
 
 パラメータのないメソッドもサポートされています。
 
-#### パラメータ名
+#### パラメータ名 {#parameter-name}
 
 デフォルトでは、`@P` の `name` 属性が指定されていない場合、パラメータ名はリフレクションによって取得されます。
 ただし、`-parameters` javac オプションがない場合、リフレクションは `arg0`、`arg1` などの汎用的な名前を返します。
@@ -404,7 +404,7 @@ void getTemperature(
 }
 ```
 
-#### 必須とオプション
+#### 必須とオプション {#required-and-optional}
 
 デフォルトでは、すべてのツールメソッドのパラメータは**_必須_**と見なされます。
 これは、パラメータが LLM に送信される JSON スキーマの `required` 配列にリストされ、
@@ -459,7 +459,7 @@ LangChain4j 2.0 ではこの非対称性を解消し、すべての必須パラ�
 [`@P(defaultValue = ...)`](#default-parameter-values) を使用してください。
 :::
 
-#### デフォルトパラメータ値
+#### デフォルトパラメータ値 {#default-parameter-values}
 
 `@P(defaultValue = "...")` は、LLM がパラメータを省略した場合に LangChain4j が置き換える値を宣言します。
 
@@ -586,12 +586,12 @@ class ShapeRegistry {
 構造化出力の[ポリモーフィック型](/tutorials/structured-outputs#polymorphic-types)で
 詳しく説明されています。これらはツールパラメータにも同様に適用されます。
 
-#### 再帰的パラメータ
+#### 再帰的パラメータ {#recursive-parameters}
 
 再帰的パラメータ（例：`Set<Person> children`フィールドを持つ`Person`クラス）は、
 現在OpenAIでのみサポートされています。
 
-### ツールメソッドの戻り値の型
+### ツールメソッドの戻り値の型 {#tool-method-return-types}
 `@Tool`でアノテーションされたメソッドは、`void`を含む任意の型を返すことができます。
 メソッドの戻り値の型が`void`の場合、メソッドが正常に戻れば「Success」という文字列がLLMに送信されます。
 
@@ -599,7 +599,7 @@ class ShapeRegistry {
 
 その他の戻り値の型の場合、戻り値はLLMに送信される前にJSON文字列に変換されます。
 
-#### 画像およびマルチモーダルコンテンツの返却
+#### 画像およびマルチモーダルコンテンツの返却 {#returning-images-and-multimodal-content}
 
 ツールは画像やその他のテキスト以外のコンテンツも返すことができます。ツールが以下の型のいずれかを返す場合、
 結果はJSONテキストにシリアライズされる代わりに、マルチモーダルコンテンツ（例：画像）としてLLMに送信されます：
@@ -641,7 +641,7 @@ List<Content> takePhoto() {
 ツールが非テキストコンテンツを返す場合、他のプロバイダーは `UnsupportedFeatureException` をスローします。
 :::
 
-### AI サービスを他の AI サービスのツールとして使用する
+### AI サービスを他の AI サービスのツールとして使用する {#ai-services-as-tools-for-other-ai-services}
 
 AI サービスは、他の AI サービスのツールとしても使用できます。これは、多くのエージェントのユースケースで役立ちます。ある AI サービスが、特定のタスクを実行するために、より専門的な別の AI サービスの支援を要求できるからです。例えば、以下の AI サービスを定義した場合を考えてみましょう。
 ```java
@@ -720,7 +720,7 @@ AI サービスを他の AI サービスのツールとして使用すること�
 :::
 
 
-### `@Tool`
+### `@Tool` {#tool}
 
 `@Tool` アノテーションが付けられ、AI サービスの構築時に*明示的に*指定された Java メソッドは、すべて LLM によって実行できます：
 ```java
@@ -775,7 +775,7 @@ System.out.println(answer); // The square root of 475695037565 is 689706.486532.
 
 そうすることで、LLM は特定のツールを呼び出すかどうか、またどのように呼び出すかを決定するための情報をより多く得られます。
 
-### 継承とツールの発見
+### 継承とツールの発見 {#inheritance-and-tool-discovery}
 
 AI Service にツールオブジェクトを渡すと、LangChain4j はオブジェクトのクラス、そのすべてのスーパークラス（`Object` は除く）、および実装されたインターフェースの `default` メソッドと `static` メソッドから `@Tool` メソッドを発見します。
 ```java
@@ -878,7 +878,7 @@ class ChildTools extends ParentTools {
 
 両方のメソッドが同じツール名に解決される場合、AIサービスの作成時に`IllegalArgumentException`がスローされます。
 
-### `@P`
+### `@P` {#p}
 
 メソッドのパラメータには、任意で`@P`を付与できます。
 
@@ -889,7 +889,7 @@ class ChildTools extends ParentTools {
 - `value`：パラメータの説明（`description`のエイリアス）。デフォルトは空です。
 - `required`：パラメータが必須かどうか。デフォルトは`true`です。
 
-#### パラメータ名
+#### パラメータ名 {#parameter-name}
 
 `name`属性は、LLMが参照するパラメータ名を上書きします。
 `name`を設定すると便利なケースは2つあります：
@@ -905,7 +905,7 @@ class ChildTools extends ParentTools {
    開発者がソースコードで使用しているパラメータ名とは異なる名前をLLMに表示したい場合
    （たとえば、特定のAPI契約に合わせる場合や、より説明的な名前を提供する場合）。
 
-#### パラメータの説明
+#### パラメータの説明 {#parameter-description}
 
 `description`と`value`は相互に置き換え可能です。どちらもLLMが参照するパラメータの説明を設定します。
 説明のみが必要な場合は、短縮形の`value`形式を使用します：
@@ -920,7 +920,7 @@ void getWeather(@P("The city name") String city) { ... }
 void getWeather(@P(name = "city", description = "The city name") String city) { ... }
 ```
 
-### `@Description`
+### `@Description` {#description}
 
 クラスとフィールドの説明は、`@Description` アノテーションを使用して指定できます：
 ```java
@@ -957,7 +957,7 @@ enum Priority {
 ```
 :::
 
-### `InvocationParameters`
+### `InvocationParameters` {#invocationparameters}
 AI Service を呼び出す際にツールへ追加データを渡したい場合は、
 `InvocationParameters` を使用できます：
 ```java
@@ -994,7 +994,7 @@ String response = assistant.chat("What is the weather in London?", parameters);
 データは、AI Service の単一呼び出し中に、`InvocationParameters` を介して
 AI Service コンポーネント間で受け渡しできます（例：あるツールから別のツールへ、または RAG コンポーネントからツールへ）。
 
-### `InvocationContext`
+### `InvocationContext` {#invocationcontext}
 
 `InvocationParameters` と同様に、`@Tool` アノテーションが付いたメソッドは
 `InvocationContext` パラメータを受け入れて、AI Service 呼び出しに関する情報に
@@ -1019,7 +1019,7 @@ class Tools {
 `parentInvocationId()` から呼び出し元の呼び出しの `invocationId` を返します。
 [ネストされた呼び出しのリンク](/tutorials/observability#linking-nested-invocations)を参照してください。
 
-### `@ToolMemoryId`
+### `@ToolMemoryId` {#toolmemoryid}
 
 AI Service メソッドに `@MemoryId` アノテーションが付いたパラメータがある場合、
 `@Tool` メソッドのパラメータにも `@ToolMemoryId` アノテーションを付けることができます：
@@ -1042,7 +1042,7 @@ AI Service メソッドに提供された値は、自動的に `@Tool` メソッ
 複数のユーザーがいる場合や、ユーザーごとに複数のチャット/メモリがある場合に、
 `@Tool` メソッド内でそれらを区別したい場合に、この機能は役立ちます。
 
-### ツールの並行実行
+### ツールの並行実行 {#executing-tools-concurrently}
 
 デフォルトでは、LLM が一度に**_複数の_**ツールを呼び出す場合（並列ツール呼び出しとも呼ばれます）、
 AI Service はそれらを順次実行します。ツールを並行して実行したい場合は、
@@ -1050,13 +1050,13 @@ AI Service の構築時に `executeToolsConcurrently()` または `executeToolsC
 これらのオプションのいずれかを有効にすると、ツールは並行して実行され（1つの例外があります——下記参照）、
 デフォルトまたは指定された `Executor` が使用されます。
 
-#### `ChatModel` を使用する場合：
+#### `ChatModel` を使用する場合： {#when-using-chatmodel}
 
 - LLM が複数のツールを呼び出すと、それらは `Executor` を使用して別々のスレッドで並行実行されます。
 - LLM が単一のツールを呼び出す場合、それは同じ（呼び出し元）スレッドで実行され、
 リソースの無駄を避けるために `Executor` は**_使用されません_**。
 
-#### `StreamingChatModel` を使用する場合：
+#### `StreamingChatModel` を使用する場合： {#when-using-streamingchatmodel}
 
 - LLM が複数のツールを呼び出すと、それらは `Executor` を使用して別々のスレッドで並行実行されます。
 各ツールは、`StreamingChatResponseHandler.onCompleteToolCall(CompleteToolCall)` が呼び出された時点で
@@ -1113,7 +1113,7 @@ tokenStream
     .start();
 ```
 
-### ツール結果の属性
+### ツール結果の属性 {#tool-result-attributes}
 
 ツールの実行結果は属性を持つことができます。属性は LLM に送信され**ない** `Map<String, Object>` です。
 属性は、アプリケーションだけが必要とするデータ、たとえばツールが作成したレコードの ID や、
@@ -1149,7 +1149,7 @@ ToolExecutor toolExecutor = (toolExecutionRequest, context) -> ToolExecutionResu
 属性はすべてのメッセージについても保存されるため、会話が永続化される場合は、そこに大きな値を入れないようにしてください。
 :::
 
-### ツールをガードする
+### ツールをガードする {#guarding-tools}
 
 [ツールガードレール](/tutorials/tool-guardrails)は、ツール実行前に呼び出しの引数を検証または書き換え
 （`ToolInputGuardrail`）、LLM が見る前に結果を検証または書き換えます（`ToolOutputGuardrail`）。
@@ -1168,7 +1168,7 @@ class WebTools {
 }
 ```
 
-### ツール呼び出しを承認する
+### ツール呼び出しを承認する {#approving-tool-calls}
 
 [ツール承認](/tutorials/tool-approval)により、アプリケーションはツール呼び出しの実行前に、
 実行を許可するか、禁止するか、またはユーザーなどによる承認を先に必要とするかを決定できます。
@@ -1177,7 +1177,7 @@ class WebTools {
 まず自動で承認または拒否できます。アプリケーションに残された呼び出しについては、
 AI Service が一時停止して承認対象を返し、アプリケーションが回答とともに再開します。
 
-### プログラムによるツールの指定
+### プログラムによるツールの指定 {#specifying-tools-programmatically}
 
 AI Services を使用する際、ツールをプログラム的に指定することもできます。
 この方法は、ツールをデータベースや設定ファイルなどの外部ソースから読み込むことができるため、非常に柔軟性が高くなります。
@@ -1274,7 +1274,7 @@ AiServiceTool tool = AiServiceTool.builder()
 `record A2aToolSource(String agentUrl) implements ToolSource {}`）も同様に設定できます
 （[ツールを区別する](/tutorials/tool-guardrails#telling-the-tools-apart-toolsource)を参照）。
 
-#### プログラムツールの即時リターンを設定する
+#### プログラムツールの即時リターンを設定する {#configuring-immediate-return-for-programmatic-tools}
 
 ツールに
 [即時リターン動作](/tutorials/tools#returning-immediately-the-result-of-a-tool-execution-request)
@@ -1305,7 +1305,7 @@ Assistant assistant = AiServices.builder(Assistant.class)
     .build();
 ```
 
-### 動的にツールを指定する
+### 動的にツールを指定する {#specifying-tools-dynamically}
 
 AI サービスを使用する際、呼び出しごとにツールを動的に指定することもできます。
 `ToolProvider` を設定すると、AI サービスを呼び出すたびにそれが呼び出され、
@@ -1342,7 +1342,7 @@ Assistant assistant = AiServices.builder(Assistant.class)
 同一AIサービス呼び出し内で、静的に指定されたツール（`@Tool`アノテーションが付与されたメソッドとプログラム的に設定されたツールの両方）と、動的に指定されたツールを混在させることが可能です。
 この場合、すべての静的ツールと動的ツールがマージされます。
 
-#### 動的ツールの呼び出しを承認する
+#### 動的ツールの呼び出しを承認する {#approving-calls-of-dynamic-tools}
 
 動的ツールの各呼び出しを承認待ちにするには（[ツール承認](/tutorials/tool-approval)を参照）、
 `requiresApproval(true)` を付けた `AiServiceTool` でラップし、`ToolProviderResult` に追加します：
@@ -1377,7 +1377,7 @@ AI Service には、チャットメモリや `Assistant` インターフェー�
 マークされたツールだけが承認待ちになります。名前が分かる場合は
 `ToolCallPolicy.requireApprovalFor("sendEmail")` と指定することもできます。
 
-#### 動的ツールの即時返却の設定
+#### 動的ツールの即時返却の設定 {#configuring-immediate-return-for-dynamic-tools}
 
 `ToolProviderResult`を構築する際、`ToolProviderResult.builder()`を使用してツールを
 [即時返却](/tutorials/tools#returning-immediately-the-result-of-a-tool-execution-request)
@@ -1395,7 +1395,7 @@ ToolProvider toolProvider = (toolProviderRequest) -> {
 };
 ```
 
-### ツール検索
+### ツール検索 {#tool-search}
 
 多数のツールを扱う場合、
 すべてのツールを毎回のリクエストで送信すると、トークン使用量が大幅に増加し、モデルのパフォーマンスが低下する可能性があります。
@@ -1410,7 +1410,7 @@ ToolProvider toolProvider = (toolProviderRequest) -> {
 
 これにより、スケーラブルでトークン効率が高く、モデル駆動型のツール発見が可能になります。
 
-#### ツール検索の仕組み
+#### ツール検索の仕組み {#how-tool-search-works}
 
 ツール検索フローは通常、次のようになります：
 
@@ -1434,7 +1434,7 @@ LLM がツール検索ツールを呼び出すたびに、
 `ChatMemory` が設定されていない場合、見つかったツールは
 AI サービス呼び出しの終了時までのみ LLM に表示されたままになります。
 
-#### ToolSearchStrategy
+#### ToolSearchStrategy {#toolsearchstrategy}
 
 ツール検索は `ToolSearchStrategy` インターフェースを介して実装されます：
 ```java
@@ -1461,7 +1461,7 @@ LangChain4j は現在、すぐに使える実装を3つ提供しています：
 
 カスタム戦略を実装することもできます。
 
-#### AI Services でのツール検索の設定
+#### AI Services でのツール検索の設定 {#configuring-tool-search-in-ai-services}
 
 ツール検索は AI Service レベルで設定されます：
 
@@ -1480,7 +1480,7 @@ Assistant assistant = AiServices.builder(Assistant.class)
 - ツールの発見は、明示的でモデル駆動型のステップになります
 - 特に大規模なツールセットの場合、トークン使用量が削減されます
 
-#### ツール検索を使用するタイミング
+#### ツール検索を使用するタイミング {#when-to-use-tool-search}
 
 ツール検索は、以下の状況で特に役立ちます：
 - 多数のツール（数十個または数百個）がある場合
@@ -1491,7 +1491,7 @@ Assistant assistant = AiServices.builder(Assistant.class)
 ツールが少数しかない場合、またはすべてのツールが常に関連する場合は、
 通常のアプローチの方が簡単な場合があります。
 
-#### 常時表示のツール
+#### 常時表示のツール {#always-visible-tools}
 
 ツール検索を有効にすると、ツールは通常、ツール検索呼び出しで発見されるまで LLM から隠されます。
 ただし、特定のツールを LLM に常に表示したい場合があります。
@@ -1503,7 +1503,7 @@ Assistant assistant = AiServices.builder(Assistant.class)
 
 LangChain4j は、`ALWAYS_VISIBLE` ツール検索動作を通じてこれをサポートします。
 
-##### 仕組み
+##### 仕組み {#how-it-works}
 
 ツールが `ALWAYS_VISIBLE` とマークされると：
 - 最初のリクエストで LLM に公開されます
@@ -1513,7 +1513,7 @@ LangChain4j は、`ALWAYS_VISIBLE` ツール検索動作を通じてこれをサ
 
 他のすべてのツールは、通常のツール検索フローに従い続けます。
 
-##### `@Tool` アノテーションの使用
+##### `@Tool` アノテーションの使用 {#using-tool-annotation}
 
 `@Tool` アノテーションを使用して、ツールを常時表示としてマークできます：
 ```java
@@ -1523,7 +1523,7 @@ String getWeather(String city) {
 }
 ```
 
-##### `McpToolProvider` の使用
+##### `McpToolProvider` の使用 {#using-mcptoolprovider}
 
 MCP ツール（`McpToolProvider` 経由）を使用する場合、`alwaysVisibleToolNames` で常に表示されるツールを設定できます：
 
@@ -1534,7 +1534,7 @@ McpToolProvider.builder()
     .build();
 ```
 
-##### `ToolSpecification` の使用
+##### `ToolSpecification` の使用 {#using-toolspecification}
 
 ツールをプログラムで設定する場合、`metadata` を使用してそれらを常に表示するようにマークできます：
 ```java
@@ -1548,7 +1548,7 @@ ToolSpecification toolSpecification = ToolSpecification.builder()
     .build();
 ```
 
-#### 注意点と制限事項
+#### 注意点と制限事項 {#notes-and-limitations}
 
 :::note
 ツール検索は、LLMがいつどのようにツールを検索すべきかを理解する能力に依存しています。
@@ -1566,7 +1566,7 @@ ToolSpecification toolSpecification = ToolSpecification.builder()
 それらは LLM に見えるツールへ追加されます。
 :::
 
-### ツール実行リクエストの結果を即座に返す
+### ツール実行リクエストの結果を即座に返す {#returning-immediately-the-result-of-a-tool-execution-request}
 
 デフォルトでは、ツール実行リクエストの結果はLLMに送り返され、LLMはその結果を使用してさらに再処理を行います。しかし、状況によっては、そのツール実行リクエストによって生成された結果が、すでにAIサービスの呼び出しの期待される結果を表している場合があります。このような場合、ツールがその結果を即座に直接返すように構成し、LLMによる無駄でリソースを消費する再処理をスキップすることが可能です。これは、次の例のように`@Tool`アノテーションの`returnBehavior`フィールドを構成することで実現できます：
 
@@ -1632,7 +1632,7 @@ Result<String> result = assistant.chat("How much is 37 plus 87?");
 が必要です。
 :::
 
-#### 非 `Result` の AI Service メソッド戻り値型
+#### 非 `Result` の AI Service メソッド戻り値型 {#non-result-ai-service-method-return-types}
 
 AI Service メソッドのシグネチャが `Result` 型を返さない場合、即時ツール呼び出しが存在する際に、
 チャットメソッド呼び出しは成功する場合も失敗する場合もあり、その規則は以下の通りです：
@@ -1664,7 +1664,7 @@ LLM が `IMMEDIATE_IF_LAST` のツールを通常のツールと一緒に呼べ�
 その他の戻り値型は `IllegalConfigurationException` で失敗します。
 このような結果のテキストまたはコンテンツを取得するには `Result` を返してください。
 
-#### 単一応答内の複数ツール呼び出しにおける即時返却ルール
+#### 単一応答内の複数ツール呼び出しにおける即時返却ルール {#immediate-return-rule-with-multiple-tool-calls-in-a-single-response}
 
 LLM が単一の応答で複数のツール呼び出しを返す場合、
 ループは以下の**2 つ**の条件が両方とも満たされた場合にのみ即時返却されます（結果を LLM に送り返さない）：
@@ -1691,7 +1691,7 @@ LLM が単一の応答で複数のツール呼び出しを返す場合、
 
 即時返却と再処理の完全なマトリックスは `ReturnBehavior` の Javadoc を参照してください。
 
-#### 操作シーケンスを明示的に終了するツールのための `IMMEDIATE_IF_LAST`
+#### 操作シーケンスを明示的に終了するツールのための `IMMEDIATE_IF_LAST` {#immediate_if_last-for-tools-that-explicitly-close-an-action-sequence}
 
 `ReturnBehavior.IMMEDIATE_IF_LAST` は、LLM が多段階操作の終了を明示的に示すために使用するツールに適しています。例えば、LLM が一連のクリックやナビゲーションなどの後に追加する
 `endExecutionAndGetFinalResult` ツールなどです。
@@ -1728,7 +1728,7 @@ LLM が終了ツールを最後以外の位置に置いた場合
 
 `IMMEDIATE` と同様に、`IMMEDIATE_IF_LAST` は戻り値の型が `Result<T>` の AI サービスのみで使用できます。
 
-### エラー処理
+### エラー処理 {#error-handling}
 
 :::note
 以下のデフォルトは、同期モードと `TokenStream` モードに適用されます。非同期モードとリアクティブモードは、
@@ -1738,7 +1738,7 @@ LLM が終了ツールを最後以外の位置に置いた場合
 [ノンブロッキングとリアクティブ](/tutorials/non-blocking#tool-errors)を参照してください。
 :::
 
-#### 既製のハンドラー
+#### 既製のハンドラー {#ready-made-handlers}
 
 両方のハンドラーインターフェースには、最も一般的なケース向けの既製の実装が付属しているため、
 それらのケースでは自分でハンドラーを書く必要はありません：
@@ -1783,7 +1783,7 @@ LangChain4j は JVM ごとに 1 回警告をログに記録します。ハンド
 無効にできます。
 :::
 
-##### Quarkus でのハンドラーの設定
+##### Quarkus でのハンドラーの設定 {#configuring-the-handlers-in-quarkus}
 
 このページの例では `AiServices.builder(...)` を使用しています。Quarkus では、AI Service は
 `@RegisterAiService` で宣言され、ハンドラーはインターフェースの静的メソッドで設定します：
@@ -1809,7 +1809,7 @@ Quarkus は AI Service を自身で構築するため、上記の警告はそこ
 LLM に送信し、`ToolErrorVisibleToLlm` を参照しません。そのインターフェースを尊重させるには、上記のように
 `failInvocationUnlessVisibleToLlm()` または `sendExceptionMessageToLlm()` を明示的に設定してください。
 
-##### Spring Boot でのハンドラーの設定
+##### Spring Boot でのハンドラーの設定 {#configuring-the-handlers-in-spring-boot}
 
 Spring Boot スターターでは、AI Service は `@AiService` で宣言し、ハンドラーは bean として宣言します：
 
@@ -1848,7 +1848,7 @@ interface Assistant {
 ワイヤリングモードの詳細については、[Spring Boot 統合](/tutorials/spring-boot-integration#explicit-component-wiring)を参照してください。
 
 
-#### ツール名エラーの処理
+#### ツール名エラーの処理 {#handling-tool-name-errors}
 
 LLM がツール呼び出しで幻覚を起こす、
 つまり存在しない名前のツールを使用するよう要求することがあります。
@@ -1867,7 +1867,7 @@ AssistantHallucinatedTool assistant = AiServices.builder(AssistantHallucinatedTo
         .build();
 ```
 
-#### ツール引数エラーの処理
+#### ツール引数エラーの処理 {#handling-tool-arguments-errors}
 
 デフォルトでは、ツール引数に問題がある場合（例：LLM が無効な JSON を生成した、必須パラメータを省略したなど）、AI サービスはツールを実行できず、例外で失敗します。
 
@@ -1931,7 +1931,7 @@ try {
 }
 ```
 
-##### 生の例外へのアクセス
+##### 生の例外へのアクセス {#accessing-raw-exception}
 
 ツールが別の例外をラップする例外（例：`SecurityException` をラップする `ToolGuardrailException`）をスローした場合、
 LangChain4j は `getCause()` を介して内部の原因を抽出し、それを `error` 引数として渡します。
@@ -1951,7 +1951,7 @@ Assistant assistant = AiServices.builder(Assistant.class)
         .build();
 ```
 
-#### ツール実行エラーの処理
+#### ツール実行エラーの処理 {#handling-tool-execution-errors}
 
 デフォルトでは、`@Tool` アノテーションが付与されたメソッドが `Exception` をスローした場合、
 その `Exception` のメッセージ（`e.getMessage()`）がツール実行の結果として LLM に送信されます。
@@ -2136,7 +2136,7 @@ LLM 応答が `ChatMemory` に保存される前に呼び出しが終了した�
 suppressed exception に追加され、一部または全部の呼び出しに結果がないままとなり、
 次回の会話を LLM プロバイダーが拒否する可能性があります。
 
-### 補償ツールアクション
+### 補償ツールアクション {#compensating-tool-actions}
 
 AIサービスがタスクを達成するために複数のツールを使用する場合、1つのツールの失敗によりシステムが不整合な状態になる可能性があります — 一部のツールはすでに正常に実行された一方で、他のツールは実行されていない状態です。例えば、銀行振込では、LLMが受取人の口座に先に入金し、その後、送金元の口座から残高不足で引き落としに失敗すると、受取人に余分なお金が残ることになります。
 
@@ -2145,7 +2145,7 @@ AIサービスがタスクを達成するために複数のツールを使用す
 その AI Service 呼び出しで成功し補償アクションを宣言しているすべてのツール呼び出しが、
 逆順で自動的に取り消されます。
 
-#### `@CompensateFor`による補償アクションの宣言
+#### `@CompensateFor`による補償アクションの宣言 {#declaring-compensating-actions-with-compensatefor}
 
 メソッドに`@CompensateFor`アノテーションを使用して、`@Tool`の補償アクションとして宣言します。`value`は、LLMに公開されるツール名と一致する必要があります — `@Tool(name = ...)`属性が設定されている場合はその値、それ以外の場合は`@Tool`メソッド名（デフォルトでツール名として使用）です。
 補償メソッドは、ツールと同じパラメータ型を持つか、単一の`ToolExecution`パラメータを受け入れる必要があります。
@@ -2323,7 +2323,7 @@ Assistant assistant = AiServices.builder(Assistant.class)
 
 このセクションの残りは、これらの補償アクションにも `@CompensateFor` メソッドと同様に適用されます。
 
-#### 補償の有効化
+#### 補償の有効化 {#enabling-compensation}
 
 AI Service を構築する際に `.compensateOnToolErrors(true)` を呼び出します：
 
@@ -2430,7 +2430,7 @@ Assistant assistant = AiServices.builder(Assistant.class)
 読み取り専用ツールの結果をサニタイズするだけなら、ロールバックしない `successWith(..)` を使います。
 全ケースの表は[ツールガードレール](/tutorials/tool-guardrails#compensation)にあります。
 
-#### 検証
+#### 検証 {#validation}
 
 `.compensateOnToolErrors(true)` を有効にすると、各 `@CompensateFor` が検証されます：
 - 参照されるツールは（名前によって）同じオブジェクト上に存在する必要があります。
@@ -2442,7 +2442,7 @@ Assistant assistant = AiServices.builder(Assistant.class)
 `.compensateOnToolErrors(true)` が有効でない場合、`@CompensateFor` アノテーションは
 静かに無視され、検証は実行されません。
 
-#### 注意事項と制限
+#### 注意事項と制限 {#notes-and-limitations}
 
 :::note
 ロールバックを開始するのはツールエラーまたはキャンセルだけです。
@@ -2487,7 +2487,7 @@ LLM がユーザーへ取り消し済みと伝えないようにします。ツ�
 補償ツール操作は現在実験的としてマークされており、将来のバージョンで進化する可能性があります。
 :::
 
-## モデルコンテキストプロトコル（MCP）
+## モデルコンテキストプロトコル（MCP） {#model-context-protocol-mcp}
 
 [MCP サーバーからツールをインポート](https://modelcontextprotocol.io/docs/concepts/tools)することもできます。
 詳細については、[こちら](/tutorials/mcp/#creating-an-mcp-tool-provider)を参照してください。
@@ -2500,12 +2500,12 @@ LLM がユーザーへ取り消し済みと伝えないようにします。ツ�
 [ノンブロッキングとリアクティブ](/tutorials/non-blocking)を参照してください。
 :::
 
-## 関連チュートリアル
+## 関連チュートリアル {#related-tutorials}
 
 - [Tools の素晴らしいガイド](https://www.youtube.com/watch?v=cjI_6Siry-s)
   著者：[Tales from the jar side (Ken Kousen)](https://www.youtube.com/@talesfromthejarside)
 
-## 例
+## 例 {#examples}
 
 - [ツールを使用した例](https://github.com/langchain4j/langchain4j-examples/blob/main/other-examples/src/main/java/ServiceWithToolsExample.java)
 - [動的ツールを使用した例](https://github.com/langchain4j/langchain4j-examples/blob/main/other-examples/src/main/java/ServiceWithDynamicToolsExample.java)

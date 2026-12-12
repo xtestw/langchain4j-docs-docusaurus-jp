@@ -2,13 +2,13 @@
 sidebar_position: 35
 ---
 
-# Payara Micro 統合
+# Payara Micro 統合 {#payara-micro-integration}
 
 LangChain4j は、Jakarta EE と MicroProfile の標準機能を利用した依存性注入と設定管理により、Payara Micro アプリケーションへシームレスに統合できます。
 
 本ガイドでは、MicroProfile Config で設定を管理しつつ、JAX-RS リソースが LangChain4j モデルを直接インスタンス化して利用する方法を示します。
 
-## Maven 依存関係
+## Maven 依存関係 {#maven-dependencies}
 
 まず、pom.xml に langchain4j コア依存関係と、必要なモデル統合モジュールを追加します：
 ```xml
@@ -42,7 +42,7 @@ LangChain4j は、Jakarta EE と MicroProfile の標準機能を利用した依�
 </dependencies>
 ```
 
-## 複数モデルの設定
+## 複数モデルの設定 {#configuring-multiple-models}
 
 複数の AI モデルは、`src/main/resources/META-INF/microprofile-config.properties` にある MicroProfile 設定ファイルへそれぞれのプロパティを記述することで設定できます。例：
 ```
@@ -56,7 +56,7 @@ deepseek.api.key=${DEEPSEEK_API_KEY}
 deepseek.chat.model=deepseek-reasoner
 ```
 
-## チャットリソースの実装
+## チャットリソースの実装 {#implementing-the-chat-resources}
 
 このアプローチでは、各 JAX-RS リソースが自身の AI モデルインスタンスを管理します。このパターンは各プロバイダーで再利用されます。
 
@@ -111,7 +111,7 @@ public class OpenAiChatModelResource {
 
 後者は `OpenAiChatModel` クラスを再利用し、baseUrl のみを [deepseek API](https://api.deepseek.com) に変更している点に注意してください。これはライブラリの柔軟性を示しています。
 
-## API ドキュメント
+## API ドキュメント {#api-documentation}
 
 サンプルプロジェクトには、API エンドポイントを対話的に探索・テストするための Swagger UI が含まれています。
 
@@ -131,15 +131,15 @@ endpoints:
 components: {}
 ```
 
-## サンプルアプリケーションの実行
+## サンプルアプリケーションの実行 {#running-the-example-application}
 
 このプロジェクトは Payara Micro Maven プラグインで実行するよう設定されています。
 
-### 前提条件：
+### 前提条件： {#prerequisites}
 - Java SE 21+
 - Maven の実行環境
 
-### 実行手順
+### 実行手順 {#execution}
 1. プロジェクトのルートディレクトリでターミナルを開きます。
 2. API キー用の必要な環境変数を設定します。アプリケーションは AI サービスへの認証にこれらを必要とします。次を設定してください：
    - OPENAI_API_KEY

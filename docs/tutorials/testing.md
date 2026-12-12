@@ -8,7 +8,7 @@ sidebar_label: "テスト"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 
-# テスト
+# テスト {#testing}
 
 大規模言語モデル（LLM）を利用するアプリケーションは、通常のコードよりもテストが困難です。
 
@@ -36,7 +36,7 @@ import TabItem from '@theme/TabItem';
 `langchain4j-test` は実験的機能です。今後のリリースで API が変更される可能性があります。
 :::
 
-## セットアップ
+## セットアップ {#setup}
 
 `langchain4j-test` をテスト依存関係に追加します。バージョンは `langchain4j-bom` から取得します。
 
@@ -186,7 +186,7 @@ AIサービスは、ツール呼び出しの引数を同名のツールメソッ
 
 モックは実行されたステップと受信したリクエストを記憶するため、テストごとに新しいモックを作成してください。
 
-### モデルが受信した内容
+### モデルが受信した内容 {#what-the-model-received}
 
 コードがモデルに送信した内容を確認するには、モックが記録したリクエストを使用します。`requests()` はすべて、`request()` は唯一のリクエスト、`lastRequest()` は最後のリクエストを返します。
 
@@ -197,7 +197,7 @@ assertThat(model.requests().get(0))
         .hasToolSpecification("cancelBooking");
 ```
 
-### ストリーミング
+### ストリーミング {#streaming}
 
 `MockStreamingChatModel` は `StreamingChatModel` に対して同じ機能を提供します。各ステップは回答を複数の部分に分けてストリーミングできます。
 
@@ -240,7 +240,7 @@ MockStreamingChatModel model = MockStreamingChatModel.thatStreams("Your booking 
 
 [ストリーミングおよび非同期メソッド](#streaming-and-asynchronous-methods)では、ストリーミング AIサービスをテストする、より短い方法を説明します。
 
-### その他のモデル
+### その他のモデル {#other-models}
 
 次の各モデルに対応するモックがあります。すべて同じルールに従います。`that...` と `then...` のステップ、`thenRepeats()`、`thatFails(...)`、記録された `requests()` を利用できます。
 
@@ -323,7 +323,7 @@ assertThat(capture).hasToolExecutedWith("cancelBooking", arguments ->
 assertThat(capture.lastRequest()).hasLastUserMessageContaining("MS-777");
 ```
 
-### 取得したコンテンツ
+### 取得したコンテンツ {#retrieved-content}
 
 [検索拡張生成（RAG）](/tutorials/rag)を使用する AIサービスでは、取得された内容と、それがモデルに届いたことを確認します。
 
@@ -347,7 +347,7 @@ void should_send_the_rental_terms_to_the_model() {
 
 独自のテストでは、アプリケーションのコンテンツリトリーバーを使用し、実際に取得した内容をテストで確認してください。
 
-### 失敗
+### 失敗 {#failures}
 
 ツールが例外をスローしたときの動作は、AIサービスのツール実行エラーハンドラーによって決まります（[エラー処理](/tutorials/tools#error-handling)を参照）。たとえば `ToolExecutionErrorHandler.failInvocationUnlessVisibleToLlm()` で明示的に設定してください。不明な予約に対して `cancelBooking` がスローする例外のように、`ToolErrorVisibleToLlm` を実装する例外はモデルに送信され、その後モデルが回答できるため、呼び出しは成功します。それ以外の例外では呼び出しが失敗します。ハンドラーを設定しない場合、同期メソッドと `TokenStream` メソッドはすべての例外メッセージをモデルに送信するため、アプリケーションの内部情報が公開される可能性があります（[ツール実行エラーの処理](/tutorials/tools#handling-tool-execution-errors)を参照）。
 
@@ -411,7 +411,7 @@ void should_stream_the_answer() {
 
 `capture(...)` は、ラムダを実行するスレッドで呼び出された AIサービスと、そのサービスがツールなどから続けて呼び出す AIサービスをキャプチャします。実行中のサーバーへの HTTP リクエストや `@Async` メソッドなど、別のスレッドで呼び出された AIサービスはキャプチャしません。そのため、並列実行されるテストが互いの AIサービスを認識することはありません。`capture(...)` は AIサービスが完了するまでブロックするため、イベントループスレッドではなく、必ずテストスレッドで呼び出してください。詳細は [Javadoc](https://docs.langchain4j.dev/apidocs/dev/langchain4j/test/service/AiServiceCapture.html)を参照してください。
 
-## Quarkus と Spring Boot での使用
+## Quarkus と Spring Boot での使用 {#in-quarkus-and-spring-boot}
 
 - Quarkus アプリケーションでは、[Quarkus LangChain4j のテストガイド](https://docs.quarkiverse.io/quarkus-langchain4j/dev/testing.html)を参照してください。
 - Spring Boot アプリケーションでは、Spring Boot Integration ページの[テスト](/tutorials/spring-boot-integration#testing)を参照してください。
@@ -463,7 +463,7 @@ Please cancel my booking MS-999
 
 評判モデルが確信できない場合（`NOT_SURE`）も、満たされていないものとして扱われます。
 
-### チャットモデルまたは意思決定モデルを評判モデルにする
+### チャットモデルまたは意思決定モデルを評判モデルにする {#chat-model-or-decision-model-as-the-judge}
 
 - `ChatModel` から作成した評判モデルは、上記のように各判定の理由を説明します。モデルは JSON Schema レスポンス形式をサポートしている必要があります。1 つのアサーションのすべての基準は 1 回のリクエストで評価されます。`Judge.from(judgeModel).withOneRequestPerCriterion()` を使用すると、基準ごとに独立したリクエストを使うため、基準同士が影響しませんが、コストは高くなります。
 - [`DecisionModel`](/tutorials/decision-models) から作成した評判モデルは、各基準を満たす確率を回答します。確率が 0.5 以上なら基準に合格します。`Judge.from(decisionModel).withThreshold(0.7)` で変更できます。モデルごとに確率の較正方法が異なるため、自分でラベル付けした回答を使ってしきい値を選択してください（[確率と信頼度](/tutorials/decision-models#probabilities-and-confidence)を参照）。この評判モデルは理由を示さず、会話と独立したソースを同時に受け取ることもできません。その場合はソースを会話に含めてください。
@@ -474,7 +474,7 @@ Judge judge = Judge.from(decisionModel);
 judge.assertThat(answer).satisfies("says that booking MS-999 cannot be found");
 ```
 
-### 適切な基準の記述
+### 適切な基準の記述 {#writing-good-criteria}
 
 曖昧な基準では判定が一貫しません。
 
@@ -492,7 +492,7 @@ judge.assertThat(answer)
                 .notSatisfiedWhen("it only says that the booking cannot be found"));
 ```
 
-### 根拠と会話
+### 根拠と会話 {#grounding-and-conversations}
 
 RAG の回答が取得したソースに書かれていることだけを述べ、事実を捏造（ハルシネーション）していないことを確認するには、ソースを評判モデルに渡します。
 
@@ -521,7 +521,7 @@ judge.assertThat(capture.outputText())
 
 評判モデルが受け取る指示を変更するには、チャット評判モデルでは `withSystemMessage(...)` で独自のシステムメッセージを渡し、意思決定評判モデルでは `withQuestion(...)` で各基準に対する独自の質問を渡します。複数の評判モデルによる投票など、別の方法で評価するには `Judge` を実装してください。`judge.assertThat(...)` はすべての実装で機能します。
 
-### 評判モデルの選択
+### 評判モデルの選択 {#choosing-the-judge-model}
 
 評判モデルは誤ることがあり、判定も実行ごとに変わる可能性があります。
 
@@ -541,7 +541,7 @@ judge.assertThat(capture.outputText())
 - **絶対に起きてはならないことを頻度に頼らないでください。** たとえば、別の顧客の予約をキャンセルすることです。毎回、評判モデルを使わずに `cancelBooking` が実行されていないことを確認するか、さらに望ましくはコードで防止してください。
 - **アプリケーションと評判モデルの両方のモデルバージョンを固定します。** プロバイダーがモデル名を新しいモデルに切り替えたことで、テストが突然失敗し始めるのを防ぎます。
 
-## ガードレールのテスト
+## ガードレールのテスト {#testing-guardrails}
 
 `langchain4j-test` には[ガードレール](/tutorials/guardrails)用のアサーションもあります。[入力ガードレールのユニットテスト](/tutorials/guardrails#unit-testing-input-guardrails)と[出力ガードレールのユニットテスト](/tutorials/guardrails#unit-testing-output-guardrails)を参照してください。
 [ツールガードレール](/tutorials/tool-guardrails)用の同様のアサーションはありません。[ツールガードレールのユニットテスト](/tutorials/tool-guardrails#unit-testing-tool-guardrails)に示すように、結果を通常のアサーションでテストしてください。

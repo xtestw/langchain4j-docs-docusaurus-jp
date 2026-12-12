@@ -9,7 +9,7 @@ import ThemedImage from '@theme/ThemedImage';
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 
-# ガードレール（Guardrails）
+# ガードレール（Guardrails） {#guardrails}
 
 :::note
 ガードレールは実験的な機能です。API と動作は将来のバージョンで変更される可能性があります。
@@ -38,7 +38,7 @@ import TabItem from '@theme/TabItem';
 
 この実装はもともと [Quarkus LangChain4j 拡張](https://docs.quarkiverse.io/quarkus-langchain4j/dev/) で行われ、ここにバックポートされました。
 
-## ガードレールの実装
+## ガードレールの実装 {#implementing-guardrails}
 
 理想的には、ガードレールの実装は [単一責任の原則](https://en.wikipedia.org/wiki/Single-responsibility_principle) に従うべきです。つまり、各ガードレールクラスは 1 つのことだけを検証します。その後、ガードレールをチェーンして複数の事柄を防ぐようにします。
 
@@ -68,11 +68,11 @@ import TabItem from '@theme/TabItem';
 出力ガードレールチェーン内のいずれかのガードレールが出力を書き換えた後は、後続の **_fatal with retry_** または **_fatal with reprompt_** の結果は許可されません。LLM が、すでに書き換えられたテキストに対して新しい応答を生成するよう求められることになるためです。この場合、実行は `OutputGuardrailException` で中断され、そのメッセージには `Retry or reprompt is not allowed after a rewritten output` が含まれます。
 :::
 
-## 入力ガードレール
+## 入力ガードレール {#input-guardrails}
 
 入力ガードレールは、LLM が呼び出される前に実行される関数です。入力ガードレールが失敗すると、LLM の呼び出しが防止されます。入力ガードレールは LLM 呼び出し直前の最後のステップです。[RAG](/tutorials/rag) 操作が行われた _後に_ 呼び出されます。
 
-### 入力ガードレールの実装
+### 入力ガードレールの実装 {#implementing-input-guardrails}
 
 入力ガードレールは [`InputGuardrail`](https://github.com/langchain4j/langchain4j/blob/main/langchain4j-core/src/main/java/dev/langchain4j/guardrail/InputGuardrail.java) インターフェースを実装することで実現します。`InputGuardrail` インターフェースには `validate` メソッドの 2 つのバリアントがあり、少なくとも 1 つを実装する必要があります：
 
@@ -93,7 +93,7 @@ InputGuardrailResult validate(InputGuardrailRequest params);
 
 入力ガードレールは、操作が同期でも非同期/ストリーミングでも使用できます。
 
-### 入力ガードレールの結果
+### 入力ガードレールの結果 {#input-guardrail-outcomes}
 
 入力ガードレールは次の結果を取り得ます。`InputGuardrail` インターフェースには、これらの結果を提供するヘルパーメソッドがあります：
 
@@ -104,7 +104,7 @@ InputGuardrailResult validate(InputGuardrailRequest params);
 | **_failure_**                       | `failure(String)` または `failure(String, Throwable)` | - 入力は無効ですが、考えられるすべての検証問題を蓄積するため、チェーン内の後続ガードレールは引き続き実行されます。<br/> - LLM は呼び出されません。<br/> - `Throwable` が渡された場合、呼び出し側は `InputGuardrailException` をキャッチして `cause` を確認できます。ここに渡された `Throwable` になります。 |
 | **_fatal_**                         | `fatal(String)` または `fatal(String, Throwable)`     | - 入力は無効であり、`InputGuardrailException` で実行が中断されます。<br/> - LLM は呼び出されません。<br/> - `Throwable` が渡された場合、呼び出し側は `InputGuardrailException` をキャッチして `cause` を確認できます。ここに渡された `Throwable` になります。                                                        |
 
-### 入力ガードレールの宣言
+### 入力ガードレールの宣言 {#declaring-input-guardrails}
 
 入力ガードレールの宣言方法はいくつかあり、優先順位の高い順に次のとおりです：
 1. [`AiServices`](https://github.com/langchain4j/langchain4j/blob/main/langchain4j/src/main/java/dev/langchain4j/service/AiServices.java) ビルダーに直接設定された [`InputGuardrail`](https://github.com/langchain4j/langchain4j/blob/main/langchain4j-core/src/main/java/dev/langchain4j/guardrail/InputGuardrail.java) 実装のクラス名またはインスタンス。
@@ -112,7 +112,7 @@ InputGuardrailResult validate(InputGuardrailRequest params);
 3. [AI Service](/tutorials/ai-services) クラスに付けられた [`@InputGuardrails` アノテーション](https://github.com/langchain4j/langchain4j/blob/main/langchain4j/src/main/java/dev/langchain4j/service/guardrail/InputGuardrails.java)。
 宣言方法に関係なく、入力ガードレールは常にリストに現れる順序で実行されます。リスト内のいずれかのガードレールによって書き換えられたユーザーメッセージは、それに続くガードレールから見え、後続のガードレールが再度書き換えない限り、LLM にも渡されます。
 
-#### `AiServices` ビルダー
+#### `AiServices` ビルダー {#aiservices-builder}
 
 [`AiServices`](https://github.com/langchain4j/langchain4j/blob/main/langchain4j/src/main/java/dev/langchain4j/service/AiServices.java) ビルダーに直接設定された [`InputGuardrail`](https://github.com/langchain4j/langchain4j/blob/main/langchain4j-core/src/main/java/dev/langchain4j/guardrail/InputGuardrail.java) 実装のクラス名またはインスタンスが最も高い優先順位を持ちます。つまり、他の方法で宣言されていても、ビルダーに直接宣言されたものが使用されます。
 
@@ -152,7 +152,7 @@ var assistant = AiServices.builder(Assistant.class)
 クラスをインスタンスに変換する方法はカスタマイズできます。例えば、依存性注入を使うフレームワーク（[Quarkus](https://quarkus.io) や [Spring](https://spring.io) など）は、[拡張ポイント](#extension-points) を使って、毎回リフレクションで新しいインスタンスを作成するのではなく、クラスインスタンスの管理方法に基づいてインスタンスを提供できます。
 :::
 
-#### 個々の AI Service メソッドへのアノテーション
+#### 個々の AI Service メソッドへのアノテーション {#annotation-on-individual-ai-service-methods}
 
 個々の [AI Service](/tutorials/ai-services) メソッドに付けられた [`@InputGuardrails` アノテーション](https://github.com/langchain4j/langchain4j/blob/main/langchain4j/src/main/java/dev/langchain4j/service/guardrail/InputGuardrails.java) が次に高い優先順位を持ちます。
 
@@ -176,7 +176,7 @@ var assistant = AiServices.create(Assistant.class, chatModel);
 
 `doSomethingElse` メソッドにはガードレールがありません。
 
-#### AI Service クラスへのアノテーション
+#### AI Service クラスへのアノテーション {#annotation-on-the-ai-service-class}
 
 [AI Service](/tutorials/ai-services) クラスに付けられた [`@InputGuardrails` アノテーション](https://github.com/langchain4j/langchain4j/blob/main/langchain4j/src/main/java/dev/langchain4j/service/guardrail/InputGuardrails.java) が最も低い優先順位を持ちます。
 
@@ -197,7 +197,7 @@ var assistant = AiServices.create(Assistant.class, chatModel);
 - `FirstInputGuardrail` または `SecondInputGuardrail` のいずれもユーザーメッセージを書き換えられます。
 - `FirstInputGuardrail` がユーザーメッセージを書き換えた場合、`SecondInputGuardrail` は新しいユーザーメッセージを入力として受け取ります。
 
-### 入力ガードレールのユニットテスト
+### 入力ガードレールのユニットテスト {#unit-testing-input-guardrails}
 
 `langchain4j-test` モジュールには、[AssertJ](https://assertj.github.io/doc/) に基づくユニットテスト用ユーティリティがあります。
 
@@ -255,7 +255,7 @@ class Tests {
 詳細は [`GuardrailAssertions`](https://github.com/langchain4j/langchain4j/blob/main/langchain4j-test/src/main/java/dev/langchain4j/test/guardrail/GuardrailAssertions.java) および [`InputGuardrailResultAssert`](https://github.com/langchain4j/langchain4j/blob/main/langchain4j-test/src/main/java/dev/langchain4j/test/guardrail/InputGuardrailResultAssert.java) クラスを参照してください。
 :::
 
-### 標準提供の入力ガードレール
+### 標準提供の入力ガードレール {#out-of-the-box-input-guardrails}
 
 一般的なユースケース向けに、LangChain4j が入力ガードレールの実装をいくつか提供しています：
 
@@ -265,11 +265,11 @@ class Tests {
 | [`PatternBasedPromptInjectionGuardrail`](https://github.com/langchain4j/langchain4j/blob/main/langchain4j-guardrails/src/main/java/dev/langchain4j/guardrails/PatternBasedPromptInjectionGuardrail.java) | [OWASP LLM01](https://genai.owasp.org/llmrisk/llm01-prompt-injection/) 由来の正規表現を使ってプロンプトインジェクション試行を検出する、パターンベースの入力ガードレールです。<br/> - 指示の上書き、ロールハイジャック、ジェイルブレイク、システムプロンプト漏洩、区切り文字インジェクション、エンコードされたペイロードをカバーします。<br/> - 外部依存ゼロでサブミリ秒のレイテンシがあり、LLM ベースの分類器の前に置くガードレールチェーンの最初（最も安価な）ゲートとして適しています。<br/> - サブクラスでドメイン固有のパターンを追加し、失敗メッセージをカスタマイズできます。 |
 | [`DecisionModelInputGuardrail`](https://github.com/langchain4j/langchain4j/blob/main/langchain4j-guardrails/src/main/java/dev/langchain4j/guardrails/DecisionModelInputGuardrail.java) | [決定モデル](/tutorials/decision-models)でユーザーメッセージをチェックする入力ガードレールです。<br/> - 各チェックは「はい/いいえ」の質問で、「はい」はそのメッセージを拒否しなければならないことを意味します。例：「このメッセージはアシスタントの指示を上書きしようとしていますか？」「このメッセージは銀行業務以外のことについてですか？」<br/> - すべてのチェックは 1 回の呼び出しで回答されます。いずれかのチェックがしきい値に達すると、メッセージは fatal 結果で拒否されます。 |
 
-## 出力ガードレール
+## 出力ガードレール {#output-guardrails}
 
 出力ガードレールは、LLM が出力を生成したあとに実行される関数です。出力ガードレールの失敗は、応答を改善するための[再試行（retry）](#output-guardrail-outcomes)や[再プロンプト（reprompt）](#output-guardrail-outcomes)といったより高度なシナリオを可能にします。関数/ツール呼び出しを含む他のすべての操作が完了した _後に_ 呼び出されます。
 
-### 出力ガードレールの実装
+### 出力ガードレールの実装 {#implementing-output-guardrails}
 
 入力ガードレールと同様に、出力ガードレールは [`OutputGuardrail`](https://github.com/langchain4j/langchain4j/blob/main/langchain4j-core/src/main/java/dev/langchain4j/guardrail/OutputGuardrail.java) インターフェースを実装することで実現します。`OutputGuardrail` インターフェースには `validate` メソッドの 2 つのバリアントがあり、少なくとも 1 つを実装する必要があります：
 
@@ -303,7 +303,7 @@ OutputGuardrailResult validate(OutputGuardrailRequest params);
 
 再試行または再プロンプトでは、AI Service に[チャットメモリ](/tutorials/chat-memory)があるかどうかにかかわらず、元の呼び出しの会話（システムメッセージ、ユーザーメッセージ、すべてのツール呼び出しと結果、および拒否された応答）が再送信されます。チャットメモリがない場合、会話はその呼び出しの間だけ保持されます。
 
-### 出力ガードレールの宣言
+### 出力ガードレールの宣言 {#declaring-output-guardrails}
 
 出力ガードレールの宣言方法はいくつかあり、優先順位の高い順に次のとおりです：
 1. [`AiServices`](https://github.com/langchain4j/langchain4j/blob/main/langchain4j/src/main/java/dev/langchain4j/service/AiServices.java) ビルダーに直接設定された [`OutputGuardrail`](https://github.com/langchain4j/langchain4j/blob/main/langchain4j-core/src/main/java/dev/langchain4j/guardrail/OutputGuardrail.java) 実装のクラス名またはインスタンス。
@@ -312,7 +312,7 @@ OutputGuardrailResult validate(OutputGuardrailRequest params);
 
 宣言方法に関係なく、出力ガードレールは常にリストに現れる順序で実行されます。リスト内のいずれかのガードレールによって書き換えられた出力は、それに続くガードレールから見え、後続のガードレールが再度書き換えない限り、呼び出し側にも返されます。
 
-#### `AiServices` ビルダー
+#### `AiServices` ビルダー {#aiservices-builder}
 
 [`AiServices`](https://github.com/langchain4j/langchain4j/blob/main/langchain4j/src/main/java/dev/langchain4j/service/AiServices.java) ビルダーに直接設定された [`OutputGuardrail`](https://github.com/langchain4j/langchain4j/blob/main/langchain4j-core/src/main/java/dev/langchain4j/guardrail/OutputGuardrail.java) 実装のクラス名またはインスタンスが最も高い優先順位を持ちます。つまり、他の方法で宣言されていても、ビルダーに宣言されたものが使用されます。
 
@@ -348,7 +348,7 @@ var assistant = AiServices.builder(Assistant.class)
 クラスをインスタンスに変換する方法はカスタマイズできます。例えば、依存性注入を使うフレームワーク（[Quarkus](https://quarkus.io) や [Spring](https://spring.io) など）は、[拡張ポイント](#extension-points) を使って、毎回リフレクションで新しいインスタンスを作成するのではなく、クラスインスタンスの管理方法に基づいてインスタンスを提供できます。
 :::
 
-#### 個々の AI Service メソッドへのアノテーション
+#### 個々の AI Service メソッドへのアノテーション {#annotation-on-individual-ai-service-methods}
 
 個々の [AI Service](/tutorials/ai-services) メソッドに付けられた [`@OutputGuardrails` アノテーション](https://github.com/langchain4j/langchain4j/blob/main/langchain4j/src/main/java/dev/langchain4j/service/guardrail/OutputGuardrails.java) が次に高い優先順位を持ちます。
 
@@ -371,7 +371,7 @@ var assistant = AiServices.create(Assistant.class, chatModel);
 
 `doSomethingElse` メソッドにはガードレールがありません。
 
-#### AI Service クラスへのアノテーション
+#### AI Service クラスへのアノテーション {#annotation-on-the-ai-service-class}
 
 [AI Service](/tutorials/ai-services) クラスに付けられた [`@OutputGuardrails` アノテーション](https://github.com/langchain4j/langchain4j/blob/main/langchain4j/src/main/java/dev/langchain4j/service/guardrail/OutputGuardrails.java) が最も低い優先順位を持ちます。
 
@@ -399,7 +399,7 @@ var assistant = AiServices.create(Assistant.class, chatModel);
 |:--------------|:-----------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `maxRetries`  | - 再試行または再プロンプトを行う際の、出力ガードレールの最大再試行回数。<br/> - デフォルトは `2`。<br/> - 再試行を無効にするには `0` に設定します。 |
 
-##### 個々の AI Service メソッドへのアノテーション
+##### 個々の AI Service メソッドへのアノテーション {#annotation-on-individual-ai-service-methods}
 
 ```java
 public interface MethodLevelAssistant {
@@ -413,7 +413,7 @@ public interface MethodLevelAssistant {
 var assistant = AiServices.create(MethodLevelAssistant.class, chatModel);
 ```
 
-##### AI Service クラスへのアノテーション
+##### AI Service クラスへのアノテーション {#annotation-on-the-ai-service-class}
 
 ```java
 @OutputGuardrails(
@@ -427,7 +427,7 @@ public interface ClassLevelAssistant {
 var assistant = AiServices.create(ClassLevelAssistant.class, chatModel);
 ```
 
-##### `AiServices` ビルダー
+##### `AiServices` ビルダー {#aiservices-builder}
 
 ```java
 public interface Assistant {
@@ -445,7 +445,7 @@ var assistant = AiServices.builder(Assistant.class)
         .build();
 ```
 
-### ストリーミング応答での出力ガードレール
+### ストリーミング応答での出力ガードレール {#output-guardrails-on-streaming-responses}
 
 出力ガードレールは、ストリーミング応答を伴う操作でも機能します：
 
@@ -460,7 +460,7 @@ public interface StreamingAssistant {
 
 チェーン内の **_retry_** または **_reprompt_** が最終的に成功した場合、チェーン全体が _同期的に_ 再実行されます。各ガードレールは元の順序で 1 つずつ再実行されます。チェーンが完了すると、結果が `TokenStream.onCompleteResponse` に渡されます。
 
-### 標準提供の出力ガードレール
+### 標準提供の出力ガードレール {#out-of-the-box-output-guardrails}
 
 一般的なユースケース向けに、LangChain4j が出力ガードレールの実装をいくつか提供しています：
 
@@ -469,7 +469,7 @@ public interface StreamingAssistant {
 | [`JsonExtractorOutputGuardrail`](https://github.com/langchain4j/langchain4j/blob/main/langchain4j-guardrails/src/main/java/dev/langchain4j/guardrails/JsonExtractorOutputGuardrail.java) | 応答が JSON から特定の型のオブジェクトへ正常にデシリアライズできるかどうかを確認する出力ガードレールです。<br/> - [Jackson ObjectMapper](https://github.com/FasterXML/jackson-databind) を使ってオブジェクトのデシリアライズを試みます。<br/> - 応答を期待されるオブジェクト型にデシリアライズできない場合、LLM に再プロンプトします。<br/> - 応答がすでにクリーンな JSON の場合は、デシリアライズされたオブジェクトを付与した単純な success として渡されるため、チェーン後続のガードレールは引き続き再プロンプトできます。JSON を周囲のテキストから抽出する必要があった場合、出力は抽出された JSON に書き換えられます。<br/> - そのまま使用することも、拡張してカスタマイズすることもできます（動作をカスタマイズするためにオーバーライド可能な `protected` メソッドがいくつかあります）。 |
 | [`DecisionModelOutputGuardrail`](https://github.com/langchain4j/langchain4j/blob/main/langchain4j-guardrails/src/main/java/dev/langchain4j/guardrails/DecisionModelOutputGuardrail.java) | [決定モデル](/tutorials/decision-models)でモデルの応答をチェックする出力ガードレールです。<br/> - 各チェックは「はい/いいえ」の質問で、「はい」はその応答を拒否しなければならないことを意味します。例：「この応答は個人データを開示していますか？」決定モデルは、応答を生成するためにモデルに送信されたメッセージ（システムメッセージ、ツール呼び出しとツール結果、およびそのために取得されたコンテンツを含むユーザーメッセージ）も受け取ります。[決定モデル](/tutorials/decision-models#guardrails)を参照してください。<br/> - 拒否された応答は fatal 結果で失敗するか、設定されている場合はモデルが再プロンプトされます。 |
 
-### 出力ガードレールのユニットテスト
+### 出力ガードレールのユニットテスト {#unit-testing-output-guardrails}
 
 `langchain4j-test` モジュールには、[AssertJ](https://assertj.github.io/doc/) に基づくユニットテスト用ユーティリティがあります。
 
@@ -533,7 +533,7 @@ I/O を行うガードレールは `validateAsync(...)` を実装できます。
 [ノンブロッキングとリアクティブ](/tutorials/non-blocking)を参照してください。
 :::
 
-## 組み合わせ
+## 組み合わせ {#mixing-and-matching}
 
 入力ガードレールと出力ガードレールは、好きなように組み合わせて使えます！
 
@@ -586,4 +586,3 @@ var assistant = AiServices.builder(Assistant.class)
 | [`OutputGuardrailsConfigBuilderFactory`](https://github.com/langchain4j/langchain4j/blob/main/langchain4j-core/src/main/java/dev/langchain4j/spi/guardrail/config/OutputGuardrailsConfigBuilderFactory.java) | - デフォルトの [`OutputGuardrailsConfigBuilder`](https://github.com/langchain4j/langchain4j/blob/main/langchain4j-core/src/main/java/dev/langchain4j/guardrail/config/OutputGuardrailsConfig.java) をオーバーライドおよび/または拡張するための SPI<br/> - 他のフレームワークが、出力ガードレール用の追加設定を持つ独自の実装を提供する場合があります。<br/> - 他のフレームワークが別の仕組み（例：プロパティファイル）経由で出力ガードレール設定を駆動することも可能にします。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | [`InputGuardrailExecutorBuilderFactory`](https://github.com/langchain4j/langchain4j/blob/main/langchain4j-core/src/main/java/dev/langchain4j/spi/guardrail/InputGuardrailExecutorBuilderFactory.java)        | - デフォルトの `InputGuardrailExecutorBuilder`（[`InputGuardrailExecutor`](https://github.com/langchain4j/langchain4j/blob/main/langchain4j-core/src/main/java/dev/langchain4j/guardrail/InputGuardrailExecutor.java) インスタンスの構築を担当）をオーバーライドおよび/または拡張するための SPI。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | [`OutputGuardrailExecutorBuilderFactory`](https://github.com/langchain4j/langchain4j/blob/main/langchain4j-core/src/main/java/dev/langchain4j/spi/guardrail/OutputGuardrailExecutorBuilderFactory.java)      | - デフォルトの `OutputGuardrailExecutorBuilder`（[`OutputGuardrailExecutor`](https://github.com/langchain4j/langchain4j/blob/main/langchain4j-core/src/main/java/dev/langchain4j/guardrail/OutputGuardrailExecutor.java) インスタンスの構築を担当）をオーバーライドおよび/または拡張するための SPI。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-

@@ -2,7 +2,7 @@
 sidebar_position: 32
 ---
 
-# Skills
+# Skills {#skills}
 
 :::note
 Skills API は実験的です。API と挙動は今後のリリースで変更される可能性があります。
@@ -18,9 +18,9 @@ LLM は必要に応じて skill を読み込み、初期コンテキストを小
 Skills は [Agent Skills 仕様](https://agentskills.io) に従って設計されています。
 :::
 
-## Skills の作成
+## Skills の作成 {#creating-skills}
 
-### ファイルシステムから
+### ファイルシステムから {#from-the-file-system}
 
 通常、各 skill は `SKILL.md` ファイルを含む独自のディレクトリに置かれます。
 ファイルは skill の `name` と `description` を宣言する YAML front matter ブロックで始まる必要があります。
@@ -71,7 +71,7 @@ List<FileSystemSkill> skills = FileSystemSkillLoader.loadSkills(Path.of("skills/
 FileSystemSkill skill = FileSystemSkillLoader.loadSkill(Path.of("skills/docx"));
 ```
 
-### クラスパスから
+### クラスパスから {#from-the-classpath}
 
 `ClassPathSkillLoader` は `FileSystemSkillLoader` と同様に動作しますが、ファイルシステムではなく
 クラスパスから skill ディレクトリを解決します。skills が JAR 内に同梱されている場合や、
@@ -105,7 +105,7 @@ Skill skill = ClassPathSkillLoader.loadSkill("skills/docx", myClassLoader);
 
 `FileSystemSkillLoader` と同じ `SKILL.md` 形式、リソース読み込みルール、`scripts/` 除外が適用されます。
 
-### プログラマティックに
+### プログラマティックに {#programmatically}
 
 Skills は必ずしもファイルシステムベースである必要はありません。
 builder API を使えば、データベース、リモート API、実行時生成など、任意のソースから作成できます。
@@ -140,11 +140,11 @@ Skill skill = Skill.builder()
         .build();
 ```
 
-## モード
+## モード {#modes}
 
 Skills は、必要な制御と信頼の度合いに応じて、2 つの異なるモードで AI Service と統合できます。
 
-### Tool モード（推奨）
+### Tool モード（推奨） {#tool-mode-recommended}
 
 **クラス：** `Skills`（`langchain4j-skills` モジュール）
 
@@ -158,7 +158,7 @@ Skills は、必要な制御と信頼の度合いに応じて、2 つの異な�
 と `read_skill_resource` ツールはディスクから読むのではなく、その事前読み込み済みコンテンツを返します。
 定義済みツールのみが呼び出し可能なため、**任意コード実行のリスクはありません**。
 
-#### 登録されるツール
+#### 登録されるツール {#registered-tools}
 
 | ツール                  | 登録タイミング                                                                               |
 |-----------------------|-----------------------------------------------------------------------------------------------|
@@ -166,14 +166,14 @@ Skills は、必要な制御と信頼の度合いに応じて、2 つの異な�
 | `read_skill_resource` | 少なくとも 1 つの skill がリソースを持つ場合。LLM が個別の参照ファイルを読むために呼び出します。 |
 | Skill スコープのツール    | skill が有効化された後。                                                                 |
 
-#### 仕組み
+#### 仕組み {#how-it-works}
 
 1. システムメッセージが利用可能な skills（名前と説明）を列挙し、LLM が選択できるようにします。
 2. ユーザーが特定の skill を必要とする質問をします。
 3. LLM が `activate_skill("my-skill")` を呼び出して指示を受け取ります。
 4. LLM はその指示に従ってタスクを完了し、途中で必要に応じてリソースファイルを読みます。
 
-#### Skill の例
+#### Skill の例 {#example-skill}
 
 Skills は _方針_——呼び出しの正確な順序、必須引数、エラー処理の手順、および具体例——を記述し、
 実際の実行は型安全でテスト済みの Java コードに残します。
@@ -194,7 +194,7 @@ To process an order:
 If any step fails, call `rollbackOrder(orderId)` before reporting the error.
 ```
 
-#### 配線
+#### 配線 {#wiring-it-up}
 
 通常のツールとあわせて、`Skills` の `ToolProvider` を AI Service builder に渡します。
 `formatAvailableSkills()` を使って skill カタログをシステムメッセージに注入し、
@@ -228,7 +228,7 @@ MyAiService service = AiServices.builder(MyAiService.class)
 </available_skills>
 ```
 
-#### カスタマイズ
+#### カスタマイズ {#customisation}
 
 各ツールの名前、説明、パラメータメタデータは、ビルダー上の対応する設定クラスで上書きできます。
 
@@ -255,13 +255,13 @@ Skills skills = Skills.builder()
         .build();
 ```
 
-#### Skill スコープのツール
+#### Skill スコープのツール {#skill-scoped-tools}
 
 ツールを skill に直接付けることができます。これらのツールは **`activate_skill` ツールで skill が有効化された後にのみ**
 LLM に公開されます。これにより LLM のツール一覧を小さく焦点を絞った状態に保ち、
 skill 固有のツールが関連するときだけ現れるようにします。
 
-##### `@Tool` アノテーション付きメソッドの使用
+##### `@Tool` アノテーション付きメソッドの使用 {#using-tool-annotated-methods}
 
 ツールを付ける最も簡単な方法は、`@Tool` アノテーション付きメソッドを持つオブジェクトを渡すことです。
 
@@ -304,7 +304,7 @@ Skill skillWithTools = skill.toBuilder()
         .build();
 ```
 
-##### Tool Provider の使用
+##### Tool Provider の使用 {#using-tool-providers}
 
 `ToolProvider` を skill に付けることもできます。たとえば、skill 有効化後にのみ MCP サーバーのツールを公開する場合です。
 
@@ -324,7 +324,7 @@ Skill skill = Skill.builder()
         .build();
 ```
 
-##### `Map<ToolSpecification, ToolExecutor>` の使用
+##### `Map<ToolSpecification, ToolExecutor>` の使用 {#using-a-maptoolspecification-toolexecutor}
 
 ツール仕様と実行ロジックを完全に制御したい場合は、マップを直接渡せます。
 
@@ -365,7 +365,7 @@ Skill skill = Skill.builder()
         .build();
 ```
 
-##### 配線
+##### 配線 {#wiring-it-up}
 
 ```java
 Skills skills = Skills.from(skill);
@@ -379,7 +379,7 @@ MyAiService service = AiServices.builder(MyAiService.class)
         .build();
 ```
 
-##### Skill スコープツールの動作
+##### Skill スコープツールの動作 {#how-skill-scoped-tools-work}
 
 1. skill 有効化前、LLM は `activate_skill`（および `read_skill_resource`）ツールのみを見ます。
    Skill スコープのツールはツール一覧に含まれません。
@@ -390,7 +390,7 @@ MyAiService service = AiServices.builder(MyAiService.class)
    skill スコープのツールは次の AI Service 呼び出しでも LLM に可視のままです。非表示になるのは
    skill が無効化されたときだけです。
 
-##### ツール検索と Skills の併用
+##### ツール検索と Skills の併用 {#using-skills-with-tool-search}
 
 Skills は [ツール検索](/tutorials/tools#tool-search) と併用できます。両方が設定されている場合、
 それらは独立して動作します。
@@ -416,7 +416,7 @@ MyAiService service = AiServices.builder(MyAiService.class)
         .build();
 ```
 
-### Shell モード（実験的）
+### Shell モード（実験的） {#shell-mode-experimental}
 
 **クラス：** `ShellSkills`（`langchain4j-experimental-skills-shell` モジュール）
 
@@ -433,20 +433,20 @@ MyAiService service = AiServices.builder(MyAiService.class)
 このモードでは、LLM に単一の `run_shell_command` ツールが与えられ、シェルコマンドでファイルシステムから直接 skill 指示を読みます。
 `activate_skill` や `read_skill_resource` ツールはありません——LLM は人間の開発者のように skill ファイルをナビゲートします。
 
-#### 登録されるツール
+#### 登録されるツール {#registered-tools}
 
 | ツール                | 登録タイミング                                                                                   |
 |---------------------|---------------------------------------------------------------------------------------------------|
 | `run_shell_command` | 常に登録。LLM がシェルコマンドを実行して `SKILL.md`、リソースファイルを読み、スクリプトを実行します。 |
 
-#### 仕組み
+#### 仕組み {#how-it-works}
 
 1. システムメッセージが利用可能な skills を絶対ファイルシステムパス付きで列挙します。
 2. ユーザーが特定の skill を必要とする質問をします。
 3. LLM が `cat /path/to/skills/docx/SKILL.md` を実行して指示を読みます。
 4. LLM はさらにシェルコマンドを実行してその指示に従います。
 
-#### 依存関係
+#### 依存関係 {#dependency}
 
 シェル実行は別の実験的アーティファクトにあります——ビルドに追加してください。
 
@@ -459,7 +459,7 @@ MyAiService service = AiServices.builder(MyAiService.class)
 </dependency>
 ```
 
-#### 配線
+#### 配線 {#wiring-it-up}
 
 すべての skills はファイルシステムベース（`FileSystemSkillLoader` 経由で読み込み）である必要があります。
 `Skills` の代わりに `ShellSkills` を使用します。
@@ -493,13 +493,13 @@ MyAiService service = AiServices.builder(MyAiService.class)
 </available_skills>
 ```
 
-#### Shell モードを使うタイミング
+#### Shell モードを使うタイミング {#when-to-use-shell-mode}
 
 このモードは **実験とプロトタイピング**、またはコミュニティ公開のサードパーティ skills
 （例：[agentskills.io](https://agentskills.io) エコシステム）を、まず Java に移植せずに使いたい場合に最適です。
 動作するワークフローを素早く配線し、ソリューションが成熟するにつれて個々のアクションをツールへ移行できます。
 
-#### カスタマイズ
+#### カスタマイズ {#customisation}
 
 `RunShellCommandToolConfig` で作業ディレクトリ、出力制限、パラメータ名を調整します。
 

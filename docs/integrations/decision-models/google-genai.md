@@ -2,7 +2,7 @@
 sidebar_position: 5
 ---
 
-# Google Gen AI
+# Google Gen AI {#google-gen-ai}
 
 - [Gemini Decisions API ドキュメント](https://aistudio.google.com/docs/decisions-api)
 - [Google Gen AI Java SDK](https://github.com/googleapis/java-genai)
@@ -15,7 +15,7 @@ Gemini Decisions API（`POST /v1beta/decisions`）は、共有のテキスト、
 この統合は実験的なものであり、今後のリリースで変更される可能性があります。
 :::
 
-## Maven の依存関係
+## Maven の依存関係 {#maven-dependency}
 
 ```xml
 <dependency>
@@ -27,7 +27,7 @@ Gemini Decisions API（`POST /v1beta/decisions`）は、共有のテキスト、
 
 API キーは https://ai.google.dev/gemini-api/docs/api-key から無料で取得できます。
 
-## 使い方
+## 使い方 {#usage}
 
 ```java
 DecisionModel decisionModel = GoogleGenAiDecisionModel.builder()
@@ -54,16 +54,16 @@ response.yesNo("urgent").probability();   // 0.93
 
 モデル名は必須です。ビルダーで設定するか、各リクエストで（`GoogleGenAiDecisionRequestParameters` または `DecisionRequestParameters` を使って）設定します。未知のモデルは `ModelNotFoundException` で失敗します。
 
-事前設定済みの `com.google.genai.Client` を `.client(client)` で渡すこともできます（SDK と LangChain4j のリトライが重ならないよう、クライアントに `HttpRetryOptions.builder().attempts(1).httpStatusCodes(List.of())` を設定するか、モデルビルダーで `.maxRetries(0)` を設定してください）。また、`timeout`、`maxRetries`、`customHeaders`、`customParameters`（[カスタムパラメータ](#カスタムパラメータ)を参照）、`apiEndpoint`、`apiVersion`、`logRequests`、`logResponses`、`logRequestsAndResponses`、`listeners` をカスタマイズできます。デフォルトでは、各呼び出しは 20 分に制限され（`timeout(...)`）、各リトライはフルタイムアウトを受け取ります。
+事前設定済みの `com.google.genai.Client` を `.client(client)` で渡すこともできます（SDK と LangChain4j のリトライが重ならないよう、クライアントに `HttpRetryOptions.builder().attempts(1).httpStatusCodes(List.of())` を設定するか、モデルビルダーで `.maxRetries(0)` を設定してください）。また、`timeout`、`maxRetries`、`customHeaders`、`customParameters`（[カスタムパラメータ](#custom-parameters)を参照）、`apiEndpoint`、`apiVersion`、`logRequests`、`logResponses`、`logRequestsAndResponses`、`listeners` をカスタマイズできます。デフォルトでは、各呼び出しは 20 分に制限され（`timeout(...)`）、各リトライはフルタイムアウトを受け取ります。
 `decide()` と `decideAsync()` の両方がサポートされています。
 
-## 入力
+## 入力 {#input}
 
 入力には次を使えます。
 - テキスト（`input(...)`）
 - 名前付きフィールド（`inputFields(...)`）：各フィールドは、名前と JSON 値でラベル付けされたテキストブロックとして送信され（`comment: "..."`）、メディアコンテンツはその名前を持つテキストブロックの直後に続きます（`photo:`）
 - マルチモーダルコンテンツのリスト（`inputContents(...)`）。`TextContent`、`ImageContent`、`AudioContent`、`VideoContent`、`PdfFileContent` をサポート
-- 会話（`inputMessages(...)`。[会話](#会話)を参照）
+- 会話（`inputMessages(...)`。[会話](#conversations)を参照）
 
 ```java
 DecisionRequest request = DecisionRequest.builder()
@@ -89,13 +89,13 @@ MIME タイプはコンテンツから取得され、未設定の場合は URL �
 
 Gemini は API の制限（質問数、オプション数、レベル数、入力サイズなど）を検査し、超過したリクエストを Gemini の検証メッセージ付きの `InvalidRequestException` で拒否します。
 
-### 会話
+### 会話 {#conversations}
 
 会話（`inputMessages(...)` で設定した `ChatMessage` のリスト）は、[JSON トランスクリプト](/tutorials/decision-models#conversations)として送信され、その後に会話内の画像、音声、動画、PDF ファイルが続きます。トランスクリプトは各メディアを種類と、同種アイテム内の 1 始まりの位置で参照します（例：`[image 1]`、`[audio 1]`、`[video 1]`、`[pdf 1]`）。各アイテムは、そのマーカーを持つテキストブロックの直後に送られます（`[audio 1]:`）。
 
 テキストもツール実行リクエストもない `AiMessage` はスキップされ、送信できるものが残っていない会話は API 呼び出し前に `IllegalArgumentException` で拒否されます。`CustomMessage` は `UnsupportedFeatureException` で拒否されます。
 
-## 質問と回答
+## 質問と回答 {#questions-and-answers}
 
 | `DecisionModel` | Gemini Decisions API | 備考 |
 |---|---|---|
@@ -111,7 +111,7 @@ Gemini は選択質問のオプションを評価前に名前で並べ替えま�
 
 質問名は任意のテキストにできます。各質問は位置キー（`q0`、`q1`、...）で送信され、回答は元の名前に戻して対応付けられます。
 
-## ブロックされた入力
+## ブロックされた入力 {#blocked-input}
 
 入力が安全性またはコンテンツポリシーに違反する場合、Gemini は入力全体をブロックできます。その場合、どの質問にも回答されません。すべての質問の回答は `RefusalAnswer` になり、`response.isRefused(name)` は `true` を返し、回答の読み取り（例：`response.yesNo(name)`）は `ContentFilteredException` をスローします（[拒否](/tutorials/decision-models#refusals)を参照）。
 
@@ -129,7 +129,7 @@ if (response.isRefused("urgent")) {
 
 入力がブロックされていない場合、`blockReason()` と `blockMessage()` は `null` を返します。
 
-## カスタムパラメータ
+## カスタムパラメータ {#custom-parameters}
 
 `GoogleGenAiDecisionModel` がまだサポートしていないパラメータを送るには、`customParameters(...)` で設定します。すべてのリクエストの JSON ボディに追加されます。
 
@@ -155,17 +155,17 @@ DecisionRequest request = DecisionRequest.builder()
 
 値はそのまま JSON に書き込まれます。そのため `Map` 値は JSON オブジェクトになり、`String` は文字列のままです。`model`、`input`、`questions` は `GoogleGenAiDecisionModel` が設定するため、カスタムパラメータにはできません。そのようなリクエストは送信前に `IllegalArgumentException` で失敗します。
 
-## トークン使用量
+## トークン使用量 {#token-usage}
 
-`response.tokenUsage()` は、Gemini が報告する入力・出力・合計トークン数を持つ `GoogleGenAiTokenUsage` です。Gemini は入力トークンのみを数えるため、出力トークン数は 0 です。Gemini がブロックされた入力をエラーで拒否した場合（[ブロックされた入力](#ブロックされた入力)を参照）、レスポンスにトークン使用量はありません。
+`response.tokenUsage()` は、Gemini が報告する入力・出力・合計トークン数を持つ `GoogleGenAiTokenUsage` です。Gemini は入力トークンのみを数えるため、出力トークン数は 0 です。Gemini がブロックされた入力をエラーで拒否した場合（[ブロックされた入力](#blocked-input)を参照）、レスポンスにトークン使用量はありません。
 
 ```java
 GoogleGenAiTokenUsage tokenUsage = (GoogleGenAiTokenUsage) response.tokenUsage();
 Integer inputTokens = tokenUsage.inputTokenCount();
 ```
 
-## レスポンスメタデータ
+## レスポンスメタデータ {#response-metadata}
 
-すべてのレスポンスのメタデータは `GoogleGenAiDecisionResponseMetadata` です。ブロックされた入力の理由（[ブロックされた入力](#ブロックされた入力)を参照）に加え、`rawResponse()` で Google Gen AI SDK の生の `CreateDecisionResponse` を取得できます。たとえば LangChain4j がまだ公開していないフィールドを読む場合に使えます。Gemini がブロックされた入力を HTTP 400 エラーで拒否した場合は `null` です。
+すべてのレスポンスのメタデータは `GoogleGenAiDecisionResponseMetadata` です。ブロックされた入力の理由（[ブロックされた入力](#blocked-input)を参照）に加え、`rawResponse()` で Google Gen AI SDK の生の `CreateDecisionResponse` を取得できます。たとえば LangChain4j がまだ公開していないフィールドを読む場合に使えます。Gemini がブロックされた入力を HTTP 400 エラーで拒否した場合は `null` です。
 
 Gemini はレスポンスにモデルを報告しないため、`response.modelName()` はリクエストのモデル名です。

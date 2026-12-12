@@ -2,7 +2,7 @@
 sidebar_position: 1
 ---
 
-# Azure OpenAI Dall·E
+# Azure OpenAI Dall·E {#azure-openai-dalle}
 
 :::note
 
@@ -20,9 +20,9 @@ LangChain4jは画像生成のためにOpenAIとの3つの異なる統合を提�
 Azure OpenAIはいくつかの画像モデル（`dall-e-3`など）を提供しており、
 これらはさまざまな画像処理タスクに使用できます。
 
-## Maven依存関係
+## Maven依存関係 {#maven-dependency}
 
-### 通常のJava
+### 通常のJava {#plain-java}
 ```xml
 <dependency>
     <groupId>dev.langchain4j</groupId>
@@ -31,7 +31,7 @@ Azure OpenAIはいくつかの画像モデル（`dall-e-3`など）を提供し�
 </dependency>
 ```
 
-### Spring Boot
+### Spring Boot {#spring-boot}
 ```xml
 <dependency>
     <groupId>dev.langchain4j</groupId>
@@ -40,9 +40,9 @@ Azure OpenAIはいくつかの画像モデル（`dall-e-3`など）を提供し�
 </dependency>
 ```
 
-## `AzureOpenAiImageModel`の作成
+## `AzureOpenAiImageModel`の作成 {#creating-azureopenaiimagemodel}
 
-### 通常のJava
+### 通常のJava {#plain-java}
 ```java
 ImageModel model = AzureOpenAiImageModel.builder()
         .apiKey(System.getenv("AZURE_OPENAI_KEY"))
@@ -52,7 +52,7 @@ ImageModel model = AzureOpenAiImageModel.builder()
         .build();
 ```
 
-### Spring Boot
+### Spring Boot {#spring-boot}
 `application.properties`に追加：
 ```properties
 langchain4j.azure-open-ai.image-model.endpoint=https://langchain4j.openai.azure.com/
@@ -72,6 +72,6 @@ langchain4j.azure-open-ai.image-model.customHeaders=...
 ```
 
 
-## 例
+## 例 {#examples}
 
 - [AzureOpenAIDallEExample](https://github.com/langchain4j/langchain4j-examples/blob/main/azure-open-ai-examples/src/main/java/AzureOpenAIDallEExample.java)

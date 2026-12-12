@@ -2,9 +2,9 @@
 sidebar_position: 1
 ---
 
-# Amazon Bedrock
+# Amazon Bedrock {#amazon-bedrock}
 
-## Maven 依存関係
+## Maven 依存関係 {#maven-dependency}
 
 ```xml
 <dependency>
@@ -14,16 +14,20 @@ sidebar_position: 1
 </dependency>
 ```
 
-## AWS 認証情報
+## AWS 認証情報 {#aws-credentials}
 Amazon Bedrock モデルを使用するには、AWS 認証情報を設定する必要があります。
 選択肢のひとつは、`AWS_ACCESS_KEY_ID` と `AWS_SECRET_ACCESS_KEY` 環境変数を設定することです。詳細は[こちら](https://docs.aws.amazon.com/bedrock/latest/userguide/security-iam.html)を参照してください。あるいは、API キー認証のためにローカルで `AWS_BEARER_TOKEN_BEDROCK` 環境変数を設定することもできます。API キーの詳細については、[ドキュメント](https://docs.aws.amazon.com/bedrock/latest/userguide/api-keys.html)を参照してください。
 
-## BedrockChatModel
+<a id="chatlanguagemodel-using-converseapi"></a>
+<a id="chatmodel-using-converseapi"></a>
+<a id="chatlanguagemodel-using-invokeapi"></a>
+<a id="chatmodel-using-invokeapi"></a>
+## BedrockChatModel {#bedrockchatmodel}
 サポートされているモデルとその機能は[こちら](https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference-supported-models-features.html)で確認できます。
 
 モデル ID は[こちら](https://docs.aws.amazon.com/bedrock/latest/userguide/models-supported.html)で確認できます。
 
-### 設定
+### 設定 {#configuration}
 ```java
 ChatModel model = BedrockChatModel.builder()
         .client(BedrockRuntimeClient)
@@ -53,16 +57,16 @@ ChatModel model = BedrockChatModel.builder()
         .build();
 ```
 
-### 例
+### 例 {#examples}
 
 - [BedrockChatModelExample](https://github.com/langchain4j/langchain4j-examples/blob/main/bedrock-examples/src/main/java/converse/BedrockChatModelExample.java)
 
-## BedrockStreamingChatModel
+## BedrockStreamingChatModel {#bedrockstreamingchatmodel}
 サポートされているモデルとその機能は[こちら](https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference-supported-models-features.html)で確認できます。
 
 モデル ID は[こちら](https://docs.aws.amazon.com/bedrock/latest/userguide/models-supported.html)で確認できます。
 
-### 設定
+### 設定 {#configuration}
 ```java
 StreamingChatModel model = BedrockStreamingChatModel.builder()
         .client(BedrockRuntimeAsyncClient)
@@ -91,11 +95,11 @@ StreamingChatModel model = BedrockStreamingChatModel.builder()
         .build();
 ```
 
-### 例
+### 例 {#examples}
 
 - [BedrockStreamingChatModelExample](https://github.com/langchain4j/langchain4j-examples/blob/main/bedrock-examples/src/main/java/converse/BedrockStreamingChatModelExample.java)
 
-## 画像と PDF ファイル
+## 画像と PDF ファイル {#images-and-pdf-files}
 
 この統合は、画像と PDF ファイルをコンテンツとして Bedrock へ送信します。
 ローカルファイルから作成する場合は、たとえば
@@ -112,7 +116,7 @@ SHA-256 ハッシュ先頭 12 桁の 16 進数を続けた名前が付けられ�
 同じ名前がリクエスト内で複数回現れると、後続の名前には未使用の接尾辞
 （`-2`、`-3` など）が付けられます。
 
-## Amazon Bedrock ガードレール（Guardrails）
+## Amazon Bedrock ガードレール（Guardrails） {#amazon-bedrock-guardrails}
 
 `BedrockChatModel` と `BedrockStreamingChatModel` は [Amazon Bedrock Guardrails](https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html) をサポートしています。
 これらは Amazon Bedrock によって評価され、LangChain4j の[ガードレール](/tutorials/guardrails)とは別のものです。両方を併用することもできます。
@@ -136,7 +140,7 @@ ChatModel model = BedrockChatModel.builder()
 ガードレールが介入した場合、レスポンスの `finishReason()` は `FinishReason.CONTENT_FILTER` になり、
 評価の詳細は `((BedrockChatResponseMetadata) response.metadata()).guardrailAssessmentSummary()` から取得できます。
 
-### 選択したユーザーメッセージのみを評価する
+### 選択したユーザーメッセージのみを評価する {#evaluating-only-selected-user-messages}
 
 デフォルトでは、ガードレールはリクエスト内のすべてのユーザーメッセージと AI メッセージのテキストを評価します。
 Bedrock は、ツール結果、ツール定義、ツール呼び出し、システムプロンプトを評価することはありません。
@@ -170,11 +174,10 @@ BedrockGuardrailConfiguration guardrailConfiguration = BedrockGuardrailConfigura
 そのリクエストでは `guardContentPlacement` は無視され、ガードレールはデフォルトどおりすべてのユーザーメッセージと AI メッセージを評価し、
 警告がログに記録されます。リクエストにユーザーメッセージが含まれない場合も、同じデフォルトが適用されます。
 
-## BedrockBatchChatModel
+## BedrockBatchChatModel {#bedrockbatchchatmodel}
 
 `BedrockBatchChatModel` は、Bedrock の[バッチ推論 API](https://docs.aws.amazon.com/bedrock/latest/userguide/batch-inference.html) 上でコアの `BatchChatModel` インターフェースを実装しています。
-この API は、サポートされているモデルについて、オンデマンド推論より低価格で多数のチャットリクエストを非同期に処理します。LangChain4j でのバッチ処理の仕組みについては、
-[バッチ処理](/tutorials/batch-processing)を参照してください。
+この API は、サポートされているモデルについて、オンデマンド推論より低価格で多数のチャットリクエストを非同期に処理します。
 
 リクエストは JSONL ファイルとして S3 に書き込まれ、モデル呼び出しジョブが送信され、結果は S3 の出力場所から読み取られます。
 ジョブと同じリージョンにある S3 バケットと、Bedrock が入力の読み取りと出力の書き込みのために引き受ける
@@ -188,7 +191,7 @@ Bedrock のバッチ推論は、ツール呼び出し、構造化出力、プロ
 また Bedrock は、[サービスクォータ](https://docs.aws.amazon.com/bedrock/latest/userguide/quotas.html)として 1 ジョブあたりのレコード数の最小値と最大値を設けており、これを外れるジョブは拒否されます。
 :::
 
-### 依存関係
+### 依存関係 {#dependencies}
 `BedrockBatchChatModel` は AWS SDK の Amazon Bedrock クライアントと Amazon S3 クライアントを使用します。`langchain4j-bedrock` はこれらをオプションの依存関係として宣言しています。
 使用するには、プロジェクトに追加してください：
 
@@ -203,7 +206,7 @@ Bedrock のバッチ推論は、ツール呼び出し、構造化出力、プロ
 </dependency>
 ```
 
-### 設定
+### 設定 {#configuration}
 ```java
 BedrockBatchChatModel model = BedrockBatchChatModel.builder()
         .region(...)
@@ -226,7 +229,7 @@ BedrockBatchChatModel model = BedrockBatchChatModel.builder()
 `S3Client` と `BedrockClient` がビルダーに渡されない限り、モデルが独自にクライアントを作成し、`close()` は
 モデル自身が作成したクライアントをクローズします。
 
-### 使い方
+### 使い方 {#usage}
 ```java
 // Submit a batch of chat requests, at least as many as the minimum number of records per job
 List<ChatRequest> requests = ...;
@@ -256,14 +259,14 @@ for (BatchItemResult<ChatResponse> result : batch.results()) {
 LangChain4j 経由で送信されていないジョブも含まれます。
 
 
-## 追加のモデルリクエストフィールド（Additional Model Request Fields）
+## 追加のモデルリクエストフィールド（Additional Model Request Fields） {#additional-model-request-fields}
 
 `BedrockChatRequestParameters` の `additionalModelRequestFields` フィールドは `Map<String, Object>` です。
 [こちら](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_Converse.html#bedrock-runtime_Converse-request-additionalModelRequestFields)で説明されているように、
 共通の `InferenceConfiguration` ではカバーされない特定モデル向けの推論パラメータを追加できます。
 
 
-## リクエストメタデータ（Request Metadata）
+## リクエストメタデータ（Request Metadata） {#request-metadata}
 
 `BedrockChatRequestParameters` の `requestMetadata` を使用すると、Converse および ConverseStream リクエストにキーと値のペアを追加できます。
 このメタデータは、Amazon Bedrock のモデル呼び出しログのフィルタリングに利用できます。モデルのデフォルトリクエストパラメータの一部として設定することも、
@@ -279,7 +282,7 @@ BedrockChatRequestParameters parameters = BedrockChatRequestParameters.builder()
 詳細については、[リクエストごとのメタデータタグ付け](https://docs.aws.amazon.com/bedrock/latest/userguide/cost-mgmt-request-metadata.html)を参照してください。
 
 
-## Thinking / Reasoning
+## Thinking / Reasoning {#thinking--reasoning}
 
 Claude の思考プロセスを有効にするには、`BedrockChatRequestParameters` で `enableReasoning` を呼び出し、モデルの構築時に `defaultRequestParameters` 経由で設定します：
 ```java
@@ -302,15 +305,15 @@ ChatModel model = BedrockChatModel.builder()
 - `sendThinking`：後続リクエストで `AiMessage` に保存された思考内容とシグネチャを LLM に送信するかどうかを制御します。
 デフォルトでは有効です。
 
-## Prompt Caching
+## Prompt Caching {#prompt-caching}
 
 AWS Bedrock は、類似したプロンプトで API を繰り返し呼び出す際のパフォーマンス向上とコスト削減のためにプロンプトキャッシュをサポートしています。この機能により、キャッシュされたコンテンツのレイテンシを最大 85%、コストを最大 90% 削減できます。
 
-### 仕組み
+### 仕組み {#how-it-works}
 
 プロンプトキャッシュでは、会話内の特定のポイントをキャッシュ対象としてマークできます。同じキャッシュ済みコンテンツで後続の API 呼び出しを行うと、Bedrock はキャッシュされた部分を再利用でき、処理時間とコストを大幅に削減します。キャッシュの TTL（有効期間）は 5 分で、キャッシュヒットのたびにリセットされます。
 
-### サポートされているモデル
+### サポートされているモデル {#supported-models}
 
 プロンプトキャッシュは次のモデルでサポートされています：
 - Claude Opus 4.5
@@ -324,7 +327,7 @@ AWS Bedrock は、類似したプロンプトで API を繰り返し呼び出す
 - Claude 3.5 Haiku
 - Amazon Nova モデル
 
-### 設定
+### 設定 {#configuration}
 
 プロンプトキャッシュを有効にするには、`BedrockChatRequestParameters` の `promptCaching()` メソッドを使用します：
 
@@ -345,7 +348,7 @@ ChatModel model = BedrockChatModel.builder()
         .build();
 ```
 
-### キャッシュポイントの配置オプション
+### キャッシュポイントの配置オプション {#cache-point-placement-options}
 
 `BedrockCachePointPlacement` 列挙型は、会話内のどこにキャッシュポイントを配置するかについて 3 つのオプションを提供します：
 
@@ -353,9 +356,9 @@ ChatModel model = BedrockChatModel.builder()
 - **`AFTER_USER_MESSAGE`**：ユーザーメッセージの後にキャッシュポイントを配置します。同じままの標準ユーザープロンプトやコンテキストがある場合に有用です。
 - **`AFTER_TOOLS`**：ツール定義の後にキャッシュポイントを配置します。キャッシュしたい一貫したツール定義セットがある場合に有益です。
 
-### 例
+### 例 {#examples}
 
-#### システムメッセージキャッシュの基本的な使い方
+#### システムメッセージキャッシュの基本的な使い方 {#basic-usage-with-system-message-caching}
 
 ```java
 // Configure prompt caching to cache after system message
@@ -389,7 +392,7 @@ ChatRequest request2 = ChatRequest.builder()
 ChatResponse response2 = model.chat(request2); // Faster response due to caching
 ```
 
-#### 他の機能との組み合わせ
+#### 他の機能との組み合わせ {#combining-with-other-features}
 
 プロンプトキャッシュは、推論などの他の Bedrock 機能と組み合わせることができます：
 
@@ -407,7 +410,7 @@ ChatModel model = BedrockChatModel.builder()
         .build();
 ```
 
-### ベストプラクティス
+### ベストプラクティス {#best-practices}
 
 1. **安定したコンテンツをキャッシュする**：システムプロンプト、ツール定義、共通コンテキストなど、頻繁に変化しないコンテンツにキャッシュを使用します。
 2. **適切な配置を選ぶ**：
@@ -417,6 +420,6 @@ ChatModel model = BedrockChatModel.builder()
 3. **キャッシュヒットを監視する**：5 分の TTL はキャッシュヒットのたびにリセットされるため、同じキャッシュ済みコンテンツへの頻繁なリクエストでキャッシュを維持できます。
 4. **コスト最適化**：繰り返し使用される長いシステムプロンプトやツール定義では、キャッシュが特に有益です。
 
-### 追加リソース
+### 追加リソース {#additional-resources}
 
 - [AWS Bedrock Prompt Caching ドキュメント](https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html)

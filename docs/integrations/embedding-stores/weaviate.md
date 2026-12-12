@@ -2,11 +2,11 @@
 sidebar_position: 27
 ---
 
-# Weaviate
+# Weaviate {#weaviate}
 
 https://weaviate.io/
 
-## Maven依存関係
+## Maven依存関係 {#maven-dependency}
 
 ```xml
 
@@ -17,11 +17,11 @@ https://weaviate.io/
 </dependency>
 ```
 
-## API
+## API {#apis}
 
 - `WeaviateEmbeddingStore`
 
-## 使い方
+## 使い方 {#usage}
 
 |         パラメータ         | 説明                                                                                                                      | 必須/任意                      |
 |:-------------------:|-------------------------------------------------------------------------------------------------------------------------|----------------------------|
@@ -39,13 +39,13 @@ https://weaviate.io/
 | `metadataFieldName` | `Metadata` エントリを格納するフィールドの名前。空文字列（`""`）に設定すると、`Metadata` エントリはルートオブジェクトに格納されます。ルートオブジェクトを使用する場合は、`metadataKeys` の使用を推奨します。 | 任意（デフォルト：`_metadata`）      |
 |   `metadataKeys`    | 永続化するメタデータキー。                                                                                                           | 任意                         |
 
-## メタデータによるフィルタリング
+## メタデータによるフィルタリング {#filtering-by-metadata}
 
 `WeaviateEmbeddingStore` は、メタデータによる検索結果のフィルタリングをサポートしていません。
 `EmbeddingSearchRequest` にフィルタを渡すと `UnsupportedFeatureException` がスローされます。
 `removeAll(Filter)` によるフィルタでの埋め込み削除はサポートされています。
 
-## Weaviate 1.39 以降
+## Weaviate 1.39 以降 {#weaviate-139-and-newer}
 
 バージョン 1.39 以降、Weaviate はコレクションを自動作成する際、オブジェクトの埋め込みを
 *名前付きベクトル*（`default` という名前）に格納します。それ以前のバージョンの Weaviate では、
@@ -84,6 +84,6 @@ curl -X POST https://my-cluster.weaviate.network/v1/schema \
 
 Weaviate 1.38 以前で作成されたコレクションは影響を受けません。
 
-## 例
+## 例 {#examples}
 
 - [WeaviateEmbeddingStoreExample](https://github.com/langchain4j/langchain4j-examples/blob/main/weaviate-example/src/main/java/WeaviateEmbeddingStoreExample.java)

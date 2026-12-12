@@ -2,14 +2,14 @@
 sidebar_position: 7
 ---
 
-# Docling
+# Docling {#docling}
 
 [Docling](https://docling.ai) は IBM Research のドキュメント処理エンジンで、PDF、DOCX、PPTX などのさまざまなドキュメント形式からテキストと構造を抽出します。OCR、表の抽出、レイアウト解析などの高度な機能を提供します。
 
 この統合は、REST API を介して実行中の [docling-serve](https://github.com/docling-project/docling-serve) インスタンスと通信し、[公式 Docling Java ライブラリ](https://docling-project.github.io/docling-java/current/)を使用して構築されています。
 
 
-## Maven 依存関係
+## Maven 依存関係 {#maven-dependency}
 
 ```xml
 <dependency>
@@ -36,7 +36,7 @@ sidebar_position: 7
 [Quarkus](https://quarkus.io) や [Spring Boot](https://spring.io/projects/spring-boot) などのフレームワークは、独自の Docling 統合を提供しています。これらの特定の実装を組み込む方法については、[Docling Java ドキュメント](https://docling-project.github.io/docling-java/current/docling-serve/serve-client/#when-to-use-this-module)を参照してください。
 
 
-## 使い方
+## 使い方 {#usage}
 
 `docling-serve` インスタンスを起動し（[docling-serve ドキュメント](https://github.com/docling-project/docling-serve)を参照）、`DoclingServeApi` クライアントを構築してパーサーに渡します：
 
@@ -63,7 +63,7 @@ Document fromFile = FileSystemDocumentLoader.loadDocument(Path.of("/tmp/report.p
 Document fromUrl = UrlDocumentLoader.load("https://example.com/report.pdf", parser);
 ```
 
-### Docling の操作の選択
+### Docling の操作の選択 {#choosing-the-docling-operation}
 
 Docling が実行する操作（変換、階層的チャンク分割、ハイブリッドチャンク分割）は、
 ビルダーに渡される [`DocumentRequest`](https://docling-project.github.io/docling-java/current/docling-serve/serve-api/#requests-convertdocumentrequest)
@@ -108,7 +108,7 @@ DoclingDocumentParser parser = DoclingDocumentParser.builder()
 ターゲット（例：`ZipTarget` や `PresignedUrlTarget`）を持つリクエストの場合、`build()` は
 失敗します。
 
-### カスタムテキスト抽出
+### カスタムテキスト抽出 {#custom-text-extraction}
 
 デフォルトでは、パーサーは変換レスポンスから markdown コンテンツを抽出し、チャンクレスポンスからは
 チャンクのテキスト（改行区切り）を連結します。2 つのビルダーメソッドを使って、
@@ -179,7 +179,7 @@ DoclingDocumentParser parser = DoclingDocumentParser.builder()
         .build();
 ```
 
-### 非同期 / リアクティブな解析
+### 非同期 / リアクティブな解析 {#asynchronous--reactive-parsing}
 
 `DoclingDocumentParser.parse(InputStream)` は、基盤となる非同期呼び出しをブロックすることで、同期的な
 `DocumentParser` の契約を満たします。リアクティブまたはノンブロッキングなパイプラインでは、
@@ -190,7 +190,7 @@ CompletionStage<Document> stage = parser.parseAsync(inputStream);
 ```
 
 `parseAsync` は、executor 上で入力ストリームを読み取り、Docling を呼び出して `Document` を構築します
-（[スレッドの選択](#スレッドの選択)を参照）。そのため、呼び出しスレッドをブロックせずに戻ります。解析された
+（[スレッドの選択](#choosing-the-threads)を参照）。そのため、呼び出しスレッドをブロックせずに戻ります。解析された
 `Document`、または任意の失敗（`null`/空のストリーム、リクエスト構築エラー、
 Docling 呼び出しからのエラー）は、返される stage を通じて配信されます。例外をスローするのではなく
 例外的に完了するため、リアクティブな呼び出し側は
@@ -202,7 +202,7 @@ Docling 呼び出しからのエラー）は、返される stage を通じて�
 Uni.createFrom().completionStage(() -> parser.parseAsync(inputStream));
 ```
 
-#### スレッドの選択
+#### スレッドの選択 {#choosing-the-threads}
 
 デフォルトでは、`parseAsync` は LangChain4j がすべてのバックグラウンド処理に使用する executor 上で動作します。
 Java 21 以降ではタスクごとに新しい仮想スレッド、Java 17 から 20 では上限なしのスレッドプールを使用します。
@@ -240,7 +240,7 @@ DoclingServeApi api = DoclingServeApi.builder()
         .build();
 ```
 
-### Docling の呼び出し方法のカスタマイズ
+### Docling の呼び出し方法のカスタマイズ {#customizing-how-docling-is-called}
 
 デフォルトでは、パーサーはリクエスト型に合う Docling の非同期変換またはチャンク分割エンドポイントを呼び出します。これらは Docling クライアントのスレッドでタスクを送信、ポーリングし、結果を取得します（上記のスレッドの説明を参照）。タスク/キューの動作やスレッドの選択だけのためにカスタム executor は不要です。次の場合に `DoclingRequestExecutor` を指定します。
 
@@ -264,13 +264,13 @@ DoclingDocumentParser parser = DoclingDocumentParser.builder()
 （そのセマンティクスは executor が担う）ため、
 `BatchConvertDocumentRequest` や in-body ではないターゲットなどの操作が利用可能になります。
 
-## APIs
+## APIs {#apis}
 
 - `DoclingDocumentParser`
 - `DoclingRequestExecutor`
 
 
-## 例
+## 例 {#examples}
 
 - [DoclingDocumentParserTest](https://github.com/langchain4j/langchain4j/blob/main/document-parsers/langchain4j-document-parser-docling/src/test/java/dev/langchain4j/data/document/parser/docling/DoclingDocumentParserTest.java)
 - [DoclingDocumentParserIT](https://github.com/langchain4j/langchain4j/blob/main/document-parsers/langchain4j-document-parser-docling/src/test/java/dev/langchain4j/data/document/parser/docling/DoclingDocumentParserIT.java)

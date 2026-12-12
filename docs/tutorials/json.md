@@ -2,7 +2,7 @@
 sidebar_position: 31
 ---
 
-# JSON Codec
+# JSON Codec {#json-codec}
 
 LangChain4j は、「tools」および「structured output」機能で使用される内部 JSON シリアライザ（デフォルトは Jackson）を同梱しています。
 
@@ -24,6 +24,6 @@ LangChain4j が内部で使用するデフォルトコーデックである `dev
 example.MyJsonCodecFactory
 ```
 
-## 注意事項
+## 注意事項 {#a-word-of-caution}
 
 `dev.langchain4j.spi.json.JsonCodecFactory` は LangChain4j では内部利用向けとされています。カスタマイズした JSON Codec が確実に必要な環境でのみ、この方法を使用してください。

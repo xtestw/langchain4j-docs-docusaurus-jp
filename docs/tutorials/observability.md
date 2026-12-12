@@ -3,9 +3,9 @@ sidebar_position: 32
 description: "Java の LLM アプリケーション向けオブザーバビリティ：AI Service イベント、モデルと RAG のリスナー、Micrometer メトリクス、Micrometer Observation API、OpenTelemetry。"
 ---
 
-# 可観測性
+# 可観測性 {#observability}
 
-## AI サービスの可観測性
+## AI サービスの可観測性 {#ai-service-observability}
 
 :::note
 AI サービスの可観測性は実験的な機能です。その API と動作は将来のバージョンで変更される可能性があります。
@@ -225,7 +225,7 @@ Assistant assistant = AiServices.builder(Assistant.class)
 - LangChain4j が提供する AI Service 実装によって設定されます。その実装を置き換えるフレームワーク（たとえば `AiServicesFactory` 経由）は、サポートを追加するまで `null` を返します。`AiServices.builder(...)` を通じて作成する AI Service でも同様です。
 - エージェンティックワークフロー（シーケンス、並列、ループ、条件）またはスーパーバイザーによって実行されるエージェントは、まだリンクされません。別のエージェントのツールから呼び出されるエージェントはリンクされます。
 
-### 呼び出しごとのモデル呼び出しのグループ化
+### 呼び出しごとのモデル呼び出しのグループ化 {#grouping-model-calls-by-invocation}
 
 モデルやその他のコンポーネントのリスナーは、呼び出しを行った AI Service 呼び出しの `invocationId` を受け取ります。
 そのため、どのモデル呼び出しがどの呼び出しに属するかを確認できます。
@@ -353,7 +353,7 @@ class ResearchTools {
 独自の実装で AI Service を実行するフレームワーク（たとえば `AiServicesFactory` 経由）は、id を設定しない場合や、
 モデルの呼び出し方によっては一部の呼び出しにのみ設定する場合があります。
 
-### 独自のイベントとリスナーの作成
+### 独自のイベントとリスナーの作成 {#creating-your-own-events-and-listeners}
 
 AI サービスの可観測性機能は、拡張できるように設計されています。独自のイベントを作成したい場合は、[`AiServiceEvent`](https://github.com/langchain4j/langchain4j/blob/main/langchain4j-core/src/main/java/dev/langchain4j/observability/api/event/AiServiceEvent.java) インターフェースを実装して独自のイベントを定義することで作成できます。
 
@@ -363,13 +363,13 @@ AI サービスの可観測性機能は、拡張できるように設計され�
 
 イベントが発生すると、組み込みイベントの場合と同様に、リスナーを作成してリスナーを登録できます。
 
-### 拡張ポイント
+### 拡張ポイント {#extension-points}
 
 [`AiServiceListenerRegistrarFactory`](https://github.com/langchain4j/langchain4j/blob/main/langchain4j-core/src/main/java/dev/langchain4j/spi/observability/AiServiceListenerRegistrarFactory.java) を実装し、[Java Service Provider Interface (Java SPI)](https://www.baeldung.com/java-spi) に登録することで、独自のカスタム [`AiServiceListenerRegistrar`](https://github.com/langchain4j/langchain4j/blob/main/langchain4j-core/src/main/java/dev/langchain4j/observability/api/AiServiceListenerRegistrar.java) を作成することもできます。
 
 これは、リスナーの登録/登録解除方法やイベントの発生方法を管理する場合に便利です。
 
-## チャットモデルの可観測性
+## チャットモデルの可観測性 {#chat-model-observability}
 
 `ChatModel` および `StreamingChatModel` の[一部の](/integrations/language-models)実装
 （「可観測性」列を参照）では、`ChatModelListener` を構成して、次のようなイベントをリッスンできます。
@@ -520,7 +520,7 @@ model.chat(chatRequest, options);
 
 `StreamingChatModel.chat(chatRequest, options, handler)`も同様です。
 
-### リスナーの仕組み
+### リスナーの仕組み {#how-listeners-work}
 
 - リスナーは `List<ChatModelListener>` として指定され、反復の順序で呼び出されます。
 - リスナーは同じスレッド内で同期的に呼び出されます。ストリーミングのケースの詳細については、以下をご覧ください。
@@ -547,7 +547,7 @@ model.chat(chatRequest, options);
   `StreamingChatResponseHandler.onCompleteResponse()`と呼ばれます。 `ChatModelListener.onError()` と呼ばれます
   `StreamingChatResponseHandler.onError()` が呼び出される前に。
 
-## モデレーションモデルの可観測性
+## モデレーションモデルの可観測性 {#moderation-model-observability}
 
 リスナーをサポートする `ModerationModel` の実装 (`OpenAiModerationModel`、`MistralAiModerationModel`、
 および `WatsonxModerationModel`) を使用すると、以下のようなイベントをリッスンするように `ModerationModelListener` を構成できます。
@@ -623,7 +623,7 @@ model.moderate("Text to check for policy violations");
 `attributes` マップにより、同じメソッドの `onRequest`、`onResponse`、および `onError` メソッド間で情報を受け渡すことができます。
 `ModerationModelListener`、および複数の`ModerationModelListener`間。
 
-### リスナーの仕組み
+### リスナーの仕組み {#how-listeners-work}
 
 - リスナーは `List<ModerationModelListener>` として指定され、反復の順序で呼び出されます。
 - リスナーは同じスレッド内で同期的に呼び出されます。
@@ -639,7 +639,7 @@ model.moderate("Text to check for policy violations");
 - `ModerationModelListener` メソッドのいずれかから例外がスローされた場合、
   `WARN` レベルで記録されます。後続のリスナーの実行は通常どおり続行されます。
 
-## RAG 可観測性 (EmbeddingModel、EmbeddingStore、ContentRetriever、ScoringModel)
+## RAG 可観測性 (EmbeddingModel、EmbeddingStore、ContentRetriever、ScoringModel) {#rag-observability-embeddingmodel-embeddingstore-contentretriever-and-scoringmodel}
 
 `EmbeddingModel`、`EmbeddingStore`、`ContentRetriever`、`ScoringModel`（取得したコンテンツの再ランキングに使用）にはリスナーを組み込んで、
 以下を監視できます。
@@ -647,7 +647,8 @@ model.moderate("Text to check for policy violations");
 - ペイロード (例: `EmbeddingSearchRequest.queryEmbedding()` および取得された一致/コンテンツ)
 - エラー
 
-### EmbeddingModel リスナー
+<a id="embeddingmodel-observability"></a>
+### EmbeddingModel リスナー {#embeddingmodel-listener}
 
 `EmbeddingModelListener` を実装します:
 
@@ -709,7 +710,7 @@ observedModel.embed("hello");
 ラッピング。
 :::
 
-### EmbeddingStore リスナー
+### EmbeddingStore リスナー {#embeddingstore-listener}
 
 `EmbeddingStoreListener` を実装します:
 
@@ -751,7 +752,7 @@ EmbeddingStore<TextSegment> observedStore = embeddingStore.addListener(new MyEmb
 // Use observedStore as usual, e.g. in EmbeddingStoreIngestor / EmbeddingStoreContentRetriever
 ```
 
-### ContentRetriever リスナー
+### ContentRetriever リスナー {#contentretriever-listener}
 
 `ContentRetrieverListener` を実装します:
 
@@ -864,7 +865,7 @@ ScoringResponse response = scoringModel.score(ScoringRequest.builder()
 `VoyageAiScoringModel`、`WatsonxScoringModel` は報告します。`CohereScoringModel` は報告しないため、その応答には
 リクエストされたモデル名が入ります。`DecisionScoringModel` には、その決定モデルが報告するモデル名が入ります。
 
-### リスナーの仕組み
+### リスナーの仕組み {#how-listeners-work}
 
 - リスナーは `List` として指定され、反復の順序で呼び出されます。
 - リスナーは同じスレッド内で同期的に呼び出されます。
@@ -887,7 +888,7 @@ ScoringResponse response = scoringModel.score(ScoringRequest.builder()
   および複数のリスナー間で情報を受け渡すことができます。
 
 
-## Micrometer による可観測性メトリクス
+## Micrometer による可観測性メトリクス {#observability-metrics-with-micrometer}
 
 `langchain4j-micrometer-metrics` モジュールは、LangChain4j ライブラリにマイクロメーターベースのメトリクス実装を提供します。
 現在、`ChatModelListener` 実装を使用した `ChatModel` と `StreamingChatModel` のインタラクションのメトリクスと、
@@ -899,7 +900,7 @@ Micrometer の `MeterRegistry` 経由でメトリクスを収集する `Embeddin
 
 > **⚠️ 警告**: 生成 AI 用の OpenTelemetry セマンティック規則は現在 **実験段階であり、安定していません**。これは、将来のバージョンで重大な変更が行われる可能性があることを意味します。これらの規則に従う場合、規則が更新されたときに、ダッシュボード、アラート、自動化に重大な変更を導入する必要が生じる場合があります。
 
-### メトリクス
+### メトリクス {#metrics}
 
 現在、次のメトリクスが収集されています。
 
@@ -908,7 +909,7 @@ Micrometer の `MeterRegistry` 経由でメトリクスを収集する `Embeddin
 | `gen_ai.client.token.usage` |ヒストグラム (分布概要) | **チャット** モデルリクエストごとに使用される入力トークンと出力トークンの数、および **埋め込み** モデルリクエストごとの入力トークンの数 |
 | `gen_ai.client.operation.duration` |タイマー | 成功・失敗を問わず、すべての **チャット** および **埋め込み** モデルリクエストにかかった時間 |
 
-#### `gen_ai.client.token.usage` のタグ
+#### `gen_ai.client.token.usage` のタグ {#tags-on-gen_aiclienttokenusage}
 
 |タグ |説明 |値の例 |
 |-----------------------|------------|------------------------------------------|
@@ -918,7 +919,7 @@ Micrometer の `MeterRegistry` 経由でメトリクスを収集する `Embeddin
 | `gen_ai.response.model` |応答からのモデル名 | `gpt-4-0613` |
 | `gen_ai.token.type` |カウントされるトークンの種類 | `input`、`output`（埋め込みは `input` のみ記録） |
 
-#### `gen_ai.client.operation.duration` のタグ
+#### `gen_ai.client.operation.duration` のタグ {#tags-on-gen_aiclientoperationduration}
 
 |タグ |説明 |値の例 |
 |-----------------------|------------|------------------------------------------|
@@ -929,7 +930,7 @@ Micrometer の `MeterRegistry` 経由でメトリクスを収集する `Embeddin
 | `outcome` |呼び出しが成功したか失敗したか | `SUCCESS`、`ERROR` |
 | `error.type` |例外のクラス名。成功した呼び出しでは `none` | `none`、`java.util.concurrent.TimeoutException` |
 
-#### `MicrometerMetricsChatModelListener` の作成
+#### `MicrometerMetricsChatModelListener` の作成 {#creating-the-micrometermetricschatmodellistener}
 
 `MicrometerMetricsChatModelListener` は、`ChatModel` および `StreamingChatModel` インタラクションのメトリクスを収集します。
 マイクロメーターの `MeterRegistry` をインスタンス化する必要があります。
@@ -965,7 +966,7 @@ ChatResponse response = chatModel.chat(ChatRequest.builder()
         .build());
 ```
 
-#### 埋め込みの `gen_ai.client.operation.duration` のタグ
+#### 埋め込みの `gen_ai.client.operation.duration` のタグ {#tags-on-gen_aiclientoperationduration-embeddings}
 
 |タグ |説明 |値の例 |
 |-----------------------|------------|------------------------------------------|
@@ -976,7 +977,7 @@ ChatResponse response = chatModel.chat(ChatRequest.builder()
 | `outcome` |呼び出しが成功したか失敗したか | `SUCCESS`、`ERROR` |
 | `error.type` |例外のクラス名。成功した呼び出しでは `none` | `none`、`java.net.SocketTimeoutException` |
 
-#### `MicrometerMetricsEmbeddingModelListener` の作成
+#### `MicrometerMetricsEmbeddingModelListener` の作成 {#creating-the-micrometermetricsembeddingmodellistener}
 
 `MicrometerMetricsEmbeddingModelListener` は、`EmbeddingModel` インタラクションのメトリクスを収集します。
 埋め込み呼び出しには出力トークンがないため、`gen_ai.token.type = input` の `gen_ai.client.token.usage` のみを記録し、
@@ -1012,50 +1013,50 @@ OpenAiEmbeddingModel embeddingModel = OpenAiEmbeddingModel.builder()
 Response<List<Embedding>> embeddings = embeddingModel.embedAll(List.of(TextSegment.from("Hello!")));
 ```
 
-## Micrometer Observation API
+## Micrometer Observation API {#micrometer-observation-api}
 
 これにより、[Micrometer Observation API](https://docs.micrometer.io/micrometer/reference/observation.html) を使用して `ChatModelListener` が実装され、メトリクスとトレースの透過的な生成が可能になります。 
 
 これは`langchain4j-observation`モジュールに実装されています。
 
-### 生成されたテレメトリ
+### 生成されたテレメトリ {#produced-telemetry}
 
-#### トレース 
+#### トレース {#traces}
 
 これにより、チャット インタラクションごとのスパンが提供されます。
 
 例:
 ![observation trace](../../static/img/observation-trace.png)
 
-#### メトリクス
+#### メトリクス {#metrics}
 次のヒストグラム:
 - gen_ai_client_token_usage
 - gen_ai_client_operation_duration
 
 例：
 ```log
-# HELP gen_ai_client_operation_duration_active_seconds  
-# TYPE gen_ai_client_operation_duration_active_seconds summary
+# HELP gen_ai_client_operation_duration_active_seconds {#help-gen_ai_client_operation_duration_active_seconds}
+# TYPE gen_ai_client_operation_duration_active_seconds summary {#type-gen_ai_client_operation_duration_active_seconds-summary}
 gen_ai_client_operation_duration_active_seconds_count{gen_ai_operation_name="chat",gen_ai_provider_name="OPEN_AI",gen_ai_request_model="gpt-4o-mini",gen_ai_response_model="unknown",outcome="SUCCESS"} 0
 gen_ai_client_operation_duration_active_seconds_sum{gen_ai_operation_name="chat",gen_ai_provider_name="OPEN_AI",gen_ai_request_model="gpt-4o-mini",gen_ai_response_model="unknown",outcome="SUCCESS"} 0.0
-# HELP gen_ai_client_operation_duration_active_seconds_max  
-# TYPE gen_ai_client_operation_duration_active_seconds_max gauge
+# HELP gen_ai_client_operation_duration_active_seconds_max {#help-gen_ai_client_operation_duration_active_seconds_max}
+# TYPE gen_ai_client_operation_duration_active_seconds_max gauge {#type-gen_ai_client_operation_duration_active_seconds_max-gauge}
 gen_ai_client_operation_duration_active_seconds_max{gen_ai_operation_name="chat",gen_ai_provider_name="OPEN_AI",gen_ai_request_model="gpt-4o-mini",gen_ai_response_model="unknown",outcome="SUCCESS"} 0.0
-# HELP gen_ai_client_operation_duration_seconds  
-# TYPE gen_ai_client_operation_duration_seconds summary
+# HELP gen_ai_client_operation_duration_seconds {#help-gen_ai_client_operation_duration_seconds}
+# TYPE gen_ai_client_operation_duration_seconds summary {#type-gen_ai_client_operation_duration_seconds-summary}
 gen_ai_client_operation_duration_seconds_count{error="none",gen_ai_operation_name="chat",gen_ai_provider_name="OPEN_AI",gen_ai_request_model="gpt-4o-mini",gen_ai_response_model="gpt-4o-mini-2024-07-18",outcome="SUCCESS"} 2
 gen_ai_client_operation_duration_seconds_sum{error="none",gen_ai_operation_name="chat",gen_ai_provider_name="OPEN_AI",gen_ai_request_model="gpt-4o-mini",gen_ai_response_model="gpt-4o-mini-2024-07-18",outcome="SUCCESS"} 3.384050045
-# HELP gen_ai_client_operation_duration_seconds_max  
-# TYPE gen_ai_client_operation_duration_seconds_max gauge
+# HELP gen_ai_client_operation_duration_seconds_max {#help-gen_ai_client_operation_duration_seconds_max}
+# TYPE gen_ai_client_operation_duration_seconds_max gauge {#type-gen_ai_client_operation_duration_seconds_max-gauge}
 gen_ai_client_operation_duration_seconds_max{error="none",gen_ai_operation_name="chat",gen_ai_provider_name="OPEN_AI",gen_ai_request_model="gpt-4o-mini",gen_ai_response_model="gpt-4o-mini-2024-07-18",outcome="SUCCESS"} 2.115592691
-# HELP gen_ai_client_token_usage_tokens Measures the quantity of used tokens
-# TYPE gen_ai_client_token_usage_tokens summary
+# HELP gen_ai_client_token_usage_tokens Measures the quantity of used tokens {#help-gen_ai_client_token_usage_tokens-measures-the-quantity-of-used-tokens}
+# TYPE gen_ai_client_token_usage_tokens summary {#type-gen_ai_client_token_usage_tokens-summary}
 gen_ai_client_token_usage_tokens_count{gen_ai_operation_name="chat",gen_ai_provider_name="OPEN_AI",gen_ai_request_model="gpt-4o-mini",gen_ai_response_model="gpt-4o-mini-2024-07-18",gen_ai_token_type="input"} 2
 gen_ai_client_token_usage_tokens_sum{gen_ai_operation_name="chat",gen_ai_provider_name="OPEN_AI",gen_ai_request_model="gpt-4o-mini",gen_ai_response_model="gpt-4o-mini-2024-07-18",gen_ai_token_type="input"} 508.0
 gen_ai_client_token_usage_tokens_count{gen_ai_operation_name="chat",gen_ai_provider_name="OPEN_AI",gen_ai_request_model="gpt-4o-mini",gen_ai_response_model="gpt-4o-mini-2024-07-18",gen_ai_token_type="output"} 2
 gen_ai_client_token_usage_tokens_sum{gen_ai_operation_name="chat",gen_ai_provider_name="OPEN_AI",gen_ai_request_model="gpt-4o-mini",gen_ai_response_model="gpt-4o-mini-2024-07-18",gen_ai_token_type="output"} 53.0
-# HELP gen_ai_client_token_usage_tokens_max Measures the quantity of used tokens
-# TYPE gen_ai_client_token_usage_tokens_max gauge
+# HELP gen_ai_client_token_usage_tokens_max Measures the quantity of used tokens {#help-gen_ai_client_token_usage_tokens_max-measures-the-quantity-of-used-tokens}
+# TYPE gen_ai_client_token_usage_tokens_max gauge {#type-gen_ai_client_token_usage_tokens_max-gauge}
 gen_ai_client_token_usage_tokens_max{gen_ai_operation_name="chat",gen_ai_provider_name="OPEN_AI",gen_ai_request_model="gpt-4o-mini",gen_ai_response_model="gpt-4o-mini-2024-07-18",gen_ai_token_type="input"} 273.0
 gen_ai_client_token_usage_tokens_max{gen_ai_operation_name="chat",gen_ai_provider_name="OPEN_AI",gen_ai_request_model="gpt-4o-mini",gen_ai_response_model="gpt-4o-mini-2024-07-18",gen_ai_token_type="output"} 27.0
 ```
@@ -1071,31 +1072,31 @@ gen_ai_client_token_usage_tokens_max{gen_ai_operation_name="chat",gen_ai_provide
 [ノンブロッキングとリアクティブ](/tutorials/non-blocking)を参照してください。
 :::
 
-## Spring Boot アプリケーションの可観測性
+## Spring Boot アプリケーションの可観測性 {#observability-in-spring-boot-application}
 
 詳細については、[here](/tutorials/spring-boot-integration#observability)をご覧ください。
 
 Spring Boot アプリケーション [here](/tutorials/spring-boot-integration#micrometer-metrics) でマイクロメーターメトリクスを収集する方法の詳細を参照してください。 
 
-Micrometer Observation API ライブラリを SpringBoot と統合する方法の詳細については、[here](spring-boot-integration.md#micrometer-observation) を参照してください。
+Micrometer Observation API ライブラリを SpringBoot と統合する方法の詳細については、[here](spring-boot-integration.md#micrometer-observation-api) を参照してください。
 
-## サードパーティの統合
+## サードパーティの統合 {#third-party-integrations}
 
 - [Arize Phoenix](https://github.com/Arize-ai/phoenix) は、ローカルでのトレース確認と実験のための、Arize AI によるオープンソースのセルフホスト型オプションです。
 - [Arize AX](https://arize.com/docs/ax/integrations/java/langchain4j/langchain4j-tracing) は、本番環境の LangChain4j アプリケーション向けに、マネージドクラウドおよびエンタープライズのセルフホスト型の可観測性をサポートします。
 - トレースを基にした評価ワークフローについては、Arize の[エージェント評価ガイド](https://arize.com/guides/ai-agent-handbook/agent-evaluation/)と [LLM 評価ガイド](https://arize.com/resources/llm-evaluation/)を参照してください。
 
-### OpenTelemetry GenAI インストルメンテーション
+### OpenTelemetry GenAI インストルメンテーション {#opentelemetry-genai-instrumentation}
 
 コミュニティが管理する [otel-genai-bridges](https://github.com/dineshkumarkummara/otel-genai-bridges) プロジェクトには、[OpenTelemetry Generative AI semantic conventions](https://github.com/open-telemetry/semantic-conventions/tree/main/docs/gen-ai) を使用して LangChain4j チャット アプリケーションを自動計測する Spring Boot スターターが同梱されています。
 
-#### なぜ使うのか？
+#### なぜ使うのか？ {#why-use-it}
 
 - 任意の `ChatModel` Bean をラップし、スパン、イベント、およびメトリクスを出力します。
 - プロンプト、完了、ツール呼び出し、待ち時間、トークン使用量、コスト、RAG 取得待ち時間をすぐにキャプチャします。
 - 事前構築された Grafana ダッシュボードを備えた Docker Compose サンプル (Collector → Tempo/Prometheus → Grafana) を提供します。
 
-#### はじめる
+#### はじめる {#getting-started}
 
 スターターを Spring Boot プロジェクトに追加します。
 
@@ -1128,7 +1129,7 @@ otel:
 
 クラスパスへの依存関係により、スターターは `ChatModel` Bean を自動的に見つけて、それらをテレメトリでラップします。
 
-#### 可観測性ビュー
+#### 可観測性ビュー {#observability-view}
 
 ![Grafana latency panel](https://github.com/dineshkumarkummara/otel-genai-bridges/raw/main/docs/screenshots/grafana-latency.png)
 

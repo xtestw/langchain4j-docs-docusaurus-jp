@@ -3,7 +3,7 @@ sidebar_position: 3
 description: "Quarkus の LangChain4j 拡張：@RegisterAiService による宣言的 AI Services、モデルの CDI bean、設定プロパティ、ネイティブイメージと Dev UI。"
 ---
 
-# Quarkus
+# Quarkus {#quarkus}
 
 Quarkusの[LangChain4jエクステンション](https://quarkus.io/extensions/io.quarkiverse.langchain4j/quarkus-langchain4j-core/)は、Quarkusプログラミングモデルと既存のQuarkusランタイムコンポーネントとシームレスに統合されています。
 
@@ -18,7 +18,7 @@ Quarkusの[LangChain4jエクステンション](https://quarkus.io/extensions/io
 - ビルド時のワイヤリング。ビルド時により多くの処理を行うことで、LangChain4jライブラリのフットプリントを削減し、ビルド時の使いやすさのヒントを有効にします。
 
 
-## 開発UI
+## 開発UI {#dev-ui}
 
 開発モードでは、quarkus-langchain4jプロジェクトはLangChain4j開発を容易にするために開発UIにいくつかのページを提供します：
 

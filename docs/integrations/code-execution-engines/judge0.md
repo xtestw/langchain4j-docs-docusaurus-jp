@@ -2,11 +2,11 @@
 sidebar_position: 2
 ---
 
-# Judge0
+# Judge0 {#judge0}
 
 https://github.com/judge0/judge0
 
-## Maven依存関係
+## Maven依存関係 {#maven-dependency}
 
 ```xml
 <dependency>
@@ -16,12 +16,12 @@ https://github.com/judge0/judge0
 </dependency>
 ```
 
-## API
+## API {#apis}
 
 - `Judge0JavaScriptEngine`
 - `Judge0JavaScriptExecutionTool`
 
 
-## 例
+## 例 {#examples}
 
 - [ServiceWithDynamicToolsExample](https://github.com/langchain4j/langchain4j-examples/blob/main/other-examples/src/main/java/ServiceWithDynamicToolsExample.java)

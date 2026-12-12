@@ -2,7 +2,7 @@
 sidebar_position: 5
 ---
 
-# DashScope (Qwen)
+# DashScope (Qwen) {#dashscope-qwen}
 
 [DashScope](https://dashscope.aliyun.com/)は[Alibaba Cloud](https://www.alibabacloud.com/)によって開発されたプラットフォームです。
 特に本番環境でAI/MLモデルを扱う際に、モデルの可視化、監視、デバッグのためのインターフェースを提供します。
@@ -17,11 +17,11 @@ sidebar_position: 5
 を参照してください。LangChain4jは[DashScope Java SDK](https://help.aliyun.com/zh/dashscope/java-sdk-best-practices?spm=a2c4g.11186623.0.0.272a1507Ne69ja)
 を使用してDashScopeと統合しています。
 
-## Maven依存関係
+## Maven依存関係 {#maven-dependency}
 
 プレーンJavaまたはSpring Bootアプリケーションでは、LangChain4jでDashScopeを使用できます。
 
-### プレーンJava
+### プレーンJava {#plain-java}
 
 :::note
 `1.0.0-alpha1`以降、`langchain4j-dashscope`は`langchain4j-community`に移行し、
@@ -50,7 +50,7 @@ sidebar_position: 5
 </dependency>
 ```
 
-### Spring Boot
+### Spring Boot {#spring-boot}
 
 :::note
 `1.0.0-alpha1`以降、`langchain4j-dashscope-spring-boot-starter`は`langchain4j-community`に移行し、
@@ -96,7 +96,7 @@ sidebar_position: 5
 </dependencyManagement>
 ```
 
-## 設定可能なパラメータ
+## 設定可能なパラメータ {#configurable-parameters}
 
 `langchain4j-community-dashscope`には使用できる4つのモデルがあります：
 
@@ -108,7 +108,7 @@ sidebar_position: 5
 `langchain4j-dashscope`はテキスト生成画像モデルを提供します
 - `WanxImageModel`
 
-### `QwenChatModel`
+### `QwenChatModel` {#qwenchatmodel}
 
 `QwenChatModel`には初期化時に設定できる以下のパラメータがあります：
 
@@ -127,21 +127,21 @@ sidebar_position: 5
 | maxTokens         | このリクエストによって返されるトークンの最大数                                                                                                                                                                                                                       |                                                                                                                                                                                                          |
 | listeners         | リクエスト、レスポンス、エラーをリッスンするリスナー                                                                                                                                                                                                                      |                                                                                                                                                                                                          |
 
-### `QwenStreamingChatModel`
+### `QwenStreamingChatModel` {#qwenstreamingchatmodel}
 
 `QwenChatModel`と同じです
 
-### `QwenLanguageModel`
+### `QwenLanguageModel` {#qwenlanguagemodel}
 
 `QwenChatModel`と同じですが、`listeners`は除きます。
 
-### `QwenStreamingLanguageModel`
+### `QwenStreamingLanguageModel` {#qwenstreaminglanguagemodel}
 
 `QwenChatModel`と同じですが、`listeners`は除きます。
 
-## 例
+## 例 {#examples}
 
-### プレーンJava
+### プレーンJava {#plain-java}
 
 以下のコードを使用して`QwenChatModel`を初期化できます：
 
@@ -178,19 +178,19 @@ System.out.println(response.content().url());
 
 ```
 
-### Spring Boot
+### Spring Boot {#spring-boot}
 
 `langchain4j-community-dashscope-spring-boot-starter`依存関係を導入した後、以下の設定を使用して簡単に`QwenChatModel`ビーンを登録できます：
 
 ```properties
 langchain4j.community.dashscope.chat-model.api-key=<You API Key here>
 langchain4j.community.dashscope.chat-model.model-name=qwen-max
-# The properties are the same as `QwenChatModel`
-# e.g.
-# langchain4j.community.dashscope.chat-model.temperature=0.7
-# langchain4j.community.dashscope.chat-model.max-tokens=4096
+# The properties are the same as `QwenChatModel` {#the-properties-are-the-same-as-qwenchatmodel}
+# e.g. {#eg}
+# langchain4j.community.dashscope.chat-model.temperature=0.7 {#langchain4jcommunitydashscopechat-modeltemperature07}
+# langchain4j.community.dashscope.chat-model.max-tokens=4096 {#langchain4jcommunitydashscopechat-modelmax-tokens4096}
 ```
 
-### その他の例
+### その他の例 {#more-examples}
 
 詳細は[LangChain4j Community](https://github.com/langchain4j/langchain4j-community/blob/main/models/langchain4j-community-dashscope/src/test/java/dev/langchain4j/community/model/dashscope)で確認できます

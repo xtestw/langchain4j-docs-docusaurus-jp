@@ -2,10 +2,10 @@
 sidebar_position: 6
 ---
 
-# Tencent COS
+# Tencent COS {#tencent-cos}
 
 
-## Maven依存関係
+## Maven依存関係 {#maven-dependency}
 
 ```xml
 <dependency>
@@ -16,11 +16,11 @@ sidebar_position: 6
 ```
 
 
-## API
+## API {#apis}
 
 - `TencentCosDocumentLoader`
 
 
-## 例
+## 例 {#examples}
 
 - [TencentCosDocumentLoaderIT](https://github.com/langchain4j/langchain4j/blob/main/document-loaders/langchain4j-document-loader-tencent-cos/src/test/java/dev/langchain4j/data/document/loader/tencent/cos/TencentCosDocumentLoaderIT.java)

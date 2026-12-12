@@ -5,7 +5,7 @@ sidebar_label: "RAG（検索拡張生成）"
 description: "LangChain4j で Java の RAG：ドキュメントを読み込み・分割・埋め込み・保存し、関連部分を検索して LLM が自前のデータから回答できるようにします。"
 ---
 
-# RAG（検索拡張生成）
+# RAG（検索拡張生成） {#rag-retrieval-augmented-generation}
 
 LLM は学習時に使ったデータしか知りません。あなたのドキュメントや製品データ、
 学習後に起きたことも知りません。そのようなデータについて答えさせるには、次の方法があります：
@@ -17,7 +17,7 @@ RAG は通常いちばん始めやすい方法です。モデルを訓練する�
 データが変わったら RAG が検索する内容を更新するだけで済みます。
 
 
-## RAG とは？
+## RAG とは？ {#what-is-rag}
 RAG では、アプリケーションはユーザーの質問を LLM に直接送りません。
 まず自前のデータから質問に関連する情報の断片を検索し、
 それらをプロンプトに加えてから LLM に送ります。
@@ -61,12 +61,12 @@ LLM はその情報を前にして回答します。
 いつ検索するかを LLM に決めさせられます。
 
 
-## RAG のステージ
+## RAG のステージ {#rag-stages}
 
 RAGプロセスは、インデックス作成と検索の2つの明確なステージに分かれています。
 LangChain4jは、両方のステージのツールを提供します。
 
-### インデックス作成
+### インデックス作成 {#indexing}
 
 インデックス作成ステージでは、検索ステージ中に効率的な検索が可能になるように、ドキュメントが前処理されます。
 
@@ -85,7 +85,7 @@ LangChain4jは、両方のステージのツールを提供します。
 ![](/img/rag-ingestion.png)
 
 
-### 検索
+### 検索 {#retrieval}
 
 検索ステージは通常オンラインで発生し、ユーザーがインデックスされたドキュメントを使用して回答すべき質問を送信したときに発生します。
 
@@ -98,7 +98,7 @@ LangChain4jは、両方のステージのツールを提供します。
 ![](/img/rag-retrieval.png)
 
 
-## LangChain4j の RAG の種類
+## LangChain4j の RAG の種類 {#rag-flavours-in-langchain4j}
 
 LangChain4jは、RAGの3つの種類を提供します：
 - [Easy RAG](/tutorials/rag/#easy-rag)：RAGを始める最も簡単な方法
@@ -106,7 +106,7 @@ LangChain4jは、RAGの3つの種類を提供します：
 - [Advanced RAG](/tutorials/rag/#advanced-rag)：クエリ変換、複数ソースからの検索、再ランキングなどの追加ステップを可能にするモジュール式RAGフレームワーク
 
 
-## Easy RAG
+## Easy RAG {#easy-rag}
 
 LangChain4jには「Easy RAG」機能があり、RAGをできるだけ簡単に始められます。
 埋め込みについて学んだり、ベクトルストアを選択したり、適切な埋め込みモデルを見つけたり、
@@ -247,7 +247,7 @@ String answer = assistant.chat("How to do Easy RAG with LangChain4j?");
 LangChain4jは、シンプルなものから高度なものまで、カスタムRAGパイプラインを簡単に構築できるようにするための豊富なAPIセットを提供しています。
 このセクションでは、主要なドメインクラスとAPIについて説明します。
 
-### Document
+### Document {#document}
 
 `Document`クラスは、単一のPDFファイルやWebページなど、ドキュメント全体を表します。
 現時点では、`Document`はテキスト情報のみを表すことができますが、
@@ -263,7 +263,7 @@ LangChain4jは、シンプルなものから高度なものまで、カスタム
 - `Document.from(String)` は空の`Metadata`を持つテキストから`Document`を作成します
 </details>
 
-### Metadata
+### Metadata {#metadata}
 
 各`Document`には`Metadata`が含まれています。
 これは、ドキュメントの名前、ソース、最終更新日、所有者、
@@ -297,7 +297,7 @@ LangChain4jは、シンプルなものから高度なものまで、カスタム
 - `Metadata.merge(Metadata)` は現在の`Metadata`を別の`Metadata`とマージします
 </details>
 
-### Document Loader
+### Document Loader {#document-loader}
 
 `String`から`Document`を作成することもできますが、より簡単な方法は、ライブラリに含まれているドキュメントローダーのいずれかを使用することです：
 - `langchain4j`モジュールの`FileSystemDocumentLoader`
@@ -311,7 +311,7 @@ LangChain4jは、シンプルなものから高度なものまで、カスタム
 - `langchain4j-document-loader-playwright`モジュールの`PlaywrightDocumentLoader`
 - `langchain4j-document-loader-tencent-cos`モジュールの`TencentCosDocumentLoader`
 
-### Document Parser
+### Document Parser {#document-parser}
 
 `Document`は、PDF、DOC、TXTなど、さまざまな形式のファイルを表すことができます。
 これらの各形式を解析するために、ライブラリに含まれている複数の実装を持つ`DocumentParser`インターフェースがあります：
@@ -351,7 +351,7 @@ List<Document> documents = FileSystemDocumentLoader.loadDocumentsRecursively("/h
 SPIを通じて`DocumentParser`が見つからない場合は、フォールバックとして`TextDocumentParser`が使用されます。
 
 
-### Document Transformer
+### Document Transformer {#document-transformer}
 
 `DocumentTransformer`の実装は、以下のようなさまざまなドキュメント変換を実行できます：
 - クリーニング：`Document`のテキストから不要なノイズを除去します。これにより、トークンを節約し、ノイズによる干渉を減らすことができます。
@@ -368,7 +368,7 @@ SPIを通じて`DocumentParser`が見つからない場合は、フォールバ�
 万能な解決策はないため、独自のデータに合わせてカスタマイズした`DocumentTransformer`を独自に実装することをお勧めします。
 
 
-### Graph Transformer
+### Graph Transformer {#graph-transformer}
 
 `GraphTransformer`は、非構造化`Document`オブジェクトを、ノードやリレーションシップなどの**セマンティックグラフ要素**を抽出して構造化`GraphDocument`に変換するインターフェースです。
 
@@ -382,13 +382,13 @@ SPIを通じて`DocumentParser`が見つからない場合は、フォールバ�
 
 デフォルトの実装は`LLMGraphTransformer`で、言語モデル（例：OpenAI）を使用して、プロンプトエンジニアリングにより自然言語からグラフ情報を抽出します。
 
-#### 主な利点
+#### 主な利点 {#key-benefits}
 
 * **エンティティとリレーションシップの抽出**：主要な概念とその意味的なつながりを特定します。
 * **グラフ表現**：出力はナレッジグラフやグラフデータベースへの統合にすぐに使用できます。
 * **モデル駆動型パース**：大規模言語モデルを使用して、非構造化テキストから構造を推論します。
 
-#### Maven依存関係
+#### Maven依存関係 {#maven-dependency}
 
 ```xml
 <dependency>
@@ -398,7 +398,7 @@ SPIを通じて`DocumentParser`が見つからない場合は、フォールバ�
 </dependency>
 ```
 
-#### 使用例
+#### 使用例 {#example-usage}
 
 ```java
 import dev.langchain4j.data.document.Document;
@@ -438,7 +438,7 @@ public class GraphTransformerExample {
 }
 ```
 
-#### 出力例
+#### 出力例 {#output-example}
 
 ```
 GraphNode(name=Barack Obama, type=Person)
@@ -450,7 +450,7 @@ GraphEdge(from=Barack Obama, predicate=served as, to=President of the United Sta
 
 
 
-### テキストセグメント
+### テキストセグメント {#text-segment}
 
 `Document`の読み込みが完了したら、それをより小さなセグメント（チャンク）に分割（チャンキング）します。
 
@@ -507,7 +507,7 @@ RAGパイプラインの検索中に、最も関連性の高いN個のセグメ�
 - `TextSegment.from(String)`は空の`Metadata`を持つテキストから`TextSegment`を作成します
 </details>
 
-### ドキュメントスプリッター
+### ドキュメントスプリッター {#document-splitter}
 
 LangChain4jには、すぐに使用できるいくつかの実装を備えた`DocumentSplitter`インターフェースがあります：
 - `DocumentByParagraphSplitter`
@@ -530,7 +530,7 @@ LangChain4jには、すぐに使用できるいくつかの実装を備えた`Do
 最初の`TextSegment`には`index=0`が含まれ、2番目には`index=1`が含まれ、以降同様に続きます。
 
 
-### テキストセグメントトランスフォーマー
+### テキストセグメントトランスフォーマー {#text-segment-transformer}
 
 `TextSegmentTransformer`は`DocumentTransformer`（上記で説明）に似ていますが、`TextSegment`を変換します。
 
@@ -539,7 +539,7 @@ LangChain4jには、すぐに使用できるいくつかの実装を備えた`Do
 検索品質の向上に非常に効果的なテクニックの1つは、各`TextSegment`に`Document`のタイトルまたは短い要約を含めることです。
 
 
-### 埋め込み（Embedding）
+### 埋め込み（Embedding） {#embedding}
 
 `Embedding`クラスは、埋め込まれたコンテンツ（通常は`TextSegment`などのテキスト）の「意味的意味」を表す数値ベクトルをカプセル化します。
 
@@ -557,7 +557,7 @@ LangChain4jには、すぐに使用できるいくつかの実装を備えた`Do
 </details>
 
 
-### 埋め込みモデル
+### 埋め込みモデル {#embedding-model}
 
 `EmbeddingModel`インターフェースは、テキストを`Embedding`に変換する特別なタイプのモデルを表します。
 
@@ -572,7 +572,7 @@ LangChain4jには、すぐに使用できるいくつかの実装を備えた`Do
 - `EmbeddingModel.dimension()`はこのモデルによって生成される`Embedding`の次元を返します
 </details>
 
-#### リクエスト/レスポンスAPIと呼び出しごとのパラメータ
+#### リクエスト/レスポンスAPIと呼び出しごとのパラメータ {#requestresponse-api-and-per-call-parameters}
 
 上記の便利なメソッドに加えて、`EmbeddingModel`は`EmbeddingRequest`を受け入れ、`EmbeddingResponse`を返します。これにより、**呼び出しごとのパラメータ**を渡すことができます：
 
@@ -595,7 +595,7 @@ List<Embedding> embeddings = response.embeddings();
 リクエストがモデルでサポートされていないパラメータを使用した場合、`UnsupportedFeatureException` が即座にスローされ、静かに無視されることはありません。詳細は
 [クエリ埋め込みとドキュメント埋め込み](#query-vs-document-embeddings-opt-in) も参照してください。
 
-#### マルチモーダル埋め込み
+#### マルチモーダル埋め込み {#multimodal-embeddings}
 
 一部のモデルは、画像（およびテキストと画像が混在した入力）を同じベクトル空間に埋め込みます。`Content`
 パーツから入力を構築します。これをサポートするモデル（Cohere Embed v4、Voyage multimodal、Google Gemini Embedding 2、Amazon Titan
@@ -611,7 +611,7 @@ EmbeddingResponse response = embeddingModel.embed(EmbeddingRequest.builder()
 モデルは、`supportedContentTypes()` を介してサポートするモダリティを宣言します。テキストのみのモデルに画像を渡すと、`UnsupportedFeatureException` で即座に失敗します。`EmbeddingModel` のオブザーバビリティ（リスナー）については、[オブザーバビリティ](/tutorials/observability) チュートリアルで説明されています。
 
 
-### 埋め込みストア
+### 埋め込みストア {#embedding-store}
 
 `EmbeddingStore` インターフェースは、`Embedding` のストア（ベクトルデータベースとも呼ばれます）を表します。
 これにより、類似した（埋め込み空間内で近い）`Embedding` の保存と効率的な検索が可能になります。
@@ -639,7 +639,7 @@ EmbeddingResponse response = embeddingModel.embed(EmbeddingRequest.builder()
 </details>
 
 
-#### EmbeddingSearchRequest
+#### EmbeddingSearchRequest {#embeddingsearchrequest}
 
 `EmbeddingSearchRequest` は、`EmbeddingStore` 内を検索するためのリクエストを表します。
 以下の属性があります：
@@ -648,7 +648,7 @@ EmbeddingResponse response = embeddingModel.embed(EmbeddingRequest.builder()
 - `double minScore`: 最小スコア（0 から 1 まで、両端を含む）。スコアが `minScore` 以上の埋め込みのみが返されます。オプションのパラメータです。デフォルト：0。
 - `Filter filter`: 検索中に `Metadata` に適用されるフィルター。`Metadata` が `Filter` に一致する `TextSegment` のみが返されます。
 
-#### Filter
+#### Filter {#filter}
 
 `Filter` を使用すると、ベクトル検索を実行する際に `Metadata` エントリによるフィルタリングが可能になります。
 
@@ -790,18 +790,18 @@ ContentRetriever contentRetriever = EmbeddingStoreContentRetriever.builder()
 最後に設定したものだけが使われるため、上記のように独自のフィルターは `dynamicFilter(...)` の中に設定してください。
 
 
-#### EmbeddingSearchResult
+#### EmbeddingSearchResult {#embeddingsearchresult}
 
 `EmbeddingSearchResult` は、`EmbeddingStore` 内の検索結果を表します。
 `EmbeddingMatch` のリストが含まれています。
 
 
-#### Embedding Match
+#### Embedding Match {#embedding-match}
 
 `EmbeddingMatch` は、関連性スコア、ID、および元の埋め込みデータ（通常は `TextSegment`）とともに、一致した `Embedding` を表します。
 
 
-### 埋め込みストアインジェスター
+### 埋め込みストアインジェスター {#embedding-store-ingestor}
 `EmbeddingStoreIngestor` は、取り込みパイプラインを表し、`Document` を `EmbeddingStore` に取り込む役割を担います。
 
 最も単純な構成では、`EmbeddingStoreIngestor` は、指定された `EmbeddingModel` を使用して提供された `Document` を埋め込み、それらの `Embedding` とともに指定された `EmbeddingStore` に保存します：
@@ -854,7 +854,7 @@ EmbeddingStoreIngestor ingestor = EmbeddingStoreIngestor.builder()
     .build();
 ```
 
-#### クエリ埋め込みとドキュメント埋め込み（オプトイン）
+#### クエリ埋め込みとドキュメント埋め込み（オプトイン） {#query-vs-document-embeddings-opt-in}
 
 一部の埋め込みモデル（例：Cohere Embed v4、Voyage、Google）では、ドキュメントとクエリを異なる方法で埋め込むと、検索品質が向上します。`EmbeddingStoreIngestor` では入力タイプを `DOCUMENT`（インデックス化するセグメント用）に、`EmbeddingStoreContentRetriever` では `QUERY`（クエリ用、[Embedding Store Content Retriever](#embedding-store-content-retriever) を参照）に宣言することで、オプトインできます。
 
@@ -872,7 +872,7 @@ EmbeddingStoreIngestor ingestor = EmbeddingStoreIngestor.builder()
 `embeddingInputType`が設定されていない場合、入力タイプは送信されません。設定されている場合、選択した`EmbeddingModel`が入力タイプのパラメータをサポートしている必要があります（その`supportedParameters()`を参照）。サポートされていない場合、埋め込みは`UnsupportedFeatureException`で即座に失敗します。
 
 
-## Naive RAG
+## Naive RAG {#naive-rag}
 
 ドキュメントが取り込まれたら（前のセクションを参照）、`EmbeddingStoreContentRetriever`を作成してナイーブRAG機能を有効にできます。
 
@@ -897,7 +897,7 @@ Assistant assistant = AiServices.builder(Assistant.class)
 [Naive RAGの例](https://github.com/langchain4j/langchain4j-examples/blob/main/rag-examples/src/main/java/_2_naive/Naive_RAG_Example.java)
 
 
-## Advanced RAG
+## Advanced RAG {#advanced-rag}
 
 高度なRAGは、LangChain4jを使用して以下の主要コンポーネントで実装できます：
 - `QueryTransformer`
@@ -920,7 +920,7 @@ Assistant assistant = AiServices.builder(Assistant.class)
 
 詳細については、各コンポーネントのJavadocを参照してください。
 
-### 検索オーグメンター
+### 検索オーグメンター {#retrieval-augmentor}
 
 `RetrievalAugmentor`はRAGパイプラインへのエントリーポイントです。
 
@@ -937,18 +937,18 @@ AIサービスが呼び出されるたびに、指定された`RetrievalAugmento
 
 `RetrievalAugmentor`のデフォルト実装（後述）を使用することも、カスタム実装を作成することもできます。
 
-### デフォルトのRetrievalAugmentor
+### デフォルトのRetrievalAugmentor {#default-retrieval-augmentor}
 
 LangChain4jは、`RetrievalAugmentor`インターフェースのすぐに使える実装である`DefaultRetrievalAugmentor`を提供しています。これは、ほとんどのRAGユースケースに適しているはずです。
 この実装は、[こちらの記事](https://blog.langchain.dev/deconstructing-rag)と[こちらの論文](https://arxiv.org/abs/2312.10997)に着想を得ています。
 コンセプトをより深く理解するために、これらのリソースを確認することをお勧めします。
 
-### Query
+### Query {#query}
 
 `Query`は、RAGパイプラインにおけるユーザークエリを表します。
 クエリのテキストとクエリメタデータが含まれます。
 
-#### クエリメタデータ
+#### クエリメタデータ {#query-metadata}
 
 `Query`内の`Metadata`には、RAGパイプラインのさまざまなコンポーネントで役立つ可能性のある情報が含まれています。例えば、以下のとおりです。
 - `Metadata.userMessage()` - 拡張される元の`UserMessage`
@@ -980,7 +980,7 @@ String response = assistant.chat("Hello", parameters);
 データは、AIサービスの1回の呼び出し中に、`InvocationParameters` 内でAIサービスコンポーネント間を渡すことができます
 （例えば、あるRAGコンポーネントから別のRAGコンポーネントへ、またはRAGコンポーネントからツールへ）。
 
-### クエリトランスフォーマー
+### クエリトランスフォーマー {#query-transformer}
 
 `QueryTransformer` は、指定された `Query` を1つまたは複数の `Query` に変換します。
 その目的は、元の `Query` を変更または拡張することで、検索品質を向上させることです。
@@ -996,12 +996,12 @@ String response = assistant.chat("Hello", parameters);
 
 LangChain4jには、`RepeatingQueryTransformer` を提供するオプションのコミunity [Prompt Repetition](/integrations/prompt-repetition/) モジュールもあります。これは、コンテンツ取得前に検索クエリを繰り返し、モデルに送信される最終的な拡張プロンプトではなく、クエリ自体を変換するために使用する必要があります。
 
-#### デフォルトクエリトランスフォーマー
+#### デフォルトクエリトランスフォーマー {#default-query-transformer}
 
 `DefaultQueryTransformer` は、`DefaultRetrievalAugmentor` で使用されるデフォルトの実装です。
 `Query` に変更を加えず、そのまま通過させるだけです。
 
-#### 圧縮クエリトランスフォーマー
+#### 圧縮クエリトランスフォーマー {#compressing-query-transformer}
 
 `CompressingQueryTransformer` は、LLMを使用して、指定された `Query` と以前の会話を、スタンドアロンの `Query` に圧縮します。
 これは、ユーザーが以前の質問や回答の情報を参照するフォローアップ質問をする場合に役立ちます。
@@ -1018,17 +1018,17 @@ User: Where did he live?
 `CompressingQueryTransformer`を使用すると、LLMが会話全体を読み取り、
 `Where did he live?`を`Where did John Doe live?`に変換します。
 
-#### Expanding Query Transformer
+#### Expanding Query Transformer {#expanding-query-transformer}
 `ExpandingQueryTransformer`は、LLMを使用して指定された`Query`を複数の`Query`に展開します。
 LLMが`Query`をさまざまな方法で言い換えたり再構成したりできるため、
 より関連性の高いコンテンツを取得するのに役立ちます。
 
-### Content
+### Content {#content}
 `Content`は、ユーザーの`Query`に関連するコンテンツを表します。
 現在はテキストコンテンツ（つまり`TextSegment`）に限定されていますが、
 将来的には他のモダリティ（画像、音声、動画など）もサポートする可能性があります。
 
-### Content Retriever
+### Content Retriever {#content-retriever}
 `ContentRetriever`は、指定された`Query`を使用して、基盤となるデータソースから`Content`を取得します。
 基盤となるデータソースは、実質的に何でも可能です：
 - 埋め込みストア
@@ -1041,7 +1041,7 @@ LLMが`Query`をさまざまな方法で言い換えたり再構成したりで�
 
 `ContentRetriever`によって返される`Content`のリストは、関連性の高い順（最高から最低）に並べられます。
 
-#### Embedding Store Content Retriever
+#### Embedding Store Content Retriever {#embedding-store-content-retriever}
 `EmbeddingStoreContentRetriever`は、`EmbeddingModel`を使用して`Query`を埋め込み、
 `EmbeddingStore`から関連する`Content`を取得します。
 
@@ -1088,7 +1088,7 @@ ContentRetriever contentRetriever = EmbeddingStoreContentRetriever.builder()
 
 デフォルトは変更なし（入力タイプは送信されません）。`EmbeddingModel` は `input_type` パラメータをサポートしている必要があります。
 
-#### Web検索コンテンツレトリーバー
+#### Web検索コンテンツレトリーバー {#web-search-content-retriever}
 `WebSearchContentRetriever` は、`WebSearchEngine` を使用してウェブから関連する `Content` を取得します。
 
 サポートされているすべての `WebSearchEngine` 統合は、[こちら](/category/web-search-engines) にあります。
@@ -1107,7 +1107,7 @@ ContentRetriever contentRetriever = WebSearchContentRetriever.builder()
 ```
 完全な例は[こちら](https://github.com/langchain4j/langchain4j-examples/blob/main/rag-examples/src/main/java/_3_advanced/_08_Advanced_RAG_Web_Search_Example.java)にあります。
 
-#### SQLデータベースコンテンツレトリーバー
+#### SQLデータベースコンテンツレトリーバー {#sql-database-content-retriever}
 `SqlDatabaseContentRetriever`は、`ContentRetriever`の実験的な実装であり、
 `langchain4j-experimental-sql`モジュールにあります。
 
@@ -1118,20 +1118,20 @@ SQLクエリを生成および実行します。
 
 [例](https://github.com/langchain4j/langchain4j-examples/blob/main/rag-examples/src/main/java/_3_advanced/_10_Advanced_RAG_SQL_Database_Retreiver_Example.java)はこちらです。
 
-#### Azure AI Searchコンテンツレトリーバー
+#### Azure AI Searchコンテンツレトリーバー {#azure-ai-search-content-retriever}
 `AzureAiSearchContentRetriever`は、
 [Azure AI Search](https://azure.microsoft.com/en-us/products/ai-services/ai-search)との統合です。
 全文検索、ベクトル検索、ハイブリッド検索、および再ランキングをサポートしています。
 これは、`langchain4j-azure-ai-search`モジュールにあります。
 詳細については、`AzureAiSearchContentRetriever`のJavadocを参照してください。
 
-#### Neo4jコンテンツレトリーバー
+#### Neo4jコンテンツレトリーバー {#neo4j-content-retriever}
 `Neo4jContentRetriever`は、[Neo4j](https://neo4j.com/)グラフデータベースとの統合です。
 自然言語クエリをNeo4j Cypherクエリに変換し、
 これらのクエリをNeo4jで実行して関連情報を取得します。
 これは、`langchain4j-community-neo4j-retriever`モジュールにあります。
 
-#### Elasticsearchコンテンツレトリーバー
+#### Elasticsearchコンテンツレトリーバー {#elasticsearch-content-retriever}
 `ElasticsearchContentRetriever`は、
 [Elasticsearch](https://www.elastic.co/elasticsearch)との統合です。
 全文検索、ベクトル検索、ハイブリッド検索をサポートしています。
@@ -1144,32 +1144,32 @@ SQLクエリを生成および実行します。
 これは `langchain4j-infinispan` モジュールにあります。
 詳細は [Infinispan 統合ページ](/integrations/embedding-stores/infinispan) を参照してください。
 
-### クエリルーター
+### クエリルーター {#query-router}
 `QueryRouter`は、`Query`を適切な`ContentRetriever`にルーティングする役割を担います。
 
-#### デフォルトクエリルーター
+#### デフォルトクエリルーター {#default-query-router}
 `DefaultQueryRouter`は、`DefaultRetrievalAugmentor`で使用されるデフォルトの実装です。
 各`Query`を設定されたすべての`ContentRetriever`にルーティングします。
 
-#### 言語モデルクエリルーター
+#### 言語モデルクエリルーター {#language-model-query-router}
 `LanguageModelQueryRouter`は、LLMを使用して指定された`Query`のルーティング先を決定します。
 
-#### 決定モデルクエリルーター
+#### 決定モデルクエリルーター {#decision-model-query-router}
 `DecisionModelQueryRouter`は、[決定モデル](/tutorials/decision-models)を使用して、どの`ContentRetriever`が
 指定された`Query`への回答に役立つかを判断します。どれも役立たない場合、検索は実行されません。
 
-### コンテンツアグリゲーター
+### コンテンツアグリゲーター {#content-aggregator}
 `ContentAggregator`は、以下の複数のランク付けされた`Content`リストを集約する役割を担います：
 - 複数の`Query`
 - 複数の`ContentRetriever`
 - 両方
 
-#### デフォルトコンテンツアグリゲーター
+#### デフォルトコンテンツアグリゲーター {#default-content-aggregator}
 `DefaultContentAggregator`は、`ContentAggregator`のデフォルト実装であり、
 2段階のReciprocal Rank Fusion（RRF）を実行します。
 詳細については、[`DefaultContentAggregator` Javadoc](https://javadoc.io/doc/dev.langchain4j/langchain4j-core/latest/dev/langchain4j/rag/content/aggregator/DefaultContentAggregator.html)を参照してください。
 
-#### 再ランキングコンテンツアグリゲーター
+#### 再ランキングコンテンツアグリゲーター {#re-ranking-content-aggregator}
 `ReRankingContentAggregator`は、Cohereなどの`ScoringModel`を使用して再ランキングを実行します。
 [決定モデル](/tutorials/decision-models#re-ranking-retrieved-content)を`DecisionScoringModel`とともに使用することもできます。
 スコアリングモデルの呼び出しは、[リスナー](/tutorials/observability#scoringmodel-listener)で観測できます。
@@ -1177,11 +1177,11 @@ SQLクエリを生成および実行します。
 [こちら](https://docs.langchain4j.dev/category/scoring-reranking-models)にあります。
 詳細については、[`ReRankingContentAggregator` Javadoc](https://javadoc.io/doc/dev.langchain4j/langchain4j-core/latest/dev/langchain4j/rag/content/aggregator/ReRankingContentAggregator.html)を参照してください。
 
-### コンテンツインジェクター
+### コンテンツインジェクター {#content-injector}
 
 `ContentInjector`は、`ContentAggregator`によって返された`Content`を`UserMessage`に注入する役割を担います。
 
-#### デフォルトコンテンツインジェクター
+#### デフォルトコンテンツインジェクター {#default-content-injector}
 
 `DefaultContentInjector`は、`ContentInjector`のデフォルト実装であり、単純に`Content`を
 `UserMessage`の末尾にプレフィックス`Answer using the following information:`を付けて追加します。
@@ -1219,7 +1219,7 @@ content: Cancellation is allowed for ...
 source: ./cancellation_policy.html
 ```
 
-### 並列化
+### 並列化 {#parallelization}
 
 `Query`が1件かつ`ContentRetriever`が1つの場合、
 `DefaultRetrievalAugmentor`はクエリルーティングとコンテンツ取得を同じスレッドで実行します。
@@ -1234,7 +1234,7 @@ DefaultRetrievalAugmentor.builder()
 ```
 
 
-## ソースへのアクセス
+## ソースへのアクセス {#accessing-sources}
 
 [AIサービス](/tutorials/ai-services)を使用する際に、
 メッセージを拡張するために取得されたソース（`Content`）にアクセスしたい場合は、
@@ -1266,7 +1266,7 @@ assistant.chat("How to do Easy RAG with LangChain4j?")
     .start();
 ```
 
-## チャットメモリに保存される内容の制御
+## チャットメモリに保存される内容の制御 {#controlling-what-is-stored-in-chat-memory}
 
 [AIサービス](/tutorials/ai-services)で`RetrievalAugmentor`を使用する場合、
 **拡張された**ユーザーメッセージ（取得した`Content`が挿入されたもの）と
@@ -1274,7 +1274,7 @@ assistant.chat("How to do Easy RAG with LangChain4j?")
 
 この動作は、`AiServices`ビルダーの`storeRetrievedContentInChatMemory`オプションで設定します。
 
-### 設定
+### 設定 {#configuration}
 
 - `true`（デフォルト）  
   **拡張された**`UserMessage`（元のクエリと取得したコンテンツ）を
@@ -1290,7 +1290,7 @@ assistant.chat("How to do Easy RAG with LangChain4j?")
 ユーザーの実際の入力に沿った内容にすることができます。
 その一方で、回答生成時にはLLMに取得したコンテキストを提供できます。
 
-### 例
+### 例 {#example}
 
 
 ```java
@@ -1332,7 +1332,7 @@ Assistant assistant = AiServices.builder(Assistant.class)
 [ノンブロッキングとリアクティブ](/tutorials/non-blocking)を参照してください。
 :::
 
-## 例
+## 例 {#examples}
 
 - [Easy RAG](https://github.com/langchain4j/langchain4j-examples/blob/main/rag-examples/src/main/java/_1_easy/Easy_RAG_Example.java)
 - [Naive RAG](https://github.com/langchain4j/langchain4j-examples/blob/main/rag-examples/src/main/java/_2_naive/Naive_RAG_Example.java)

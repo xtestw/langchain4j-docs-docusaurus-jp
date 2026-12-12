@@ -2,7 +2,7 @@
 sidebar_position: 33
 ---
 
-# CockroachDB
+# CockroachDB {#cockroachdb}
 
 [CockroachDB](https://www.cockroachlabs.com/) は PostgreSQL ワイヤプロトコルを話す
 分散 SQL データベースです。v24.2 以降、ネイティブの `VECTOR`
@@ -17,7 +17,7 @@ sidebar_position: 33
 [`langchain-cockroachdb`](https://github.com/cockroachdb/langchain-cockroachdb)
 ライブラリの機能セットをミラーしています。
 
-## バージョン要件
+## バージョン要件 {#version-requirements}
 
 | 機能 | 最低 CockroachDB バージョン |
 | --- | --- |
@@ -32,7 +32,7 @@ CockroachDB v25.2 では、ベクトルインデックスはクラスター設�
 SET CLUSTER SETTING feature.vector_index.enabled = true;
 ```
 
-## Maven依存関係
+## Maven依存関係 {#maven-dependency}
 
 :::note
 CockroachDB サポートは `langchain4j-community` の一部であるため、
@@ -49,11 +49,11 @@ CockroachDB サポートは `langchain4j-community` の一部であるため、
 
 Community BOM をインポートする場合は、バージョンを省略できます。
 
-## API
+## API {#apis}
 
 このモジュールは 4 つの公開クラスを公開します：
 
-### `CockroachDbEngine`
+### `CockroachDbEngine` {#cockroachdbengine}
 
 HikariCP `DataSource` をラップし、コネクションプーリングを処理します。個別の
 `host`/`port`/`database`/`username`/`password` フィールド、完全な
@@ -61,14 +61,14 @@ HikariCP `DataSource` をラップし、コネクションプーリングを処�
 `jdbc:postgresql://` に書き換えられます）、または既存の `DataSource` から
 `CockroachDbEngine.from(dataSource)` で構築できます。
 
-### `CockroachDbSchema`
+### `CockroachDbSchema` {#cockroachdbschema}
 
 embedding テーブルレイアウトをカプセル化します：テーブル名と列名、ベクトル
 次元、距離メトリクス、マルチテナンシー用のオプションの名前空間列、
 選択されたベクトルインデックス戦略、および将来のハイブリッド検索向けの
 オプションの生成 `tsvector` 列。
 
-### `CockroachDbEmbeddingStore`
+### `CockroachDbEmbeddingStore` {#cockroachdbembeddingstore}
 
 ネイティブの CockroachDB `VECTOR` 列に対して LangChain4j の
 `EmbeddingStore<TextSegment>` を実装します。バッチ挿入、JSONB メタデータ
@@ -76,13 +76,13 @@ embedding テーブルレイアウトをカプセル化します：テーブル�
 および C-SPANN 向けのオプションのクエリごとの `vector_search_beam_size` チューニングを
 サポートします。
 
-### `CockroachDbChatMemoryStore`
+### `CockroachDbChatMemoryStore` {#cockroachdbchatmemorystore}
 
 LangChain4j の `ChatMemoryStore` を実装します。シリアライズされたチャットメッセージを
 明示的な挿入インデックスで順序付けられた JSONB 列に永続化し、オプションの
 行レベル TTL をサポートします。
 
-## 接続
+## 接続 {#connecting}
 
 `CockroachDbEngine` は `HikariDataSource` をラップします。接続文字列または
 個別フィールドから構築できます。
@@ -111,7 +111,7 @@ CockroachDbEngine engine = CockroachDbEngine.fromConnectionString(
 
 すでに `DataSource` がある場合は、`CockroachDbEngine.from(dataSource)` を使用してください。
 
-## ベクトルストア
+## ベクトルストア {#vector-store}
 
 最小のベクトルストアは逐次スキャン（`NoIndex`）を使用し、小規模なデータセットや
 テストに適しています：
@@ -163,7 +163,7 @@ C-SPANN はクエリ演算子から距離関数を選択します（コサイン
 L2 は `<->`、内積は `<#>`）。そのため `MetricType` はインデックスに
 バインドされず、クエリ時に store 上で選択されます。
 
-### 検索
+### 検索 {#searching}
 
 `EmbeddingSearchRequest` は他の LangChain4j store と同じように動作します：
 
@@ -182,7 +182,7 @@ result.matches().forEach(m ->
         System.out.printf("%s (%.3f) %s%n", m.embeddingId(), m.score(), m.embedded().text()));
 ```
 
-### クエリ時の C-SPANN チューニング
+### クエリ時の C-SPANN チューニング {#tuning-c-spann-at-query-time}
 
 CockroachDB は再現率/レイテンシのトレードオフを制御するセッション変数
 `vector_search_beam_size` を公開しています。store ビルダーで設定すると、
@@ -200,7 +200,7 @@ CockroachDbEmbeddingStore store = CockroachDbEmbeddingStore.builder()
 値を大きくするとレイテンシと引き換えに再現率が向上します。フィールドを未設定のままにすると、
 デフォルトのビームサイズは CockroachDB によって決定されます。
 
-### メタデータフィルタリング
+### メタデータフィルタリング {#metadata-filtering}
 
 メタデータは JSONB 列に保存され、クエリ時に LangChain4j の
 `Filter` 式でフィルタリングされます：
@@ -221,7 +221,7 @@ EmbeddingSearchResult<TextSegment> result = store.search(
 文字列の等価性は JSON テキストを比較します。フィルターキーには英数字、
 ドット、アンダースコア、ハイフンのみを含められます。
 
-### 名前空間列によるマルチテナンシー
+### 名前空間列によるマルチテナンシー {#multi-tenancy-with-a-namespace-column}
 
 テナントごとに行をスコープするには、スキーマに `namespaceColumn` を追加し、
 各 store インスタンスに名前空間値を設定します。この列は C-SPANN インデックスの
@@ -240,7 +240,7 @@ CockroachDbEmbeddingStore tenantA = CockroachDbEmbeddingStore.builder()
 生成されるインデックスは `CREATE VECTOR INDEX ... ON embeddings (tenant_id, embedding)` となり、
 この store 経由のすべての読み書きは `tenant_id = 'acme'` にフィルタリングされます。
 
-### オプションの全文列
+### オプションの全文列 {#optional-full-text-column}
 
 後でベクトル検索と全文検索を組み合わせる予定がある場合は、テーブル作成時に
 生成 `tsvector` 列を有効にします。あわせて GIN インデックスが作成されます：
@@ -256,7 +256,7 @@ CockroachDbEmbeddingStore store = CockroachDbEmbeddingStore.builder()
 ハイブリッド（ベクトル + FTS）クエリ実行はまだ実装されていません。列は
 アプリケーションコードまたは将来のリリースで使用できるよう作成されます。
 
-## チャットメモリ
+## チャットメモリ {#chat-memory}
 
 `CockroachDbChatMemoryStore` は `ChatMemoryStore` を実装し、シリアライズされた
 チャットメッセージを挿入時刻で順序付けて JSONB 列に永続化します：
@@ -285,7 +285,7 @@ CREATE INDEX chat_memory_session_idx ON chat_memory (session_id, created_at);
 `updateMessages` はトランザクション内でセッション全体を置き換えるため、
 部分的な書き込みは読み取り側に見えません。
 
-### 行レベル TTL
+### 行レベル TTL {#row-level-ttl}
 
 CockroachDB は行を自動的に期限切れにできます。チャットメモリテーブルで
 [行レベル TTL](https://www.cockroachlabs.com/docs/stable/row-level-ttl) を有効にするには、
@@ -317,14 +317,14 @@ ALTER TABLE chat_memory SET (
 memory.disableTtl();
 ```
 
-## リトライ
+## リトライ {#retries}
 
 デフォルトの `SERIALIZABLE` 分離の下でトランザクションを再試行する必要がある場合、
 CockroachDB は SQLSTATE `40001` を返します。store は各作業単位を指数バックオフと
 ジッター付きのリトライループでラップします（デフォルト 5 回の試行、
 100 ms から開始し、最大 10 秒まで倍増）。追加の設定は不要です。
 
-## 接続文字列の形式
+## 接続文字列の形式 {#connection-string-formats}
 
 次の形式はすべて `CockroachDbEngine.fromConnectionString` で受け付けられます：
 
@@ -342,9 +342,9 @@ CockroachDB Cloud では、クラスターコンソールの接続文字列を�
 cockroachdb://USER:PASSWORD@HOST:26257/DATABASE?sslmode=verify-full
 ```
 
-## パラメータ概要
+## パラメータ概要 {#parameter-summary}
 
-### `CockroachDbEngine` パラメータ
+### `CockroachDbEngine` パラメータ {#cockroachdbengine-parameters}
 
 | パラメータ | 説明 | デフォルト | 必須/任意 |
 | --- | --- | --- | --- |
@@ -362,7 +362,7 @@ cockroachdb://USER:PASSWORD@HOST:26257/DATABASE?sslmode=verify-full
 | `maxLifetimeMs` | 最大接続寿命（ミリ秒） | `3600000` | 任意 |
 | `connectionString` | 完全な URL。設定時は個別の host/port/db を上書き | `null` | 任意 |
 
-### `CockroachDbEmbeddingStore` パラメータ
+### `CockroachDbEmbeddingStore` パラメータ {#cockroachdbembeddingstore-parameters}
 
 | パラメータ | 説明 | デフォルト | 必須/任意 |
 | --- | --- | --- | --- |
@@ -378,7 +378,7 @@ cockroachdb://USER:PASSWORD@HOST:26257/DATABASE?sslmode=verify-full
 | `createTableIfNotExists` | ビルド時にテーブルを作成 | `true` | 任意 |
 | `createTsvectorColumn` | 生成 `tsvector` 列 + GIN インデックスを追加 | `false` | 任意 |
 
-### `CSpannIndex` パラメータ（CockroachDB v25.2+）
+### `CSpannIndex` パラメータ（CockroachDB v25.2+） {#cspannindex-parameters-cockroachdb-v252}
 
 | パラメータ | 説明 | デフォルト | 必須/任意 |
 | --- | --- | --- | --- |
@@ -386,7 +386,7 @@ cockroachdb://USER:PASSWORD@HOST:26257/DATABASE?sslmode=verify-full
 | `minPartitionSize` | 最小パーティションサイズ（`WITH` 経由で発行） | CockroachDB デフォルト | 任意 |
 | `maxPartitionSize` | 最大パーティションサイズ（`WITH` 経由で発行） | CockroachDB デフォルト | 任意 |
 
-### `CockroachDbChatMemoryStore` パラメータ
+### `CockroachDbChatMemoryStore` パラメータ {#cockroachdbchatmemorystore-parameters}
 
 | パラメータ | 説明 | デフォルト | 必須/任意 |
 | --- | --- | --- | --- |
@@ -397,7 +397,7 @@ cockroachdb://USER:PASSWORD@HOST:26257/DATABASE?sslmode=verify-full
 | `ttlJobCron` | TTL ジョブのスケジュール | `@daily` | 任意、`ttl` が必要 |
 | `createTableIfNotExists` | ビルド時にテーブルを作成 | `true` | 任意 |
 
-## 例
+## 例 {#example}
 
 CockroachDB Testcontainer を起動し、2 つのテキストセグメントをインデックスして
 類似度検索を実行する最小のエンドツーエンド RAG デモ：
@@ -474,7 +474,7 @@ SET CLUSTER SETTING feature.vector_index.enabled = true;
 [langchain4j-examples/cockroachdb-example](https://github.com/langchain4j/langchain4j-examples/blob/main/cockroachdb-example/src/main/java/CockroachDbEmbeddingStoreExample.java)
 にあります。
 
-## 既知の制限事項
+## 既知の制限事項 {#known-limitations}
 
 - C-SPANN ベクトルインデックスには CockroachDB v25.2 以降が必要で、
   `feature.vector_index.enabled` クラスター設定を有効にする必要があります。

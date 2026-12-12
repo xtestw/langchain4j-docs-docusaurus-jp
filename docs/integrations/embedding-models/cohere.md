@@ -2,9 +2,9 @@
 sidebar_position: 4
 ---
 
-# Cohere
+# Cohere {#cohere}
 
-## Maven依存関係
+## Maven依存関係 {#maven-dependency}
 
 ```xml
 <dependency>
@@ -14,11 +14,11 @@ sidebar_position: 4
 </dependency>
 ```
 
-## API
+## API {#apis}
 
 - `CohereEmbeddingModel`
 
-## 機能
+## 機能 {#capabilities}
 
 - **マルチモーダル**（`embed-v4.0`）：テキストと画像を共有のベクトル空間に埋め込みます。テキストと画像が交互に含まれる入力は、1つの埋め込みに統合されます。
   画像入力は、`EmbeddingRequest` で `ImageContent`（URL または base64）として指定します。
@@ -28,6 +28,6 @@ sidebar_position: 4
 
 リクエスト/レスポンス API とマルチモーダルの使い方については、[埋め込みモデル](/tutorials/rag#embedding-model)を参照してください。
 
-## 例
+## 例 {#examples}
 
 - [CohereEmbeddingModelIT](https://github.com/langchain4j/langchain4j/blob/main/langchain4j-cohere/src/test/java/dev/langchain4j/model/cohere/CohereEmbeddingModelIT.java)

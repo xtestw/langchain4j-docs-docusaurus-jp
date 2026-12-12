@@ -2,7 +2,7 @@
 sidebar_position: 15
 ---
 
-# OpenAI
+# OpenAI {#openai}
 
 :::note
 
@@ -19,9 +19,9 @@ LangChain4jは埋め込みモデルを使用するためにOpenAIとの3つの�
 - https://platform.openai.com/docs/guides/embeddings
 - https://platform.openai.com/docs/api-reference/embeddings
 
-## Maven依存関係
+## Maven依存関係 {#maven-dependency}
 
-### 通常のJava
+### 通常のJava {#plain-java}
 ```xml
 <dependency>
     <groupId>dev.langchain4j</groupId>
@@ -30,7 +30,7 @@ LangChain4jは埋め込みモデルを使用するためにOpenAIとの3つの�
 </dependency>
 ```
 
-### Spring Boot
+### Spring Boot {#spring-boot}
 ```xml
 <dependency>
     <groupId>dev.langchain4j</groupId>
@@ -44,9 +44,9 @@ LangChain4jは埋め込みモデルを使用するためにOpenAIとの3つの�
 詳細は[Spring Boot 統合](/tutorials/spring-boot-integration#supported-versions)を参照してください。
 :::
 
-## `OpenAiEmbeddingModel`の作成
+## `OpenAiEmbeddingModel`の作成 {#creating-openaiembeddingmodel}
 
-### 通常のJava
+### 通常のJava {#plain-java}
 ```java
 EmbeddingModel model = OpenAiEmbeddingModel.builder()
         .apiKey(System.getenv("OPENAI_API_KEY"))
@@ -54,14 +54,14 @@ EmbeddingModel model = OpenAiEmbeddingModel.builder()
         .build();
 ```
 
-### Spring Boot
+### Spring Boot {#spring-boot}
 `application.properties`に追加します：
 ```properties
-# Mandatory properties:
+# Mandatory properties: {#mandatory-properties}
 langchain4j.open-ai.embedding-model.api-key=${OPENAI_API_KEY}
 langchain4j.open-ai.embedding-model.model-name=text-embedding-3-small
 
-# Optional properties:
+# Optional properties: {#optional-properties}
 langchain4j.open-ai.embedding-model.base-url=...
 langchain4j.open-ai.embedding-model.custom-headers=...
 langchain4j.open-ai.embedding-model.dimensions=...
@@ -74,7 +74,7 @@ langchain4j.open-ai.embedding-model.timeout=...
 langchain4j.open-ai.embedding-model.user=...
 ```
 
-## カスタム埋め込みリクエストパラメータの設定
+## カスタム埋め込みリクエストパラメータの設定 {#setting-custom-embedding-request-parameters}
 
 `OpenAiEmbeddingModel`を使用する場合、HTTPリクエストのJSONボディ内で
 埋め込みリクエストにカスタムパラメータを設定できます。これは、
@@ -88,7 +88,7 @@ EmbeddingModel model = OpenAiEmbeddingModel.builder()
         .build();
 ```
 
-## 機能
+## 機能 {#capabilities}
 
 - **呼び出しごとのパラメータ**（`EmbeddingRequest`経由）：`dimensions` — `text-embedding-3`モデルで出力の次元数を削減します。
   OpenAI固有の`user`、`encoding_format`、および任意のパススルーパラメータは、
@@ -98,6 +98,6 @@ EmbeddingModel model = OpenAiEmbeddingModel.builder()
 
 リクエスト/レスポンスAPIについては、[埋め込みモデル](/tutorials/rag#embedding-model)を参照してください。
 
-## 例
+## 例 {#examples}
 
 - [OpenAiEmbeddingModelExamples](https://github.com/langchain4j/langchain4j-examples/blob/main/open-ai-examples/src/main/java/OpenAiEmbeddingModelExamples.java)

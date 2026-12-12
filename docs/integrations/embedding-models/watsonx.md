@@ -2,13 +2,13 @@
 sidebar_position: 23
 ---
 
-# watsonx.ai
+# watsonx.ai {#watsonxai}
 
 - [watsonx.ai API リファレンス](https://cloud.ibm.com/apidocs/watsonx-ai#text-embeddings)
 - [watsonx.ai Java SDK](https://github.com/IBM/watsonx-ai-java-sdk)
 - [watsonx.ai Java SDK ドキュメント](https://ibm.github.io/watsonx-ai-java-sdk/services/embedding-service)
 
-## Maven依存関係
+## Maven依存関係 {#maven-dependency}
 
 ```xml
 <dependency>
@@ -18,7 +18,7 @@ sidebar_position: 23
 </dependency>
 ```
 
-## 認証
+## 認証 {#authentication}
 
 Watsonx.ai は `Authenticator` インターフェースによる認証をサポートしています。
 
@@ -30,7 +30,7 @@ Watsonx.ai は `Authenticator` インターフェースによる認証をサポ�
 
 `WatsonxEmbeddingModel` やその他のサービスビルダーは、`.apiKey(...)` によるショートカット、または `.authenticator(...)` による完全な `Authenticator` インスタンスのいずれかを受け付けます。
 
-### 例
+### 例 {#example}
 ```java
 WatsonxEmbeddingModel.builder()
     .baseUrl(CloudRegion.FRANKFURT)
@@ -53,9 +53,9 @@ WatsonxEmbeddingModel.builder()
     .build();
 ```
 
-### カスタム HttpClient と SSL 設定
+### カスタム HttpClient と SSL 設定 {#custom-httpclient-and-ssl-configuration}
 
-#### カスタム HttpClient の使用
+#### カスタム HttpClient の使用 {#using-a-custom-httpclient}
 
 すべてのサービスと認証子は、ビルダーパターンを通じてカスタムの `HttpClient` インスタンスをサポートしています。これは特に Cloud Pak for Data 環境で便利で、カスタムの TLS/SSL 設定、プロキシ設定、その他の HTTP クライアントのプロパティを構成する必要がある場合があります。
 
@@ -83,7 +83,7 @@ EmbeddingModel embeddingModel = WatsonxEmbeddingModel.builder()
 
 > **注意：** Cloud Pak for Data でカスタムの `HttpClient` を使用する場合は、すべてのリクエストで一貫した HTTP の動作を確保するために、サービスビルダーと認証子ビルダーの両方に設定してください。
 
-#### SSL 検証の無効化
+#### SSL 検証の無効化 {#disabling-ssl-verification}
 
 SSL 証明書の検証だけを無効にしたい場合は、カスタムの `HttpClient` を指定する代わりに `verifySsl(false)` オプションを使用できます：
 
@@ -104,18 +104,18 @@ EmbeddingModel embeddingModel = WatsonxEmbeddingModel.builder()
     .build();
 ```
 
-### IBM Cloud API キーの作成方法
+### IBM Cloud API キーの作成方法 {#how-to-create-an-ibm-cloud-api-key}
 
 [https://cloud.ibm.com/iam/apikeys](https://cloud.ibm.com/iam/apikeys) で **Create +** をクリックすると、API キーを作成できます。
 
-### プロジェクト ID の確認方法
+### プロジェクト ID の確認方法 {#how-to-find-your-project-id}
 
 1. [https://dataplatform.cloud.ibm.com/projects/?context=wx](https://dataplatform.cloud.ibm.com/projects/?context=wx) にアクセスします  
 2. プロジェクトを開きます  
 3. **Manage** タブに移動します  
 4. **Details** セクションから **Project ID** をコピーします 
 
-## WatsonxEmbeddingModel
+## WatsonxEmbeddingModel {#watsonxembeddingmodel}
 
 `WatsonxEmbeddingModel` を使用すると、IBM watsonx.ai で埋め込みを生成し、検索、検索拡張生成（RAG）、類似度比較など、LangChain4j のベクトルベースの操作と統合できます。
 
@@ -133,7 +133,7 @@ System.out.println(embeddingModel.embed("Hello from watsonx.ai"));
 ```
 > 🔗 [利用可能な埋め込みモデル ID を表示](https://dataplatform.cloud.ibm.com/docs/content/wsj/analyze-data/fm-models-embed.html?context=wx&audience=wdp#embed)
 
-## リスナー
+## リスナー {#listeners}
 
 `WatsonxEmbeddingModel` と `WatsonxGatewayEmbeddingModel` はどちらも `EmbeddingModelListener` のリストを受け付け、すべてのリクエストの前、すべてのレスポンスの後、およびすべてのエラー発生時に通知されます。
 
@@ -163,13 +163,13 @@ EmbeddingModel embeddingModel = WatsonxEmbeddingModel.builder()
     .build();
 ```
 
-## モデルゲートウェイ
+## モデルゲートウェイ {#model-gateway}
 
 IBM watsonx.ai の **Model Gateway（モデルゲートウェイ）** は、OpenAI と互換性のある埋め込みエンドポイントを公開しており、複数のプロバイダーがホストするモデル（たとえば OpenAI や、ご自身で登録した外部プロバイダー）へのリクエストを、単一の watsonx.ai エントリーポイントの背後でルーティングできます。LangChain4j は `WatsonxGatewayEmbeddingModel` を通じてこれと統合します。
 
 > **注意：** ゲートウェイは、使用前に管理者が構成しておく必要があります。指定するすべての `modelName` は、ゲートウェイにすでに登録されている ID でなければなりません。
 
-### WatsonxGatewayEmbeddingModel
+### WatsonxGatewayEmbeddingModel {#watsonxgatewayembeddingmodel}
 
 インスタンスを作成するには、次を指定します：
 
@@ -193,7 +193,7 @@ EmbeddingModel embeddingModel = WatsonxGatewayEmbeddingModel.builder()
 System.out.println(embeddingModel.embed("Hello from the watsonx.ai Model Gateway"));
 ```
 
-### ゲートウェイ専用のパラメータ
+### ゲートウェイ専用のパラメータ {#gateway-only-parameters}
 
 ゲートウェイは、watsonx.ai の埋め込みエンドポイントにはない 3 つのパラメータを受け付けます。これらはビルダーで一度設定すれば、すべてのリクエストに適用されます。
 
@@ -239,6 +239,6 @@ EmbeddingResponse response = embeddingModel.embed(EmbeddingRequest.builder()
     .build());
 ```
 
-## 例
+## 例 {#examples}
 
 - [WatsonxEmbeddingModelTest](https://github.com/langchain4j/langchain4j-examples/blob/main/watsonx-ai-examples/src/main/java/WatsonxEmbeddingModelTest.java)

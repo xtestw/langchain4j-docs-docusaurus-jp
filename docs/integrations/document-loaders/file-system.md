@@ -2,9 +2,9 @@
 sidebar_position: 3
 ---
 
-# ファイルシステム
+# ファイルシステム {#file-system}
 
-## Maven依存関係
+## Maven依存関係 {#maven-dependency}
 
 ```xml
 <dependency>
@@ -15,11 +15,11 @@ sidebar_position: 3
 ```
 
 
-## API
+## API {#apis}
 
 - `FileSystemSource` / `FileSystemDocumentLoader`
 
 
-## 例
+## 例 {#examples}
 
 - [FileSystemDocumentLoaderTest](https://github.com/langchain4j/langchain4j/blob/main/langchain4j/src/test/java/dev/langchain4j/data/document/loader/FileSystemDocumentLoaderTest.java)

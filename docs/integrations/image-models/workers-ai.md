@@ -2,7 +2,7 @@
 sidebar_position: 5
 ---
 
-# Cloudflare Workers AI
+# Cloudflare Workers AI {#cloudflare-workers-ai}
 
 https://developers.cloudflare.com/workers-ai/
 
@@ -15,7 +15,7 @@ https://developers.cloudflare.com/workers-ai/
 </dependency>
 ```
 
-## API
+## API {#apis}
 
 - `WorkersAiImageModel`
 
@@ -33,6 +33,6 @@ Image image = Image.builder()
 Workers AI が形式とサイズをチェックします。
 
 
-## 例
+## 例 {#examples}
 
 - [WorkersAiImageModelIT](https://github.com/langchain4j/langchain4j/blob/main/langchain4j-workers-ai/src/test/java/dev/langchain4j/model/workersai/WorkersAiImageModelIT.java)

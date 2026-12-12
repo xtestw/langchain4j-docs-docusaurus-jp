@@ -2,7 +2,7 @@
 sidebar_position: 5.5
 ---
 
-# Azure DocumentDB
+# Azure DocumentDB {#azure-documentdb}
 
 https://learn.microsoft.com/en-us/azure/documentdb/
 
@@ -11,7 +11,7 @@ Azure DocumentDB は、以前
 [Azure CosmosDB Mongo vCore](./azure-cosmos-mongo-vcore.md) モジュールを置き換えるものです。そのモジュールを
 使用している場合は、移行を計画してください。
 
-## Maven の依存関係
+## Maven の依存関係 {#maven-dependency}
 
 LangChain4j では、通常の Java アプリケーションでも Spring Boot アプリケーションでも Azure DocumentDB を使用できます。
 
@@ -23,7 +23,7 @@ LangChain4j では、通常の Java アプリケーションでも Spring Boot �
 </dependency>
 ```
 
-## 設定
+## 設定 {#configuration}
 
 ベクトルインデックスの `kind` は、既存のインデックスを使用する場合も含めて必須です。
 `AzureDocumentDbEmbeddingStore.VectorIndexType.VECTOR_IVF` または
@@ -39,7 +39,7 @@ HNSW を使用するには、Azure DocumentDB クラスターのティアが M30
 `"similarity": "COS"` で作成されたものでなければなりません。そうでない場合、関連度スコアと `minScore` による
 フィルタリングが正しく動作しません。
 
-## クライアントのライフサイクル
+## クライアントのライフサイクル {#client-lifecycle}
 
 `AzureDocumentDbEmbeddingStore` は `AutoCloseable` を実装しています。
 `connectionString(...)` で構成した場合、ストアは `MongoClient` を作成して所有します。ストアが不要になったら
@@ -71,7 +71,7 @@ try (AzureDocumentDbEmbeddingStore embeddingStore = AzureDocumentDbEmbeddingStor
 オプションを追加してください。たとえば
 `...&socketTimeoutMS=30000&serverSelectionTimeoutMS=10000` のようにします。
 
-## Spring Boot
+## Spring Boot {#spring-boot}
 
 使用している Spring Boot のバージョンに合ったスターターを選択してください。
 
@@ -139,7 +139,7 @@ spring.autoconfigure.exclude=org.springframework.boot.autoconfigure.mongo.MongoA
 自動構成を無効にするには、`langchain4j.azure.documentdb.enabled=false` を設定します。
 独自の `AzureDocumentDbEmbeddingStore` Bean を定義した場合も、そちらが優先されます。
 
-### Bean を手動で設定する
+### Bean を手動で設定する {#manual-bean-configuration}
 
 スターターを使わずにストアを構成するには、通常の Java 用の依存関係を使用し、
 Spring の設定クラスで明示的に登録します。
@@ -160,11 +160,11 @@ AzureDocumentDbEmbeddingStore embeddingStore() {
 
 アプリケーションコンテキストのシャットダウン時に、Spring はこのストアと、その内部で作成されたクライアントをクローズします。
 
-## API
+## API {#apis}
 
 - `AzureDocumentDbEmbeddingStore`
 
-## Azure CosmosDB Mongo vCore からの移行
+## Azure CosmosDB Mongo vCore からの移行 {#migrating-from-azure-cosmosdb-mongo-vcore}
 
 以前に `langchain4j-azure-cosmos-mongo-vcore` モジュールを使用していた場合、
 移行の手順は次のとおりです。

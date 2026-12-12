@@ -2,12 +2,12 @@
 sidebar_position: 17
 ---
 
-# OpenSearch
+# OpenSearch {#opensearch}
 
 https://opensearch.org/
 
 
-## Maven依存関係
+## Maven依存関係 {#maven-dependency}
 
 ```xml
 <dependency>
@@ -18,12 +18,12 @@ https://opensearch.org/
 ```
 
 
-## API
+## API {#apis}
 
 `OpenSearchEmbeddingStore` は、類似度検索に exact k-NN とスコアリングスクリプト実装を使用します。
 詳細は [OpenSearch k-NN ドキュメント](https://opensearch.org/docs/latest/search-plugins/knn/knn-score-script/) を参照してください。
 
-### 機能
+### 機能 {#features}
 
 - **メタデータフィルタリング**：`Filter` API を使ってメタデータで検索結果を絞り込める
 - **削除操作**：
@@ -32,7 +32,7 @@ https://opensearch.org/
   - すべての埋め込みの削除（インデックスを削除）
 - **AWS サポート**：Amazon OpenSearch Service および Amazon OpenSearch Serverless をネイティブサポート
 
-### 基本的な使い方
+### 基本的な使い方 {#basic-usage}
 
 ローカルまたはネットワーク経由で到達可能な OpenSearch 向けに `OpenSearchEmbeddingStore` インスタンスを作成する：
 
@@ -54,7 +54,7 @@ OpenSearchEmbeddingStore store = OpenSearchEmbeddingStore.builder()
         .build();
 ```
 
-### AWS OpenSearch
+### AWS OpenSearch {#aws-opensearch}
 
 Amazon OpenSearch Service または OpenSearch Serverless 向け：
 
@@ -72,7 +72,7 @@ OpenSearchEmbeddingStore store = OpenSearchEmbeddingStore.builder()
         .build();
 ```
 
-### メタデータフィルタリング
+### メタデータフィルタリング {#metadata-filtering}
 
 メタデータで検索結果を絞り込む：
 
@@ -93,7 +93,7 @@ EmbeddingSearchResult<TextSegment> result = store.search(searchRequest);
 - コレクション：`isIn`、`isNotIn`
 - 論理：`and`、`or`、`not`
 
-### 削除操作
+### 削除操作 {#removal-operations}
 
 ID による埋め込みの削除：
 ```java
@@ -112,6 +112,6 @@ store.removeAll();
 ```
 
 
-## 例
+## 例 {#examples}
 
 - [OpenSearchEmbeddingStoreExample](https://github.com/langchain4j/langchain4j-examples/blob/main/opensearch-example/src/main/java/OpenSearchEmbeddingStoreExample.java)

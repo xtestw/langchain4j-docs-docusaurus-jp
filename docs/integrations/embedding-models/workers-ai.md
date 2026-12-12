@@ -2,12 +2,12 @@
 sidebar_position: 20
 ---
 
-# Cloudflare Workers AI
+# Cloudflare Workers AI {#cloudflare-workers-ai}
 
 https://developers.cloudflare.com/workers-ai/
 
 
-## Maven依存関係
+## Maven依存関係 {#maven-dependency}
 
 ```xml
 <dependency>
@@ -17,11 +17,11 @@ https://developers.cloudflare.com/workers-ai/
 </dependency>
 ```
 
-## API
+## API {#apis}
 
 - `WorkersAiEmbeddingModel`
 
 
-## 例
+## 例 {#examples}
 
 - [WorkersAiEmbeddingModelIT](https://github.com/langchain4j/langchain4j/blob/main/langchain4j-workers-ai/src/test/java/dev/langchain4j/model/workersai/WorkersAiEmbeddingModelIT.java)

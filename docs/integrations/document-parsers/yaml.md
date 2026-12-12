@@ -2,10 +2,10 @@
 sidebar_position: 4
 ---
 
-# YAML
+# YAML {#yaml}
 
 
-## Maven 依存関係
+## Maven 依存関係 {#maven-dependency}
 
 ```xml
 <dependency>
@@ -15,11 +15,11 @@ sidebar_position: 4
 </dependency>
 ```
 
-## API
+## API {#apis}
 
 - `YamlDocumentParser`
 
 
-## 例
+## 例 {#examples}
 
 - [YamlDocumentParserTest](https://github.com/langchain4j/langchain4j/blob/main/document-parsers/langchain4j-document-parser-yaml/src/test/java/dev/langchain4j/data/document/parser/yaml/YamlDocumentParserTest.java)

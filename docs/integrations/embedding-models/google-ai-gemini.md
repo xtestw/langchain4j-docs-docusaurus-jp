@@ -1,8 +1,8 @@
-# Google AI Gemini 埋め込み
+# Google AI Gemini 埋め込み {#google-ai-gemini-embeddings}
 
 https://ai.google.dev/gemini-api/docs/embeddings
 
-## 目次
+## 目次 {#table-of-contents}
 
 - [Maven 依存関係](#maven-dependency)
 - [API Key](#api-key)
@@ -16,14 +16,14 @@ https://ai.google.dev/gemini-api/docs/embeddings
     - [出力次元](#output-dimensionality)
     - [バッチ処理](#batch-processing)
 - [バッチ埋め込み処理](#batch-embedding-processing)
-    - [GoogleAiGeminiBatchEmbeddingModel](#googleaigeminibatchembeddingmodel)
+    - [GoogleAiGeminiBatchEmbeddingModel](#batch-embedding-processing)
     - [バッチ埋め込みジョブの作成](#creating-batch-embedding-jobs)
     - [バッチレスポンスの処理](#handling-batch-responses)
     - [結果のポーリング](#polling-for-results)
     - [バッチジョブの管理](#managing-batch-jobs)
     - [ファイルベースのバッチ処理](#file-based-batch-processing)
 
-## Maven 依存関係
+## Maven 依存関係 {#maven-dependency}
 
 ```xml
 <dependency>
@@ -33,11 +33,11 @@ https://ai.google.dev/gemini-api/docs/embeddings
 </dependency>
 ```
 
-## API Key
+## API Key {#api-key}
 
 API キーはこちらで無料取得できます：https://ai.google.dev/gemini-api/docs/api-key 。
 
-## 利用可能なモデル
+## 利用可能なモデル {#models-available}
 
 ドキュメント内の[利用可能なモデル](https://ai.google.dev/gemini-api/docs/embeddings#model-versions)一覧を確認してください。
 
@@ -45,11 +45,11 @@ API キーはこちらで無料取得できます：https://ai.google.dev/gemini
     * 入力トークン上限：2,048
     * 出力次元サイズ：柔軟、サポート：128 - 3072、推奨：768、1536、3072
 
-## GoogleAiEmbeddingModel
+## GoogleAiEmbeddingModel {#googleaiembeddingmodel}
 
 `GoogleAiEmbeddingModel` を使うと、Google AI Gemini の埋め込みモデルでテキストから埋め込みを生成できます。
 
-### 基本的な使い方
+### 基本的な使い方 {#basic-usage}
 
 ```java
 EmbeddingModel embeddingModel = GoogleAiEmbeddingModel.builder()
@@ -61,7 +61,7 @@ Response<Embedding> response = embeddingModel.embed("Hello, world!");
 Embedding embedding = response.content();
 ```
 
-### 複数テキストの埋め込み
+### 複数テキストの埋め込み {#embedding-multiple-texts}
 
 ```java
 List<TextSegment> segments = List.of(
@@ -74,7 +74,7 @@ Response<List<Embedding>> response = embeddingModel.embedAll(segments);
 List<Embedding> embeddings = response.content();
 ```
 
-### 埋め込みモデルの設定
+### 埋め込みモデルの設定 {#configuring-the-embedding-model}
 
 ```java
 EmbeddingModel embeddingModel = GoogleAiEmbeddingModel.builder()
@@ -89,7 +89,7 @@ EmbeddingModel embeddingModel = GoogleAiEmbeddingModel.builder()
     .build();
 ```
 
-### タスクタイプ
+### タスクタイプ {#task-types}
 
 `taskType` パラメータは特定のユースケース向けに埋め込みを最適化します。
 
@@ -101,7 +101,7 @@ EmbeddingModel embeddingModel = GoogleAiEmbeddingModel.builder()
 - `QUESTION_ANSWERING`：Q&A システム向け
 - `FACT_VERIFICATION`：事実確認アプリケーション向け
 
-### ドキュメントタイトル用のメタデータ
+### ドキュメントタイトル用のメタデータ {#using-metadata-for-document-titles}
 
 `TaskType.RETRIEVAL_DOCUMENT` を使用する場合、メタデータ経由でドキュメントタイトルを指定できます。
 
@@ -121,7 +121,7 @@ TextSegment segment = TextSegment.from(
 Response<Embedding> response = embeddingModel.embed(segment);
 ```
 
-### 出力次元
+### 出力次元 {#output-dimensionality}
 
 埋め込みサイズを小さくするために、出力次元を指定できます。
 
@@ -133,17 +133,18 @@ EmbeddingModel embeddingModel = GoogleAiEmbeddingModel.builder()
     .build();
 ```
 
-### バッチ処理
+### バッチ処理 {#batch-processing}
 
 複数セグメントを埋め込む際、モデルは最適なパフォーマンスのため、リクエストを自動的にバッチ処理します（1 バッチあたり最大 100 セグメント）。
 
 **注意：** これは割引バッチ API ではなく、複数埋め込みを処理するための便利なメソッドです。
 
-## バッチ埋め込み処理
+<a id="googleaigeminibatchembeddingmodel"></a>
+## バッチ埋め込み処理 {#batch-embedding-processing}
 
 `GoogleAiGeminiBatchEmbeddingModel` は、大量の埋め込みリクエストを非同期かつ低コスト（標準価格の 50%）で処理するインターフェースを提供します。緊急でない大規模埋め込みタスクに適しており、24 時間のターンアラウンド SLO があります。
 
-### バッチ埋め込みジョブの作成
+### バッチ埋め込みジョブの作成 {#creating-batch-embedding-jobs}
 
 **インラインバッチ作成：**
 
@@ -198,7 +199,7 @@ while (uploadedFile.isProcessing()) {
 BatchResponse<Response<Embedding>> response = batchModel.submit("My Embedding Batch Job", uploadedFile);
 ```
 
-### バッチレスポンスの処理
+### バッチレスポンスの処理 {#handling-batch-responses}
 
 `BatchResponse` は現在の `state()` に加え、リクエストごとの `results()`、および便利なビューである
 `responses()` / `errors()` を公開します。`state()` で分岐します（`state().isTerminal()`
@@ -223,7 +224,7 @@ if (!response.state().isTerminal()) {
 
 `responses()` と `errors()` は便利なビューであり、決して `null` にはなりません（報告する内容がない場合は空です）。
 
-### 結果とリクエストの対応付け
+### 結果とリクエストの対応付け {#correlating-results-with-requests}
 
 `responses()` と `errors()` はフラットなビューのため、どの入力がどの結果を生んだかの対応が失われます。
 各結果を元のセグメントに対応付ける必要がある場合は、代わりに `results()` を使います。これは
@@ -244,7 +245,7 @@ for (int i = 0; i < results.size(); i++) {
 }
 ```
 
-### 結果のポーリング
+### 結果のポーリング {#polling-for-results}
 
 バッチ処理は非同期のため、結果をポーリングする必要があります。
 
@@ -266,7 +267,7 @@ if (result.state() == BatchState.SUCCEEDED) {
 }
 ```
 
-### バッチジョブの管理
+### バッチジョブの管理 {#managing-batch-jobs}
 
 **バッチジョブのキャンセル：**
 
@@ -304,7 +305,7 @@ if (page.nextPageToken() != null) {
 }
 ```
 
-### ファイルベースのバッチ処理
+### ファイルベースのバッチ処理 {#file-based-batch-processing}
 
 高度なユースケースでは、バッチリクエストを JSONL ファイルに書き出してアップロードできます。
 
@@ -333,7 +334,7 @@ GeminiFile uploadedFile = filesApi.uploadFile(batchFile, "Batch Embedding Reques
 BatchResponse<Response<Embedding>> response = batchModel.submit("File-Based Embedding Batch", uploadedFile);
 ```
 
-### バッチ埋め込みでのメタデータ利用
+### バッチ埋め込みでのメタデータ利用 {#using-metadata-with-batch-embeddings}
 
 `TaskType.RETRIEVAL_DOCUMENT` を使用する場合、メタデータ経由でドキュメントタイトルを含められます。
 
@@ -360,7 +361,7 @@ BatchResponse<Response<Embedding>> response = batchModel.submit(GeminiBatchReque
     segments, "Documents with Titles"));
 ```
 
-### 設定
+### 設定 {#configuration}
 
 `GoogleAiGeminiBatchEmbeddingModel` は `GoogleAiEmbeddingModel` と同じ設定オプションをサポートします。
 
@@ -377,7 +378,7 @@ GoogleAiGeminiBatchEmbeddingModel batchModel = GoogleAiGeminiBatchEmbeddingModel
     .build();
 ```
 
-### 重要な制約
+### 重要な制約 {#important-constraints}
 
 - **サイズ制限**：インライン API は合計リクエストサイズ 20 MB 以下をサポートします
 - **バッチサイズ**：最適なパフォーマンスのため、1 バッチあたり最大 100 セグメント
@@ -385,7 +386,7 @@ GoogleAiGeminiBatchEmbeddingModel batchModel = GoogleAiGeminiBatchEmbeddingModel
 - **ターンアラウンド**：24 時間の SLO ですが、多くの場合それより早く完了します
 - **ユースケース**：ドキュメント索引付けやセマンティック検索向けの大規模埋め込み生成に最適です
 
-### 例：完全なワークフロー
+### 例：完全なワークフロー {#example-complete-workflow}
 
 ```java
 GoogleAiGeminiBatchEmbeddingModel batchModel = GoogleAiGeminiBatchEmbeddingModel.builder()
@@ -437,7 +438,7 @@ if (result.state() == BatchState.SUCCEEDED) {
 }
 ```
 
-## リクエスト/レスポンス API と機能
+## リクエスト/レスポンス API と機能 {#requestresponse-api-and-capabilities}
 
 上記の builder レベルの `taskType(...)` に加え、`GoogleAiEmbeddingModel` は呼び出しごとのパラメータ付きの
 リクエスト/レスポンス API をサポートします。
@@ -454,7 +455,7 @@ if (result.state() == BatchState.SUCCEEDED) {
 
 リクエスト/レスポンス API とマルチモーダルの使い方は [埋め込みモデル](/tutorials/rag#embedding-model) を参照してください。
 
-## 詳細情報
+## 詳細情報 {#learn-more}
 
 Google AI Gemini 埋め込みモデルについてさらに学ぶには、
 [ドキュメント](https://ai.google.dev/gemini-api/docs/embeddings) を参照してください。

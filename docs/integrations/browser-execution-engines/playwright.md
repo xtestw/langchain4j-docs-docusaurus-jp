@@ -2,13 +2,13 @@
 sidebar_position: 1
 ---
 
-# Playwright
+# Playwright {#playwright}
 `BrowserExecutionEngine` は、ユーザー操作に応じてブラウザ上でアクションを実行するためのブラウザ実行エンジンを表します。
 `PlaywrightBrowserExecutionEngine` は <a href="https://playwright.dev/java/">Playwright Java API</a> を使ってブラウザ操作を行う `BrowserExecutionEngine` の実装です。
 `BrowserUseTool` は `BrowserExecutionEngine` を使ってブラウザ操作を実行し、**Browser-Use** Agent に役立ちます。自然言語でブラウザを制御できます。例えば：
 * `open page 'https://docs.langchain4j.dev/', and summary the page text`
 
-## Maven依存関係
+## Maven依存関係 {#maven-dependency}
 
 ```xml
 <dependency>
@@ -24,14 +24,14 @@ sidebar_position: 1
 ```
 
 
-## API
+## API {#apis}
 
 - `BrowserExecutionEngine`
 - `PlaywrightBrowserExecutionEngine`
 - `BrowserUseTool`
 
 
-## 例
+## 例 {#examples}
 
 ```java
         Playwright playwright = Playwright.create();

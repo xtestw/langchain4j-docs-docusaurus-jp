@@ -2,12 +2,12 @@
 sidebar_position: 25
 ---
 
-# Vespa
+# Vespa {#vespa}
 
 https://vespa.ai/
 
 
-## Maven依存関係
+## Maven依存関係 {#apis}
 
 ```xml
 <dependency>
@@ -18,11 +18,11 @@ https://vespa.ai/
 ```
 
 
-## API
+## API {#filtering-by-metadata}
 
 - `VespaEmbeddingStore`
 
 
-## 例
+## 例 {#examples}
 
 - [VespaEmbeddingStoreExample](https://github.com/langchain4j/langchain4j-examples/blob/main/vespa-example/src/main/java/VespaEmbeddingStoreExample.java)

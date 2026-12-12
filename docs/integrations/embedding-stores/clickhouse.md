@@ -2,11 +2,11 @@
 sidebar_position: 8
 ---
 
-# ClickHouse
+# ClickHouse {#clickhouse}
 
 [ClickHouse](https://clickhouse.com/)は、完全なSQLサポートと分析クエリの作成を支援する幅広い機能を備えた、リアルタイムアプリケーションと分析のための最速かつ最も効率的なオープンソースデータベースです。最近追加されたデータ構造と距離検索関数（cosineDistanceなど）、および[近似最近傍検索インデックス](https://clickhouse.com/docs/en/engines/table-engines/mergetree-family/annindexes)により、ClickHouseは高性能でスケーラブルなベクトルデータベースとして使用でき、SQLでベクトルを保存および検索することができます。
 
-## Maven依存関係
+## Maven依存関係 {#maven-dependency}
 
 ```xml
 
@@ -17,7 +17,7 @@ sidebar_position: 8
 </dependency>
 ```
 
-## API
+## API {#apis}
 
 LangChain4jはClickHouseクライアントとして`client-v2`を使用します。`ClickHouseEmbeddingStore`インスタンスを作成するには、`ClickHouseSettings`を提供する必要があります：
 
@@ -43,6 +43,6 @@ ClickHouseEmbeddingStore embeddingStore = ClickHouseEmbeddingStore.builder()
     .build();
 ```
 
-## 例
+## 例 {#examples}
 
 - [ClickHouseEmbeddingStoreIT](https://github.com/langchain4j/langchain4j-community/blob/main/langchain4j-community-clickhouse/src/test/java/dev/langchain4j/community/store/embedding/clickhouse/ClickHouseEmbeddingStoreIT.java)

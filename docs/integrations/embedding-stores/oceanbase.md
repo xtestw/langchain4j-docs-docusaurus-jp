@@ -2,11 +2,11 @@
 sidebar_position: 28
 ---
 
-# OceanBase
+# OceanBase {#oceanbase}
 
 OceanBase Embedding Store は [OceanBase](https://www.oceanbase.com/) データベースと統合し、ベクトル類似度検索およびハイブリッド検索機能を提供します。
 
-## Maven依存関係
+## Maven依存関係 {#maven-dependency}
 
 ```xml
 <dependency>
@@ -18,16 +18,16 @@ OceanBase Embedding Store は [OceanBase](https://www.oceanbase.com/) データ�
 
 注意：これはコミュニティ統合モジュールです。プロジェクト構成に langchain4j-community リポジトリを追加する必要がある場合があります。
 
-## API
+## API {#apis}
 
 - `OceanBaseEmbeddingStore`
 
-## 要件
+## 要件 {#requirements}
 
 - OceanBase データベースインスタンス（バージョン 4.3.5 以降）
 - Java >= 17
 
-## 機能
+## 機能 {#features}
 
 - メタデータ付きで embedding を保存（JSON 形式）
 - コサイン、L2、または内積距離によるベクトル類似度検索
@@ -36,9 +36,9 @@ OceanBase Embedding Store は [OceanBase](https://www.oceanbase.com/) データ�
 - テーブルとベクトルインデックスの自動作成
 - カスタマイズ可能なフィールド名と距離メトリクス
 
-## 使い方
+## 使い方 {#usage}
 
-### 基本例
+### 基本例 {#basic-example}
 
 ```java
 import dev.langchain4j.data.document.Metadata;
@@ -86,7 +86,7 @@ results.matches().forEach(match -> {
 });
 ```
 
-### 高度な設定
+### 高度な設定 {#advanced-configuration}
 
 ```java
 OceanBaseEmbeddingStore embeddingStore = OceanBaseEmbeddingStore.builder()
@@ -104,11 +104,11 @@ OceanBaseEmbeddingStore embeddingStore = OceanBaseEmbeddingStore.builder()
     .build();
 ```
 
-## 距離メトリクス
+## 距離メトリクス {#distance-metrics}
 
 OceanBase embedding store は 3 種類の距離メトリクスをサポートします。距離値は自動的に [0, 1] の範囲の関連性スコアに変換され、1 が最も関連性の高い一致を表します。
 
-### コサイン距離（デフォルト）- `"cosine"`
+### コサイン距離（デフォルト）- `"cosine"` {#cosine-distance-default---cosine}
 
 **適している用途：** テキスト embedding、意味的類似度検索
 
@@ -124,7 +124,7 @@ OceanBase embedding store は 3 種類の距離メトリクスをサポートし
 .metricType("cosine")  // Default, recommended for text embeddings
 ```
 
-### L2 距離（ユークリッド）- `"l2"` または `"euclidean"`
+### L2 距離（ユークリッド）- `"l2"` または `"euclidean"` {#l2-distance-euclidean---l2-or-euclidean}
 
 **適している用途：** 方向と大きさの両方が重要な場合
 
@@ -137,7 +137,7 @@ OceanBase embedding store は 3 種類の距離メトリクスをサポートし
 .metricType("l2")  // or "euclidean"
 ```
 
-### 内積 - `"inner_product"` または `"ip"`
+### 内積 - `"inner_product"` または `"ip"` {#inner-product---inner_product-or-ip}
 
 **適している用途：** 正規化された embedding、パフォーマンスが重要なアプリケーション
 
@@ -152,11 +152,11 @@ OceanBase embedding store は 3 種類の距離メトリクスをサポートし
 
 **参考：** [OceanBase ベクトル距離関数](https://www.oceanbase.com/docs/common-oceanbase-database-cn-1000000004475471)
 
-## フィルタリング
+## フィルタリング {#filtering}
 
 OceanBase embedding store は、メタデータフィールドおよびテーブル列による検索結果のフィルタリングをサポートします。
 
-### メタデータフィールドによるフィルタリング
+### メタデータフィールドによるフィルタリング {#filter-by-metadata-fields}
 
 ```java
 import dev.langchain4j.store.embedding.filter.MetadataFilterBuilder;
@@ -184,7 +184,7 @@ EmbeddingSearchResult<TextSegment> results = embeddingStore.search(
 );
 ```
 
-### テーブル列によるフィルタリング
+### テーブル列によるフィルタリング {#filter-by-table-columns}
 
 テーブル列を直接フィルタリングすることもできます（id、text、metadata、vector）：
 
@@ -209,7 +209,7 @@ Filter exactTextFilter = new IsEqualTo("text", "Java programming");
 - `metadata` → metadata フィールド
 - `vector` または `embedding` → vector フィールド
 
-### サポートされるフィルター操作
+### サポートされるフィルター操作 {#supported-filter-operations}
 
 - `isEqualTo`：等価比較
 - `isNotEqualTo`：非等価比較
@@ -224,11 +224,11 @@ Filter exactTextFilter = new IsEqualTo("text", "Java programming");
 - `Or`：論理和
 - `Not`：論理否定
 
-## ハイブリッド検索
+## ハイブリッド検索 {#hybrid-search}
 
 ハイブリッド検索はベクトル類似度検索と全文検索を組み合わせ、より良い検索結果を提供します。有効にすると、テキストフィールドに全文インデックスを自動作成し、**Reciprocal Rank Fusion（RRF）** アルゴリズムで結果を結合します。
 
-### ハイブリッド検索を有効にする
+### ハイブリッド検索を有効にする {#enable-hybrid-search}
 
 ```java
 OceanBaseEmbeddingStore embeddingStore = OceanBaseEmbeddingStore.builder()
@@ -241,7 +241,7 @@ OceanBaseEmbeddingStore embeddingStore = OceanBaseEmbeddingStore.builder()
     .build();
 ```
 
-### ハイブリッド検索を実行する
+### ハイブリッド検索を実行する {#perform-hybrid-search}
 
 ```java
 // Perform hybrid search by providing both query embedding and query text
@@ -254,7 +254,7 @@ EmbeddingSearchResult<TextSegment> results = embeddingStore.search(
 );
 ```
 
-### ハイブリッド検索の仕組み
+### ハイブリッド検索の仕組み {#how-hybrid-search-works}
 
 1. **ベクトル検索**：クエリ embedding を使用して類似度検索を実行
 2. **全文検索**：テキストフィールドで `MATCH AGAINST` を使用して全文検索を実行
@@ -268,9 +268,9 @@ EmbeddingSearchResult<TextSegment> results = embeddingStore.search(
 - 精度の向上：RRF が両方の検索タイプを効果的にバランス
 - ベクトル検索単独よりも正確なキーワード一致をうまく処理
 
-## 実装の詳細
+## 実装の詳細 {#implementation-details}
 
-### スコア計算
+### スコア計算 {#score-calculation}
 
 embedding store は SQL クエリ内で直接関連性スコアを計算します：
 - **コサイン**：`score = (2 - cosine_distance) / 2`
@@ -279,13 +279,13 @@ embedding store は SQL クエリ内で直接関連性スコアを計算しま�
 
 スコアは [0, 1] の範囲で返され、1 が最も関連性の高い一致を表します。
 
-### メタデータの扱い
+### メタデータの扱い {#metadata-handling}
 
 - メタデータはデータベースに JSON として保存されます
 - 大きな `Long` 値（> 2^53-1）は精度を保持するため自動的に文字列としてシリアライズされます
 - フィルタリングは直接の列フィルタリングと JSON メタデータフィルタリングの両方をサポートします
 
-### テーブルスキーマ
+### テーブルスキーマ {#table-schema}
 
 デフォルトでは、embedding テーブルは次の列を持ちます：
 
@@ -296,12 +296,12 @@ embedding store は SQL クエリ内で直接関連性スコアを計算しま�
 | text | TEXT | テキストセグメントを保存 |
 | metadata | JSON | メタデータを JSON として保存 |
 
-## 制限事項
+## 制限事項 {#limitations}
 
 - `removeAll(Filter)` および `removeAll()` メソッドはまだサポートされていません。代わりに `removeAll(Collection<String> ids)` を使用してください。
 - テーブル列でフィルタリングする場合、フィールド名は大文字小文字を区別しませんが、実際の列名または認識されたエイリアスと一致する必要があります。
 
-## 参考資料
+## 参考資料 {#references}
 
 - [OceanBase ドキュメント](https://www.oceanbase.com/docs)
 - [Reciprocal Rank Fusion](https://learn.microsoft.com/en-us/azure/search/hybrid-search-ranking)

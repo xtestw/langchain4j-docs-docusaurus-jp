@@ -2,19 +2,19 @@
 sidebar_position: 4
 ---
 
-# Google Cloud Vertex AI ランキングAPI
+# Google Cloud Vertex AI ランキングAPI {#google-cloud-vertex-ai-ranking-api}
 
 - [Google Cloud Vertex AI ランキングドキュメント](https://cloud.google.com/generative-ai-app-builder/docs/ranking)
 - [Google Cloud Vertex AI ランキングAPI説明](https://cloud.google.com/generative-ai-app-builder/docs/reference/rest/v1/projects.locations.rankingConfigs/rank)
 
 
-### 紹介
+### 紹介 {#introduction}
 
 Google Cloud Vertex AI ランキングAPIは、特定のクエリに対して取得されたドキュメントの関連性を洗練することで検索結果を強化する強力なツールです。
 従来の検索方法とは異なり、高度な機械学習アルゴリズムを活用してクエリとドキュメントの両方の意味的コンテキストを理解し、より正確で関連性の高い結果を提供します。
 クエリと各ドキュメント間の意味的関係を分析することで、APIは計算された関連性スコアに基づいて候補ドキュメントを並べ替え、最も関連性の高い結果が検索結果ページの上部に表示されるようにします。
 
-### Maven依存関係
+### Maven依存関係 {#maven-dependency}
 
 ```xml
 <dependency>
@@ -24,7 +24,7 @@ Google Cloud Vertex AI ランキングAPIは、特定のクエリに対して取
 </dependency>
 ```
 
-### 使用方法
+### 使用方法 {#usage}
 
 モデルを設定するには、以下を指定する必要があります：
 * Google CloudプロジェクトのプロジェクトID

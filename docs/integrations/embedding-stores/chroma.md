@@ -2,12 +2,12 @@
 sidebar_position: 7
 ---
 
-# Chroma
+# Chroma {#chroma}
 
 https://www.trychroma.com/
 
 
-## Maven依存関係
+## Maven依存関係 {#maven-dependency}
 
 ```xml
 <dependency>
@@ -17,16 +17,16 @@ https://www.trychroma.com/
 </dependency>
 ```
 
-## API
+## API {#apis}
 
 - `ChromaEmbeddingStore`
 
 
-## 例
+## 例 {#examples}
 
 - [ChromaEmbeddingStoreExample](https://github.com/langchain4j/langchain4j-examples/blob/main/chroma-example/src/main/java/ChromaEmbeddingStoreExample.java)
 
-## サポートされているAPIバージョン
+## サポートされているAPIバージョン {#supported-api-versions}
 Chromaには複数のREST APIバージョンがあります：
 - バージョン0.5.16まで：API V1のみサポート
 - バージョン0.5.16から0.6.3：API V1とV2をサポート（0.6.2付近で導入されたV1 APIにいくつかのバグあり）
@@ -41,7 +41,7 @@ ChromaEmbeddingStore.builder()
     .build();
 ```
 
-## 距離メトリック
+## 距離メトリック {#distance-metric}
 
 Chromaのコレクションは距離メトリックを指定して作成され、2つのembedding間の距離がどのように測定されるかが決まります。
 Chromaは `cosine`、`l2`（二乗ユークリッド距離）、`ip`（内積）をサポートしており、他のメトリックが指定されない限り `l2` を使用します。
@@ -62,7 +62,7 @@ ChromaEmbeddingStore store = ChromaEmbeddingStore.builder()
 
 `ip` の場合、スコアが正確になるのはembeddingが正規化されている場合のみですが、ほとんどのembeddingモデルではそうなっています。
 
-## 現在の制限事項
+## 現在の制限事項 {#current-limitations}
 
 - Chromaは英数字メタデータの大なり・小なりによるフィルタリングができず、intとfloatのみサポート
 - Chromaの*not*によるフィルタリングは次のとおりです："key"が"a"と等しくないでフィルタリングすると、

@@ -2,12 +2,12 @@
 sidebar_position: 13
 ---
 
-# Nomic
+# Nomic {#nomic}
 
 https://home.nomic.ai/
 
 
-## Maven依存関係
+## Maven依存関係 {#maven-dependency}
 
 ```xml
 <dependency>
@@ -17,11 +17,11 @@ https://home.nomic.ai/
 </dependency>
 ```
 
-## API
+## API {#apis}
 
 - `NomicEmbeddingModel`
 
 
-## 例
+## 例 {#examples}
 
 - [NomicEmbeddingModelIT](https://github.com/langchain4j/langchain4j/blob/main/langchain4j-nomic/src/test/java/dev/langchain4j/model/nomic/NomicEmbeddingModelIT.java)

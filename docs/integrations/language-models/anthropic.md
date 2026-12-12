@@ -3,12 +3,12 @@ sidebar_position: 2
 description: "LangChain4j で Java から Anthropic Claude を使う：チャットとストリーミング、ツールとサーバーツール、thinking、プロンプトキャッシュ、PDF 入力、バッチ、Quarkus と Spring Boot。"
 ---
 
-# Anthropic
+# Anthropic {#anthropic}
 
 - [Anthropic ドキュメント](https://docs.anthropic.com/en/home)
 - [Anthropic API リファレンス](https://docs.anthropic.com/en/api/overview)
 
-## Maven依存関係
+## Maven依存関係 {#maven-dependency}
 
 ```xml
 <dependency>
@@ -18,7 +18,7 @@ description: "LangChain4j で Java から Anthropic Claude を使う：チャッ
 </dependency>
 ```
 
-## AnthropicChatModel
+## AnthropicChatModel {#anthropicchatmodel}
 
 ```java
 AnthropicChatModel model = AnthropicChatModel.builder()
@@ -29,7 +29,7 @@ String answer = model.chat("Say 'Hello World'");
 System.out.println(answer);
 ```
 
-### AnthropicChatModel のカスタマイズ
+### AnthropicChatModel のカスタマイズ {#customizing-anthropicchatmodel}
 ```java
 AnthropicChatModel model = AnthropicChatModel.builder()
     .httpClientBuilder(...)
@@ -74,7 +74,7 @@ AnthropicChatModel model = AnthropicChatModel.builder()
 ```
 上記の一部パラメータの説明は [こちら](https://docs.anthropic.com/en/api/messages)。
 
-### リクエスト単位のパラメータ
+### リクエスト単位のパラメータ {#per-request-parameters}
 
 上記に示した Anthropic 固有のオプション（`cacheSystemMessages`、`cacheTools`、`cacheAutomatically`、`cacheTtl`、`returnCacheDiagnostics`、`thinkingType`、`thinkingBudgetTokens`、`sendThinking`、`returnThinking`、`midConversationSystemMessages`、`toolChoiceName`、`disableParallelToolUse`、および `userId`）と、`previousMessageId`（リクエスト専用、[Cache Diagnostics](#cache-diagnostics) を参照）は、
 `AnthropicChatRequestParameters` 経由でリクエスト単位にも設定でき、モデルビルダー上の値を上書きします。
@@ -103,7 +103,7 @@ ChatResponse chatResponse = model.chat(chatRequest);
 
 リクエストに設定されていないパラメータは、モデルビルダー上の値にフォールバックします。
 
-## AnthropicStreamingChatModel
+## AnthropicStreamingChatModel {#anthropicstreamingchatmodel}
 ```java
 AnthropicStreamingChatModel model = AnthropicStreamingChatModel.builder()
     .apiKey(System.getenv("ANTHROPIC_API_KEY"))
@@ -129,11 +129,11 @@ model.chat("Say 'Hello World'", new StreamingChatResponseHandler() {
 });
 ```
 
-### AnthropicStreamingChatModel のカスタマイズ
+### AnthropicStreamingChatModel のカスタマイズ {#customizing-anthropicstreamingchatmodel}
 
 `AnthropicChatModel` と同一です。上記を参照してください。
 
-## Batch API
+## Batch API {#batch-api}
 
 [Message Batches API](https://docs.anthropic.com/en/api/creating-message-batches) は多数のチャットリクエストを
 標準のトークン単価の 50% で非同期処理します。`AnthropicBatchChatModel` はコアの `BatchChatModel`
@@ -193,14 +193,14 @@ AnthropicBatchChatModel model = AnthropicBatchChatModel.builder()
     .build();
 ```
 
-## ツール（Tools）
+## ツール（Tools） {#tools}
 
 Anthropic はストリーミング／非ストリーミングの両方で [ツール](/tutorials/tools) をサポートします。
 
 Anthropic のツールに関するドキュメントは [こちら](https://docs.anthropic.com/en/docs/agents-and-tools/tool-use/overview)。
 
 
-## ツール選択（Tool Choice）
+## ツール選択（Tool Choice） {#tool-choice}
 
 Anthropic の [ツール選択](https://docs.anthropic.com/en/docs/agents-and-tools/tool-use/implement-tool-use#forcing-tool-use)
 機能は、ストリーミングと非ストリーミングの両方のやり取りで利用できます：
@@ -209,12 +209,12 @@ Anthropic の [ツール選択](https://docs.anthropic.com/en/docs/agents-and-to
 - `toolChoiceName("get_weather")` は、特定の 1 つのツールを呼び出すようモデルに強制します。単独で使用できます。
   また `toolChoice(ToolChoice)` も設定されている場合は、名前で指定されたツールが優先されます。
 
-## 並列ツール使用
+## 並列ツール使用 {#parallel-tool-use}
 
 デフォルトでは Anthropic Claude はユーザーのクエリに答えるために複数のツールを使うことがありますが、
 [並列ツール](https://docs.anthropic.com/en/docs/agents-and-tools/tool-use/implement-tool-use#parallel-tool-use)の使用は `disableParallelToolUse(true)` を設定することで無効にできます。
 
-## サーバーツール（Server Tools）
+## サーバーツール（Server Tools） {#server-tools}
 
 Anthropic の [サーバーツール](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview#server-tools)
 は `serverTools` パラメータでサポートされます。以下は [ウェブ検索ツール](https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool) の使用例です：
@@ -239,7 +239,7 @@ String answer = model.chat("What is the weather in Munich?");
 
 `serverTools` で指定したツールは、Anthropic API へのすべてのリクエストに含まれます。
 
-### サーバーツール結果の取得
+### サーバーツール結果の取得 {#retrieving-server-tool-results}
 
 サーバーツールの生の結果（ウェブ検索結果、コード実行出力、
 生成ファイルの fileIds など）にアクセスするには、`returnServerToolResults(true)` を有効にします。
@@ -266,7 +266,7 @@ for (AnthropicServerToolResult result : results) {
 
 ChatMemory に大きなデータが保存されるのを避けるため、デフォルトでは無効です。
 
-## Skills
+## Skills {#skills}
 
 Anthropic の [Agent Skills](https://docs.anthropic.com/en/docs/agents-and-tools/agent-skills/overview)
 は、コード実行コンテナ内で事前構築スキルを実行し、ダウンロード可能な実ドキュメント（`.xlsx`、`.pptx`、`.docx`、`.pdf`）を Claude に生成させます。
@@ -302,7 +302,7 @@ skills を有効にすると自動的に：
 Skills は Claude Sonnet 4 / 4.5、Opus 4 以降でサポートされます。リクエストあたり最大 8 スキルまで有効化できます。
 同じ `skills(...)` パラメータは `AnthropicStreamingChatModel` でも利用できます。
 
-## ツール検索ツール（Tool Search Tool）
+## ツール検索ツール（Tool Search Tool） {#tool-search-tool}
 
 Anthropic の [ツール検索ツール](https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool)
 は `serverTools`、ツールの `metadata`、および `toolMetadataKeysToSend` パラメータでサポートされます。
@@ -396,7 +396,7 @@ ChatRequest chatRequest = ChatRequest.builder()
 ChatResponse chatResponse = model.chat(chatRequest);
 ```
 
-### プログラマティック・ツール呼び出し（Programmatic Tool Calling）
+### プログラマティック・ツール呼び出し（Programmatic Tool Calling） {#programmatic-tool-calling}
 
 Anthropic の [プログラマティック・ツール呼び出し](https://www.anthropic.com/engineering/advanced-tool-use)
 は `serverTools`、ツールの `metadata`、および `toolMetadataKeysToSend` パラメータでサポートされます。
@@ -469,7 +469,7 @@ assistant.chat("What was the average max temperature in Munich in the last 5 day
 
 [ツール検索ツール](/integrations/language-models/anthropic#tool-search-tool) セクションで、低レベルの `ToolSpecification` API でツールの `metadata` を指定する例を確認できます。
 
-### ツール使用例（Tool Use Examples）
+### ツール使用例（Tool Use Examples） {#tool-use-examples}
 
 Anthropic の [ツール使用例](https://www.anthropic.com/engineering/advanced-tool-use)
 はツールの `metadata` と `toolMetadataKeysToSend` パラメータでサポートされます。
@@ -533,7 +533,7 @@ assistant.chat("What is the weather in Munich in Fahrenheit?");
 
 [ツール検索ツール](/integrations/language-models/anthropic#tool-search-tool) セクションで、低レベルの `ToolSpecification` API でツールの `metadata` を指定する例を確認できます。
 
-## キャッシュ（Caching）
+## キャッシュ（Caching） {#caching}
 
 Anthropic は、プロンプトの先頭部分（ツール、システムメッセージ、それ以前のメッセージ）をキャッシュできます。これにより、同じ内容で始まる次のリクエストは、再処理せずにキャッシュから読み取ります。キャッシュからの読み取りは同じトークンを再処理するよりはるかに安価で高速ですが、キャッシュへの書き込みは通常の入力トークンより少しコストがかかります。そのため、同じプロンプトのプレフィックスを複数回送信する場合にキャッシュは効果的で、マルチターンの会話、ツールを呼び出す AI Services、エージェントがこれに該当します。
 
@@ -553,7 +553,7 @@ Anthropic は 1 リクエストあたり最大 4 つのキャッシュブレー�
 
 キャッシュの詳細は[こちら](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)を参照してください。
 
-### システムメッセージとツールのキャッシュ
+### システムメッセージとツールのキャッシュ {#caching-system-messages-and-tools}
 
 `cacheSystemMessages` は最後のシステムメッセージに `cache_control` を付与し、`cacheTools` は最後のツールに付与します。
 ツールはシステムメッセージより前に来るため、システムメッセージのブレークポイントは両方をキャッシュします。
@@ -570,7 +570,7 @@ ChatModel model = AnthropicChatModel.builder()
     .build();
 ```
 
-### 自動キャッシュ（Automatic Caching）
+### 自動キャッシュ（Automatic Caching） {#automatic-caching}
 
 `cacheAutomatically` を有効にすると、Anthropic は各リクエストの最後のブロックにキャッシュブレークポイントを置き、会話が進むにつれてそれを前方に移動させるため、各リクエストはそれ以前に送信されたすべての内容をキャッシュから読み取ります。キャッシュ対象のメッセージを手動でマークする必要がないため、メッセージが LangChain4j によって作成される [AI Services](/tutorials/ai-services) や[エージェント](/tutorials/agents)でも機能します。
 
@@ -595,7 +595,7 @@ Assistant assistant = AiServices.builder(Assistant.class)
 
 自動キャッシュは、リクエストのトップレベルの `cache_control` フィールドとして送信されます。このフィールドをサポートしない Anthropic 互換のゲートウェイやプロキシは、リクエストを拒否するか、フィールドを無視する場合があります。その場合は、代わりにシステムメッセージ、ツール、[個々のメッセージ](#caching-individual-messages)をキャッシュしてください。
 
-### 個別メッセージのキャッシュ
+### 個別メッセージのキャッシュ {#caching-individual-messages}
 
 `UserMessage`、`AiMessage`、`ToolExecutionResultMessage` はそれぞれ、
 `cache_control` 属性を `ephemeral` に設定することでキャッシュ対象にできます。キャッシュ制御マーカーは自動的に
@@ -622,7 +622,7 @@ ToolExecutionResultMessage toolExecutionResultMessage = someToolExecutionResultM
         .build();
 ```
 
-### キャッシュ TTL（Cache TTL）
+### キャッシュ TTL（Cache TTL） {#cache-ttl}
 
 キャッシュされたコンテンツはデフォルトで 5 分間保持され、キャッシュヒットのたびにこの時間がリフレッシュされます。
 同じプロンプトプレフィックスを共有するリクエストの間隔が通常 5 分を超える場合（たとえば、ユーザーが 20 分後に返信する場合や、[バッチ処理](#batch-api)）、キャッシュを代わりに 1 時間保持できます：
@@ -642,7 +642,7 @@ ChatModel model = AnthropicChatModel.builder()
 TTL は、システムメッセージ、ツール、自動的にキャッシュされるメッセージ、`cache_control` 属性でマークされたメッセージなど、キャッシュされるすべてのコンテンツに適用されます。これらのうち少なくとも 1 つがキャッシュされていない限り、効果はありません。
 1 時間キャッシュへの書き込みは基本入力トークン価格の 2 倍かかります（5 分キャッシュは 1.25 倍）。そのため、キャッシュされたコンテンツが 1 時間以内に少なくとも数回読み取られる場合にのみ効果があります。
 
-### キャッシュ診断
+### キャッシュ診断 {#cache-diagnostics}
 
 Anthropic の（beta）[キャッシュ診断](https://docs.anthropic.com/en/docs/build-with-claude/cache-diagnostics)
 機能は、プロンプトキャッシュがヒットしなかった*理由*（モデル、システムプロンプト、ツール、メッセージ履歴の変更）を報告し、
@@ -682,7 +682,7 @@ if (diagnostics != null && diagnostics.cacheMissReasonType() != null) {
 
 診断を要求していない、または不一致が見つからない場合、`cacheDiagnostics()` は `null` です。
 
-## Thinking
+## Thinking {#thinking}
 
 `AnthropicChatModel` と `AnthropicStreamingChatModel` はどちらも
 [拡張 thinking](https://docs.anthropic.com/en/docs/build-with-claude/extended-thinking)
@@ -734,7 +734,7 @@ ChatModel model = AnthropicChatModel.builder()
         .build();
 ```
 
-## 会話途中のシステムメッセージ（Mid-Conversation System Messages）
+## 会話途中のシステムメッセージ（Mid-Conversation System Messages） {#mid-conversation-system-messages}
 
 デフォルトでは、メッセージリスト内の位置に関係なく、すべての `SystemMessage` がトップレベル `system` プロンプトに折りたたまれます。
 これは Anthropic の従来どおりの動作で、変更ありません。
@@ -779,11 +779,11 @@ Anthropic は会話途中のシステムメッセージの配置を制約しま�
 指定した位置のまま送ります——サポート外モデルや無効な配置は Anthropic API から `400` になります。
 :::
 
-## PDF サポート
+## PDF サポート {#pdf-support}
 
 Anthropic Claude は PDF ドキュメントの処理をサポートします。URL または base64 エンコードデータで PDF を送れます。
 
-### URL 経由で PDF を送る
+### URL 経由で PDF を送る {#sending-pdf-via-url}
 ```java
 UserMessage message = UserMessage.from(
     PdfFileContent.from(URI.create("https://example.com/document.pdf")),
@@ -793,7 +793,7 @@ UserMessage message = UserMessage.from(
 ChatResponse response = model.chat(message);
 ```
 
-### Base64 経由で PDF を送る
+### Base64 経由で PDF を送る {#sending-pdf-via-base64}
 ```java
 String base64Data = Base64.getEncoder().encodeToString(Files.readAllBytes(Path.of("document.pdf")));
 
@@ -807,7 +807,7 @@ ChatResponse response = model.chat(message);
 
 PDF サポートの詳細は [こちら](https://docs.anthropic.com/en/docs/build-with-claude/pdf-support)。
 
-## カスタムチャットリクエストパラメータの設定
+## カスタムチャットリクエストパラメータの設定 {#setting-custom-chat-request-parameters}
 
 `AnthropicChatModel` と `AnthropicStreamingChatModel` を構築するとき、
 HTTP リクエストの JSON ボディ内のチャットリクエストにカスタムパラメータを設定できます。
@@ -856,7 +856,7 @@ Map<String, Object> customParameters = Map.of(
 );
 ```
 
-## 生の HTTP レスポンスと Server-Sent Events（SSE）へのアクセス
+## 生の HTTP レスポンスと Server-Sent Events（SSE）へのアクセス {#accessing-raw-http-responses-and-server-sent-events-sse}
 
 `AnthropicChatModel` 使用時、生の HTTP レスポンスにアクセスできます：
 ```java
@@ -873,7 +873,7 @@ System.out.println(rawServerSentEvents.get(0).data());
 System.out.println(rawServerSentEvents.get(0).event());
 ```
 
-## AnthropicTokenCountEstimator
+## AnthropicTokenCountEstimator {#anthropictokencountestimator}
 
 ```java
 TokenCountEstimator tokenCountEstimator = AnthropicTokenCountEstimator.builder()
@@ -888,11 +888,11 @@ List<ChatMessage> messages = List.of(...);
 int tokenCount = tokenCountEstimator.estimateTokenCountInMessages(messages);
 ```
 
-## Quarkus
+## Quarkus {#quarkus}
 
 詳細は [こちら](https://docs.quarkiverse.io/quarkus-langchain4j/dev/anthropic.html)。
 
-## Spring Boot
+## Spring Boot {#spring-boot}
 
 Anthropic 用 Spring Boot starter をインポート：
 ```xml
@@ -919,7 +919,7 @@ langchain4j.anthropic.streaming-chat-model.api-key = ${ANTHROPIC_API_KEY}
 ```
 
 
-## 例
+## 例 {#examples}
 
 - [AnthropicChatModelTest](https://github.com/langchain4j/langchain4j-examples/blob/main/anthropic-examples/src/main/java/AnthropicChatModelTest.java)
 - [AnthropicStreamingChatModelTest](https://github.com/langchain4j/langchain4j-examples/blob/main/anthropic-examples/src/main/java/AnthropicStreamingChatModelTest.java)

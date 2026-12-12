@@ -2,10 +2,10 @@
 sidebar_position: 4
 ---
 
-# Apache PDFBox
+# Apache PDFBox {#apache-pdfbox}
 
 
-## Maven依存関係
+## Maven依存関係 {#maven-dependency}
 
 ```xml
 <dependency>
@@ -16,12 +16,12 @@ sidebar_position: 4
 ```
 
 
-## API
+## API {#apis}
 
 - `ApachePdfBoxDocumentParser`
 
 
-## 使用方法
+## 使用方法 {#usage}
 
 `ApachePdfBoxDocumentParser` は PDF ファイルからテキストを抽出します：
 
@@ -41,7 +41,7 @@ DocumentParser parser = ApachePdfBoxDocumentParser.builder()
 ```
 
 
-## 抽出文字数の上限
+## 抽出文字数の上限 {#maximum-number-of-extracted-characters}
 
 デフォルトでは、パーサーは 1 つのドキュメントから最大 10,000,000 文字のテキストを抽出し、
 1 ページから最大 100,000 文字を読み取ります：
@@ -77,6 +77,6 @@ DocumentParser parser = ApachePdfBoxDocumentParser.builder()
 独自のヒープ上限を持つ別プロセスで解析してください。
 
 
-## 例
+## 例 {#examples}
 
 - [ApachePdfBoxDocumentParserTest](https://github.com/langchain4j/langchain4j/blob/main/document-parsers/langchain4j-document-parser-apache-pdfbox/src/test/java/dev/langchain4j/data/document/parser/apache/pdfbox/ApachePdfBoxDocumentParserTest.java)

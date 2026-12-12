@@ -3,7 +3,7 @@ sidebar_position: 3
 description: "Java のチャットメモリ：ChatMemory で LLM 会話の文脈を保持し、メッセージ数またはトークン数で古いメッセージを追い出し、ChatMemoryStore に永続化します。"
 ---
 
-# チャットメモリ
+# チャットメモリ {#chat-memory}
 
 `ChatMessage`を手動で維持・管理することは面倒です。
 そのため、LangChain4jは`ChatMemory`抽象化と複数の組み込み実装を提供しています。
@@ -17,7 +17,7 @@ description: "Java のチャットメモリ：ChatMemory で LLM 会話の文脈
 - `SystemMessage`の特別な扱い
 - [ツール](/tutorials/tools)メッセージの特別な扱い
 
-## メモリと履歴
+## メモリと履歴 {#memory-vs-history}
 
 「メモリ」と「履歴」は似ているが異なる概念であることに注意してください。
 - 履歴はユーザーとAIの間の**すべての**メッセージを**そのまま**保持します。履歴はユーザーがUIで見るものです。実際に言われたことを表します。
@@ -28,7 +28,7 @@ description: "Java のチャットメモリ：ChatMemory で LLM 会話の文脈
 
 LangChain4jは現在「メモリ」のみを提供し、「履歴」は提供していません。完全な履歴を保持する必要がある場合は、手動で行ってください。
 
-## 退避ポリシー
+## 退避ポリシー {#eviction-policy}
 
 退避ポリシーはいくつかの理由で必要です：
 - LLMのコンテキストウィンドウに収めるため。LLMが一度に処理できるトークン数には上限があります。
@@ -49,7 +49,7 @@ LangChain4jは現在「メモリ」のみを提供し、「履歴」は提供し
   メッセージは分割できません。メッセージが収まらない場合、完全に退避されます。
   `TokenWindowChatMemory`は各`ChatMessage`のトークンを数えるための`TokenCountEstimator`を必要とします。
 
-## 永続性
+## 永続性 {#persistence}
 
 デフォルトでは、`ChatMemory`実装はメモリ内に`ChatMessage`を保存します。
 
@@ -109,7 +109,7 @@ ChatMemory chatMemory = MessageWindowChatMemory.builder()
 `deleteMessages()`メソッドは、`ChatMemory.clear()`が呼び出されるたびに呼び出されます。
 この機能を使用しない場合は、このメソッドを空のままにしておくことができます。
 
-## `SystemMessage`の特別な扱い
+## `SystemMessage`の特別な扱い {#special-treatment-of-systemmessage}
 
 `SystemMessage`は特別なタイプのメッセージであるため、他のメッセージタイプとは異なる扱いを受けます：
 - 一度追加されると、`SystemMessage`は常に保持されます。
@@ -117,14 +117,14 @@ ChatMemory chatMemory = MessageWindowChatMemory.builder()
 - 同じ内容の新しい`SystemMessage`が追加された場合、それは無視されます。
 - 異なる内容の新しい`SystemMessage`が追加された場合、それは前のものを置き換えます。
 
-## ツールメッセージの特別な扱い
+## ツールメッセージの特別な扱い {#special-treatment-of-tool-messages}
 
 `ToolExecutionRequest`を含む`AiMessage`が退避された場合、
 以下の孤立した`ToolExecutionResultMessage`も自動的に退避されます。
 これは、リクエストに孤立した`ToolExecutionResultMessage`を送信することを禁止している
 一部のLLMプロバイダー（OpenAIなど）との問題を回避するためです。
 
-## 例
+## 例 {#examples}
 - `AiServices`を使用：
   - [チャットメモリ](https://github.com/langchain4j/langchain4j-examples/blob/main/other-examples/src/main/java/ServiceWithMemoryExample.java)
   - [各ユーザーごとの個別チャットメモリ](https://github.com/langchain4j/langchain4j-examples/blob/main/other-examples/src/main/java/ServiceWithMemoryForEachUserExample.java)
@@ -134,5 +134,5 @@ ChatMemory chatMemory = MessageWindowChatMemory.builder()
   - [ConversationalChainを使用したチャットメモリ](https://github.com/langchain4j/langchain4j-examples/blob/main/other-examples/src/main/java/ChatMemoryExamples.java)
   - [ConversationalRetrievalChainを使用したチャットメモリ](https://github.com/langchain4j/langchain4j-examples/blob/main/other-examples/src/main/java/ChatWithDocumentsExamples.java)
 
-## 関連チュートリアル
+## 関連チュートリアル {#related-tutorials}
 - [LangChain4j ChatMemoryを使用した生成AIの会話](https://www.sivalabs.in/generative-ai-conversations-using-langchain4j-chat-memory/) by [Siva](https://www.sivalabs.in/)

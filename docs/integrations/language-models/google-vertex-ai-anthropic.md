@@ -2,19 +2,19 @@
 sidebar_position: 9
 ---
 
-# Google Vertex AI Anthropic
+# Google Vertex AI Anthropic {#google-vertex-ai-anthropic}
 
 Google Vertex AI は、Google Cloud Platform 経由で Anthropic の Claude モデルへのアクセスを提供します。この統合により、Google Cloud のインフラとセキュリティ機能を活用しながら、Claude の高度な言語能力を利用できます。
 
-## はじめに
+## はじめに {#get-started}
 
-### Google Cloud アカウントの作成
+### Google Cloud アカウントの作成 {#create-google-cloud-account}
 
 Google Cloud を初めて利用する場合は、次のページの `Get set up on Google Cloud` ドロップダウンメニュー内にある `[create an account]` ボタンをクリックして新しいアカウントを作成できます。
 
 [アカウントを作成](https://cloud.google.com/vertex-ai/generative-ai/docs/start/quickstarts/quickstart-multimodal#new-to-google-cloud)
 
-### Google Cloud Platform アカウント内でプロジェクトを作成
+### Google Cloud Platform アカウント内でプロジェクトを作成 {#create-a-project-within-your-google-cloud-platform-account}
 
 Google Cloud アカウント内で新しいプロジェクトを作成し、次の手順に従って Vertex AI API を有効にしてください。
 
@@ -22,7 +22,7 @@ Google Cloud アカウント内で新しいプロジェクトを作成し、次�
 
 今後の API 呼び出しで必要になるため、`PROJECT_ID` を控えておいてください。
 
-### Vertex AI Model Garden で Claude モデルを有効化
+### Vertex AI Model Garden で Claude モデルを有効化 {#enable-claude-models-in-vertex-ai-model-garden}
 
 Claude モデルは Google Cloud プロジェクトで有効にする必要があります。
 
@@ -30,13 +30,13 @@ Claude モデルは Google Cloud プロジェクトで有効にする必要が�
 2. "Claude" モデルを検索します
 3. 使用したい Claude モデル（例：Claude 3.5 Sonnet、Claude 3 Opus）を有効にします
 
-### Google Cloud 認証戦略の選択
+### Google Cloud 認証戦略の選択 {#select-the-google-cloud-authentication-strategy}
 
 アプリケーションが Google Cloud のサービスと API に対して認証する方法は複数あります。たとえば、[サービスアカウント](https://cloud.google.com/docs/authentication/provide-credentials-adc#local-key)を作成し、環境変数 `GOOGLE_APPLICATION_CREDENTIALS` を認証情報が含まれる JSON ファイルのパスに設定できます。
 
 すべての認証戦略は[こちら](https://cloud.google.com/docs/authentication/provide-credentials-adc)で確認できます。ただし、ローカルテストを簡単にするため、ここでは `gcloud` ユーティリティによる認証を使用します。
 
-### Google Cloud CLI のインストール（オプション）
+### Google Cloud CLI のインストール（オプション） {#install-google-cloud-cli-optional}
 
 ローカルからクラウドプロジェクトにアクセスするには、[インストール手順](https://cloud.google.com/sdk/docs/install)に従って `gcloud` ツールをインストールできます。GNU/Linux オペレーティングシステムの場合、インストール手順は次のとおりです。
 
@@ -67,7 +67,7 @@ gcloud auth application-default login
 
 この認証方法は `langchain4j-vertex-ai-anthropic` パッケージと互換性があります。
 
-## 依存関係の追加
+## 依存関係の追加 {#add-dependencies}
 
 始めるには、プロジェクトの `pom.xml` に次の依存関係を追加します。
 
@@ -85,7 +85,7 @@ gcloud auth application-default login
 implementation 'dev.langchain4j:langchain4j-vertex-ai-anthropic:1.25.0-beta35'
 ```
 
-### サンプルコードを試す
+### サンプルコードを試す {#try-out-an-example-code}
 
 `PROJECT_ID` フィールドは、新しい Google Cloud プロジェクト作成時に設定した変数を表します。
 
@@ -176,12 +176,12 @@ model.chat(ChatRequest.builder()
     .build(), onPartialResponseAndError(System.out::print, Throwable::printStackTrace));
 ```
 
-### 利用可能なモデル
+### 利用可能なモデル {#available-models}
 
 [Vertex AI](https://cloud.google.com/vertex-ai/generative-ai/docs/partner-models/claude) の利用可能モデル一覧です。
 モデルについては [Claude モデルドキュメント](https://docs.anthropic.com/en/docs/about-claude/models) で確認できます。
 
-## 設定
+## 設定 {#configuration}
 
 ```java
 ChatModel model = VertexAiAnthropicChatModel.builder()
@@ -202,7 +202,7 @@ ChatModel model = VertexAiAnthropicChatModel.builder()
 
 同じパラメータはストリーミングチャットモデルでも利用できます。
 
-### ロケーション
+### ロケーション {#locations}
 
 `location` はリクエストの処理場所を決定します。Vertex AI は 3 種類のロケーションを提供し、
 `.location(...)` に渡す値によってどれが使われるかが決まります。
@@ -225,11 +225,11 @@ ChatModel model = VertexAiAnthropicChatModel.builder()
 [グローバル、マルチリージョン、リージョナルエンドポイント](https://platform.claude.com/docs/en/build-with-claude/claude-on-vertex-ai#global-multi-region-and-regional-endpoints)
 を参照してください。
 
-## その他の例
+## その他の例 {#more-examples}
 
 Claude はテキストと画像の両方を入力として受け付ける強力なマルチモーダルモデルです。
 
-### ビジョン機能
+### ビジョン機能 {#vision-capabilities}
 
 ```java
 import dev.langchain4j.data.image.Image;
@@ -260,7 +260,7 @@ ChatResponse response = model.chat(ChatRequest.builder()
 System.out.println(response.aiMessage().text());
 ```
 
-### ツール呼び出し
+### ツール呼び出し {#tool-calling}
 
 ```java
 import dev.langchain4j.agent.tool.ToolSpecification;
@@ -295,7 +295,7 @@ ChatResponse response = model.chat(request);
 そのためには `ToolExecutionResultMessage` をモデルに送り返します。
 その後、モデルはテキスト応答を返せるようになります。
 
-### AiServices によるツールサポート
+### AiServices によるツールサポート {#tool-support-with-aiservices}
 
 `AiServices` を使って、ツールで強化された独自のアシスタントを作成できます。
 次の例では、数学計算を行う `Calculator` ツール、
@@ -334,7 +334,7 @@ Assistant assistant = AiServices.builder(Assistant.class)
 String answer = assistant.chat("How much is 74589613588 + 4786521789?");
 ```
 
-### プロンプトキャッシュ
+### プロンプトキャッシュ {#prompt-caching}
 
 Claude は、繰り返しや長いプロンプトのコスト削減と応答時間改善のためにプロンプトキャッシュをサポートします。
 
@@ -367,7 +367,7 @@ ChatResponse response = model.chat(ChatRequest.builder()
 - **レイテンシ改善**：応答時間が最大約 85% 速くなります
 - **自動最適化**：手動のキャッシュ管理は不要です
 
-### カスタム認証
+### カスタム認証 {#custom-authentication}
 
 カスタムの Google Cloud 認証情報を提供できます。
 
@@ -386,7 +386,7 @@ ChatModel model = VertexAiAthropicChatModel.builder()
     .build();
 ```
  
-## 参考資料
+## 参考資料 {#references}
 
 [利用可能なロケーション](https://cloud.google.com/vertex-ai/generative-ai/docs/learn/locations#available-regions)
 

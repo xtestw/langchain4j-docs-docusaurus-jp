@@ -2,7 +2,7 @@
 sidebar_position: 6
 ---
 
-# Cassandra
+# Cassandra {#cassandra}
 
 [Cassandra](https://cassandra.apache.org/)
 

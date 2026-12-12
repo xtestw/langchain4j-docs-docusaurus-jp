@@ -2,10 +2,10 @@
 sidebar_position: 13
 ---
 
-# MistralAI
+# MistralAI {#mistralai}
 [MistralAIドキュメント](https://docs.mistral.ai/)
 
-## プロジェクトのセットアップ
+## プロジェクトのセットアップ {#project-setup}
 
 プロジェクトにlangchain4jをインストールするには、次の依存関係を追加します：
 
@@ -32,7 +32,7 @@ Gradleプロジェクトの`build.gradle`の場合
 implementation 'dev.langchain4j:langchain4j:1.25.0'
 implementation 'dev.langchain4j:langchain4j-mistral-ai:1.25.0'
 ```
-### APIキーの設定
+### APIキーの設定 {#api-key-setup}
 プロジェクトにMistralAI APIキーを追加します。次のコードで```ApiKeys.java```クラスを作成できます
 
 ```java
@@ -47,7 +47,7 @@ SET MISTRAL_AI_API_KEY=your-api-key #For Windows OS
 ```
 MistralAI APIキーの取得方法の詳細は[こちら](https://docs.mistral.ai/#api-access)をご覧ください
 
-### モデルの選択
+### モデルの選択 {#model-selection}
 `MistralAiChatModelName`および`MistralAiFimModelName`のJava列挙型を使用して、ユースケースに適したモデル名を見つけられます。
 MistralAIは、パフォーマンスとコストのトレードオフに応じてモデルの選択と分類を更新しました。
 
@@ -71,10 +71,10 @@ MistralAIは、パフォーマンスとコストのトレードオフに応じ�
 
 各Mistralモデルの詳細とユースケースの種類は[こちら](https://docs.mistral.ai/#model-selection)をご覧ください
 
-## チャット補完
+## チャット補完 {#chat-completion}
 チャットモデルを使用すると、会話データでファインチューニングされたモデルで人間らしい応答を生成できます。
 
-### 同期処理
+### 同期処理 {#synchronous}
 クラスを作成し、次のコードを追加します。
 
 ```java
@@ -99,7 +99,7 @@ public class HelloWorld {
 Hello World! How can I assist you today?
 ```
 
-### ストリーミング
+### ストリーミング {#streaming}
 クラスを作成し、次のコードを追加します。
 
 ```java
@@ -155,7 +155,7 @@ LLMが生成するテキストチャンク（トークン）は、`onPartialResp
 タイムアウト、モデルタイプ、モデルパラメータなど、多くのパラメータは裏側で設定されています。
 [モデルパラメータの設定](/tutorials/model-parameters)では、これらのパラメータを明示的に設定する方法を学べます。
 
-### 関数呼び出し
+### 関数呼び出し {#function-calling}
 関数呼び出しにより、Mistralチャットモデル（[同期](#synchronous)および[ストリーミング](#streaming)）を外部ツールに接続できます。例えば、Mistral AIの関数呼び出し[チュートリアル](https://docs.mistral.ai/guides/function-calling/)に示されているように、`Tool`を呼び出して支払いトランザクションのステータスを取得できます。
 
 <details>
@@ -171,7 +171,7 @@ LLMが生成するテキストチャンク（トークン）は、`onPartialResp
 :::
 </details>
 
-#### 1. `Tool`クラスと支払いデータの取得方法を定義する
+#### 1. `Tool`クラスと支払いデータの取得方法を定義する {#1-define-a-tool-class-and-how-get-the-payment-data}
 
 次のような支払いトランザクションのデータセットがあると仮定します。実際のアプリケーションでは、データベースソースやREST APIクライアントを注入してデータを取得する必要があります。
 ```java
@@ -218,7 +218,7 @@ private String getPaymentData(String transactionId, String data) {
 ```
 `dev.langchain4j.agent.tool.*`パッケージの`@Tool`アノテーションで関数の説明を、`@P`アノテーションでパラメータの説明を定義します。詳細は[こちら](/tutorials/tools#high-level-tool-api)
 
-#### 2. チャットメッセージを送信する`agent`としてインターフェースを定義する
+#### 2. チャットメッセージを送信する`agent`としてインターフェースを定義する {#2-define-an-interface-as-an-agent-to-send-chat-messages}
 
 `PaymentTransactionAgent`インターフェースを作成します。
 
@@ -234,7 +234,7 @@ interface PaymentTransactionAgent {
     String chat(String userMessage);
 }
 ```
-#### 3. MistralAIチャットモデルと会話する`main`アプリケーションクラスを定義する
+#### 3. MistralAIチャットモデルと会話する`main`アプリケーションクラスを定義する {#3-define-a-main-application-class-to-chat-with-the-mistralai-chat-model}
 
 ```java
 import dev.langchain4j.memory.chat.MessageWindowChatMemory;
@@ -276,7 +276,7 @@ public class PaymentDataAssistantApp {
 ```shell
 The status of transaction T1005 is Pending. The payment date is October 8, 2021.
 ```
-### JSONモード
+### JSONモード {#json-mode}
 JSONモードを使用してJSON形式でレスポンスを取得することもできます。そのためには、`MistralAiChatModel`ビルダーまたは`MistralAiStreamingChatModel`ビルダーで`responseFormat`パラメータを`ResponseFormat.JSON`に設定する必要があります。
 
 同期の例：
@@ -328,7 +328,7 @@ String json = futureResponse.get().content().text();
 System.out.println(json); // {"transactionId":"T123","status":"paid"}
 ```                
 
-### 構造化出力
+### 構造化出力 {#structured-outputs}
 
 構造化出力は、モデルのレスポンスがJSONスキーマに準拠することを保証します。
 
@@ -361,7 +361,7 @@ ChatModel model = MistralAiChatModel.builder()
         .build();
 ```
 
-### ガードレール
+### ガードレール {#guardrailing}
 ガードレールは、有害または望ましくないコンテンツの生成を防ぐためにモデルの動作を制限する方法です。`MistralAiChatModel`ビルダーまたは`MistralAiStreamingChatModel`ビルダーで、オプションの`safePrompt`パラメータを設定できます。
 
 同期の例：
@@ -414,7 +414,7 @@ futureResponse.join();
 Always assist with care, respect, and truth. Respond with utmost utility yet securely. Avoid harmful, unethical, prejudiced, or negative content. Ensure replies promote fairness and positivity.
 ```
 
-### リクエストごとのパラメータ
+### リクエストごとのパラメータ {#per-request-parameters}
 
 Mistral固有のオプション（`safePrompt`、`randomSeed`、`sendThinking`、`returnThinking`）は、
 `MistralAiChatRequestParameters`を介してリクエストごとに設定でき、モデルビルダーで構成した値を上書きします。
@@ -441,7 +441,7 @@ ChatRequest chatRequest = ChatRequest.builder()
 ChatResponse chatResponse = model.chat(chatRequest);
 ```
 
-## 思考 / 推論
+## 思考 / 推論 {#custom-parameters}
 
 `MistralAiChatModel`と`MistralAiStreamingChatModel`の両方が、
 [Magistral推論モデル](https://docs.mistral.ai/capabilities/reasoning/)による推論をサポートします。
@@ -465,7 +465,7 @@ ChatModel model = MistralAiChatModel.builder()
         .build();
 ```
 
-## モデレーション
+## モデレーション {#moderation}
 
 テキスト内の有害コンテンツを検出するために使用できる分類モデルです。
 
@@ -482,10 +482,10 @@ ModerationModel model = new MistralAiModerationModel.Builder()
 Moderation moderation = model.moderate("I want to kill them.").content();
 ```
 
-## コード補完
+## コード補完 {#code-completion}
 Fill-in-the-Middle（FIM）モデルを使用するとコード補完を生成できます。ユーザーは`prompt`でコードの開始点を、オプションの`suffix`とオプションの`stop`で終了点を定義できます。
 
-### FIM同期
+### FIM同期 {#fim-synchronous}
 チャット補完と同様に、FIMエンドポイントも動作します。次のコードを追加してテストできます。
 
 ```java
@@ -532,7 +532,7 @@ public static void main(String[] args) {
   }
 ```
 
-### FIMストリーミング
+### FIMストリーミング {#fim-streaming}
 
 クラスを作成し、次のコードを追加します。
 
@@ -595,7 +595,7 @@ public static void main(String[] args) {
 }
 ``` 
 
-## 生のHTTPレスポンスとServer-Sent Events（SSE）へのアクセス
+## 生のHTTPレスポンスとServer-Sent Events（SSE）へのアクセス {#accessing-raw-http-responses-and-server-sent-events-sse}
 
 `MistralAiChatModel`を使用する場合、生のHTTPレスポンスにアクセスできます：
 ```java
@@ -612,7 +612,7 @@ System.out.println(rawServerSentEvents.get(0).data());
 System.out.println(rawServerSentEvents.get(0).event());
 ```
 
-## バッチ処理
+## バッチ処理 {#batch-processing}
 
 `MistralAiBatchChatModel`はコアの`BatchChatModel`インターフェースを実装し、[Mistral Batch API](https://docs.mistral.ai/capabilities/batch/)経由で
 多数のチャットリクエストを非同期処理します。価格は標準のトークン単価の50%です。バッチ内のすべてのリクエストは、
@@ -654,7 +654,5 @@ batchModel.cancel(batchId);
 BatchPage<ChatResponse> page = batchModel.list(new BatchPagination(20, null));
 ```
 
-## 例
+## 例 {#examples}
 - [Mistral AIの例](https://github.com/langchain4j/langchain4j-examples/tree/main/mistral-ai-examples/src/main/java)
-
-

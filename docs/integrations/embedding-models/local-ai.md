@@ -2,12 +2,12 @@
 sidebar_position: 11
 ---
 
-# LocalAI
+# LocalAI {#localai}
 
 https://localai.io/
 
 
-## Maven 依存関係
+## Maven 依存関係 {#maven-dependency}
 
 ```xml
 <dependency>
@@ -17,11 +17,11 @@ https://localai.io/
 </dependency>
 ```
 
-## API
+## API {#apis}
 
 - `LocalAiEmbeddingModel`
 
 
-## 例
+## 例 {#examples}
 
 - [LocalAiEmbeddingModelIT](https://github.com/langchain4j/langchain4j/blob/main/langchain4j-local-ai/src/test/java/dev/langchain4j/model/localai/LocalAiEmbeddingModelIT.java)

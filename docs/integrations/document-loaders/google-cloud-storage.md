@@ -2,11 +2,11 @@
 sidebar_position: 2
 ---
 
-# Google Cloud Storage
+# Google Cloud Storage {#google-cloud-storage}
 
 ストレージバケットからドキュメントをロードできるGoogle Cloud Storage（GCS）ドキュメントローダーです。
 
-## Maven依存関係
+## Maven依存関係 {#maven-dependency}
 
 ```xml
 <dependency>
@@ -16,11 +16,11 @@ sidebar_position: 2
 </dependency>
 ```
 
-## API
+## API {#apis}
 
 - `GoogleCloudStorageDocumentLoader`
 
-## 認証
+## 認証 {#authentication}
 
 認証は以下の場合、透過的に処理されるはずです：
 * アプリケーションがGoogle Cloud Platform（Cloud Run、App Engine、Compute Engineなど）で実行されている場合
@@ -47,9 +47,9 @@ GoogleCloudStorageDocumentLoader gcsLoader = GoogleCloudStorageDocumentLoader.bu
 
 公開バケットにアクセスする場合、認証は必要ありません。
 
-## 例
+## 例 {#examples}
 
-### GCSバケットから単一のファイルをロードする
+### GCSバケットから単一のファイルをロードする {#load-a-single-file-from-a-gcs-bucket}
 
 ```java
 GoogleCloudStorageDocumentLoader gcsLoader = GoogleCloudStorageDocumentLoader.builder()
@@ -59,7 +59,7 @@ GoogleCloudStorageDocumentLoader gcsLoader = GoogleCloudStorageDocumentLoader.bu
 Document document = gcsLoader.loadDocument("BUCKET_NAME", "FILE_NAME.txt", new TextDocumentParser());
 ```
 
-### GCSバケットからすべてのファイルをロードする
+### GCSバケットからすべてのファイルをロードする {#load-all-files-from-a-gcs-bucket}
 
 ```java
 GoogleCloudStorageDocumentLoader gcsLoader = GoogleCloudStorageDocumentLoader.builder()
@@ -69,7 +69,7 @@ GoogleCloudStorageDocumentLoader gcsLoader = GoogleCloudStorageDocumentLoader.bu
 List<Document> documents = gcsLoader.loadDocuments("BUCKET_NAME", new TextDocumentParser());
 ```
 
-### グロブパターンを使用してGCSバケットからすべてのファイルをロードする
+### グロブパターンを使用してGCSバケットからすべてのファイルをロードする {#load-all-files-from-a-gcs-bucket-with-a-glob-pattern}
 
 ```java
 GoogleCloudStorageDocumentLoader gcsLoader = GoogleCloudStorageDocumentLoader.builder()

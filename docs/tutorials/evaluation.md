@@ -2,11 +2,11 @@
 sidebar_position: 34.5
 ---
 
-# 評価
+# 評価 {#evaluation}
 
 評価は、アプリケーションの回答がどの程度優れているかを測定します。つまり、実際の利用から得たものが理想的である多数の現実的な入力に対して、回答が正しく、適切なソースに基づき、役に立つ頻度を測ります。新しいモデルバージョン、新しいプロンプト、検索用の新しいコンテンツなど、回答に影響する可能性のある何かが変わったときに評価を行い、結果を経時的に比較します。
 
-## テストか評価か？
+## テストか評価か？ {#testing-or-evaluation}
 
 テストと評価は異なる問いに答えます。[テスト](/tutorials/testing)はコードが正しく動作するかを確認します。評価は回答がどの程度優れているかを測定します。
 
@@ -30,14 +30,14 @@ sidebar_position: 34.5
 - **各実行を独立させます。** [チャットメモリ](/tutorials/chat-memory)を使用する AIサービスは、たとえば新しいメモリ ID を使い、実行ごとに新しい会話を開始する必要があります。
 - **まず評判モデルを確認します。** モデルで回答を評価する場合は、悪い回答も含め、自分でラベル付けしたいくつかの回答に対して実行し、自分の判断と一致するか確認してください。
 
-## ツール
+## ツール {#tools}
 
 Quarkus アプリケーションでは、Quarkus LangChain4j 独自の評価サポートを利用できます。各入力を複数回実行し、信頼区間付きの合格率を報告します。[AI 搭載アプリケーションのテスト](https://docs.quarkiverse.io/quarkus-langchain4j/dev/testing.html)を参照してください。
 
 `langchain4j-test` モジュールの[評判モデル](/tutorials/testing#judging-answers-with-a-model)は、自然言語で記述された基準に照らして回答を確認します。
 [`Judge.evaluate(...)`](https://docs.langchain4j.dev/apidocs/dev/langchain4j/test/judge/Judge.html)は失敗させる代わりに判定を値（`JudgeResponse.verdicts()`）として返すため、回答のスコアリングにも使用できます。この方法で回答を評価すると、回答ごとに評判モデルへのリクエストが少なくとも 1 回追加され、評判モデルの回答を解釈できない場合は `evaluate(...)` が `JudgeException` をスローします。
 
-## 推奨読書
+## 推奨読書 {#recommended-reading}
 
 - [AI プロダクトには評価が必要](https://hamel.dev/blog/posts/evals/)
 - [ビジネス成果を生み出す LLM-as-a-Judge の作成](https://hamel.dev/blog/posts/llm-judge/)

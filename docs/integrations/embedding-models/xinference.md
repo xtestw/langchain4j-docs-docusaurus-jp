@@ -2,12 +2,12 @@
 sidebar_position: 22
 ---
 
-# Xinference
+# Xinference {#xinference}
 
 - https://inference.readthedocs.io/
 
 
-## Maven依存関係
+## Maven依存関係 {#maven-dependency}
 
 `1.0.0-alpha1`以降：
 
@@ -35,11 +35,11 @@ sidebar_position: 22
 </dependencyManagement>
 ```
 
-## API
+## API {#apis}
 
 - `XinferenceEmbeddingModel`
 
 
-## 例
+## 例 {#examples}
 
 - [XinferenceEmbeddingModelIT](https://github.com/langchain4j/langchain4j-community/blob/main/models/langchain4j-community-xinference/src/test/java/dev/langchain4j/community/model/xinference/XinferenceEmbeddingModelIT.java)

@@ -2,11 +2,11 @@
 sidebar_position: 3
 ---
 
-# Google AI Gemini 画像生成
+# Google AI Gemini 画像生成 {#google-ai-gemini-image-generation}
 
 Gemini は、**Nano Banana**（Gemini 2.5 Flash Image）および **Nano Banana Pro**（Gemini 3 Pro Image Preview）と呼ばれる専用画像モデルを使用して、会話形式で画像の生成と編集ができます。
 
-## 目次
+## 目次 {#table-of-contents}
 
 - [概要](#overview)
 - [利用可能なモデル](#models-available)
@@ -25,7 +25,7 @@ Gemini は、**Nano Banana**（Gemini 2.5 Flash Image）および **Nano Banana 
 - [制限事項](#limitations)
 - [リソース](#resources)
 
-## 概要
+## 概要 {#overview}
 
 Gemini のネイティブ画像生成機能により、次のことが可能です：
 
@@ -37,16 +37,16 @@ Gemini のネイティブ画像生成機能により、次のことが可能で�
 
 生成されたすべての画像には [SynthID 透かし](https://ai.google.dev/responsible/docs/safeguards/synthid) が含まれます。
 
-## 利用可能なモデル
+## 利用可能なモデル {#models-available}
 
 | モデル | 説明 | 最大解像度 | 最大入力画像数 |
 |-------|-------------|----------------|------------------|
 | `gemini-2.5-flash-image` | 高速・効率的な画像生成（Nano Banana） | 1024px | 3 |
 | `gemini-3-pro-image-preview` | 高度な機能、思考モード、Google Search grounding（Nano Banana Pro） | 4K | 14 |
 
-## GoogleAiGeminiImageModel
+## GoogleAiGeminiImageModel {#googleaigeminiimagemodel}
 
-### 基本的な使い方
+### 基本的な使い方 {#basic-usage}
 
 ```java
 ImageModel imageModel = GoogleAiGeminiImageModel.builder()
@@ -64,7 +64,7 @@ byte[] imageBytes = Base64.getDecoder().decode(image.base64Data());
 Files.write(Paths.get("nano-banana.png"), imageBytes);
 ```
 
-### 設定
+### 設定 {#configuration}
 
 ```java
 ImageModel imageModel = GoogleAiGeminiImageModel.builder()
@@ -79,9 +79,9 @@ ImageModel imageModel = GoogleAiGeminiImageModel.builder()
     .build();
 ```
 
-## 画像生成
+## 画像生成 {#image-generation}
 
-### テキストから画像
+### テキストから画像 {#text-to-image}
 
 説明的なテキストプロンプトから画像を生成します：
 
@@ -113,7 +113,7 @@ Response<Image> logo = imageModel.generate("""
     """);
 ```
 
-### アスペクト比
+### アスペクト比 {#aspect-ratios}
 
 両モデルでサポートされるアスペクト比：
 
@@ -134,7 +134,7 @@ ImageModel imageModel = GoogleAiGeminiImageModel.builder()
     .build();
 ```
 
-### 画像サイズ
+### 画像サイズ {#image-sizes}
 
 **Gemini 3 Pro Image Preview** はより高い解像度をサポートします：
 
@@ -153,9 +153,9 @@ ImageModel imageModel = GoogleAiGeminiImageModel.builder()
     .build();
 ```
 
-## 画像編集
+## 画像編集 {#image-editing}
 
-### 要素の追加と削除
+### 要素の追加と削除 {#adding-and-removing-elements}
 
 既存の画像をテキストプロンプトと一緒に提供して編集します：
 
@@ -179,7 +179,7 @@ Response<Image> edited = imageModel.edit(
 );
 ```
 
-### スタイル転送
+### スタイル転送 {#style-transfer}
 
 画像を異なる芸術的スタイルに変換します：
 
@@ -194,7 +194,7 @@ Response<Image> stylized = imageModel.edit(
 );
 ```
 
-### インペインティング
+### インペインティング {#inpainting}
 
 他の部分を保持したまま特定の要素を変更します：
 
@@ -208,7 +208,7 @@ Response<Image> edited = imageModel.edit(
 );
 ```
 
-## バッチ画像生成
+## バッチ画像生成 {#batch-image-generation}
 
 大規模に複数の画像を生成する場合、コストが 50% 削減されます：
 
@@ -269,7 +269,7 @@ for (int i = 0; i < results.size(); i++) {
 }
 ```
 
-## 制限事項
+## 制限事項 {#limitations}
 
 - **言語**：EN で最高のパフォーマンス。サポート言語には ar-EG、de-DE、es-MX、fr-FR、hi-IN、id-ID、it-IT、ja-JP、ko-KR、pt-BR、ru-RU、vi-VN、zh-CN が含まれます
 - **入力**：画像生成では音声および動画入力はサポートされていません
@@ -280,7 +280,7 @@ for (int i = 0; i < results.size(); i++) {
 - **URL 画像**：編集では URL ベースの画像はサポートされていません。base64 エンコードされた画像を使用してください
 - **透かし**：生成されたすべての画像には SynthID 透かしが含まれます
 
-## リソース
+## リソース {#resources}
 
 - [Gemini 画像生成ドキュメント](https://ai.google.dev/gemini-api/docs/image-generation)
 - [Gemini API モデル](https://ai.google.dev/gemini-api/docs/models/gemini)

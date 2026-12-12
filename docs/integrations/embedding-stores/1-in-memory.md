@@ -2,7 +2,7 @@
 sidebar_position: 1
 ---
 
-# インメモリ
+# インメモリ {#in-memory}
 
 LangChain4jは`EmbeddingStore`インターフェースの簡単なインメモリ実装を提供しています：
 `InMemoryEmbeddingStore`。
@@ -11,7 +11,7 @@ LangChain4jは`EmbeddingStore`インターフェースの簡単なインメモ�
 検索もメモリ内で実行されます。
 JSONの文字列やファイルへの保存と復元も可能です。
 
-### Maven依存関係
+### Maven依存関係 {#maven-dependency}
 
 ```xml
 <dependency>
@@ -21,12 +21,12 @@ JSONの文字列やファイルへの保存と復元も可能です。
 </dependency>
 ```
 
-## API
+## API {#apis}
 
 - `InMemoryEmbeddingStore` 
 
 
-## 永続化
+## 永続化 {#persisting}
 
 `InMemoryEmbeddingStore`はJSON文字列またはファイルにシリアライズできます：
 ```java
@@ -41,6 +41,6 @@ embeddingStore.serializeToFile(filePath);
 InMemoryEmbeddingStore<TextSegment> deserializedStore = InMemoryEmbeddingStore.fromFile(filePath);
 ```
 
-## 例
+## 例 {#examples}
 
 - [InMemoryEmbeddingStoreExample](https://github.com/langchain4j/langchain4j-examples/blob/main/other-examples/src/main/java/embedding/store/InMemoryEmbeddingStoreExample.java)

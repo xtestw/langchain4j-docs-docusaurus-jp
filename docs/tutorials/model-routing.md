@@ -2,7 +2,7 @@
 sidebar_position: 40
 ---
 
-# Model Routing（モデルルーティング）
+# Model Routing（モデルルーティング） {#model-routing}
 
 :::note
 モデルルーティングは実験的な機能であり、今後のリリースで変更される可能性があります。
@@ -33,14 +33,14 @@ Assistant assistant = AiServices.create(Assistant.class, chatModel);
 
 ストリーミングの場合は、`StreamingChatModel` と一緒に `RoutingStreamingChatModel` を使用します。動作は同じです。
 
-## ルーター
+## ルーター {#routers}
 
 `ChatModelRouter` は `ChatModelRoutingResult` を返します。いずれかのルートを選ぶ場合は `ChatModelRoutingResult.route(name)`、
 デフォルトのルートを選ぶ場合は `ChatModelRoutingResult.defaultRoute()` です。
 デフォルトのルートは必須です。これにより、たとえばモデルを呼び出すルーターが判断に迷ったり失敗したりしたときでも、
 リクエストの送信先となるモデルが常に存在します。
 
-### 意思決定モデルルーター
+### 意思決定モデルルーター {#decision-model-router}
 
 `DecisionModelChatModelRouter` は、[意思決定モデル](/tutorials/decision-models)を使って、説明がリクエストに最もよく合うルートを選択します。
 システムメッセージと、会話の最後の 10 件のメッセージ（
@@ -82,7 +82,7 @@ ChatModel chatModel = RoutingChatModel.builder()
 確率をすべての選択肢に分散させるため、説明が多いルートほど多くの確率を得ます。そのルートに不明確なケースを任せたい場合を除き、
 各ルートの説明の数は均等に保ってください。
 
-### カスタムルーター
+### カスタムルーター {#custom-routers}
 
 ルーターは、単純なルールにすることもできます。
 
@@ -100,7 +100,7 @@ ChatModel chatModel = RoutingChatModel.builder()
 名前と説明）を受け取ります。
 ルーターは、`validate(...)` を実装することで、ルーティングチャットモデルの作成時にルートを検証することもできます。
 
-### 非同期呼び出し
+### 非同期呼び出し {#asynchronous-calls}
 
 `chat(...)` と `StreamingChatResponseHandler` を使ったストリーミングは、呼び出しスレッド上で `route(...)` を呼び出し、
 ルートが選択されるまでの間、そのスレッドをブロックします。`DecisionModelChatModelRouter` の場合は、意思決定モデルが回答するまでです。これらは
@@ -134,7 +134,7 @@ ChatModelRouter router = new ChatModelRouter() {
 executor 上で `CompletableFuture.supplyAsync(() -> route(request), executor)` を使って `route(...)` を実行するか、より望ましくは、
 ノンブロッキングのクライアントを使用できます。`DecisionModelChatModelRouter` は、`DecisionModel.decideAsync(...)` を使って `routeAsync(...)` を実装しています。
 
-## リクエストのルーティング方法
+## リクエストのルーティング方法 {#how-requests-are-routed}
 
 - 選択されたモデルは、直接呼び出された場合と同じようにリクエストを処理します。そのモデルのデフォルトパラメータとリスナーが適用されます。
 - リクエストは異なるプロバイダーのモデルに送られる可能性があるため、共通のリクエストパラメータ
@@ -158,7 +158,7 @@ executor 上で `CompletableFuture.supplyAsync(() -> route(request), executor)` 
   別のモデルが選択される可能性があります。内側のルートが外側のルートと同じ名前を持つ場合、内側のルーティングチャットモデルは
   その名前の自身のルートを使用します。ネストされたルーティングチャットモデルのルートには、それぞれ異なる名前を付けてください。
 
-## 留意事項
+## 留意事項 {#things-to-keep-in-mind}
 
 - すべてのルートが会話を共有します。新しいユーザーメッセージの後で、別のルートが、
   他のルートが生成したメッセージを受け取ることがあります。異なるプロバイダーのルートは、互いのメッセージを読み取れなければなりません。プロバイダー固有のコンテンツでは、これが失敗することがあります。

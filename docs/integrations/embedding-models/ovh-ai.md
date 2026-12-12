@@ -2,16 +2,16 @@
 sidebar_position: 17
 ---
 
-# OVHcloud AI Endpoints
+# OVHcloud AI Endpoints {#ovhcloud-ai-endpoints}
 
 - [OVHclous AI Endpointsドキュメント](https://labs.ovhcloud.com/en/ai-endpoints/)
 - OVHcloud AI Endpoints APIリファレンス：
   - [bge-base-en-v1.5](https://bge-base-en-v1-5.endpoints.kepler.ai.cloud.ovh.net/doc)
   - [multilingual-e5-base](https://multilingual-e5-base.endpoints.kepler.ai.cloud.ovh.net/doc)
 
-## プロジェクトセットアップ
+## プロジェクトセットアップ {#project-setup}
 
-### Maven依存関係
+### Maven依存関係 {#maven-dependency}
 
 ```xml
 <dependency>
@@ -21,7 +21,7 @@ sidebar_position: 17
 </dependency>
 ```
 
-### APIキーの設定
+### APIキーの設定 {#api-key-setup}
 OVHcloud AI APIキーをプロジェクトに追加します。
 
 ```java
@@ -34,7 +34,7 @@ SET OVHAI_AI_API_KEY=your-api-key #For Windows OS
 ```
 OVHcloud AI APIキーの取得方法の詳細は[こちら](https://endpoints.ai.cloud.ovh.net/)で確認できます
 
-## 埋め込み
+## 埋め込み {#embedding}
 OVHcloud AI埋め込みモデルを使用すると、文章を埋め込むことができ、アプリケーションでの使用は簡単です。OVHcloud AI埋め込みモデル統合を始めるための簡単な例を提供します。
 
 クラスを作成し、以下のコードを追加します。
@@ -107,5 +107,5 @@ Response: I like football.
 タイムアウト、モデルタイプ、モデルパラメータなど、多くのパラメータが背後で設定されています。
 [モデルパラメータの設定](/tutorials/model-parameters)では、これらのパラメータを明示的に設定する方法を学ぶことができます。
 
-### その他の例
+### その他の例 {#more-examples}
 より多くの例を確認したい場合は、[langchain4j-examples](https://github.com/langchain4j/langchain4j-examples)プロジェクトで見つけることができます。

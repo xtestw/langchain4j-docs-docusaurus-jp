@@ -2,7 +2,7 @@
 sidebar_position: 9
 ---
 
-# Micronaut
+# Micronaut {#micronaut}
 
 [Micronaut](https://micronaut.io/) は、設定管理と LangChain4j API の依存性注入を提供する LangChain4j 統合モジュールを提供しています。
 

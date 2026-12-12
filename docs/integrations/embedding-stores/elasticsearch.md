@@ -2,12 +2,12 @@
 sidebar_position: 12
 ---
 
-# Elasticsearch
+# Elasticsearch {#elasticsearch}
 
 https://www.elastic.co/
 
 
-## Maven依存関係
+## Maven依存関係 {#maven-dependency}
 
 ```xml
 <dependency>
@@ -17,7 +17,7 @@ https://www.elastic.co/
 </dependency>
 ```
 
-## 概要
+## 概要 {#overview}
 
 `langchain4j-elasticsearch` モジュールは、埋め込みストアおよびコンテンツリトリーバーとしての
 Elasticsearch 連携を提供します。
@@ -44,7 +44,7 @@ ElasticsearchClient client = ElasticsearchClient.of(ec -> ec
 > ElasticsearchClient インスタンスの作成方法については、
 > [Elasticsearch ドキュメント](https://www.elastic.co/docs/reference/elasticsearch/clients/java/setup/connecting) を参照してください。
 
-## ElasticsearchEmbeddingStore
+## ElasticsearchEmbeddingStore {#elasticsearchembeddingstore}
 
 `ElasticsearchEmbeddingStore` インスタンスを作成するには、`ElasticsearchClient` を渡します：
 
@@ -70,7 +70,7 @@ ElasticsearchEmbeddingStore store = ElasticsearchEmbeddingStore.builder()
     .build();
 ```
 
-### リフレッシュポリシー
+### リフレッシュポリシー {#refresh-policy}
 
 Elasticsearch は、書き込みリクエストが返った瞬間にドキュメントを検索可能にするわけではありません。デフォルトでは、
 ドキュメントは次回の定期的なインデックスリフレッシュ（インデックスで別途指定されていない限り 1 秒に 1 回）で
@@ -110,7 +110,7 @@ ElasticsearchEmbeddingStore store = ElasticsearchEmbeddingStore.builder()
 [Elasticsearch の refresh パラメータのドキュメント](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/refresh-parameter)
 を参照してください。
 
-### 埋め込みなしでのドキュメントの保存
+### 埋め込みなしでのドキュメントの保存 {#storing-documents-without-an-embedding}
 
 通常の `add(Embedding, TextSegment)` メソッドに加えて、このストアは埋め込みを計算せずにプレーンテキストだけを
 インデックスすることもできます：
@@ -129,7 +129,7 @@ store.addAllText(List.of("First guide", "Second guide"));      // several at onc
 [`ElasticsearchConfigurationFullText`](#elasticsearchconfigurationfulltext) または
 [`ElasticsearchConfigurationHybrid`](#elasticsearchconfigurationhybrid) を使って両方の方法で検索できます。
 
-## ElasticsearchContentRetriever
+## ElasticsearchContentRetriever {#elasticsearchcontentretriever}
 
 ContentRetriever には埋め込みモデルが必要です：
 
@@ -170,7 +170,7 @@ ElasticsearchContentRetriever contentRetriever = ElasticsearchContentRetriever.b
     .build();
 ```
 
-## ElasticsearchConfiguration
+## ElasticsearchConfiguration {#elasticsearchconfiguration}
 
 `ElasticsearchConfiguration` は、埋め込みストアまたはコンテンツリトリーバーが
 Elasticsearch サーバーとどのようにやり取りするかを定義します。`ElasticsearchConfiguration` インターフェースを実装して
@@ -191,7 +191,7 @@ Elasticsearch サーバーとどのようにやり取りするかを定義しま
 ElasticsearchConfiguration configuration = ElasticsearchConfigurationKnn.builder().build();
 ```
 
-### ElasticsearchConfigurationKnn
+### ElasticsearchConfigurationKnn {#elasticsearchconfigurationknn}
 
 `ElasticsearchConfigurationKnn` は、近似 kNN クエリを使用してベクトル類似度検索を実行します。
 
@@ -220,7 +220,7 @@ ElasticsearchConfiguration configuration = ElasticsearchConfigurationKnn.builder
 >     .build();
 > ```
 
-### ElasticsearchConfigurationScript
+### ElasticsearchConfigurationScript {#elasticsearchconfigurationscript}
 
 `ElasticsearchConfigurationScript` は、scriptScore クエリを使用してベクトル類似度検索を実行します。この
 実装はコサイン類似度を使用することに注意してください。
@@ -248,7 +248,7 @@ ElasticsearchConfiguration configuration = ElasticsearchConfigurationScript.buil
 >     .build();
 > ```
 
-### ElasticsearchConfigurationFullText
+### ElasticsearchConfigurationFullText {#elasticsearchconfigurationfulltext}
 
 `ElasticsearchConfigurationFullText` は、全文検索を使用して関連ドキュメントを取得します。
 
@@ -260,7 +260,7 @@ ElasticsearchConfiguration configuration = ElasticsearchConfigurationScript.buil
 ElasticsearchConfiguration configuration = ElasticsearchConfigurationFullText.builder().build();
 ```
 
-### ElasticsearchConfigurationHybrid
+### ElasticsearchConfigurationHybrid {#elasticsearchconfigurationhybrid}
 
 `ElasticsearchConfigurationHybrid` は、ハイブリッド検索を使用して kNN ベクトルクエリと全文クエリを組み合わせます。
 ハイブリッド検索には Elasticsearch のエンタープライズライセンスまたはトライアルが必要であることに注意してください。
@@ -289,7 +289,7 @@ ElasticsearchConfiguration configuration = ElasticsearchConfigurationHybrid.buil
 >     .build();
 > ```
 
-### カスタム設定の作成
+### カスタム設定の作成 {#creating-custom-configurations}
 
 `ElasticsearchConfiguration` インターフェースを実装して、独自の Elasticsearch 設定を作成できます。例：
 
@@ -337,7 +337,7 @@ public class MyElasticsearchConfiguration implements ElasticsearchConfiguration 
 > そのメソッドのみを実装している設定は引き続き動作しますが、リトリーバーの `maxResults`、`minScore`、`filter` は
 > 無視され、警告がログに出力されます。代わりに `FullTextSearchRequest` を受け取るメソッドを実装してください。
 
-## 例
+## 例 {#examples}
 
 - [ElasticsearchEmbeddingStoreExample](https://github.com/langchain4j/langchain4j-examples/blob/main/elasticsearch-example/src/main/java/ElasticsearchEmbeddingStoreExample.java)
 - [ElasticsearchEmbeddingStoreWithScriptExample](https://github.com/langchain4j/langchain4j-examples/blob/main/elasticsearch-example/src/main/java/ElasticsearchEmbeddingStoreWithScriptExample.java)

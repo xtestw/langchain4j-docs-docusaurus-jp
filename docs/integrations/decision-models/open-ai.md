@@ -2,7 +2,7 @@
 sidebar_position: 2
 ---
 
-# OpenAI- [OpenAI Decisions API guide](https://developers.openai.com/api/docs/guides/decisions)
+# OpenAI- [OpenAI Decisions API guide](https://developers.openai.com/api/docs/guides/decisions) {#openai}
 OpenAI Decisions API (`POST /v1/decisions`) テキスト、画像、または
 確率を伴う会話入力。それは、[`DecisionModel`](/tutorials/decision-models)2 つのモジュールの API:
 - `langchain4j-open-ai` の `OpenAiDecisionModel`。LangChain4j の HTTP クライアントを使用します。
@@ -11,7 +11,7 @@ OpenAI Decisions API (`POST /v1/decisions`) テキスト、画像、または
 この統合は実験的なものであり、将来のリリースでは変更される可能性があります。
 :::
 
-## Maven の依存関係
+## Maven の依存関係 {#maven-dependency}
 ```xml
 <dependency>
     <groupId>dev.langchain4j</groupId>
@@ -29,7 +29,7 @@ OpenAI Decisions API (`POST /v1/decisions`) テキスト、画像、または
 </dependency>
 ```
 
-## 使用法
+## 使用法 {#usage}
 ```java
 DecisionModel decisionModel = OpenAiDecisionModel.builder()
         .apiKey(System.getenv("OPENAI_API_KEY"))
@@ -63,7 +63,7 @@ DecisionModel decisionModel = OpenAiOfficialDecisionModel.builder()
 
 モジュールの他のモデルと同じクライアント設定があります (`baseUrl`、`timeout`、`maxRetries` など)。
 そして`openAIClient`。
-## プロンプトキャッシュOpenAI は、リクエストの共有入力を自動的にキャッシュします。同じ入力で始まるその後のリクエスト (少なくとも
+## プロンプトキャッシュOpenAI は、リクエストの共有入力を自動的にキャッシュします。同じ入力で始まるその後のリクエスト (少なくとも {#prompt-caching}
 1,024 トークン）低価格でキャッシュから読み取ります。キャッシュへの書き込みにも料金がかかります。質問は一部ではありません
 キャッシュされた入力を保存できるため、同じ長い文書、画像、会話についてさまざまな質問をすることができます。
 キャッシュを再利用します。 「プロンプト キャッシュによる共有入力の再利用」を参照してください。
@@ -93,7 +93,7 @@ DecisionRequest request = DecisionRequest.builder()
 
 `response.tokenUsage()` は、キャッシュから読み取られ、キャッシュに書き込まれた入力トークンの数を示します (「
 [Token usage](#token-usage))。
-## カスタムパラメータ`OpenAiDecisionModel` がまだサポートしていないパラメータを送信するには、`customParameters(...)` で設定します。に追加されます
+## カスタムパラメータ`OpenAiDecisionModel` がまだサポートしていないパラメータを送信するには、`customParameters(...)` で設定します。に追加されます {#custom-parameters}
 すべてのリクエストの JSON 本文:
 ```java
 DecisionModel decisionModel = OpenAiDecisionModel.builder()
@@ -124,7 +124,7 @@ LangChain4j が送信するパラメーターと同じ名前のカスタム パ�
 Use the parameters class of the model you call. For example, passing `OpenAiDecisionRequestParameters` to
 `OpenAiOfficialDecisionModel` fails with an `IllegalArgumentException`. `DecisionRequestParameters.builder()`、
 すべての意思決定モデルに共通のパラメーターのみを持ち、すべてのモデルで機能します。
-## スプリングブーツ使用するモジュールのスターターを追加します。
+## スプリングブーツ使用するモジュールのスターターを追加します。 {#spring-boot}
 ```xml
 <dependency>
     <groupId>dev.langchain4j</groupId>
@@ -138,11 +138,11 @@ Use the parameters class of the model you call. For example, passing `OpenAiDeci
 ([Spring Boot Integration](/tutorials/spring-boot-integration#supported-versions)を参照)。
 `OpenAiDecisionModel` Bean は、API キーが `application.properties` に設定されると作成されます。
 ```properties
-# Mandatory properties:
+# Mandatory properties: {#mandatory-properties}
 langchain4j.open-ai.decision-model.api-key=${OPENAI_API_KEY}
 langchain4j.open-ai.decision-model.model-name=gpt-6-luna
 
-# Optional properties:
+# Optional properties: {#optional-properties}
 langchain4j.open-ai.decision-model.base-url=...
 langchain4j.open-ai.decision-model.organization-id=...
 langchain4j.open-ai.decision-model.project-id=...
@@ -156,11 +156,11 @@ langchain4j.open-ai.decision-model.custom-query-params...=...
 
 公式 SDK スターターを使用すると、代わりに `OpenAiOfficialDecisionModel` Bean が作成されます。
 ```properties
-# Mandatory properties:
+# Mandatory properties: {#mandatory-properties}
 langchain4j.open-ai-official.decision-model.api-key=${OPENAI_API_KEY}
 langchain4j.open-ai-official.decision-model.model-name=gpt-6-luna
 
-# Optional properties:
+# Optional properties: {#optional-properties}
 langchain4j.open-ai-official.decision-model.base-url=...
 langchain4j.open-ai-official.decision-model.organization-id=...
 langchain4j.open-ai-official.decision-model.timeout=...
@@ -173,7 +173,7 @@ langchain4j.open-ai-official.decision-model.custom-headers...=...
 `decideAsync(...)` として Spring の `WebClient` を指定します。これにはクラスパス上に `spring-webflux` が必要です: を参照してください。
 [Spring Boot Integration](/tutorials/spring-boot-integration#http-client)。 Without it, `decideAsync(...)` fails with
 `AsyncNotSupportedException`。
-## 入力入力は次のとおりです。
+## 入力入力は次のとおりです。 {#input}
 - テキスト (`input(...)`);
 - 名前付きフィールド (`inputFields(...)`): 各フィールドは、名前がラベル付けされたテキスト部分として送信され、値は JSON として送信されます。
   (`comment: "..."`)、およびその名前を含むテキスト部分の直後の各画像 (`photo:`)。
@@ -203,7 +203,7 @@ DecisionRequest request = DecisionRequest.builder()
 テキストもツール実行リクエストも含まれていない `AiMessage` はスキップされ、送信するものが何も残っていない会話が行われます。
 API を呼び出す前に `IllegalArgumentException` で拒否されます。テキストや画像以外のコンテンツ、
 `CustomMessage`、`UnsupportedFeatureException` で拒否されます。
-## 質問と回答
+## 質問と回答 {#questions-and-answers}
 | `DecisionModel` | OpenAI |メモ |
 |---|---|---|
 | `YesNoQuestion` | `predicate` | `yesWhen` と `noWhen` が質問に追加されます。
@@ -213,7 +213,7 @@ API を呼び出す前に `IllegalArgumentException` で拒否されます。テ
 API は、OpenAI の使用ポリシーに反するなどの理由で、単一の質問への回答を拒否する場合があります。
 他の質問に対する回答は引き続き返され、`response.isRefused(name)` は拒否された質問に対して `true` を返します。
 question (see [Refusals](/tutorials/decision-models#refusals)).
-## トークンの使用法`response.tokenUsage()` は、入力数を含む `OpenAiTokenUsage` (または `OpenAiOfficialTokenUsage`) です。
+## トークンの使用法`response.tokenUsage()` は、入力数を含む `OpenAiTokenUsage` (または `OpenAiOfficialTokenUsage`) です。 {#token-usage}
 トークンはプロンプト キャッシュから読み取られ、プロンプト キャッシュに書き込まれます。両方とも入力トークンですでにカウントされています。
 ```java
 OpenAiTokenUsage tokenUsage = (OpenAiTokenUsage) response.tokenUsage();

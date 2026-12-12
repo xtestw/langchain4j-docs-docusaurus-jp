@@ -2,7 +2,7 @@
 sidebar_position: 1
 ---
 
-# タイプセーフ- [TypeSafe Documentation](https://docs.typesafe.ai)
+# タイプセーフ- [TypeSafe Documentation](https://docs.typesafe.ai) {#typesafe}
 - [System One API Reference](https://docs.typesafe.ai/api)
 [TypeSafe](https://typesafe.ai)は、System One API を通じて Jev などの意思決定モデルを提供します。`TypeSafeDecisionModel`を実装します[`DecisionModel`](/tutorials/decision-models)その上に API があります。
 同じ API は他のサーバーでも実装されています。たとえば、
@@ -13,7 +13,7 @@ sidebar_position: 1
 この統合は実験的なものであり、将来のリリースでは変更される可能性があります。
 :::
 
-## Maven の依存関係
+## Maven の依存関係 {#maven-dependency}
 ```xml
 <dependency>
     <groupId>dev.langchain4j</groupId>
@@ -22,7 +22,7 @@ sidebar_position: 1
 </dependency>
 ```
 
-## 使用法
+## 使用法 {#usage}
 ```java
 DecisionModel decisionModel = TypeSafeDecisionModel.builder()
         .apiKey(System.getenv("TYPESAFE_API_KEY"))
@@ -46,7 +46,7 @@ YesNoAnswer urgent = response.yesNo("urgent");
 ```
 
 すべての質問タイプと回答の使用方法については、[Decision Models](/tutorials/decision-models) チュートリアルを参照してください。
-## 構成
+## 構成 {#configuration}
 ```java
 TypeSafeDecisionModel decisionModel = TypeSafeDecisionModel.builder()
         .apiKey(...)              // required for api.typesafe.ai, optional for other servers
@@ -83,7 +83,7 @@ APIを呼び出さずに。会話 (`inputMessages(...)`) は
 `InvalidDecisionResponseException`。確率が報告されていないスケール回答のレベルの確率は 0 になります。
 入力と質問は、構成したサーバーに送信されます。ホスト型サービスを使用する場合は、そのデータを確認してください
 処理および保存期間については、[Data protection](/tutorials/decision-models#data-protection) を参照してください。
-## カスタムパラメータ`TypeSafeDecisionModel` がまだサポートしていないパラメータを送信するには、`customParameters(...)` で設定します。それは
+## カスタムパラメータ`TypeSafeDecisionModel` がまだサポートしていないパラメータを送信するには、`customParameters(...)` で設定します。それは {#custom-parameters}
 すべてのリクエストの JSON 本文に追加されます。
 ```java
 DecisionModel decisionModel = TypeSafeDecisionModel.builder()
@@ -113,7 +113,7 @@ LangChain4j が送信するパラメーターと同じ名前のカスタム パ�
 別の意思決定モデルのパラメーター クラスを `TypeSafeDecisionModel` に渡すと、次のエラーが発生して失敗します。
 `IllegalArgumentException`。 `DecisionRequestParameters.builder()`、すべてに共通のパラメータのみを持ちます。
 意思決定モデルは、あらゆるモデルで機能します。
-## 他のサーバーSystem One API を実装するサーバーは、ベース URL を設定することで使用できます。リクエストはベース URL に送信されます
+## 他のサーバーSystem One API を実装するサーバーは、ベース URL を設定することで使用できます。リクエストはベース URL に送信されます {#other-servers}
 API パスが続きます。デフォルトは `v1/systemone` です。サーバーが別のパスで API を公開する場合は、次のように設定します。
 `apiPath(...)`。たとえば、OpenRouter の場合は次のようになります。
 ```java

@@ -2,7 +2,7 @@
 sidebar_position: 3
 ---
 
-# Ollama
+# Ollama {#ollama}
 
 - [Ollama decision guide](https://docs.ollama.com/capabilities/decision)
 - [System One API reference](https://docs.ollama.com/api/systemone)
@@ -16,7 +16,7 @@ API キーは不要で、リクエストごとの費用もかかりません。`
 この統合は実験的なものであり、今後のリリースで変更される可能性があります。
 :::
 
-## Maven の依存関係
+## Maven の依存関係 {#maven-dependency}
 
 ```xml
 <dependency>
@@ -26,7 +26,7 @@ API キーは不要で、リクエストごとの費用もかかりません。`
 </dependency>
 ```
 
-## 使い方
+## 使い方 {#usage}
 
 まず、意思決定モデルをダウンロードします。
 
@@ -106,7 +106,7 @@ LangChain4j が送信するパラメータ（`model` など）と同じ名前の
 `IllegalArgumentException` で失敗します。すべての意思決定モデルに共通のパラメータのみを持つ `DecisionRequestParameters.builder()` は、
 どのモデルでも使用できます。
 
-## 入力
+## 入力 {#input}
 
 入力には次のものを指定できます。
 - テキスト（`input(...)`）
@@ -124,7 +124,7 @@ Ollama を使用する場合は、リクエストを 64 KiB の上限内に収�
 入力全体は、モデルがロードされているコンテキストウィンドウに収まる必要があります（モデルと Ollama
 サーバーの設定によって異なります）。Ollama が入力を切り詰めることはありません。また、リクエストボディは最大 64 KiB（画像を含む場合は 32 MiB）でなければなりません。
 
-### 画像
+### 画像 {#images}
 
 [Clef](https://ollama.com/library/clef) や [Clef Flash](https://ollama.com/library/clef-flash) などのビジョン対応モデル
 （Ollama v0.35.1 以降）は、PNG、JPEG、WebP 画像を判定できます。
@@ -158,7 +158,7 @@ Ollama には各画像の実データが必要です。ローカルファイル�
 `UnsupportedFeatureException` で拒否されます。[URL で指定されたメディア](/tutorials/chat-and-language-models#media-given-by-url)を
 参照してください。音声などの他のコンテンツも `UnsupportedFeatureException` で拒否されます。
 
-## 質問と回答
+## 質問と回答 {#questions-and-answers}
 
 | `DecisionModel` | Ollama | 備考 |
 |---|---|---|
@@ -182,7 +182,7 @@ Ollama には各画像の実データが必要です。ローカルファイル�
 どのモデルを使用しても、`OllamaDecisionModel` はプロバイダーとして `ModelProvider.OLLAMA` を報告します（たとえばリスナーや
 メトリクスにおいて）。
 
-## `TypeSafeDecisionModel` からの切り替え
+## `TypeSafeDecisionModel` からの切り替え {#switching-from-typesafedecisionmodel}
 
 Ollama の意思決定モデルは、[`TypeSafeDecisionModel`](/integrations/decision-models/typesafe)
 とカスタムのベース URL を使って呼び出すこともできますが、Ollama は一部のリクエスト（たとえば説明付きのスケールレベル）を拒否し、

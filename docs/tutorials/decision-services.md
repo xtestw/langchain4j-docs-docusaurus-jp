@@ -2,7 +2,7 @@
 sidebar_position: 38
 ---
 
-# Decision Services（意思決定サービス）
+# Decision Services（意思決定サービス） {#decision-services}
 
 :::note
 Decision Services は実験的な機能であり、今後のリリースで変更される可能性があります。
@@ -45,7 +45,7 @@ Decision Services は、Drools、Kogito、Camunda などに見られる DMN（De
 `AgenticScope` から引数を読み取り、型付きの回答をそこに書き戻します。他のエージェントは、その回答を確率とともに
 読み取ることができます。[意思決定エージェント](/tutorials/agents#decision-agents)を参照してください。
 
-## Maven の依存関係
+## Maven の依存関係 {#maven-dependency}
 
 Decision Services は `langchain4j` モジュールの一部です。`DecisionModel` のモジュールと一緒に追加してください。
 
@@ -72,7 +72,7 @@ Decision Services はメソッドのパラメータ名をモデルに送信す�
 
 列挙型の定数に使用する `@Description` アノテーションは、`dev.langchain4j.model.output.structured.Description` です。
 
-## 仕組み
+## 仕組み {#how-it-works}
 
 呼び出しのたびに、Decision Service は次のことを行います。
 
@@ -86,7 +86,7 @@ Decision Services はメソッドのパラメータ名をモデルに送信す�
 すべてのメソッドは `build()` の呼び出し時に検証されるため、設定に誤りのあるメソッド
 （サポートされていない戻り値の型、`@Decide` の欠落など）は、最初の呼び出しではなく、すぐに説明付きで失敗します。
 
-## 戻り値の型
+## 戻り値の型 {#return-types}
 
 | 戻り値の型 | 質問 | 結果 |
 |---|---|---|
@@ -100,7 +100,7 @@ Decision Services はメソッドのパラメータ名をモデルに送信す�
 これらはいずれも、[`DecisionResult<T>`](#response-metadata)や、
 [`CompletableFuture<T>` または `CompletionStage<T>`](#asynchronous-calls)で包むこともできます。
 
-### はい/いいえの質問
+### はい/いいえの質問 {#yesno-questions}
 
 ```java
 interface Moderation {
@@ -152,7 +152,7 @@ if (choice.margin() < 0.2) {
 `confidence()` の計算方法はモデルごとに異なるため、しきい値には確率を使うことをお勧めします
 （[確率と信頼度](/tutorials/decision-models#probabilities-and-confidence)を参照）。
 
-### スケール式の質問
+### スケール式の質問 {#scale-questions}
 
 選択肢に順序がある場合（深刻度、緊急度、不満度、品質など）は、`Scale<E>` を返してください。
 レベルは列挙型の定数で、最初に宣言されたもの（最低）から最後に宣言されたもの（最高）の順になります。
@@ -195,7 +195,7 @@ if (severity.probabilityAtLeast(Severity.HIGH) > 0.5) {
 通常の列挙型の戻り値は常に[選択式の質問](#choice-questions)であり、定数の順序は
 関係ありません。
 
-### 1 回の呼び出しで複数の質問をする
+### 1 回の呼び出しで複数の質問をする {#several-questions-in-one-call}
 
 メソッドがクラスまたはレコードを返す場合、各フィールドが質問になり、
 すべての質問はモデルへの 1 回の呼び出しで回答されます。
@@ -287,7 +287,7 @@ interface DamageInspector {
 `AudioContent`、`VideoContent`、`PdfFileContent` として送信されます。
 ある種類のコンテンツをサポートしない意思決定モデルは、モデルを呼び出す前に `UnsupportedFeatureException` をスローします。
 
-### モデル名とその他のパラメータ
+### モデル名とその他のパラメータ {#model-name-and-other-parameters}
 
 `DecisionRequestParameters` 型のパラメータは、入力の一部としては送信されません。
 代わりに、使用するモデルなど、呼び出しのパラメータを設定します。
@@ -301,7 +301,7 @@ Team team = supportDesk.route(ticket, DecisionRequestParameters.builder()
         .build());
 ```
 
-## ルールと基準
+## ルールと基準 {#rules-and-criteria}
 
 回答がルールに依存することはよくあります。何をスパムとみなすか、コミュニティが何を許可するか、チケットがいつ緊急になるか、などです。
 モデルは、そうしたルールが質問と入力のどちらにあっても利用するため、
@@ -426,7 +426,7 @@ CompletableFuture<Team> routeAsync(String ticket);
 
 これには、非同期呼び出しをサポートする `DecisionModel` が必要です（`DecisionModel.decideAsync()` を参照）。
 
-## 例
+## 例 {#examples}
 
 以下の例は、よくある状況と、インターフェースに固定される部分および呼び出しごとに渡される部分を示しています。
 
@@ -646,7 +646,7 @@ interface PersonalDataCheck {
 ```
 </details>
 
-## テスト
+## テスト {#testing}
 
 Decision Services はインターフェースなので、それを使うビジネスコードは、モックでテストできます。
 インターフェースにメソッドが 1 つだけの場合は、ラムダでもテストできます。
@@ -666,7 +666,7 @@ assertThat(commentService.accept("Buy now!")).isFalse();
 
 テストでは結果を簡単に作成できます。`YesNoAnswer.from(0.97)`、`Choice.builder()`、`Scale.builder(Severity.class)`、`DecisionResult.builder()` です。
 
-## エラー
+## エラー {#errors}
 
 - 設定に誤りのあるインターフェースは、`build()` の呼び出し時に `IllegalConfigurationException` で失敗し、
   問題の内容が説明されます。
@@ -675,7 +675,7 @@ assertThat(commentService.accept("Buy now!")).isFalse();
 - モデルのエラー（認証、レート制限、タイムアウト）は、
   [意思決定モデル](/tutorials/decision-models#errors)で説明されているとおりにスローされます。
 
-## 制限事項
+## 制限事項 {#limitations}
 
 - 選択肢は列挙型で定義します。選択肢が実行時にしかわからない場合
   （たとえば、データベースに登録されたエージェントやツール）は、

@@ -2,7 +2,7 @@
 sidebar_position: 2
 ---
 
-# OpenAI 画像モデル
+# OpenAI 画像モデル {#openai-image-models}
 
 :::note
 
@@ -18,9 +18,9 @@ LangChain4jは画像生成のためにOpenAIとの3つの異なる統合を提�
 
 :::
 
-## Maven依存関係
+## Maven依存関係 {#maven-dependency}
 
-### 通常のJava
+### 通常のJava {#plain-java}
 ```xml
 <dependency>
     <groupId>dev.langchain4j</groupId>
@@ -29,7 +29,7 @@ LangChain4jは画像生成のためにOpenAIとの3つの異なる統合を提�
 </dependency>
 ```
 
-### Spring Boot
+### Spring Boot {#spring-boot}
 ```xml
 <dependency>
     <groupId>dev.langchain4j</groupId>
@@ -54,9 +54,9 @@ DALL·E固有のパラメータ`style`と`response-format`はAPIでサポート�
 
 :::
 
-## `OpenAiImageModel`の作成
+## `OpenAiImageModel`の作成 {#creating-openaiimagemodel}
 
-### 通常のJava
+### 通常のJava {#plain-java}
 ```java
 ImageModel model = OpenAiImageModel.builder()
         .apiKey(System.getenv("OPENAI_API_KEY"))
@@ -64,14 +64,14 @@ ImageModel model = OpenAiImageModel.builder()
         .build();
 ```
 
-### Spring Boot
+### Spring Boot {#spring-boot}
 `application.properties`に追加します：
 ```properties
-# Mandatory properties:
+# Mandatory properties: {#mandatory-properties}
 langchain4j.open-ai.image-model.api-key=${OPENAI_API_KEY}
 langchain4j.open-ai.image-model.model-name=gpt-image-1
 
-# Optional properties:
+# Optional properties: {#optional-properties}
 langchain4j.open-ai.image-model.background=...
 langchain4j.open-ai.image-model.base-url=...
 langchain4j.open-ai.image-model.custom-headers=...
@@ -89,7 +89,7 @@ langchain4j.open-ai.image-model.timeout=...
 langchain4j.open-ai.image-model.user=...
 ```
 
-## トークン使用量
+## トークン使用量 {#token-usage}
 
 GPT画像モデルは、リクエストで使用されたトークン数を報告します。`OpenAiImageModel`はこれを
 `OpenAiImageTokenUsage`として返し、入力トークンと出力トークンを画像トークンとテキスト
@@ -108,6 +108,6 @@ tokenUsage.outputTokenCount();                   // all output tokens
 OpenAIが詳細を報告しない場合、詳細は`null`になります。DALL·Eモデルは使用量をまったく報告しないため、
 それらでは`response.tokenUsage()`は`null`になります。
 
-## 例
+## 例 {#examples}
 
 - [OpenAiImageModelExamples](https://github.com/langchain4j/langchain4j-examples/blob/main/open-ai-examples/src/main/java/OpenAiImageModelExamples.java)

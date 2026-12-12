@@ -2,7 +2,7 @@
 sidebar_position: 23
 ---
 
-# Cohere
+# Cohere {#cohere}
 
 :::note
 
@@ -11,7 +11,7 @@ sidebar_position: 23
 [Cohere の V2 Chat API](https://docs.cohere.com/reference/chat) に基づいて実装されています。
 :::
 
-## Maven依存関係
+## Maven依存関係 {#maven-dependency}
 
 `1.0.0-alpha1` 以降：
 
@@ -39,7 +39,7 @@ sidebar_position: 23
 </dependencyManagement>
 ```
 
-## チャットモデルのサポート
+## チャットモデルのサポート {#chat-model-support}
 
 次のコードで `CohereChatModel` をインスタンス化できます：
 
@@ -63,7 +63,7 @@ StreamingChatModel streamingModel = CohereStreamingChatModel.builder()
         .build();
 ```
 
-## 設定可能なパラメータ
+## 設定可能なパラメータ {#configurable-parameters}
 
 `CohereChatModel` と `CohereStreamingChatModel` は次のパラメータを受け付けます：
 
@@ -96,7 +96,7 @@ StreamingChatModel streamingModel = CohereStreamingChatModel.builder()
 | `logRequests`              | リクエストをログ出力するかどうか。                                                                             | `false`                    |
 | `logResponses`             | レスポンスをログ出力するかどうか。                                                                             | `false`                    |
 
-## レスポンスメタデータ
+## レスポンスメタデータ {#response-metadata}
 
 Cohere 固有のレスポンスメタデータにアクセスできます：
 
@@ -115,7 +115,7 @@ Integer cachedTokens = metadata.cachedTokens();
 | `billedUnits`  | リクエストの課金内訳（入力トークン、出力トークン、検索ユニット、分類）。                             |
 | `cachedTokens` | Cohere のプロンプトキャッシュから提供されたトークン数。                                 |
 
-## 例
+## 例 {#examples}
 
 - [CohereChatModelIT](https://github.com/langchain4j/langchain4j-community/blob/main/models/langchain4j-community-cohere/src/test/java/dev/langchain4j/community/model/cohere/common/CohereChatModelIT.java)
 - [CohereStreamingChatModelIT](https://github.com/langchain4j/langchain4j-community/blob/main/models/langchain4j-community-cohere/src/test/java/dev/langchain4j/community/model/cohere/common/CohereStreamingChatModelIT.java)

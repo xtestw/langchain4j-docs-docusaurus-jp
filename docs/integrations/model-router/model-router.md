@@ -2,13 +2,13 @@
 sidebar_position: 1
 ---
 
-# Model Router
+# Model Router {#model-router}
 
 これは `ModelRouter` のドキュメントです。複数の `ChatModel` インスタンスへメッセージを振り分けるルーターとして動作し、差し替え可能な `RoutingStrategies` を使用します。
 このモジュールには 2 つのデフォルト実装があります：`FailoverStrategy` と `LowestTokenUsageRoutingStrategy`。
 
 
-## Maven依存関係
+## Maven依存関係 {#maven-dependencies}
 
 `langchain4j-community-model-router` ライブラリは Maven Central で利用できます。
 
@@ -19,7 +19,7 @@ sidebar_position: 1
     <version>1.25.0-beta35</version>
 </dependency>
 ```
-## FailoverStrategy
+## FailoverStrategy {#failoverstrategy}
 
 `FailoverStrategy` は、登録順で最初に利用可能なモデルへメッセージを送信します。そのモデルが失敗（エラー発生）した場合、メッセージは直ちに次のモデルへ送られます。この戦略は失敗した `ChatModel` をクールダウン期間中は無視し、その後に再試行します。デフォルトのクールダウンは 1 分です。すべてのモデルが失敗した場合は `NoMatchingModelFoundException` がスローされます。
 
@@ -52,7 +52,7 @@ sidebar_position: 1
 :::
 
 
-## LowestTokenUsageRoutingStrategy
+## LowestTokenUsageRoutingStrategy {#lowesttokenusageroutingstrategy}
 
 `LowestTokenUsageRoutingStrategy` は、全体のトークン消費量が最も少ないモデルへメッセージを送信します。
 
@@ -78,7 +78,7 @@ ChatResponse second = router.chat(new UserMessage("Hello")); // uses second mode
 ChatResponse third = router.chat(new UserMessage("Hello")); // uses first model  
 	   	   
 ```
-## カスタム実装
+## カスタム実装 {#custom-implementations}
 
 関数型インターフェース `ModelRoutingStrategy` を実装することで、独自の戦略を作成できます。
 
@@ -129,6 +129,6 @@ ChatResponse longMsg = router.chat(new UserMessage("...very long prompt...")); /
 ```
 
 
-## 例
+## 例 {#examples}
 
 - [ModelRouter Examples](https://github.com/langchain4j/langchain4j-examples/tree/main/model-router-examples/src/main/java)

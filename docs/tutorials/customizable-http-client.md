@@ -2,7 +2,7 @@
 sidebar_position: 33
 ---
 
-# カスタマイズ可能なHTTPクライアント
+# カスタマイズ可能なHTTPクライアント {#customizable-http-client}
 
 OpenAI、Ollama、MCP Streamable HTTP トランスポートなど、一部の LangChain4j モジュールでは、リモート API の呼び出しに使う HTTP クライアントをカスタマイズできます。
 
@@ -41,7 +41,7 @@ builder を明示的に渡すと、検出とこのシステムプロパティは
 
 MCP Streamable HTTP トランスポートには別の規則があります。[カスタム HTTP クライアント](./mcp.md#custom-http-client)を参照してください。
 
-## JDKの`HttpClient`のカスタマイズ
+## JDKの`HttpClient`のカスタマイズ {#customizing-jdks-httpclient}
 
 ```java
 HttpClient.Builder httpClientBuilder = HttpClient.newBuilder()
@@ -57,7 +57,7 @@ OpenAiChatModel model = OpenAiChatModel.builder()
         .build();
 ```
 
-### HTTPバージョン
+### HTTPバージョン {#http-version}
 
 デフォルトでは、`JdkHttpClient`は`https://`のURLに対して（サーバーが対応していれば）HTTP/2を使用し、
 プレーンな`http://`のURLに対してはHTTP/1.1を使用します。プレーンHTTP上でHTTP/2を使うには`Upgrade: h2c`リクエストが必要ですが、多くのサーバーは
@@ -97,7 +97,7 @@ Apacheの各クライアントは両方を実装しており、`spring-webflux`�
 [ノンブロッキングとリアクティブ](/tutorials/non-blocking)を参照してください。
 :::
 
-## Springの`RestClient`のカスタマイズ
+## Springの`RestClient`のカスタマイズ {#customizing-springs-restclient}
 
 ```java
 SpringRestClientBuilder springRestClientBuilder = SpringRestClient.builder()
@@ -133,17 +133,17 @@ Spring Boot 3では`clientHttpRequestFactorySettings(...)`で`ClientHttpRequestF
 `clientHttpConnectorSettings(...)`で`ClientHttpConnectorSettings`を渡します。これらの設定に含まれるタイムアウトはLangChain4jの
 モデルでは使用されず、モデルは常に独自のタイムアウトを設定します。代わりにモデルのビルダーでタイムアウトを設定してください。
 
-### JDKクライアントでのHTTPバージョン
+### JDKクライアントでのHTTPバージョン {#http-version-with-the-jdk-client}
 
 JDKの`HttpClient`が使用される場合（Springが自動的に選択する場合（クラスパスにApache HttpComponents、Jetty、Reactor Nettyがない場合）も、
 `clientHttpRequestFactoryBuilder(...)`または`clientHttpConnectorBuilder(...)`で自分で設定する場合も同様）、
 `SpringRestClient`は`JdkHttpClient`と同じ動作をします。プレーンな`http://`リクエストはHTTP/1.1で送信され、`https://`
 リクエストはサーバーが対応していればHTTP/2を使用します。これはブロッキングとノンブロッキングの両方のリクエストに適用されます。
-プレーンHTTPでHTTP/2が使用されない理由については、[HTTPバージョン](#httpバージョン)を参照してください。
+プレーンHTTPでHTTP/2が使用されない理由については、[HTTPバージョン](#http-version)を参照してください。
 
 :::note
 バージョン1.23.0-beta33より前は、`SpringRestClient`はプレーンな`http://`のURLに対してもHTTP/2を使用していました。
-古いバージョンを使用していて、[HTTPバージョン](#httpバージョン)で説明した症状が発生する場合は、
+古いバージョンを使用していて、[HTTPバージョン](#http-version)で説明した症状が発生する場合は、
 バージョンを明示的に設定してください：
 
 ```java
@@ -155,7 +155,7 @@ SpringRestClientBuilder springRestClientBuilder = SpringRestClient.builder()
 ```
 :::
 
-## Apacheの`HttpClient`のカスタマイズ
+## Apacheの`HttpClient`のカスタマイズ {#customizing-apaches-httpclient}
 
 ```java
 org.apache.hc.client5.http.impl.classic.HttpClientBuilder httpClientBuilder = org.apache.hc.client5.http.impl.classic.HttpClientBuilder.create();

@@ -2,17 +2,17 @@
 sidebar_position: 18
 ---
 
-# Qianfan
+# Qianfan {#qianfan}
 
 [百度インテリジェントクラウド千帆大規模モデル](https://console.bce.baidu.com/qianfan/ais/console/applicationConsole/application)
 ![image](https://github.com/langchain4j/langchain4j/assets/95265298/600f8006-4484-4a75-829c-c8c16a3130c2)
 
 
-## Maven依存関係
+## Maven依存関係 {#maven-dependency}
 
 LangChain4jでは、通常のJavaまたはSpring Bootアプリケーションで千帆を使用できます。
 
-### 通常のJava
+### 通常のJava {#plain-java}
 
 :::note
 `1.0.0-alpha1`以降、`langchain4j-qianfan`は`langchain4j-community`に移行し、`langchain4j-community-qianfan`に名前が変更されました。
@@ -38,7 +38,7 @@ LangChain4jでは、通常のJavaまたはSpring Bootアプリケーションで
 </dependency>
 ```
 
-### Spring Boot
+### Spring Boot {#spring-boot}
 
 :::note
 `1.0.0-alpha1`以降、`langchain4j-qianfan-spring-boot-starter`は`langchain4j-community`に移行し、
@@ -84,7 +84,7 @@ LangChain4jでは、通常のJavaまたはSpring Bootアプリケーションで
 </dependencyManagement>
 ```
 
-## QianfanChatModel
+## QianfanChatModel {#qianfanchatmodel}
 
 [千帆のすべてのモデルと支払い状況](https://console.bce.baidu.com/qianfan/ais/console/onlineService)
 ```java
@@ -98,7 +98,7 @@ String answer = model.chat("雷军");
 
 System.out.println(answer);
 ```
-### カスタマイズ
+### カスタマイズ {#customizing}
 
 ```java
 QianfanChatModel model = QianfanChatModel.builder()
@@ -118,7 +118,7 @@ QianfanChatModel model = QianfanChatModel.builder()
 ```
 
 上記のパラメータの一部の説明は[こちら](https://console.bce.baidu.com/tools/?u=qfdc#/api?product=QIANFAN&project=%E5%8D%83%E5%B8%86%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%B9%B3%E5%8F%B0&parent=Yi-34B-Chat&api=rpc%2F2.0%2Fai_custom%2Fv1%2Fwenxinworkshop%2Fchat%2Fyi_34b_chat&method=post)で確認できます。
-### 関数
+### 関数 {#functions}
 **IAiService（重要）**
 ```java
 public interface IAiService {
@@ -130,7 +130,7 @@ public interface IAiService {
     String chat(String userMessage);
 }
 ```
-#### QianfanChatWithOnePersonMemory（1 人分のチャットメモリ付き）
+#### QianfanChatWithOnePersonMemory（1 人分のチャットメモリ付き） {#qianfanchatwithonepersonmemory-带有一个人的聊天记忆}
 
 ```java
 
@@ -173,7 +173,7 @@ public interface IAiService {
         System.out.println(answerWithLike);//Playing football.******
 ```
 
-#### QianfanChatWithMultiplePersonMemory（複数人のチャットメモリ付き）
+#### QianfanChatWithMultiplePersonMemory（複数人のチャットメモリ付き） {#qianfanchatwithmorepersonmemory-带有多个人的聊天记忆}
 
 ```java
   QianfanChatModel model = QianfanChatModel.builder()
@@ -197,7 +197,7 @@ public interface IAiService {
   System.out.println(answerWithName2); // Your name is xiaomi.
 ```
 
-#### QianfanChatWithPersistentMemory（永続的なチャットメモリ付き）
+#### QianfanChatWithPersistentMemory（永続的なチャットメモリ付き） {#qianfanchatwithpersistentmemory持久化聊天记忆}
 
 ```xml
     <dependency>
@@ -259,7 +259,7 @@ class PersistentChatMemoryTest{
 
 ```
 
-#### QianfanStreamingChatModel（ストリーミング応答）
+#### QianfanStreamingChatModel（ストリーミング応答） {#qianfanstreamingchatmodel流式回复}
 LLM はテキストを 1 トークンずつ生成するため、多くの LLM プロバイダーは、テキスト全体が生成されるのを待つ代わりに、レスポンスをトークンごとにストリーミングする方法を提供しています。これによりユーザーエクスペリエンスが大幅に向上します。ユーザーは不明な時間待つ必要がなく、ほぼ即座に応答の受け取りを開始できるためです。
 以下はStreamingChatResponseHandlerを使用した実装例です：
 ```java
@@ -299,7 +299,7 @@ LLM はテキストを 1 トークンずつ生成するため、多くの LLM �
           .onError(Throwable::printStackTrace)
           .start();
 ```
-#### QianfanRAG
+#### QianfanRAG {#qianfanrag}
 
 プログラムが自動的に一致するコンテンツとユーザーの質問を組み合わせてプロンプトを作成し、大規模言語モデルに質問し、大規模言語モデルが回答を返します。
 
@@ -339,6 +339,6 @@ LangChain4jには「Easy RAG」機能があり、RAGを始めるのをできる�
 ```
 
 
-## 例
+## 例 {#examples}
 
 - [Qianfan の例](https://github.com/langchain4j/langchain4j-community/tree/main/models/langchain4j-community-qianfan/src/test/java/dev/langchain4j/community/model/qianfan)

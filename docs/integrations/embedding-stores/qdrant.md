@@ -2,12 +2,12 @@
 sidebar_position: 21
 ---
 
-# Qdrant
+# Qdrant {#qdrant}
 
 https://qdrant.tech/
 
 
-## Maven依存関係
+## Maven依存関係 {#maven-dependency}
 
 ```xml
 <dependency>
@@ -18,11 +18,11 @@ https://qdrant.tech/
 ```
 
 
-## API
+## API {#apis}
 
 - `QdrantEmbeddingStore`
 
 
-## 例
+## 例 {#examples}
 
 - [QdrantEmbeddingStoreExample](https://github.com/langchain4j/langchain4j-examples/blob/main/qdrant-example/src/main/java/QdrantEmbeddingStoreExample.java)

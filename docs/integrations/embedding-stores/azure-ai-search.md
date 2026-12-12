@@ -2,12 +2,12 @@
 sidebar_position: 3
 ---
 
-# Azure AI Search
+# Azure AI Search {#azure-ai-search}
 
 https://azure.microsoft.com/en-us/products/ai-services/ai-search/
 
 
-## Maven依存関係
+## Maven依存関係 {#maven-dependency}
 
 ```xml
 <dependency>
@@ -17,13 +17,13 @@ https://azure.microsoft.com/en-us/products/ai-services/ai-search/
 </dependency>
 ```
 
-## API
+## API {#apis}
 
 - `AzureAiSearchEmbeddingStore` - ベクトル検索をサポート
 - `AzureAiSearchContentRetriever` - ベクトル検索、全文検索、ハイブリッド検索、およびリランキングをサポート
 
 
-## 数値に対するメタデータフィルター
+## 数値に対するメタデータフィルター {#metadata-filters-on-numbers}
 
 `AzureAiSearchEmbeddingStore` と `AzureAiSearchContentRetriever` が作成するデフォルトの
 インデックスでは、すべてのメタデータ値はテキストとして保存され、フィルターもテキスト比較として
@@ -70,7 +70,7 @@ ContentRetriever retriever = AzureAiSearchContentRetriever.builder()
   （`DefaultAzureAiSearchFilterMapper` のサブクラスを含む）を設定した場合はチェックされません。
   その場合、Azure AI Search の結果がそのまま使用されます。
 
-## 独自インデックス（bring-your-own index）からのメタデータ
+## 独自インデックス（bring-your-own index）からのメタデータ {#metadata-from-a-bring-your-own-index}
 
 デフォルトでは、`AzureAiSearchContentRetriever` と `AzureAiSearchEmbeddingStore` は、自身が書き込む
 ネストされた `metadata` フィールドからセグメントのメタデータを読み取ります。フィールドがドキュメントのルートに
@@ -98,7 +98,7 @@ Azure のインデックスでそのフィールドが取得可能（retrievable
 このオプションはメタデータの抽出のみを設定します。インデックスのコアとなる ID、
 コンテンツ、ベクトル、およびセマンティック検索フィールドに関する既存の要件は変わりません。
 
-## 例
+## 例 {#examples}
 
 - [AzureAiSearchEmbeddingStoreIT](https://github.com/langchain4j/langchain4j/blob/main/langchain4j-azure-ai-search/src/test/java/dev/langchain4j/store/embedding/azure/search/AzureAiSearchEmbeddingStoreIT.java)
 - [AzureAiSearchContentRetrieverIT](https://github.com/langchain4j/langchain4j/blob/main/langchain4j-azure-ai-search/src/test/java/dev/langchain4j/rag/content/retriever/azure/search/AzureAiSearchContentRetrieverIT.java)

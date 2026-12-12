@@ -2,7 +2,7 @@
 sidebar_position: 3
 ---
 
-# Azure OpenAI
+# Azure OpenAI {#azure-openai}
 
 :::note
 
@@ -18,13 +18,13 @@ LangChain4j はチャットモデル用に 3 つの異なる OpenAI 統合を提
 
 Azure OpenAI は、[Azure OpenAI Java SDK](https://learn.microsoft.com/en-us/java/api/overview/azure/ai-openai-readme) を使用して、Azure 上でホストされている OpenAI の言語モデル（`gpt-4`、`gpt-4o` など）を提供します。
 
-## Azure OpenAIドキュメント
+## Azure OpenAIドキュメント {#azure-openai-documentation}
 
 - [Azure OpenAIドキュメント](https://learn.microsoft.com/en-us/azure/ai-services/openai/)
 
-## Maven依存関係
+## Maven依存関係 {#maven-dependencies}
 
-### 通常のJava
+### 通常のJava {#plain-java}
 
 `langchain4j-azure-open-ai`ライブラリはMaven Centralで利用可能です。
 
@@ -36,7 +36,7 @@ Azure OpenAI は、[Azure OpenAI Java SDK](https://learn.microsoft.com/en-us/jav
 </dependency>
 ```
 
-### Spring Boot
+### Spring Boot {#spring-boot}
 
 Spring Bootスターターを使用すると、`langchain4j-azure-open-ai`ライブラリをより簡単に設定できます。
 
@@ -57,9 +57,9 @@ Spring Bootスターターを使用すると、`langchain4j-azure-open-ai`ライ
 Azure OpenAIモデルを使用する前に、それらを[デプロイ](https://learn.microsoft.com/en-us/azure/ai-services/openai/how-to/create-resource?pivots=web-portal)する必要があります。
 :::
 
-## APIキーを使用した`AzureOpenAiChatModel`の作成
+## APIキーを使用した`AzureOpenAiChatModel`の作成 {#creating-azureopenaichatmodel-with-an-api-key}
 
-### 通常のJava
+### 通常のJava {#plain-java}
 
 ```java
 ChatModel model = AzureOpenAiChatModel.builder()
@@ -73,7 +73,7 @@ ChatModel model = AzureOpenAiChatModel.builder()
 これにより、指定したエンドポイント、API キー、デプロイ名で `AzureOpenAiChatModel` のインスタンスが作成されます。
 デフォルトのモデルパラメータは、ビルダーで値を提供することでカスタマイズできます。
 
-### Spring Boot
+### Spring Boot {#spring-boot}
 
 `application.properties`に追加：
 ```properties
@@ -103,7 +103,7 @@ langchain4j.azure-open-ai.chat-model.reasoningEffort=...
 上記のパラメータの一部の説明は[こちら](https://learn.microsoft.com/en-us/azure/ai-services/openai/reference#completions)で確認できます。
 
 この設定により、`AzureOpenAiChatModel`ビーン（デフォルトのモデルパラメータを持つ）が作成され、
-[AIサービス](/tutorials/spring-boot-integration/#langchain4j-spring-boot-starter)で使用するか、
+[AIサービス](/tutorials/spring-boot-integration#spring-boot-starters)で使用するか、
 必要な場所でオートワイヤすることができます。例えば：
 
 ```java
@@ -123,7 +123,7 @@ class ChatModelController {
 }
 ```
 
-## Azure認証情報を使用した`AzureOpenAiChatModel`の作成
+## Azure認証情報を使用した`AzureOpenAiChatModel`の作成 {#creating-azureopenaichatmodel-with-azure-credentials}
 
 APIキーにはいくつかのセキュリティ問題（コミットされる可能性、共有される可能性など）があります。
 セキュリティを向上させたい場合は、代わりにAzure認証情報を使用することをお勧めします。
@@ -151,7 +151,7 @@ ChatModel model = AzureOpenAiChatModel.builder()
 マネージドIDを使用してモデルをデプロイする必要があることに注意してください。詳細については、[Azure CLIデプロイメントスクリプト](https://github.com/langchain4j/langchain4j-examples/blob/main/azure-open-ai-examples/src/main/script/deploy-azure-openai-security.sh)を確認してください。
 :::
 
-## ツール
+## ツール {#tools}
 
 ツール（「関数呼び出し」とも呼ばれる）はサポートされており、モデルがJavaコード内のメソッドを呼び出すことを可能にします。並列ツール呼び出しも含まれます。
 「関数呼び出し」はOpenAIのドキュメントで[こちら](https://platform.openai.com/docs/guides/function-calling)に説明されています。
@@ -205,7 +205,7 @@ public class Demo {
 }
 ```
 
-## Structured Outputs
+## Structured Outputs {#structured-outputs}
 
 Structured Outputs（構造化出力）は、モデルのレスポンスが JSON スキーマに準拠することを保証します。
 
@@ -232,7 +232,7 @@ ChatModel model = AzureOpenAiChatModel.builder()
 その後、以下で詳しく説明するように、このモデルを高レベルの `Assistant` API または低レベルの `ChatModel` API のどちらでも使用できます。
 高レベルの `Assistant` API で使用する場合は、`supportedCapabilities(Set.of(RESPONSE_FORMAT_JSON_SCHEMA))` を設定して、JSON スキーマによる構造化出力を有効にします。
 
-### 高レベル `Assistant` API の使用
+### 高レベル `Assistant` API の使用 {#using-the-high-level-assistant-api}
 
 前のセクションのツールの場合と同様に、Structured Output は AI `Assistant` で自動的に使用できます：
 
@@ -273,7 +273,7 @@ PersonAssistant assistant = AiServices.builder(PersonAssistant.class)
 Person person = assistant.extractPerson(question);
 ```
 
-### 低レベル `ChatModel` API の使用
+### 低レベル `ChatModel` API の使用 {#using-the-low-level-chatmodel-api}
 
 これは高レベル API と同様のプロセスですが、今回は JSON スキーマを手動で設定する必要があり、JSON レスポンスを Java オブジェクトにマッピングする作業も手動で行います。
 
@@ -311,11 +311,11 @@ In this example, the `answer` will be:
 
 この JSON レスポンスは通常、Jackson などのライブラリを使用して Java オブジェクトにデシリアライズされます。
 
-## Creating `AzureOpenAiStreamingChatModel` to stream results
+## Creating `AzureOpenAiStreamingChatModel` to stream results {#creating-azureopenaistreamingchatmodel-to-stream-results}
 
 この実装は上記の `AzureOpenAiChatModel` と似ていますが、レスポンスをトークンごとにストリーミングします。
 
-### Plain Java
+### Plain Java {#plain-java}
 ```java
 StreamingChatModel model = AzureOpenAiStreamingChatModel.builder()
         .endpoint(System.getenv("AZURE_OPENAI_URL"))
@@ -325,7 +325,7 @@ StreamingChatModel model = AzureOpenAiStreamingChatModel.builder()
         .build();
 ```
 
-### Spring Boot
+### Spring Boot {#spring-boot}
 Add to the `application.properties`:
 ```properties
 langchain4j.azure-open-ai.streaming-chat-model.endpoint=${AZURE_OPENAI_URL}
@@ -351,11 +351,11 @@ langchain4j.azure-open-ai.streaming-chat-model.reasoningEffort=...
 ```
 
 
-## 音声文字起こし（Audio Transcription）
+## 音声文字起こし（Audio Transcription） {#audio-transcription}
 
 Azure OpenAI は音声の文字起こしをサポートするようになり、Azure 上でホストされている最先端のモデルを使って、音声ファイルの話し言葉をテキストに変換できます。
 
-### Maven 依存関係
+### Maven 依存関係 {#maven-dependency}
 
 音声文字起こし機能は、メインの `langchain4j-azure-open-ai` パッケージに含まれています：
 
@@ -367,7 +367,7 @@ Azure OpenAI は音声の文字起こしをサポートするようになり、A
 </dependency>
 ```
 
-### プレーン Java での使用
+### プレーン Java での使用 {#plain-java-usage}
 
 `AzureOpenAiAudioTranscriptionModel` を使用して音声ファイルを文字起こしできます：
 
@@ -407,14 +407,14 @@ String transcript = response.text();
 System.out.println(transcript);
 ```
 
-### 注意事項
+### 注意事項 {#notes}
 
 - **デプロイ**：Azure OpenAI リソースに音声文字起こしモデル（Whisper など）をデプロイする必要があります。詳細は [Azure OpenAI ドキュメント](https://learn.microsoft.com/en-us/azure/ai-services/openai/)を参照してください。
 - **サポートされる形式**：WAV、MP3、FLAC などの一般的な音声形式がサポートされています。
 - **クォータと料金**：音声文字起こしは Azure サブスクリプションのリソースを消費します。適用されるクォータと料金は Azure ポータルで確認してください。
 
 
-## Examples
+## Examples {#examples}
 
 - [Azure OpenAI Examples](https://github.com/langchain4j/langchain4j-examples/tree/main/azure-open-ai-examples/src/main/java)
 - [AzureOpenAiSecurityExamples](https://github.com/langchain4j/langchain4j-examples/blob/main/azure-open-ai-examples/src/main/java/AzureOpenAiSecurityExamples.java) with its [Azure CLI deployment script](https://github.com/langchain4j/langchain4j-examples/blob/main/azure-open-ai-examples/src/main/script/deploy-azure-openai-security.sh)

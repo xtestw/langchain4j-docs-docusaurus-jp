@@ -2,14 +2,14 @@
 sidebar_position: 7
 ---
 
-# Google Vertex AI
+# Google Vertex AI {#google-vertex-ai}
 
-## はじめに
+## はじめに {#get-started}
 
 始めるには、[Vertex AI Gemini 統合チュートリアル](../language-models/google-vertex-ai-gemini.md) の「はじめに」セクションの手順に従い、
 Google Cloud Platform アカウントを作成し、Vertex AI API にアクセスできる新しいプロジェクトを用意してください。
 
-## 依存関係の追加
+## 依存関係の追加 {#add-dependencies}
 
 プロジェクトの `pom.xml` に次の依存関係を追加します：
 
@@ -27,7 +27,7 @@ Google Cloud Platform アカウントを作成し、Vertex AI API にアクセ�
 implementation 'dev.langchain4j:langchain4j-vertex-ai:1.25.0-beta35'
 ```
 
-### サンプルコードを試す：
+### サンプルコードを試す： {#try-out-an-example-code}
 
 [Vertex AI Embedding Model の使用例](https://github.com/langchain4j/langchain4j-examples/blob/main/other-examples/src/main/java/embedding/model/VertexAiEmbeddingModelExample.java)
 
@@ -67,7 +67,7 @@ public class VertexAiEmbeddingModelExample {
 }
 ```
 
-### 利用可能な埋め込みモデル
+### 利用可能な埋め込みモデル {#available-embedding-models}
 
 |English models|Multilingual models|
 |---|---|
@@ -85,7 +85,7 @@ API は埋め込むセグメントあたり最大 2,048 入力トークンを受
 同時に 250 を超えるセグメントの埋め込みを要求すると、`VertexAiEmbeddingModel` クラスは自動的・透過的にリクエストをバッチ分割します。
 埋め込み API は呼び出しあたり合計 20,000 トークン（全セグメント）に制限されています。その上限に達すると、`VertexAiEmbeddingModel` は再びリクエストをバッチ化して制限を回避します。
 
-### 埋め込みモデルの設定
+### 埋め込みモデルの設定 {#configuring-the-embedding-model}
 
 ```java
 EmbeddingModel embeddingModel = VertexAiEmbeddingModel.builder()
@@ -106,7 +106,7 @@ EmbeddingModel embeddingModel = VertexAiEmbeddingModel.builder()
     .build();
 ```
 
-## 埋め込みタスクタイプ
+## 埋め込みタスクタイプ {#embedding-task-types}
 
 埋め込みモデルはさまざまなユースケースに使えます。
 より良い埋め込み値を得るために、次のいずれかの _タスク_ を指定できます：
@@ -122,7 +122,7 @@ EmbeddingModel embeddingModel = VertexAiEmbeddingModel.builder()
 
 [サポートされるモデル](https://cloud.google.com/vertex-ai/generative-ai/docs/embeddings/task-types)の一覧を参照してください。
 
-### 参考
+### 参考 {#references}
 
 [Vertex AI Embedding Model の Google Codelab](https://codelabs.developers.google.com/codelabs/genai-chat-java-palm-langchain4j)
 

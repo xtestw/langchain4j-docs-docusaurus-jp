@@ -2,16 +2,16 @@
 sidebar_position: 31
 ---
 
-# Valkey
+# Valkey {#valkey}
 
 https://valkey.io/
 
 
-## Maven 依存関係
+## Maven 依存関係 {#maven-dependency}
 
 プレーン Java または Spring Boot アプリケーションで Valkey を LangChain4j と一緒に使用できます。
 
-### プレーン Java
+### プレーン Java {#plain-java}
 
 ```xml
 <dependency>
@@ -21,7 +21,7 @@ https://valkey.io/
 </dependency>
 ```
 
-### Spring Boot
+### Spring Boot {#spring-boot}
 
 ```xml
 <dependency>
@@ -48,7 +48,7 @@ https://valkey.io/
 ```
 
 
-## 概要
+## 概要 {#overview}
 
 `langchain4j-community-valkey` モジュールは、Valkey の組み込みベクトル検索機能（Valkey 8+）を使って
 [Valkey](https://valkey.io/) を埋め込みストアとして統合します。
@@ -56,7 +56,7 @@ https://valkey.io/
 公式の [valkey-glide](https://github.com/valkey-io/valkey-glide) クライアントを使って Valkey サーバーに接続します。
 埋め込み、テキスト、メタデータは構造化 JSON ドキュメントとして保存され、HNSW インデックスによりサブミリ秒の類似度検索を実現します。
 
-### 前提条件
+### 前提条件 {#prerequisites}
 
 Valkey 9.1+ が必要です。`valkey-bundle` イメージには、ベクトルインデックスに必要な JSON と Search モジュールが含まれます。
 
@@ -65,11 +65,11 @@ docker run -d --name valkey -p 6379:6379 valkey/valkey-bundle:latest
 ```
 
 
-## API
+## API {#apis}
 
 - `ValkeyEmbeddingStore`
 
-### ValkeyEmbeddingStore の作成
+### ValkeyEmbeddingStore の作成 {#creating-a-valkeyembeddingstore}
 
 ```java
 import dev.langchain4j.community.store.embedding.valkey.ValkeyEmbeddingStore;
@@ -95,7 +95,7 @@ ValkeyEmbeddingStore embeddingStore = ValkeyEmbeddingStore.builder()
 
 `build()` 時に、ストアは Valkey にインデックスが存在するかを確認します。なければ、HNSW インデックスと COSINE 距離メトリック（デフォルト）で作成します。
 
-### 設定オプション
+### 設定オプション {#configuration-options}
 
 | Parameter | Description | Default |
 |-----------|-------------|---------|
@@ -107,7 +107,7 @@ ValkeyEmbeddingStore embeddingStore = ValkeyEmbeddingStore.builder()
 | `metadataConfig` | カスタムフィールド型のためのメタデータキーから `FieldInfo` へのマップ | — |
 | `operationTimeoutSeconds` | 各 Valkey 操作のタイムアウト（秒） | `60` |
 
-### 距離メトリック
+### 距離メトリック {#distance-metrics}
 
 Valkey は `MetricType` 列挙型経由で 3 つの距離メトリックをサポートします：
 
@@ -115,7 +115,7 @@ Valkey は `MetricType` 列挙型経由で 3 つの距離メトリックをサ�
 - `IP` — 内積
 - `L2` — ユークリッド距離
 
-### 埋め込みの保存と検索
+### 埋め込みの保存と検索 {#storing-and-searching-embeddings}
 
 ```java
 import dev.langchain4j.data.embedding.Embedding;
@@ -154,7 +154,7 @@ for (EmbeddingMatch<TextSegment> match : results.matches()) {
 }
 ```
 
-### メタデータフィルタリング
+### メタデータフィルタリング {#metadata-filtering}
 
 Valkey はメタデータに対して次のフィルタ型をサポートします：
 
@@ -221,6 +221,6 @@ EmbeddingSearchResult<TextSegment> results = store.search(
 ```
 
 
-## 例
+## 例 {#examples}
 
 - [ValkeyEmbeddingStoreIT](https://github.com/langchain4j/langchain4j-community/blob/main/embedding-stores/langchain4j-community-valkey/src/test/java/dev/langchain4j/community/store/embedding/valkey/ValkeyEmbeddingStoreIT.java)

@@ -2,9 +2,9 @@
 sidebar_position: 13
 ---
 
-# 分類
+# 分類 {#classification}
 
-## **概要**
+## **概要** {#overview}
 このドキュメントでは、Javaの**LangChain4j**を使用した分類システムの実装を説明します。分類は、**感情分析、意図検出**、**エンティティ認識**など、テキストを事前定義されたラベルに分類するために不可欠です。
 
 この例では、LangChain4jのAI駆動サービスを使用した**感情分類**を示します。
@@ -16,13 +16,13 @@ LangChain4jは、テキスト分類の一般的な2つのアプローチをサ�
 - ラベルが微妙な自然言語推論に依存する場合は、**AI Services**経由でLLMを使用します。
 - 各カテゴリにラベル付きの例があり、意味的類似度で分類したい場合は、`TextClassifier`と`EmbeddingModelTextClassifier`経由で**埋め込み**を使用します。
 
-## **感情分類サービス**
+## **感情分類サービス** {#sentiment-classification-service}
 感情分類システムは、入力テキストを次の**感情カテゴリ**のいずれかに分類します：
 - **POSITIVE**
 - **NEUTRAL**
 - **NEGATIVE**
 
-### **実装**
+### **実装** {#implementation}
 ```java
 import dev.langchain4j.model.chat.ChatModel;
 import dev.langchain4j.model.openai.OpenAiChatModel;
@@ -66,16 +66,16 @@ public class SentimentClassification {
 
 ---
 
-## **コンポーネントの説明**
+## **コンポーネントの説明** {#explanation-of-components}
 
-### **1. チャットモデルの初期化**
+### **1. チャットモデルの初期化** {#1-chat-model-initialization}
 ```java
 static ChatModel chatModel = OpenAiChatModel.withApiKey("YOUR_OPENAI_API_KEY");
 ```
 - 自然言語テキストを処理するために**OpenAIチャットモデル**を初期化します。
 - `"YOUR_OPENAI_API_KEY"`を実際のOpenAI APIキーに置き換えてください。
 
-### **2. 感情カテゴリの定義**
+### **2. 感情カテゴリの定義** {#2-defining-sentiment-categories}
 ```java
 enum Sentiment {
     POSITIVE, NEUTRAL, NEGATIVE
@@ -83,7 +83,7 @@ enum Sentiment {
 ```
 - `Sentiment`列挙型は、可能な感情分類を表します。
 
-### **3. AI駆動の感情アナライザーの作成**
+### **3. AI駆動の感情アナライザーの作成** {#3-creating-the-ai-powered-sentiment-analyzer}
 ```java
 interface SentimentAnalyzer {
     
@@ -98,13 +98,13 @@ interface SentimentAnalyzer {
     - `analyzeSentimentOf(String text)`：指定されたテキストを**POSITIVE、NEUTRAL**、または**NEGATIVE**に分類します。
     - `isPositive(String text)`：テキストがポジティブな感情を持つ場合は`true`を返し、それ以外は`false`を返します。
 
-### **4. AIサービスインスタンスの作成**
+### **4. AIサービスインスタンスの作成** {#4-creating-an-ai-service-instance}
 ```java
 SentimentAnalyzer sentimentAnalyzer = AiServices.create(SentimentAnalyzer.class, chatModel);
 ```
 - `AiServices.create()`は、AIモデルを使用して`SentimentAnalyzer`インターフェースを動的に実装します。
 
-### **5. 感情分析の実行**
+### **5. 感情分析の実行** {#5-running-sentiment-analysis}
 ```java
 Sentiment sentiment = sentimentAnalyzer.analyzeSentimentOf("I love this product!");
 System.out.println(sentiment); // Output: POSITIVE
@@ -117,7 +117,7 @@ System.out.println(positive); // Output: false
 
 ---
 
-## **埋め込みベースの分類**
+## **埋め込みベースの分類** {#embedding-based-classification}
 
 `EmbeddingModelTextClassifier`は、入力を埋め込み、各ラベルの埋め込み例と比較することでテキストを分類します。すべてのクラスに代表的な例を提供でき、分類リクエストごとにLLM呼び出しが不要な場合に有用です。
 
@@ -157,7 +157,7 @@ public class EmbeddingBasedSentimentClassification {
 
 ---
 
-## **ユースケース**
+## **ユースケース** {#use-cases}
 この感情分類サービスは、次のようなさまざまなアプリケーションで使用できます：
 
 ✅ **顧客フィードバック分析**：顧客レビューをポジティブ、ニュートラル、またはネガティブに分類します。  
@@ -165,7 +165,7 @@ public class EmbeddingBasedSentimentClassification {
 ✅ **チャットボット応答**：ユーザーの感情を理解して、より良い応答を提供します。
 
 
-## 例
+## 例 {#examples}
 
 - [LLMを使用した分類の例](https://github.com/langchain4j/langchain4j-examples/blob/5c5fc14613101a84fe32b39200e30701fec45194/other-examples/src/main/java/OtherServiceExamples.java#L27)
 - [埋め込みを使用した分類の例](https://github.com/langchain4j/langchain4j-examples/blob/main/other-examples/src/main/java/embedding/classification/EmbeddingModelTextClassifierExample.java)

@@ -3,7 +3,7 @@ title: OpenAI 互換言語モデル
 sidebar_position: 17
 ---
 
-# OpenAI 互換言語モデル
+# OpenAI 互換言語モデル {#openai-compatible-language-models}
 
 多くのサービスやツールが OpenAI 互換 API を公開しています。LangChain4j でそれらを使う一般的な手順は次のとおりです：
 
@@ -23,11 +23,11 @@ sidebar_position: 17
             .build();
     ```
 
-### 特定の OpenAI 互換 API 向け設定
+### 特定の OpenAI 互換 API 向け設定 {#configuration-for-specific-openai-compatible-apis}
 
 一部の OpenAI 互換 API は、特にツール呼び出しにおけるストリーミング応答の挙動が異なる場合があります。LangChain4j はこれらの違いに対応する設定オプションを提供します：
 
-#### `accumulateToolCallId`（`OpenAiStreamingChatModel` 用）
+#### `accumulateToolCallId`（`OpenAiStreamingChatModel` 用） {#accumulatetoolcallid-for-openaistreamingchatmodel}
 
 ストリーミング応答におけるツール呼び出し ID の扱いを制御します。デフォルトは `true` です。
 
@@ -47,7 +47,7 @@ StreamingChatModel model = OpenAiStreamingChatModel.builder()
     ```
 以下では、OrcaRouter、Tuning Engines、Groq、Docker Model Runner、GPT4All、Ollama、LM Studio を含む、人気の OpenAI 互換 API 向けの具体例を示します。
 
-### 目次：
+### 目次： {#contents}
 - [OpenAI 互換言語モデルを使う前提条件](#prerequisites-for-using-openai-compatible-language-models)
 - [OrcaRouter](#orcarouter)
 - [Tuning Engines](#tuning-engines)
@@ -57,13 +57,13 @@ StreamingChatModel model = OpenAiStreamingChatModel.builder()
 - [Ollama](#ollama)
 - [LM Studio](#lm-studio)
 
-## OpenAI 互換言語モデルを使う前提条件
+## OpenAI 互換言語モデルを使う前提条件 {#prerequisites-for-using-openai-compatible-language-models}
 
 LangChain4j の OpenAI モジュールは、ローカルおよびクラウドベースのソリューションを含む、さまざまな OpenAI 互換 API で使用できます。以下の各モデルについて、`ChatModel` の作成方法を示します。作成した `ChatModel` は、[標準の OpenAI の例](https://github.com/langchain4j/langchain4j-examples/blob/main/open-ai-examples/src/main/java/OpenAiChatModelExamples.java)と同じようにモデルとのチャットに使用できます。
 
 まず、`pom.xml` または Gradle ビルドファイルに OpenAI モジュールがあることを確認してください：
 
-### プレーン Java
+### プレーン Java {#plain-java}
 ```xml
 <dependency>
     <groupId>dev.langchain4j</groupId>
@@ -72,7 +72,7 @@ LangChain4j の OpenAI モジュールは、ローカルおよびクラウドベ
 </dependency>
 ```
 
-### Spring Boot
+### Spring Boot {#spring-boot}
 ```xml
 <dependency>
     <groupId>dev.langchain4j</groupId>
@@ -86,7 +86,7 @@ LangChain4j の OpenAI モジュールは、ローカルおよびクラウドベ
 詳細は [Spring Boot 統合](/tutorials/spring-boot-integration#supported-versions)を参照してください。
 :::
 
-## OrcaRouter
+## OrcaRouter {#orcarouter}
 
 **デプロイ形態：** SaaS（キーが必要）
 
@@ -105,7 +105,7 @@ ChatModel model = OpenAiChatModel.builder()
 ```
 [OrcaRouter のモデルページ](https://www.orcarouter.ai)で利用可能なモデル名を確認できます。
 
-## Tuning Engines
+## Tuning Engines {#tuning-engines}
 
 **デプロイ：** SaaS（キー必須）
 
@@ -119,7 +119,7 @@ ChatModel model = OpenAiChatModel.builder()
         .build();
 ```
 
-## Groq
+## Groq {#groq}
 
 **デプロイ：** SaaS（キー必須）
 
@@ -139,7 +139,7 @@ ChatModel model = OpenAiChatModel.builder()
 ```
 利用可能なモデル名は [Groq モデルページ](https://console.groq.com/docs/models) で確認できます。
 
-## Docker Model Runner
+## Docker Model Runner {#docker-model-runner}
 
 **デプロイ：** ローカル
 
@@ -162,7 +162,7 @@ ChatModel model = OpenAiChatModel.builder()
 ```
 一部のモデルはツール呼び出しをサポートします。詳細は docker モデルページを参照してください。
 
-## GPT4All
+## GPT4All {#gpt4all}
 
 **デプロイ：** ローカル
 
@@ -181,7 +181,7 @@ ChatModel model = OpenAiChatModel.builder()
         .build();
 ```
 
-## Ollama
+## Ollama {#ollama}
 
 LangChain4j には専用の `langchain4j-ollama` モジュールがありますが（[Ollama ドキュメント](./ollama.md) を参照）、上記のように OpenAI モジュールを使って Ollama の OpenAI 互換エンドポイントに接続することもできます。
 
@@ -206,7 +206,7 @@ ChatModel model = OpenAiChatModel.builder()
 *   専用 Ollama モジュールの利用：[langchain4j-examples/.../OllamaChatModelExamples.java](https://github.com/langchain4j/langchain4j-examples/blob/main/src/main/java/dev/langchain4j/model/ollama/OllamaChatModelExamples.java)
 
 
-## LM Studio
+## LM Studio {#lm-studio}
 
 **デプロイ：** ローカル
 

@@ -2,7 +2,7 @@
 sidebar_position: 16
 ---
 
-# OpenAI 公式 SDK
+# OpenAI 公式 SDK {#openai-official-sdk}
 
 :::note
 
@@ -16,7 +16,7 @@ LangChain4jは埋め込みモデルを使用するためにOpenAIとの4つの�
 
 :::
 
-## この統合のユースケース
+## この統合のユースケース {#use-cases-for-this-integration}
 
 この統合は[OpenAI Java SDK GitHubリポジトリ](https://github.com/openai/openai-java)を使用し、以下から提供されるすべてのOpenAIモデルで動作します：
 
@@ -26,13 +26,13 @@ LangChain4jは埋め込みモデルを使用するためにOpenAIとの4つの�
 
 また、OpenAI APIをサポートするモデルでも動作します。
 
-## OpenAIドキュメント
+## OpenAIドキュメント {#openai-documentation}
 
 - [OpenAI Java SDK GitHubリポジトリ](https://github.com/openai/openai-java)
 - [OpenAI APIドキュメント](https://platform.openai.com/docs/introduction)
 - [OpenAI APIリファレンス](https://platform.openai.com/docs/api-reference)
 
-## Maven依存関係
+## Maven依存関係 {#maven-dependency}
 
 ```xml
 <dependency>
@@ -42,11 +42,11 @@ LangChain4jは埋め込みモデルを使用するためにOpenAIとの4つの�
 </dependency>
 ```
 
-## モデルの設定
+## モデルの設定 {#configuring-the-models}
 
 OpenAIモデルを使用するには、通常、エンドポイントURL、APIキー、モデル名が必要です。これはモデルがホストされている場所によって異なりますが、この統合では自動設定によって簡単にしています：
 
-### 一般的な設定
+### 一般的な設定 {#generic-configuration}
 
 ```java
 import com.openai.models.embeddings.EmbeddingModel;
@@ -64,11 +64,11 @@ EmbeddingModel model = OpenAiOfficialEmbeddingModel.builder()
         .build();
 ```
 
-### Azure OpenAIとGitHub Modelsの特定の設定
+### Azure OpenAIとGitHub Modelsの特定の設定 {#specific-configurations-for-azure-openai-and-github-models}
 
 [OpenAI公式チャットモデル](/integrations/language-models/open-ai-official)の設定と同様に、`isAzure()`と`isGitHubModels()`メソッドを使用して、Azure OpenAIとGitHub Modelsで`OpenAiOfficialEmbeddingModel`を設定できます。
 
-#### Azure OpenAI
+#### Azure OpenAI {#azure-openai}
 
 ```java
 EmbeddingModel model = OpenAiOfficialEmbeddingModel.builder()
@@ -81,7 +81,7 @@ EmbeddingModel model = OpenAiOfficialEmbeddingModel.builder()
 
 [OpenAI公式チャットモデル](/integrations/language-models/open-ai-official)のドキュメントで説明されているように、「パスワードレス」認証も使用できます。
 
-#### GitHub Models
+#### GitHub Models {#github-models}
 
 ```java
 EmbeddingModel model = OpenAiOfficialEmbeddingModel.builder()
@@ -90,7 +90,7 @@ EmbeddingModel model = OpenAiOfficialEmbeddingModel.builder()
         .build();
 ```
 
-## モデルの使用
+## モデルの使用 {#using-the-models}
 
 モデルが設定されたら、埋め込みを作成するために使用できます：
 

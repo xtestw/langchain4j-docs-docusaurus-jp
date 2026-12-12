@@ -2,11 +2,11 @@
 sidebar_position: 25
 ---
 
-# YugabyteDB
+# YugabyteDB {#yugabytedb}
 
 [YugabyteDB](https://www.yugabyte.com/) は、PostgreSQL 互換性を備え、複数リージョンにわたる水平スケーラビリティと高可用性を提供する分散 SQL データベースです。`pgvector` 拡張によるネイティブなベクトル検索機能により、分散環境でのベクトル埋め込みの保存とクエリに適しています。
 
-## Maven 依存関係
+## Maven 依存関係 {#maven-dependency}
 
 :::note
 YugabyteDB サポートは `langchain4j-community` の一部であるため、バージョン `1.25.0-beta35` 以降で利用可能になります。
@@ -21,11 +21,11 @@ YugabyteDB サポートは `langchain4j-community` の一部であるため、�
 ```
 
 
-## API
+## API {#apis}
 
 YugabyteDB 統合は主に次の 3 つのクラスを提供します。
 
-### `YugabyteDBEmbeddingStore`
+### `YugabyteDBEmbeddingStore` {#yugabytedbembeddingstore}
 
 ベクトル埋め込みの保存と検索を行うメインのインターフェースです。LangChain4j の `EmbeddingStore` インターフェースを実装し、次のメソッドを提供します。
 - 埋め込みの追加（単一またはバッチ）
@@ -33,7 +33,7 @@ YugabyteDB 統合は主に次の 3 つのクラスを提供します。
 - 埋め込みの削除
 - メタデータによるフィルタリング
 
-### `YugabyteDBEngine`
+### `YugabyteDBEngine` {#yugabytedbengine}
 
 HikariCP を使用してデータベース接続とコネクションプーリングを管理します。このクラスは次を行います。
 - JDBC 接続設定の処理
@@ -41,7 +41,7 @@ HikariCP を使用してデータベース接続とコネクションプーリ�
 - PostgreSQL JDBC ドライバーと YugabyteDB Smart Driver の両方をサポート
 - SSL/TLS 設定オプションの提供
 
-### `YugabyteDBSchema`
+### `YugabyteDBSchema` {#yugabytedbschema}
 
 次を含むデータベーススキーマ設定を定義します。
 - テーブル名とカラム名
@@ -50,9 +50,9 @@ HikariCP を使用してデータベース接続とコネクションプーリ�
 - メタデータ保存設定
 - テーブル作成設定
 
-## 使用例
+## 使用例 {#usage-examples}
 
-### 基本的な YugabyteDBEmbeddingStore
+### 基本的な YugabyteDBEmbeddingStore {#basic-yugabytedbembeddingstore}
 
 `YugabyteDBEmbeddingStore` インスタンスの作成方法は次のとおりです。
 
@@ -64,9 +64,9 @@ YugabyteDBEmbeddingStore store = YugabyteDBEmbeddingStore.builder()
 
 `<builderParameters>` には `dimension` と `engine` が必須で、その他はオプションです。
 
-## パラメータ概要
+## パラメータ概要 {#parameter-summary}
 
-### YugabyteDBEngine パラメータ
+### YugabyteDBEngine パラメータ {#yugabytedbengine-parameters}
 
 | パラメータ | 説明 | デフォルト値 | 必須/オプション |
 | --- | --- | --- | --- |
@@ -86,7 +86,7 @@ YugabyteDBEmbeddingStore store = YugabyteDBEmbeddingStore.builder()
 | `maxLifetime` | 接続の最大生存時間（ミリ秒） | `900000` | オプション |
 | `applicationName` | 接続識別用のアプリケーション名 | `langchain4j-yugabytedb` | オプション |
 
-### YugabyteDBEmbeddingStore パラメータ
+### YugabyteDBEmbeddingStore パラメータ {#yugabytedbembeddingstore-parameters}
 
 | パラメータ | 説明 | デフォルト値 | 必須/オプション |
 | --- | --- | --- | --- |
@@ -103,9 +103,9 @@ YugabyteDBEmbeddingStore store = YugabyteDBEmbeddingStore.builder()
 | `createTableIfNotExists` | 埋め込みテーブルを自動作成するかどうか | `true` | オプション |
 | `metadataStorageConfig` | 埋め込みに関連するメタデータ処理用の設定オブジェクト。次の 3 つの保存モードをサポートします：<br/>• `COMBINED_JSONB`：クエリ最適化向けに JSONB 形式で動的メタデータを保存（推奨）<br/>• `COMBINED_JSON`：JSON として動的メタデータを保存<br/>• `COLUMN_PER_KEY`：メタデータキーを事前に把握している場合の静的メタデータ向け | `COMBINED_JSONB` | オプション |
 
-### インデックス設定
+### インデックス設定 {#index-configuration}
 
-#### HNSW インデックスパラメータ
+#### HNSW インデックスパラメータ {#hnsw-index-parameters}
 
 | パラメータ | 説明 | デフォルト値 | 必須/オプション |
 | --- | --- | --- | --- |
@@ -114,11 +114,11 @@ YugabyteDBEmbeddingStore store = YugabyteDBEmbeddingStore.builder()
 | `metricType` | 距離メトリクス：`COSINE`、`EUCLIDEAN`、または `DOT_PRODUCT` | `COSINE` | オプション |
 | `name` | カスタムインデックス名 | 自動生成 | オプション |
 
-#### NoIndex
+#### NoIndex {#noindex}
 
 インデックスなしのシーケンシャルスキャンには `new NoIndex()` を使用します。小規模データセット（< 10,000 ベクトル）や正確な結果が必要な場合に最適です。
 
-### 基本的な使い方
+### 基本的な使い方 {#basic-usage}
 
 ```java
 // Create engine first
@@ -146,7 +146,7 @@ YugabyteDBEmbeddingStore store = YugabyteDBEmbeddingStore.builder()
     .build();
 ```
 
-### YugabyteDBEngine の使用
+### YugabyteDBEngine の使用 {#using-yugabytedbengine}
 
 接続設定をより細かく制御するには、`YugabyteDBEngine` を使用します。
 
@@ -175,11 +175,11 @@ YugabyteDBEmbeddingStore store = YugabyteDBEmbeddingStore.builder()
     .build();
 ```
 
-### ベクトルインデックス設定
+### ベクトルインデックス設定 {#vector-index-configuration}
 
 YugabyteDB は類似度検索の最適化のため、異なるベクトルインデックスタイプをサポートします。
 
-#### HNSW インデックス（推奨）
+#### HNSW インデックス（推奨） {#hnsw-index-recommended}
 
 ```java
 // Create engine
@@ -206,7 +206,7 @@ YugabyteDBEmbeddingStore store = YugabyteDBEmbeddingStore.builder()
     .build();
 ```
 
-#### インデックスなし（シーケンシャルスキャン）
+#### インデックスなし（シーケンシャルスキャン） {#no-index-sequential-scan}
 
 ```java
 // Create engine
@@ -226,7 +226,7 @@ YugabyteDBEmbeddingStore store = YugabyteDBEmbeddingStore.builder()
     .build();
 ```
 
-### 埋め込みの追加と検索
+### 埋め込みの追加と検索 {#adding-and-searching-embeddings}
 
 ```java
 // Create engine first
@@ -268,7 +268,7 @@ matches.forEach(match -> {
 });
 ```
 
-### メタデータ保存設定
+### メタデータ保存設定 {#metadata-storage-configuration}
 
 YugabyteDB は異なるメタデータ保存モードをサポートします。
 
@@ -304,7 +304,7 @@ YugabyteDBEmbeddingStore store = YugabyteDBEmbeddingStore.builder()
     .build();
 ```
 
-### ドライバー設定
+### ドライバー設定 {#driver-configuration}
 
 YugabyteDB は PostgreSQL JDBC ドライバーと YugabyteDB Smart Driver の両方をサポートします。
 
@@ -341,9 +341,9 @@ YugabyteDBEmbeddingStore smartStore = YugabyteDBEmbeddingStore.builder()
 ```
 
 
-## インデックスタイプ
+## インデックスタイプ {#index-types}
 
-### HNSW（ybhnsw）— 推奨
+### HNSW（ybhnsw）— 推奨 {#hnsw-ybhnsw---recommended}
 
 - **最適な用途**：ほとんどのユースケース、特に大規模データセット
 - **パフォーマンス**：高い再現率を伴う高速な近似類似度検索
@@ -351,26 +351,26 @@ YugabyteDBEmbeddingStore smartStore = YugabyteDBEmbeddingStore.builder()
   - `m`（デフォルト：16）：レイヤーあたりの最大接続数
   - `efConstruction`（デフォルト：64）：構築品質
 
-### NoIndex — シーケンシャルスキャン
+### NoIndex — シーケンシャルスキャン {#noindex---sequential-scan}
 
 - **最適な用途**：小規模データセット（< 10,000 ベクトル）、または正確な結果が必要な場合
 - **パフォーマンス**：正確な検索ですが、データセットの成長に伴い遅くなります
 
-## 既知の制限
+## 既知の制限 {#known-limitations}
 
 - ベクトル操作には YugabyteDB で `pgvector` 拡張を有効にする必要があります
 - 同一テーブル内のすべての埋め込みでベクトル次元は一致している必要があります
 - HNSW インデックスパラメータ（`m`、`efConstruction`）はパフォーマンスとメモリ使用量の両方に影響します
 - シーケンシャルスキャン（NoIndex）は小規模データセット（< 10,000 ベクトル）にのみ推奨されます
 
-## パフォーマンスの考慮事項
+## パフォーマンスの考慮事項 {#performance-considerations}
 
 - **HNSW インデックス**：大規模データセットの本番利用に最適で、高速な近似検索を提供します
 - **NoIndex**：小規模データセット、または正確な結果が必要な場合にのみ適します
 - **コネクションプーリング**：ワークロードに応じて `maxPoolSize` と `minPoolSize` を設定してください
 - **ドライバーの選択**：互換性向上のため、YugabyteDB は PostgreSQL JDBC ドライバーを推奨しています
 
-## 例
+## 例 {#examples}
 
 - [YugabyteDBEmbeddingStoreExample](https://github.com/langchain4j/langchain4j-examples/blob/main/yugabytedb-example/src/main/java/YugabyteDBEmbeddingStoreExample.java) - Testcontainers を使った基本例
 - [YugabyteDBEmbeddingStoreWithMetadataExample](https://github.com/langchain4j/langchain4j-examples/blob/main/yugabytedb-example/src/main/java/YugabyteDBEmbeddingStoreWithMetadataExample.java) - JSONB 保存によるメタデータフィルタリング

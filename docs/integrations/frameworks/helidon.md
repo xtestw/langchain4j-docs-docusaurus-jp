@@ -2,7 +2,7 @@
 sidebar_position: 9
 ---
 
-# Helidon
+# Helidon {#helidon}
 
 [Helidon](https://helidon.io/)はLangChain4j統合モジュールを提供し、Helidonのプログラミングモデルとスタイルを活用しながらAI駆動アプリケーションの構築を簡素化します。
 

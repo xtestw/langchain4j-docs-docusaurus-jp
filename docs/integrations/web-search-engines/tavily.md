@@ -2,11 +2,11 @@
 sidebar_position: 4
 ---
 
-# Tavily
+# Tavily {#tavily}
 
 https://tavily.com/
 
-## Maven依存関係
+## Maven依存関係 {#maven-dependency}
 
 ```xml
 
@@ -17,10 +17,10 @@ https://tavily.com/
 </dependency>
 ```
 
-## API
+## API {#apis}
 
 - `TavilyWebSearchEngine`
 
-## 例
+## 例 {#examples}
 
 - [ウェブ検索を使用した高度なRAG](https://github.com/langchain4j/langchain4j-examples/blob/main/rag-examples/src/main/java/_3_advanced/_08_Advanced_RAG_Web_Search_Example.java)

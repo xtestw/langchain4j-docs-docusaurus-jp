@@ -1,10 +1,10 @@
-# Google Cloud SQL for PostgreSQL
+# Google Cloud SQL for PostgreSQL {#google-cloud-sql-for-postgresql}
 
 [Cloud SQL](https://cloud.google.com/sql/docs/postgres)は、高性能、シームレスな統合、印象的なスケーラビリティを提供する完全管理型のリレーショナルデータベースサービスです。Cloud SQLはPostgreSQLと100%互換性があります。Cloud SQLのLangchain統合を活用して、データベースアプリケーションをAI駆動のエクスペリエンスに拡張しましょう。
 
 このモジュールはCloud SQL for PostgreSQLデータベースによってバックアップされた`EmbeddingStore`を実装しています。
 
-## 始める前に
+## 始める前に {#before-you-begin}
 
 このライブラリを使用するには、まず以下の手順を実行する必要があります：
 
@@ -13,7 +13,7 @@
 3. [CloudSQL APIを有効にします。](https://console.cloud.google.com/flows/enableapi?apiid=sql.googleapis.com)
 4. [認証を設定します。](https://googleapis.dev/python/google-api-core/latest/auth.html)
 
-### Maven依存関係
+### Maven依存関係 {#maven-dependency}
 
 ```xml
 <dependency>
@@ -23,7 +23,7 @@
 </dependency>
 ```
 
-## PostgresEmbeddingStoreの使用方法
+## PostgresEmbeddingStoreの使用方法 {#postgresembeddingstore-usage}
 
 ベクトルストアを使用してテキスト埋め込みデータを保存し、ベクトル検索を実行します。`PostgresEmbeddingStore`のインスタンスは、提供された`Builder`を設定することで作成でき、以下が必要です：
 

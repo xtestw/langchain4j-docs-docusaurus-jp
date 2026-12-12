@@ -2,12 +2,12 @@
 sidebar_position: 18
 ---
 
-# Cloudflare Workers AI
+# Cloudflare Workers AI {#cloudflare-workers-ai}
 
 https://developers.cloudflare.com/workers-ai/
 
 
-## Maven依存関係
+## Maven依存関係 {#maven-dependency}
 
 ```xml
 <dependency>
@@ -18,13 +18,13 @@ https://developers.cloudflare.com/workers-ai/
 ```
 
 
-## API
+## API {#apis}
 
 - `WorkersAiChatModel`
 - `WorkersAiLanguageModel`
 
 
-## 例
+## 例 {#examples}
 
 - [WorkerAIChatModelIT](https://github.com/langchain4j/langchain4j/blob/main/langchain4j-workers-ai/src/test/java/dev/langchain4j/model/workersai/WorkersAiChatModelIT.java)
 - [WorkerAILanguageModelIT](https://github.com/langchain4j/langchain4j/blob/main/langchain4j-workers-ai/src/test/java/dev/langchain4j/model/workersai/WorkersAiLanguageModelIT.java)

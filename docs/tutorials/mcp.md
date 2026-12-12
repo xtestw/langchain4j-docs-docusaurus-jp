@@ -4,7 +4,7 @@ sidebar_label: "Model Context Protocol（MCP）"
 description: "LangChain4j を Java MCP クライアントとして使う：Streamable HTTP または stdio で Model Context Protocol サーバーに接続し、そのツール・リソース・プロンプトを利用します。"
 ---
 
-# モデルコンテキストプロトコル（MCP）
+# モデルコンテキストプロトコル（MCP） {#model-context-protocol-mcp}
 
 :::note
 MCP クライアントは `executeToolAsync(...)` を使用して、スレッドをブロックせずにツールを実行できます。これは
@@ -43,9 +43,9 @@ Docker stdio トランスポートもサポートしています。
 チャットモデルや AI サービスに MCP サーバーが提供するツールを実行させるには、
 MCP ツールプロバイダーのインスタンスを作成する必要があります。
 
-## MCP ツールプロバイダーの作成
+## MCP ツールプロバイダーの作成 {#creating-an-mcp-tool-provider}
 
-### MCP トランスポート
+### MCP トランスポート {#mcp-transport}
 
 まず、MCP トランスポートのインスタンスが必要です。
 
@@ -148,7 +148,7 @@ JDK、OkHttp、Apache のクライアントはサポートしています。Spri
 複数のトランスポートで共有するには、自分で構築して `.httpClient(client)` で渡してください。その場合トランスポートは
 それを閉じることはなく、トランスポートに `timeout(...)` を設定することもできません。
 
-#### 呼び出しごとのコンテキスト
+#### 呼び出しごとのコンテキスト {#per-call-context}
 
 アプリケーションによっては、リクエストごとの情報をスレッドローカルのコンテキストに保持します。たとえばトレーシングスパン、
 SLF4J MDC、セキュリティコンテキストなどです。Streamable HTTP トランスポートは、別のスレッドでリクエストを準備し、
@@ -204,7 +204,7 @@ McpTransport transport = DockerMcpTransport.builder()
     .build();
 ```
 
-### MCP クライアント
+### MCP クライアント {#mcp-client}
 
 トランスポートから MCP クライアントを作成するには：
 
@@ -218,9 +218,9 @@ McpClient mcpClient = DefaultMcpClient.builder()
 クライアントキーは任意ですが、特に複数の MCP クライアントがあり、
 それらを区別する必要がある場合は、設定することをお勧めします。
 
-クライアントの構築時にサーバーへ接続するため、サーバーに到達できないか応答が遅いと `build()` は例外をスローします。制限時間は `initializationTimeout`、プロトコルバージョンを自動検出する場合は `protocolDetectionTimeout` も適用されます（[プロトコルバージョン](#プロトコルバージョン)を参照）。構築に失敗すると、クライアントはトランスポートを停止し、その試行で開始したサブプロセス、コンテナ、接続を解放します。トランスポートは引き続き呼び出し元が所有し、再試行または終了できます。構築に成功した場合のみクライアントがトランスポートを所有し、自身の終了時にそれを閉じます。カスタム `McpTransport` は `start()` で取得した資源を `stop()` で解放してください。デフォルトの `stop()` は何もしません。
+クライアントの構築時にサーバーへ接続するため、サーバーに到達できないか応答が遅いと `build()` は例外をスローします。制限時間は `initializationTimeout`、プロトコルバージョンを自動検出する場合は `protocolDetectionTimeout` も適用されます（[プロトコルバージョン](#protocol-version)を参照）。構築に失敗すると、クライアントはトランスポートを停止し、その試行で開始したサブプロセス、コンテナ、接続を解放します。トランスポートは引き続き呼び出し元が所有し、再試行または終了できます。構築に成功した場合のみクライアントがトランスポートを所有し、自身の終了時にそれを閉じます。カスタム `McpTransport` は `start()` で取得した資源を `stop()` で解放してください。デフォルトの `stop()` は何もしません。
 
-### プロトコルバージョン
+### プロトコルバージョン {#protocol-version}
 
 MCP クライアントは、レガシープロトコル（2025-11-25）とモダンな
 ステートレスプロトコル（2026-07-28）の両方をサポートしています。デフォルトでは、クライアントはサーバーの
@@ -269,7 +269,7 @@ McpClient mcpClient = DefaultMcpClient.builder()
 サーバーが認識しないメソッドを受け取ったときに不適切に反応する場合の回避策にもなります。古い MCP サーバーの
 実装の中には、エラーで応答する代わりに、未知のリクエストで終了してしまうものがあります。
 
-### MCP ツールプロバイダー
+### MCP ツールプロバイダー {#mcp-tool-provider}
 
 最後に、クライアントから MCP ツールプロバイダーを作成します：
 
@@ -471,7 +471,7 @@ Bot bot = AiServices.builder(Bot.class)
 そのうちキーのないクライアントがあれば、キーは一切保持されません。これらのツールもそのクライアントに届くためです。上記のチェックでは、それらのサーバーがすべて信頼できる場合にのみスキップされます。
 クライアントが 1 つだけの場合、そのソースは当該クライアントの通常ツールと同じなので、区別するには `toolName()` を確認してください。
 
-### MCP ツール名のマッピング
+### MCP ツール名のマッピング {#mcp-tool-name-mapping}
 
 複数の MCP サーバーを使用していて、それらが衝突する名前のツールを公開している場合（または単に不適切に選ばれた名前を
 調整したい場合）、ツール名マッピング関数を適用すると便利です。
@@ -491,7 +491,7 @@ McpToolProvider toolProvider = McpToolProvider.builder()
 この後、ツールプロバイダーが返す `ToolSpecification` オブジェクトにはマッピング後の（論理）名が含まれますが、
 生成される `ToolExecutor` オブジェクトは、ツールを呼び出す際にサーバーへ元の（物理）名を渡すように固定されます。
 
-### MCP ツール仕様のマッピング
+### MCP ツール仕様のマッピング {#mcp-tool-specification-mapping}
 
 上記の MCP ツールのマッピングと同様に、`ToolSpecification` 全体をマッピングすることもできます：
 ```java
@@ -507,7 +507,7 @@ McpToolProvider toolProvider = McpToolProvider.builder()
         .build();
 ```
 
-### MCP ツールのメタデータ
+### MCP ツールのメタデータ {#mcp-tool-metadata}
 
 MCP プロトコルでは、サーバーが各ツールに対して、アノテーションの形式で、またはツール定義の `_meta` フィールドで、
 追加のメタデータを提供できます。
@@ -589,7 +589,7 @@ ToolCallPolicy policy = ToolCallPolicy.strictest(
 
 埋め込みバイナリリソース、音声、その他未対応のコンテンツ型は明示的に失敗します。必要なアプリケーションは `DefaultMcpClient.Builder.toolResultConverter(...)` でカスタムコンバーターを設定できます。`structuredContent` を持つ応答は別扱いとなり、このコンバーターは呼び出されません。
 
-### MCP ツール結果のメタデータ
+### MCP ツール結果のメタデータ {#mcp-tool-result-metadata}
 
 実際の結果に加えて、MCP サーバーはツール呼び出しのレスポンスに `_meta` オブジェクトを添付できます。
 これは、アプリケーションには必要だが LLM には不要なデータ、たとえばツールが作成した
@@ -650,7 +650,7 @@ LLM 向けに書かれています。そのため `McpApplicationErrorException`
 アプリケーションレベルのエラー（単なる `ToolExecutionException`）も同様です。
 [エラー処理](/tutorials/tools#error-handling)を参照してください。
 
-### HTTP ヘッダーとして運ばれるツールパラメータ
+### HTTP ヘッダーとして運ばれるツールパラメータ {#tool-parameters-carried-as-http-headers}
 
 Streamable HTTP 上の 2026-07-28 プロトコルでは、サーバーは、選択したツールの引数をリクエスト本文に加えて
 HTTP ヘッダーとして送信するよう要求でき、これによりプロキシや
@@ -685,7 +685,7 @@ HTTP ヘッダーとして送信するよう要求でき、これによりプロ
 ヘッダーは省略され、警告がログに記録されます。先に `listTools()` を呼び出してください。ツールプロバイダーは
 これを自動的に行います。
 
-## `_meta` フィールドの提供
+## `_meta` フィールドの提供 {#providing-_meta-fields}
 
 MCP プロトコルでは、クライアントがサーバーに送信するすべてのリクエストと通知の `params` に `_meta` オブジェクトを
 添付できます。これは、
@@ -712,7 +712,7 @@ AI サービス呼び出しの `InvocationContext` が含まれます。これ�
 どの操作が実行されているかに基づいて
 メタデータを変えることができます。
 
-## ロギング
+## ロギング {#logging}
 
 MCP プロトコルは、サーバーがクライアントにログメッセージを送信する方法も定義しています。
 デフォルトでは、クライアントはこれらのログ
@@ -729,7 +729,7 @@ McpClient mcpClient = new DefaultMcpClient.Builder()
     .build();
 ```
 
-## MCP リスナー
+## MCP リスナー {#mcp-listeners}
 
 MCP クライアントは、クライアントの存続期間中に発生するイベントを
 リッスンできるリスナーをサポートしています。インターフェース
@@ -752,14 +752,14 @@ McpClient mcpClient = DefaultMcpClient.builder()
     .build();
 ```
 
-## リソース
+## リソース {#resources}
 
 リソースを扱う方法は 2 つあります。アプリケーションが MCP クライアントの
 リソース関連メソッドを呼び出してプログラムからリソースにアクセスするか、合成ツール（リソースの一覧を取得するツールと
 リソースの内容を取得するツールの 2 つ）を介してリソースを
 LLM 呼び出しに自動的に公開し、チャットモデルが自らリソースを参照できるようにするオプションがあります。
 
-### プログラムによるリソースアクセス
+### プログラムによるリソースアクセス {#accessing-resources-programmatically}
 
 サーバー上の [MCP リソース](https://modelcontextprotocol.io/docs/concepts/resources)の一覧を取得するには、
 `client.listResources()` を使用します。リソーステンプレートの場合は `client.listResourceTemplates()` を使用します。
@@ -771,7 +771,7 @@ LLM 呼び出しに自動的に公開し、チャットモデルが自らリソ�
 たとえば URI がディレクトリを表す場合などです）。各 `McpResourceContents` オブジェクトは、
 バイナリ blob（`McpBlobResourceContents`）またはテキスト（`McpTextResourceContents`）のいずれかを表します。
 
-### 合成ツールによるリソースの自動公開
+### 合成ツールによるリソースの自動公開 {#exposing-resources-automatically-via-synthetic-tools}
 
 `McpToolProvider` を構築する際に、ビルダーで `McpResourcesAsToolsPresenter` インスタンスを設定すると、
 MCP ツールプロバイダーは `provideTools` メソッドの結果に 2 つの合成ツールを自動的に追加します。
@@ -814,12 +814,12 @@ MCP サーバー名と URI です。
 これらのツールとその引数の説明をカスタマイズする必要がある場合は、
 `DefaultMcpResourcesAsToolsPresenter.Builder` のメソッドを使ってオーバーライドします。
 
-### リソースのサブスクリプション
+### リソースのサブスクリプション {#resource-subscriptions}
 
 MCP プロトコルは[リソースのサブスクリプション](https://modelcontextprotocol.io/specification/2025-11-25/server/resources#subscriptions)をサポートしており、
 サーバー上のリソースが変更されたときにクライアントが通知を受け取れます。
 
-#### レガシープロトコル（2025-11-25）
+#### レガシープロトコル（2025-11-25） {#legacy-protocol-2025-11-25}
 
 特定のリソースの更新をサブスクライブするには、`client.subscribeToResource(uri)` を使用します。
 サーバーがリソースを更新すると、`notifications/resources/updated` 通知が送信されます。
@@ -842,7 +842,7 @@ mcpClient.subscribeToResource("file:///status");
 mcpClient.unsubscribeFromResource("file:///status");
 ```
 
-#### モダンプロトコル（2026-07-28）
+#### モダンプロトコル（2026-07-28） {#modern-protocol-2026-07-28}
 
 モダンプロトコルでは、複数の URI を受け取り
 サブスクリプション ID を返す `subscribeToResources` を使用します：
@@ -883,7 +883,7 @@ McpClient mcpClient = DefaultMcpClient.builder()
     .build();
 ```
 
-## プロンプト
+## プロンプト {#prompts}
 
 サーバーから [MCP プロンプト](https://modelcontextprotocol.io/docs/concepts/prompts)の一覧を取得するには、
 `client.listPrompts()` を使用します。このメソッドは `McpPrompt` の List を返します。`McpPrompt` には
@@ -899,7 +899,7 @@ McpClient mcpClient = DefaultMcpClient.builder()
 プロンプトメッセージの `role` が `assistant` でテキスト以外のコンテンツを含む場合は、例外がスローされます。
 バイナリ blob コンテンツを含むメッセージの `ChatMessage` への変換は、ロールにかかわらずサポートされていません。
 
-## Docker 経由での GitHub MCP サーバーの利用
+## Docker 経由での GitHub MCP サーバーの利用 {#using-the-github-mcp-server-through-docker}
 
 次に、モデルコンテキストプロトコル（MCP）を使って、AI モデルと外部ツールを標準化された方法で橋渡しする方法を見てみましょう。
 次の例では、LangChain4j の MCP クライアントを通じて GitHub とやり取りし、公開 GitHub リポジトリの最新のコミットを取得して要約します。
@@ -909,7 +909,7 @@ McpClient mcpClient = DefaultMcpClient.builder()
 アイデアは、Docker でローカル実行されている GitHub MCP サーバーに接続して最新のコミットを取得・要約する Java アプリケーションを構築することです。
 この例では、MCP の stdio トランスポート機構を使って、Java アプリケーションと GitHub MCP サーバーの間で通信します。
 
-## Docker での GitHub MCP サーバーのパッケージングと実行
+## Docker での GitHub MCP サーバーのパッケージングと実行 {#packaging-and-executing-the-github-mcp-server-in-docker}
 
 GitHub とやり取りするには、まず Docker で GitHub MCP サーバーをセットアップする必要があります。
 GitHub MCP サーバーは、モデルコンテキストプロトコルを通じて GitHub とやり取りするための標準化されたインターフェースを提供します。
@@ -931,7 +931,7 @@ REPOSITORY   TAG         IMAGE ID        SIZE
 mcp/github   latest      b141704170b1    173MB
 ```
 
-## ツールプロバイダーの開発
+## ツールプロバイダーの開発 {#developing-the-tool-provider}
 
 LangChain4j を使って GitHub MCP サーバーに接続する `McpGithubToolsExample` という Java クラスを作成しましょう。このクラスは次のことを行います：
 
@@ -989,7 +989,7 @@ public static void main(String[] args) throws Exception {
 
 > **注意**：この例は Docker を使用しているため、`/usr/local/bin/docker` にある Docker コマンドを実行します（パスはお使いの OS に合わせて変更してください）。Docker の代わりに Podman を使用したい場合は、コマンドを適宜変更してください。
 
-## コードの実行
+## コードの実行 {#executing-the-code}
 
 例を実行するには、システムで Docker が起動して動作していることを確認してください。
 また、環境変数 `OPENAI_API_KEY` に OpenAI API キーを設定してください。
@@ -1017,7 +1017,7 @@ Here are the summaries of the last three commits in the LangChain4j GitHub repos
 All commits were made by the same author, Dmytro Liubarskyi, on the same day, focusing on updating various GitHub Actions to newer versions.
 ```
 
-## AI サービスなしでの MCP の利用
+## AI サービスなしでの MCP の利用 {#using-mcp-without-ai-services}
 
 前の例では、高レベルの AI Services API で MCP を使用する方法を示しました。ただし、低レベル API を通じて MCP を使用することもできます。
 構築した `DefaultMcpClient` インスタンスを手動で使用して、サーバーに対してコマンドを実行できます。いくつかの例：
@@ -1071,7 +1071,7 @@ MCP クライアントは `executeToolAsync(...)` でスレッドをブロック
 [ノンブロッキングとリアクティブ](/tutorials/non-blocking)を参照してください。
 :::
 
-## ツールキャッシュに関する注意
+## ツールキャッシュに関する注意 {#notes-about-tool-caching}
 
 `DefaultMcpClient` は MCP ツールの内部キャッシュを保持します。一度取得されると、
 サーバーがリストが更新されたという通知を送信しない限り、ツールリストが
@@ -1113,7 +1113,7 @@ McpClient mcpClient = new DefaultMcpClient.Builder()
 定義コピー中に 500 段を超えて入れ子になったツールも除外します。
 この 2 つの制限は固定です。ツールがどちらかに達すると警告がそう述べ、スキーマはサーバー側で簡略化する必要があります。
 
-## MCP レジストリクライアント
+## MCP レジストリクライアント {#mcp-registry-client}
 
 LangChain4j は、
 [MCP レジストリ](https://registry.modelcontextprotocol.io/docs#/)と通信できる別のクライアント実装も提供しています。現時点では、

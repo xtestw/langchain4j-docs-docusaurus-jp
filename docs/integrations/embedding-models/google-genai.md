@@ -1,11 +1,11 @@
-# Google Gen AI Embeddings（実験的）
+# Google Gen AI Embeddings（実験的） {#google-gen-ai-embeddings-experimental}
 
 https://github.com/googleapis/java-genai
 
 この統合は公式の Google Gen AI Java SDK（`com.google.genai:google-genai`）を使用します。
 **実験的（Experimental）** とマークされており、API と実装は将来のリリースで変更される可能性があります。
 
-## Maven 依存関係
+## Maven 依存関係 {#maven-dependency}
 
 ```xml
 <dependency>
@@ -15,11 +15,11 @@ https://github.com/googleapis/java-genai
 </dependency>
 ```
 
-## API Key
+## API Key {#api-key}
 
 API キーはこちらで無料取得できます：https://ai.google.dev/gemini-api/docs/api-key 。
 
-## 利用可能なモデル
+## 利用可能なモデル {#models-available}
 
 [利用可能な埋め込みモデル](https://ai.google.dev/gemini-api/docs/embeddings#model-versions)を参照してください。例：
 
@@ -27,9 +27,9 @@ API キーはこちらで無料取得できます：https://ai.google.dev/gemini
 * `gemini-embedding-2` — ネイティブマルチモーダル。タスクタイプパラメータは使用しません（Gemini Embedding 2 でのタスク指示の仕組みは
   [Google AI Gemini Embeddings](/integrations/embedding-models/google-ai-gemini) を参照）。
 
-## GoogleGenAiEmbeddingModel
+## GoogleGenAiEmbeddingModel {#googlegenaiembeddingmodel}
 
-### 基本的な使い方
+### 基本的な使い方 {#basic-usage}
 
 ```java
 EmbeddingModel embeddingModel = GoogleGenAiEmbeddingModel.builder()
@@ -41,7 +41,7 @@ Response<Embedding> response = embeddingModel.embed("Hello, world!");
 Embedding embedding = response.content();
 ```
 
-### 埋め込みモデルの設定
+### 埋め込みモデルの設定 {#configuring-the-embedding-model}
 
 ```java
 EmbeddingModel embeddingModel = GoogleGenAiEmbeddingModel.builder()
@@ -55,7 +55,7 @@ EmbeddingModel embeddingModel = GoogleGenAiEmbeddingModel.builder()
     .build();
 ```
 
-## リクエスト/レスポンス API と機能
+## リクエスト/レスポンス API と機能 {#requestresponse-api-and-capabilities}
 
 便利メソッドやビルダーレベルの `taskType(...)` に加え、`GoogleGenAiEmbeddingModel` は呼び出しごとのパラメータを持つリクエスト/レスポンス API をサポートします：
 
@@ -94,7 +94,7 @@ Embedding embedding = response.embeddings().get(0);
 リクエスト/レスポンス API については [Embedding Model](/tutorials/rag#embedding-model)、リスナーについては
 [Observability](/tutorials/observability) を参照してください。
 
-## 詳細
+## 詳細 {#learn-more}
 
 Gemini 埋め込みモデルの詳細は
 [ドキュメント](https://ai.google.dev/gemini-api/docs/embeddings)を参照してください。

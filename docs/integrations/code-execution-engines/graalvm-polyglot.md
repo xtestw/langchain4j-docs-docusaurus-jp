@@ -2,7 +2,7 @@
 sidebar_position: 2
 ---
 
-# GraalVM Polyglot/Truffle
+# GraalVM Polyglot/Truffle {#graalvm-polyglottruffle}
 
 :::danger
 ⚠️ セキュリティ警告：高リスクなコード実行
@@ -12,7 +12,7 @@ sidebar_position: 2
 ❗ 本番環境では使用しないでください！
 :::
 
-## Maven依存関係
+## Maven依存関係 {#maven-dependency}
 
 ```xml
 <dependency>
@@ -22,7 +22,7 @@ sidebar_position: 2
 </dependency>
 ```
 
-## API
+## API {#apis}
 
 - `GraalVmJavaScriptExecutionEngine`
 - `GraalVmJavaScriptExecutionTool`
@@ -30,7 +30,7 @@ sidebar_position: 2
 - `GraalVmPythonExecutionTool`
 
 
-## 戻り値
+## 戻り値 {#return-value}
 
 `execute(String code)` は、コードが stdout と stderr に出力した内容と、コードが評価された値の両方を含む
 単一の文字列を返します。
@@ -71,7 +71,7 @@ engine.execute("x = 1");
 失敗する前にコードが出力した内容は失われます。
 
 
-## 例
+## 例 {#examples}
 
 - [GraalVmJavaScriptExecutionEngineTest](https://github.com/langchain4j/langchain4j/blob/main/code-execution-engines/langchain4j-code-execution-engine-graalvm-polyglot/src/test/java/dev/langchain4j/code/graalvm/GraalVmJavaScriptExecutionEngineTest.java)
 - [GraalVmJavaScriptExecutionToolIT](https://github.com/langchain4j/langchain4j/blob/main/code-execution-engines/langchain4j-code-execution-engine-graalvm-polyglot/src/test/java/dev/langchain4j/agent/tool/graalvm/GraalVmJavaScriptExecutionToolIT.java)

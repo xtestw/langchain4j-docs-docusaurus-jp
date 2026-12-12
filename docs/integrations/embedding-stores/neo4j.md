@@ -4,13 +4,13 @@ sidebar_position: 16
 
 
 
-# Neo4j
+# Neo4j {#neo4j}
 
 [Neo4j](https://neo4j.com/) は、接続されたデータを管理するために設計された高性能なオープンソースのグラフデータベースです。
 Neo4j のネイティブグラフモデルは、ソーシャルグラフ、レコメンデーションシステム、ナレッジネットワークなど、複雑で高度に相互接続された領域のモデリングに最適です。
 LangChain4j との統合により、Langchain4j ライブラリ内で [Neo4j Vector](https://github.com/neo4j-documentation/labs-pages/blob/publish/modules/genai-ecosystem/pages/vector-search.adoc) 機能を利用できます。
 
-## Maven依存関係
+## Maven依存関係 {#maven-dependency}
 
 ```xml
 <dependency>
@@ -32,7 +32,7 @@ LangChain4j との統合により、Langchain4j ライブラリ内で [Neo4j Vec
     <version>1.25.0-beta35</version>
 </dependency>
 ```
-## API
+## API {#apis}
 
 LangChain4j は Neo4j 連携用に次のクラスを提供します：
 - `Neo4jEmbeddingStore`：EmbeddingStore インターフェースを実装し、Neo4j データベースへのベクトル埋め込みの保存と照会を可能にします。
@@ -43,9 +43,9 @@ LangChain4j は Neo4j 連携用に次のクラスを提供します：
 - `Neo4jEmbeddingStoreIngestor`：`ParentChildEmbeddingStoreIngestor` インターフェースを実装し、多段階変換パイプラインを実行します：ドキュメント変換、セグメント分割、子セグメントへの追加変換（任意）、埋め込み生成、親子関係と埋め込みの Neo4j への保存。
 - `Neo4jChatMemoryStore`：`ChatMemoryStore` インターフェースを実装し、Neo4j グラフデータベースで会話メッセージを保存・取得します。Neo4j のノードとリレーションシップでチャット履歴を効率的に照会・永続化できます。
 
-## 使用例
+## 使用例 {#usage-examples}
 
-### Neo4jEmbeddingStore
+### Neo4jEmbeddingStore {#neo4jembeddingstore}
 
 `Neo4jEmbeddingStore` インスタンスの作成方法：
 
@@ -335,35 +335,35 @@ Map<String, Object> params = Map.of("ids", nodeIds);
 final List<Record> list = session.run(cypher, params).list();
 ```
 
-#### Spring Boot starter
+#### Spring Boot starter {#spring-boot-starter}
 
 **Spring Boot starter** を作成する場合、Neo4j starter は現時点で次の `application.properties` を提供します：
 
 ```properties
 
-# the builder.dimension(dimension) method
+# the builder.dimension(dimension) method {#the-builderdimensiondimension-method}
 langchain4j.community.neo4j.dimension=<dimension>
-# the builder.withBasicAuth(uri, username, password) method
+# the builder.withBasicAuth(uri, username, password) method {#the-builderwithbasicauthuri-username-password-method}
 langchain4j.community.neo4j.auth.uri=<boltURI>
 langchain4j.community.neo4j.auth.user=<username>
 langchain4j.community.neo4j.auth.password=<password>
-# the builder.label(label) method
+# the builder.label(label) method {#the-builderlabellabel-method}
 langchain4j.community.neo4j.label=<label>
-# the builder.indexName(indexName) method
+# the builder.indexName(indexName) method {#the-builderindexnameindexname-method}
 langchain4j.community.neo4j.indexName=<indexName>
-# the builder.metadataPrefix(metadataPrefix) method
+# the builder.metadataPrefix(metadataPrefix) method {#the-buildermetadataprefixmetadataprefix-method}
 langchain4j.community.neo4j.metadataPrefix=<metadataPrefix>
-# the builder.embeddingProperty(embeddingProperty) method
+# the builder.embeddingProperty(embeddingProperty) method {#the-builderembeddingpropertyembeddingproperty-method}
 langchain4j.community.neo4j.embeddingProperty=<embeddingProperty>
-# the builder.idProperty(idProperty) method
+# the builder.idProperty(idProperty) method {#the-builderidpropertyidproperty-method}
 langchain4j.community.neo4j.idProperty=<idProperty>
-# the builder.textProperty(textProperty) method
+# the builder.textProperty(textProperty) method {#the-buildertextpropertytextproperty-method}
 langchain4j.community.neo4j.textProperty=<textProperty>
-# the builder.databaseName(databaseName) method
+# the builder.databaseName(databaseName) method {#the-builderdatabasenamedatabasename-method}
 langchain4j.community.neo4j.databaseName=<databaseName>
-# the builder.retrievalQuery(retrievalQuery) method
+# the builder.retrievalQuery(retrievalQuery) method {#the-builderretrievalqueryretrievalquery-method}
 langchain4j.community.neo4j.retrievalQuery=<retrievalQuery>
-# the builder.awaitIndexTimeout(awaitIndexTimeout) method
+# the builder.awaitIndexTimeout(awaitIndexTimeout) method {#the-builderawaitindextimeoutawaitindextimeout-method}
 langchain4j.community.neo4j.awaitIndexTimeout=<awaitIndexTimeout>
 ```
 Starter を設定すると、次のようなシンプルな Spring Boot プロジェクトを作成できます：
@@ -420,16 +420,16 @@ public class EmbeddingController {
 簡単に呼び出せる API を定義しています。例：
 
 ```shell
-# to create a new embedding 
-# and store it with a label "Spring Boot"
+# to create a new embedding {#to-create-a-new-embedding}
+# and store it with a label "Spring Boot" {#and-store-it-with-a-label-spring-boot}
 curl -X POST localhost:8083/api/embeddings/add -H "Content-Type: text/plain" -d "embeddingTest"
 
-# to search the first 5 embeddings
+# to search the first 5 embeddings {#to-search-the-first-5-embeddings}
 curl -X POST localhost:8083/api/embeddings/search -H "Content-Type: text/plain" -d "querySearchTest"
 ```
 
 
-### Neo4jText2CypherRetriever
+### Neo4jText2CypherRetriever {#neo4jtext2cypherretriever}
 
 `Neo4jText2CypherRetriever` インスタンスの作成方法：
 
@@ -506,7 +506,7 @@ Example outputs:
 */
 ```
 
-### `sample` と `maxRels` の例
+### `sample` と `maxRels` の例 {#example-with-sample-and-maxrels}
 
 ```java
 Neo4jGraph neo4jGraph = Neo4jGraph.builder()
@@ -641,13 +641,13 @@ String response = neo4jContentRetriever.fromLLM(query);
 
 
 
-### KnowledgeGraphWriter
+### KnowledgeGraphWriter {#knowledgegraphwriter}
 
 The `KnowledgeGraphWriter` is a utility class for writing structured knowledge graph data to Neo4j. It is designed to work with data produced by an `LLMGraphTransformer`, which extracts nodes and relationships from unstructured documents.
 
 This writer is particularly useful for scenarios where textual data has been transformed into a graph structure and needs to be stored efficiently in a Neo4j database, including optional document provenance.
 
-#### Features
+#### Features {#features}
 
 - Stores nodes and relationships in Neo4j from `GraphDocument` instances.
 - Supports optional storage of source document metadata and content.
@@ -660,7 +660,7 @@ Here is how to create a `KnowledgeGraphWriter` instance:
 KnowledgeGraphWriter writer = KnowledgeGraphWriter.builder().<builderParameters>.build();
 ```
 
-#### 完全な builder 一覧：
+#### 完全な builder 一覧： {#here-is-the-complete-builder-list}
 
 | Builder メソッド           | 説明                                                | デフォルト値    |
 | ------------------------ | ---------------------------------------------------------- | ---------------- |
@@ -693,7 +693,7 @@ writer.addGraphDocuments(graphDocuments, true); // set to true to include docume
 ````
 
 
-### Neo4jEmbeddingStoreIngestor
+### Neo4jEmbeddingStoreIngestor {#neo4jembeddingstoreingestor}
 
 `Neo4jEmbeddingStoreIngestor` is a specialized ingestor class designed to store embeddings and related data in a Neo4j graph database. It provides configurable options for embedding storage, query templates, and prompts to support various knowledge ingestion and retrieval workflows.
 
@@ -755,12 +755,12 @@ Neo4jEmbeddingStoreIngestor ingestor = Neo4jEmbeddingStoreIngestor.builder()
 ```
 
 
-### 特殊用途向け Neo4j Ingestor
+### 特殊用途向け Neo4j Ingestor {#neo4j-ingestors-for-specialized-use-cases}
 
 次のクラスは `Neo4jEmbeddingStoreIngestor` を拡張し、特定の [GraphRAG](https://graphrag.com/reference/graphrag) パターン向けに事前構成された取り込みロジックを提供します。各インジェスタは定義済みの Cypher クエリとプロンプトテンプレートを持ちつつ、builder レベルでのカスタマイズも可能です。
 すべて `Neo4jEmbeddingStoreIngestor` の完全な builder API を継承します。
 
-#### SummaryGraphIngestor
+#### SummaryGraphIngestor {#summarygraphingestor}
 
 
 [Global Community Summary Retriever の概念](https://graphrag.com/reference/graphrag/global-community-summary-retriever/) を実装するため、
@@ -823,7 +823,7 @@ EmbeddingStore defaultEmbeddingStore = Neo4jEmbeddingStore.builder()
     .build();
 ```
 
-#### HypotheticalQuestionGraphIngestor
+#### HypotheticalQuestionGraphIngestor {#hypotheticalquestiongraphingestor}
 
 [Hypothetical Question Retriever の概念](https://graphrag.com/reference/graphrag/hypothetical-question-retriever/) を実装するため、コンテンツチャンクから仮説的な質問を生成して埋め込みます。間接的・抽象的なユーザー質問でもセマンティック検索の精度が向上します。
 クエリがドキュメントの表現と直接一致しない場合の検索を強化します。
@@ -891,7 +891,7 @@ EmbeddingStore defaultEmbeddingStore = Neo4jEmbeddingStore.builder()
     .build();
 ```
 
-#### ParentChildGraphIngestor
+#### ParentChildGraphIngestor {#parentchildgraphingestor}
 
 [Parent-Child Retriever の概念](https://graphrag.com/reference/graphrag/parent-child-retriever/) を実装します。
 子ノードでセマンティック検索を行い、結果を親ドキュメントにアンカーする場合に有用です。
@@ -946,7 +946,7 @@ EmbeddingStore defaultEmbeddingStore = Neo4jEmbeddingStore.builder()
 
 
 
-### Neo4jChatMemoryStore
+### Neo4jChatMemoryStore {#neo4jchatmemorystore}
 
 `Neo4jChatMemoryStore` は、Neo4j グラフデータベースで会話メッセージを保存・取得する専用のチャットメモリ実装です。Neo4j のノードとリレーションシップでチャット履歴を効率的に照会・永続化できます。
 
@@ -970,7 +970,7 @@ Neo4jChatMemoryStore chatMemoryStore = Neo4jChatMemoryStore.builder()
 | `conversationIdProperty` | `"conversationId"` | 会話を識別するプロパティ名                                                                                 |
 | `timestampProperty`      | `"timestamp"`      | メッセージタイムスタンプのプロパティ名                                                                                       |
 
-#### 例
+#### 例 {#examples}
 
 **必須パラメータのみの基本的な使い方：**
 
@@ -1000,7 +1000,7 @@ Neo4jChatMemoryStore chatMemoryStore = Neo4jChatMemoryStore.builder()
 
 
 
-### シンプルなフロー例
+### シンプルなフロー例 {#simple-flow-examples}
 以下は `Neo4jEmbeddingStore` と `Neo4jText2CypherRetriever` API の使用フローの例です。
 - `Neo4jEmbeddingStore`：
 
@@ -1114,4 +1114,3 @@ public static void customEmbeddingStore() {
     }
 ```
 [サンプルソース](https://github.com/langchain4j/langchain4j-examples/tree/main/neo4j-example/src/main/java)
-

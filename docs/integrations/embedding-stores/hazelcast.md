@@ -2,7 +2,7 @@
 sidebar_position: 34
 ---
 
-# Hazelcast
+# Hazelcast {#hazelcast}
 
 [Hazelcast](https://hazelcast.com/) は分散インメモリデータグリッドおよびコンピューティングプラットフォームです。
 LangChain4j は 2 つのモジュール経由で Hazelcast と統合しており、オープンソース経路が
@@ -17,9 +17,9 @@ Enterprise/ライセンス要件から自由であるよう分割されていま
   このモジュールは `langchain4j-community-hazelcast` を再エクスポートするため、Enterprise 利用者は
   単一依存関係で `IMap` ベースのストアも利用できます。
 
-## Maven 依存関係
+## Maven 依存関係 {#maven-dependency}
 
-### オープンソース（チャットメモリストア）
+### オープンソース（チャットメモリストア） {#open-source-chat-memory-store}
 
 ```xml
 <dependency>
@@ -40,7 +40,7 @@ Hazelcast 依存関係は `provided` スコープのため、実行対象のエ�
 </dependency>
 ```
 
-### Hazelcast Enterprise（埋め込みストア + CP チャットメモリ）
+### Hazelcast Enterprise（埋め込みストア + CP チャットメモリ） {#hazelcast-enterprise-embedding-store--cp-chat-memory}
 
 ```xml
 <dependency>
@@ -86,7 +86,7 @@ Hazelcast 依存関係は `provided` スコープのため、実行対象のエ�
 `HazelcastCPMapChatMemoryStore` はさらに CP Subsystem の有効化が必要で、そうでない場合は即座に失敗します。
 :::
 
-## チャットメモリストア
+## チャットメモリストア {#chat-memory-store}
 
 `HazelcastChatMemoryStore`（オープンソース）は、各チャットメモリを JSON シリアライズされた
 `ChatMessage` のリストとして Hazelcast `IMap` に保存します。渡す `HazelcastInstance` は
@@ -116,7 +116,7 @@ ChatMemoryStore store = HazelcastChatMemoryStore.builder()
 事前設定済みの `IMap` を
 `HazelcastChatMemoryStore.create(IMap<String, String>)` で直接ラップすることもできます。
 
-### 強一貫性バリアント（Enterprise）
+### 強一貫性バリアント（Enterprise） {#strongly-consistent-variant-enterprise}
 
 `HazelcastCPMapChatMemoryStore`（Enterprise）は、
 [CP Subsystem](https://docs.hazelcast.com/hazelcast/latest/cp-subsystem/cp-subsystem) 内の `CPMap` をバックエンドとする代替実装です。これは
@@ -138,7 +138,7 @@ ChatMemoryStore store = HazelcastCPMapChatMemoryStore.builder()
 メンバーの RAM に収まる必要があり、デフォルト合計 100 MB）うえ、**TTL/エビクションがない**。多くの小さな会話に適しており、
 非常に大規模なユーザー集団にわたる無制限の履歴には `IMap` ベースのストアを優先してください。
 
-## 埋め込みストア
+## 埋め込みストア {#embedding-store}
 
 `HazelcastEmbeddingStore`（Enterprise）は Hazelcast `VectorCollection` をバックエンドとします。ベクトルインデックスの
 次元は使用中の埋め込みモデルと一致する必要があり、メトリックのデフォルトは `COSINE` です。
@@ -158,7 +158,7 @@ EmbeddingStore<TextSegment> store = HazelcastEmbeddingStore.builder()
 `HazelcastEmbeddingStore.create(VectorCollection<String, TextSegmentDocument>)` でラップすることもできます。`search(...)` が返す関連性スコアは
 Hazelcast がすでに正規化した COSINE スコアであり、そのまま使用します。
 
-### 制限事項
+### 制限事項 {#limitations}
 
 - `removeAll(Filter)` は **サポートされていません** — `VectorCollection` にサーバー側の述語削除がなく、
   `UnsupportedFeatureException` を投げます。ID による削除、`removeAll(Collection<String>)`、および
@@ -167,13 +167,13 @@ Hazelcast がすでに正規化した COSINE スコアであり、そのまま�
   にフィルタがある場合、取得後に **クライアント側で適用**（警告がログ出力）され、
   `maxResults` より少ない一致が返ることがあります。
 
-## API
+## API {#apis}
 
 - `HazelcastChatMemoryStore` — `IMap` ベース（AP）、オープンソース
 - `HazelcastCPMapChatMemoryStore` — `CPMap` ベース（CP、線形化可能）、Enterprise
 - `HazelcastEmbeddingStore` — `VectorCollection` ベースのベクトルストア、Enterprise
 
-## 例
+## 例 {#examples}
 
 - [HazelcastChatMemoryStoreExample](https://github.com/langchain4j/langchain4j-examples/blob/main/hazelcast-example/src/main/java/HazelcastChatMemoryStoreExample.java)
 - [HazelcastCPMapChatMemoryStoreExample](https://github.com/langchain4j/langchain4j-examples/blob/main/hazelcast-example/src/main/java/HazelcastCPMapChatMemoryStoreExample.java)

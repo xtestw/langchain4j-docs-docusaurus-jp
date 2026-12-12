@@ -2,11 +2,11 @@
 sidebar_position: 23
 ---
 
-# Tablestore
+# Tablestore {#tablestore}
 
 https://www.aliyun.com/product/ots
 
-## Maven Dependency
+## Maven Dependency {#maven-dependency}
 
 ```xml
 
@@ -17,10 +17,10 @@ https://www.aliyun.com/product/ots
 </dependency>
 ```
 
-## APIs
+## APIs {#apis}
 
 - `TablestoreEmbeddingStore`
 
-## Examples
+## Examples {#examples}
 
 - [TablestoreEmbeddingStoreExampleIT](https://github.com/langchain4j/langchain4j/blob/main/langchain4j-tablestore/src/test/java/dev/langchain4j/store/embedding/tablestore/TablestoreEmbeddingStoreExampleIT.java)

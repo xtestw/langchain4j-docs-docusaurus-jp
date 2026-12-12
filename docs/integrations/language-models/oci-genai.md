@@ -2,7 +2,7 @@
 sidebar_position: 21
 ---
 
-# Oracle Cloud Infrastructure GenAI
+# Oracle Cloud Infrastructure GenAI {#oracle-cloud-infrastructure-genai}
 
 [Generative AI Service](https://www.oracle.com/artificial-intelligence/generative-ai/generative-ai-service)
 は、Cohere と Meta の事前学習済み基盤モデルへのアクセスを提供します。
@@ -12,7 +12,7 @@ AI モデルの可用性は[こちら](https://docs.public.oneportal.content.oci
 
 
 
-## Maven依存関係
+## Maven依存関係 {#maven-dependency}
 
 ```xml
 <dependency>
@@ -43,7 +43,7 @@ AI モデルの可用性は[こちら](https://docs.public.oneportal.content.oci
 詳細は [OCI SDK ドキュメント](https://docs.oracle.com/en-us/iaas/Content/API/SDKDocs/javasdk3.htm#javasdk3__HTTP-client-libraries) を参照してください。
 
 
-## API
+## API {#apis}
 パッケージ：`dev.langchain4j.community.model.oracle.oci.genai`
 
 設定が異なるため、API は Cohere モデルと Meta モデルで分かれています。
@@ -57,7 +57,7 @@ Cohere モデル：
 * `OciGenAiCohereStreamingChatModel` - OCI GenAi Cohere チャットモデルのストリーミング API
 
 
-## 例
+## 例 {#examples}
 
 ツール呼び出しを伴う同期 Cohere チャットモデルの例：
 ```java

@@ -4,7 +4,7 @@ title: はじめに
 description: LangChain4jは、大規模言語モデル（LLM）を利用したアプリケーションやエージェントを構築するためのオープンソースJavaライブラリです。その機能と構成を紹介します。
 ---
 
-# はじめに
+# はじめに {#introduction}
 
 LangChain4jは、大規模言語モデル（LLM）を利用したアプリケーションやエージェントを構築するための
 オープンソースJavaライブラリです。モデルへの単発の質問から、ツール、独自のドキュメント、
@@ -41,7 +41,7 @@ Javaの慣習を中心に、ゼロから設計されています。
 API、内部実装、リリースサイクルは、PythonのLangChainプロジェクトから独立しています。
 :::
 
-## 2つの抽象化レベル
+## 2つの抽象化レベル {#two-levels-of-abstraction}
 
 LangChain4jは2つの抽象化レベルを提供します。
 - **低レベル。** [ChatModel](/tutorials/chat-and-language-models)、`UserMessage`、`AiMessage`、
@@ -55,7 +55,7 @@ LangChain4jは2つの抽象化レベルを提供します。
 
 どのレベルを使うべきか迷っていますか？[何をいつ使うか](/when-to-use-what)を参照してください。
 
-## 機能
+## 機能 {#features}
 
 モデルとストア：
 - [20以上のLLMプロバイダー](/integrations/language-models)との統合
@@ -114,7 +114,7 @@ LangChain4jは2つの抽象化レベルを提供します。
   および回答品質の[評価](/tutorials/evaluation)
 - [カスタムHTTPクライアント](/tutorials/customizable-http-client)
 
-## ライブラリ構成
+## ライブラリ構成 {#library-structure}
 
 LangChain4jはモジュール式に設計されています。
 - `langchain4j-core`モジュールは、`ChatModel`や`EmbeddingStore`などのコア抽象化とそのAPIを定義します。
@@ -126,7 +126,7 @@ LangChain4jはモジュール式に設計されています。
 - `langchain4j-bom`（部品表）は、Spring Bootスターターを含むこれらのモジュールのバージョンを揃えます。
   コミュニティ統合には専用の`langchain4j-community-bom`があります。[はじめる](/get-started)をご覧ください。
 
-## リポジトリ
+## リポジトリ {#repositories}
 
 - [メインリポジトリ](https://github.com/langchain4j/langchain4j)
 - [コミュニティ統合](https://github.com/langchain4j/langchain4j-community)
@@ -137,7 +137,7 @@ LangChain4jはモジュール式に設計されています。
 - [サンプル](https://github.com/langchain4j/langchain4j-examples)
 - [Awesome LangChain4j](https://github.com/langchain4j/awesome-langchain4j)：コミュニティのプロジェクト、記事、サンプル
 
-## ユースケース
+## ユースケース {#use-cases}
 
 構築できるものの例をいくつか紹介します。
 
@@ -151,7 +151,7 @@ LangChain4jはモジュール式に設計されています。
   リクエストを処理するワークフローの決定。
 - **テキストの生成と変換。** 顧客ごとにカスタマイズしたメールの作成、要約、校正、書き換え、翻訳。
 
-## コミュニティ統合
+## コミュニティ統合 {#community-integrations}
 
 一部の統合は[コミュニティリポジトリ](https://github.com/langchain4j/langchain4j-community)で保守されています。
 メインリポジトリの統合と同じAPIで動作します。

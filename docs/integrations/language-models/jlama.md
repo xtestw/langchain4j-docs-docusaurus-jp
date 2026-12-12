@@ -2,10 +2,10 @@
 sidebar_position: 11
 ---
 
-# Jlama
+# Jlama {#jlama}
 [Jlamaプロジェクト](https://github.com/tjake/Jlama)
 
-## プロジェクトのセットアップ
+## プロジェクトのセットアップ {#project-setup}
 
 langchain4jをプロジェクトにインストールするには、以下の依存関係を追加してください：
 
@@ -43,7 +43,7 @@ implementation 'dev.langchain4j:langchain4j:1.25.0'
 implementation 'dev.langchain4j:langchain4j-jlama:1.25.0-beta35'
 ```
 
-### モデルの選択
+### モデルの選択 {#model-selection}
 [HuggingFace](https://huggingface.co/models?library=safetensors&sort=trending)のほとんどのsafetensorモデルを使用でき、`owner/model-name`形式で指定できます。
 Jlamaは人気のある事前量子化モデルのリストをhttp://huggingface.co/tjakeで管理しています。
 
@@ -55,10 +55,10 @@ Jlamaは人気のある事前量子化モデルのリストをhttp://huggingface
 - GPT-2モデル
 - BERTモデル
 
-## チャット補完
+## チャット補完 {#chat-completion}
 チャットモデルを使用すると、会話データで微調整されたモデルで人間のような応答を生成できます。
 
-### 同期処理
+### 同期処理 {#synchronous}
 クラスを作成し、以下のコードを追加します。
 
 ```java
@@ -82,7 +82,7 @@ public class HelloWorld {
 Hello World! How can I assist you today?
 ```
 
-### ストリーミング
+### ストリーミング {#streaming}
 クラスを作成し、以下のコードを追加します。
 
 ```java
@@ -144,13 +144,13 @@ Jlamaには設定できる特別なモデルパラメータがいくつかあり
  - `workingDirectory`パラメータ：特定のモデルインスタンスの永続的なChatMemoryをディスク上に保持できます。これはチャットメモリを使用するよりも高速です。
  - `quantizeModelAtRuntime`パラメータ：実行時にモデルを量子化します。現在の量子化は常にQ4です。jlamaプロジェクトツールを使用してモデルを事前に量子化することもできます（詳細は[Jlamaプロジェクト](https://github.com/tjake/jlama)を参照）。
 
-### 関数呼び出し
+### 関数呼び出し {#function-calling}
 Jlamaは、それをサポートするモデル（Mistral、Llama-3.1など）の関数呼び出しをサポートしています。
 [Jlamaの例](https://github.com/langchain4j/langchain4j-examples/tree/main/jlama-examples)を参照してください。
 
-### JSONモード
+### JSONモード {#json-mode}
 Jlamaは（まだ）JSONモードをサポートしていません。しかし、モデルにJSONを返すよう丁寧に依頼することは常に可能です。
 
-## 例
+## 例 {#examples}
 
 - [Jlamaの例](https://github.com/langchain4j/langchain4j-examples/tree/main/jlama-examples)

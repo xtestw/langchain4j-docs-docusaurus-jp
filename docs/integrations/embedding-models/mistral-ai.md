@@ -2,10 +2,10 @@
 sidebar_position: 12
 ---
 
-# Mistral AI
+# Mistral AI {#mistral-ai}
 [MistralAIドキュメント](https://docs.mistral.ai/)
 
-### プロジェクトセットアップ
+### プロジェクトセットアップ {#project-setup}
 
 langchain4jをプロジェクトにインストールするには、以下の依存関係を追加してください：
 
@@ -32,7 +32,7 @@ Gradleプロジェクトの`build.gradle`
 implementation 'dev.langchain4j:langchain4j:1.25.0'
 implementation 'dev.langchain4j:langchain4j-mistral-ai:1.25.0'
 ```
-#### APIキーの設定
+#### APIキーの設定 {#api-key-setup}
 MistralAI APIキーをプロジェクトに追加します。以下のコードで```ApiKeys.java```クラスを作成できます
 
 ```java
@@ -47,7 +47,7 @@ SET MISTRAL_AI_API_KEY=your-api-key #For Windows OS
 ```
 MistralAI APIキーの取得方法の詳細は[こちら](https://docs.mistral.ai/#api-access)で確認できます
 
-## 埋め込み
+## 埋め込み {#embedding}
 MistralAI埋め込みモデルを使用すると、文章を埋め込むことができ、アプリケーションでの使用は簡単です。MistralAI埋め込みモデル統合を始めるための簡単な例を提供します。
 
 クラスを作成し、以下のコードを追加してください。
@@ -114,5 +114,5 @@ Response: I like football.
 タイムアウト、モデルタイプ、モデルパラメータなど、多くのパラメータが背後で設定されています。
 [モデルパラメータの設定](/tutorials/model-parameters)では、これらのパラメータを明示的に設定する方法を学ぶことができます。
 
-### その他の例
+### その他の例 {#more-examples}
 より多くの例を確認したい場合は、[langchain4j-examples](https://github.com/langchain4j/langchain4j-examples)プロジェクトで見つけることができます。

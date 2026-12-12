@@ -2,7 +2,7 @@
 sidebar_position: 4
 ---
 
-# Azure CosmosDB Mongo vCore
+# Azure CosmosDB Mongo vCore {#azure-cosmosdb-mongo-vcore}
 
 https://azure.microsoft.com/en-us/products/cosmos-db/
 
@@ -17,11 +17,11 @@ Azure CosmosDB for MongoDB vCore は、Microsoft によって
 [移行ガイド](./azure-documentdb.md#migrating-from-azure-cosmosdb-mongo-vcore)に従って移行できます。
 :::
 
-## Maven依存関係
+## Maven依存関係 {#maven-dependency}
 
 LangChain4j では、通常の Java アプリケーションまたは Spring Boot アプリケーションで Azure CosmosDB Mongo vCore を使用できます。
 
-### 通常の Java
+### 通常の Java {#plain-java}
 
 ```xml
 <dependency>
@@ -31,7 +31,7 @@ LangChain4j では、通常の Java アプリケーションまたは Spring Boo
 </dependency>
 ```
 
-### Spring Boot
+### Spring Boot {#spring-boot}
 
 **Spring Boot 3：**
 
@@ -68,11 +68,11 @@ langchain4j.azure.cosmos-mongo-vcore.ef-search=40
 AzureCosmosDbMongoVCoreEmbeddingStore embeddingStore;
 ```
 
-## API
+## API {#apis}
 
 - `AzureCosmosDbMongoVCoreEmbeddingStore`
 
 
-## 例
+## 例 {#examples}
 
 - [AzureCosmosDBMongoVCoreEmbeddingStoreIT](https://github.com/langchain4j/langchain4j/blob/main/langchain4j-azure-cosmos-mongo-vcore/src/test/java/dev/langchain4j/store/embedding/azure/cosmos/mongo/vcore/AzureCosmosDBMongoVCoreEmbeddingStoreIT.java)

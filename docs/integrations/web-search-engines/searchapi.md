@@ -2,13 +2,13 @@
 sidebar_position: 2
 ---
 
-# SearchApi
+# SearchApi {#searchapi}
 
 [SearchApi](https://www.searchapi.io/)はリアルタイムSERP APIです。Google、Google News、Bing、Bing News、Baidu、Google Scholar、または有機的な結果を返す他のエンジンで検索を実行するために使用できます。
 
-## 使用方法
+## 使用方法 {#usage}
 
-### 依存関係のセットアップ
+### 依存関係のセットアップ {#dependencies-setup}
 
 プロジェクトの`pom.xml`に以下の依存関係を追加します：
 ```xml
@@ -25,7 +25,7 @@ sidebar_position: 2
 implementation 'dev.langchain4j:langchain4j-web-search-engine-searchapi:1.25.0-beta35'
 ```
 
-### サンプルコード：
+### サンプルコード： {#example-code}
 
 ```java
 import dev.langchain4j.memory.chat.MessageWindowChatMemory;
@@ -99,7 +99,7 @@ public class SearchApiTool {
 }
 ```
 
-### LangChain4jで利用可能なエンジン
+### LangChain4jで利用可能なエンジン {#available-engines-in-langchain4j}
 
 | SearchApiエンジン                                          | 利用可能 |
 |-----------------------------------------------------------|-----------|

@@ -2,11 +2,11 @@
 sidebar_position: 5
 ---
 
-# DuckDuckGo
+# DuckDuckGo {#duckduckgo}
 
 https://duckduckgo.com/
 
-## Maven 依存関係
+## Maven 依存関係 {#maven-dependency}
 
 ```xml
 
@@ -17,10 +17,10 @@ https://duckduckgo.com/
 </dependency>
 ```
 
-## API
+## API {#apis}
 
 - `DuckDuckGoWebSearchEngine`
 
-## 例
+## 例 {#examples}
 
 - [Web 検索を使った高度な RAG](https://github.com/langchain4j/langchain4j-examples/blob/main/rag-examples/src/main/java/_3_advanced/_08_Advanced_RAG_Web_Search_Example.java)
