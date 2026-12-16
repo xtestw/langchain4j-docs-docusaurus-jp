@@ -56,7 +56,8 @@ Assistant assistant = AiServices.create(Assistant.class, chatModel);
 これは、意思決定モデルが判断に自信を持てないリクエストを、
 より大きなモデルに送るのに便利です。`minProbability` を使うには、確率を報告する意思決定モデルが必要です。そうでない場合、呼び出しは
 失敗します。意思決定モデルが失敗した場合は、デフォルトのルートが使われ、警告がログに記録されます。代わりにリクエストを失敗させるには、
-`fallbackStrategy(FAIL)` を設定します。
+`fallbackStrategy(FAIL)` を設定します。無効な API キー、未知のモデル、モデル名の欠落など、意思決定モデルの設定エラーは、
+見過ごされないように常にリクエストを失敗させます（[どのエラーか](/tutorials/decision-models#when-the-decision-model-fails)を参照）。
 
 ```java
 ChatModelRouter router = DecisionModelChatModelRouter.builder()

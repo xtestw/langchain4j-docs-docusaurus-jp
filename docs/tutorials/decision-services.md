@@ -142,7 +142,7 @@ choice.confidence();                 // provided by some models, see below
 
 ```java
 Choice<Team> choice = supportDesk.routeWithProbabilities(ticket);
-if (choice.margin() < 0.2) {
+if (choice.probabilities().isEmpty() || choice.margin() < 0.2) {   // some models report no probabilities
     humanQueue.add(ticket);
 } else {
     assign(ticket, choice.value());
@@ -192,8 +192,8 @@ if (severity.probabilityAtLeast(Severity.HIGH) > 0.5) {
 }
 ```
 
-通常の列挙型の戻り値は常に[選択式の質問](#choice-questions)であり、定数の順序は
-関係ありません。
+通常の列挙型の戻り値は常に[選択式の質問](#choice-questions)です。その定数は、`Scale<E>` のレベルとは異なり、
+順序のない選択肢です。
 
 ### 1 回の呼び出しで複数の質問をする {#several-questions-in-one-call}
 
@@ -234,6 +234,36 @@ class Triage {
     boolean urgent;
 }
 ```
+
+### 複数のラベル {#several-labels}
+
+列挙型はちょうど 1 つの回答を返します。入力が同時に複数のラベルを持ちうる場合、またはどのラベルも持たない場合は、
+ラベルごとに 1 つのはい/いいえの質問を尋ねてください。
+
+```java
+record Topics(
+        @Decide("Is the ticket about a payment, a payout or an invoice?") boolean billing,
+        @Decide("Is the ticket about a bug or an outage?") boolean technical,
+        @Decide("Does the customer want to cancel their account?") boolean cancellation) {}
+
+interface TicketClassifier {
+
+    Topics topics(String ticket);
+}
+
+TicketClassifier classifier = DecisionServices.create(TicketClassifier.class, decisionModel);
+
+Topics topics = classifier.topics("The app crashes when I open my invoices. Please cancel my account.");
+topics.billing();        // true (example values)
+topics.technical();      // true
+topics.cancellation();   // true
+```
+
+各ラベルは独自のはい/いいえの質問を持つため、ラベルどうしが 1 つの回答を奪い合うことはなく、それぞれに独自の
+[しきい値](#thresholds)を設定できます（質問名はフィールド名です）。どの確率もしきい値に達しない場合、
+すべてのフィールドは `false` になります。モデルが長い選択肢のリストを比較するのではなく各ラベルを判断するため、
+この方法は、多くの選択肢を持つ 1 つの選択式の質問よりもうまく機能する傾向があります
+（[選択式の質問](/tutorials/decision-models#choice-questions)を参照）。
 
 ## パラメータ {#parameters}
 
@@ -305,7 +335,7 @@ Team team = supportDesk.route(ticket, DecisionRequestParameters.builder()
 
 回答がルールに依存することはよくあります。何をスパムとみなすか、コミュニティが何を許可するか、チケットがいつ緊急になるか、などです。
 モデルは、そうしたルールが質問と入力のどちらにあっても利用するため、
-Decision Services にはそれらのための専用の属性はありません。より簡単なほうを使ってください。
+`@Decide` にはそれらのための専用の属性はありません。より簡単なものを使ってください。
 
 - **決して変わらないルール**は、質問に含めます。
   Java のテキストブロックを使うと、長い質問も読みやすく保てます。
@@ -317,6 +347,21 @@ Decision Services にはそれらのための専用の属性はありません�
         No: a genuine opinion, question or complaint, even if it is rude.""")
 boolean isSpam(String comment);
 ```
+
+- **サービスのすべての質問に適用されるルール**（用語の定義や、入力のうち無視すべきものなど）は、
+  ビルダーの `instructions(...)` で一度だけ設定し（1.26.0 以降）、すべてのリクエストとともに送信されます
+  （[すべての質問に対する指示](/tutorials/decision-models#instructions-for-all-questions)を参照）。
+
+```java
+SupportDesk supportDesk = DecisionServices.builder(SupportDesk.class)
+        .decisionModel(decisionModel)
+        .instructions("The tickets come from users of an invoicing app. "
+                + "An 'export' is a PDF export of an invoice. Ignore greetings and signatures.")
+        .build();
+```
+
+  指示には信頼できるテキストだけを入れてください。ユーザーが書いたテキストや、ドキュメントやツール結果から取得したテキストは、
+  メソッドの引数に渡すべきものです。
 
 - **呼び出しごとに異なるルール**（顧客ごと、テナントごと、データベースや設定から読み込むもの）は、
   パラメータとして渡し、入力の一部として送信します。
@@ -365,6 +410,31 @@ SupportDesk supportDesk = DecisionServices.builder(SupportDesk.class)
 
 しきい値による判断を呼び出し側のコードで行いたい場合は、`YesNoAnswer` を返し、`isYes(threshold)` を使用してください。
 
+### はい、いいえ、または人に尋ねる {#yes-no-or-ask-a-human}
+
+`boolean` の結果は、モデルが迷っている場合でも、常に `true` か `false` です。誤った回答のコストが高い場合は、
+1 つではなく 2 つのしきい値を使ってください。モデルが明らかに確信している場合にだけ回答に基づいて行動し、その中間はすべて
+人に回します。
+
+```java
+double rejectFrom = 0.95;   // tuned on your own data, see below
+double publishUpTo = 0.05;
+
+YesNoAnswer spam = moderation.spamProbability(message);
+if (spam.isYes(rejectFrom)) {
+    reject(message);
+} else if (spam.probability() <= publishUpTo) {
+    publish(message);
+} else {
+    reviewQueue.add(message);
+}
+```
+
+両方のしきい値は、下記のように自分のデータで調整してください。両者の間の幅が広いほど、アプリケーションが単独で犯す誤りは減りますが、
+人が確認しなければならない入力は増えます。意思決定モデルが失敗した場合や回答を拒否した場合、呼び出しは例外をスローします
+（[意思決定モデルが失敗した場合](/tutorials/decision-models#when-the-decision-model-fails)を参照）。それを捕捉し、その入力も人に回してください。
+選択式の質問では、[マージン](#choice-questions)を同じように使ってください。
+
 ### しきい値の評価 {#evaluating-thresholds}
 
 適切なしきい値を見つけるには、ラベル付きデータセットの例ごとにモデルを 1 回ずつ実行し、収集した確率に対してすべてのしきい値を、
@@ -393,8 +463,70 @@ for (double threshold = 0.5; threshold < 1; threshold += 0.05) {
 }
 ```
 
-ユースケースで許容できる適合率（precision）を満たす、最も低いしきい値を選んでください。
 しきい値が高いほど、誤ってフラグが立てられるメッセージは減りますが、見逃されるスパムも増えます。
+
+データセットで測定した適合率（precision）は推定値にすぎず、フラグが立てられたメッセージが少ないほど信頼性が下がります。
+測定した適合率が目標を満たす最も低いしきい値を単純に選ぶと、実際の適合率はそれより低くなる可能性があります。
+信頼できるしきい値を選ぶには：
+- 各しきい値について、フラグが立てられたメッセージが、実際の適合率が目標に達していることを示すかを検定し、
+  それを示すにはフラグが立てられたメッセージが少なすぎるしきい値はスキップします。
+- すべてのしきい値の中から最も良く見えるものを選ぶのではなく、最も高いしきい値から下へ進み、検定に失敗した最初のしきい値で止めます。
+
+上の例の `dataset` と `answers` を使うと：
+
+```java
+double targetPrecision = 0.95;   // at most 5% of the flagged messages may be wrong
+double maxRisk = 0.05;           // accept a 5% risk that the chosen threshold misses the target
+
+double chosenThreshold = Double.NaN;
+for (int percent = 100; percent >= 50; percent--) {
+    double threshold = percent / 100.0;
+    int flagged = 0, correct = 0;
+    for (int i = 0; i < dataset.size(); i++) {
+        if (answers.get(i).isYes(threshold)) {
+            flagged++;
+            if (dataset.get(i).spam()) correct++;
+        }
+    }
+    if (chanceOfAtLeast(flagged, flagged, targetPrecision) > maxRisk) {
+        continue;   // too few messages: even if all were correct, they would not show it, try a lower threshold
+    }
+    if (chanceOfAtLeast(correct, flagged, targetPrecision) > maxRisk) {
+        break;      // the first threshold that fails the test: keep the previous one
+    }
+    chosenThreshold = threshold;
+}
+```
+
+この検定は片側の正確二項検定です。次のメソッドを同じクラスに追加してください：
+
+```java
+// the chance of at least `correct` correct messages out of `flagged`, if the real precision were only `precision`
+static double chanceOfAtLeast(int correct, int flagged, double precision) {
+    double logChance = flagged * Math.log(precision);   // the chance that all flagged messages are correct
+    double sum = Math.exp(logChance);
+    for (int k = flagged; k > correct; k--) {             // one more wrong message at each step
+        logChance += Math.log(k / (flagged - k + 1.0) * (1 - precision) / precision);
+        sum += Math.exp(logChance);
+    }
+    return Math.min(1, sum);
+}
+```
+
+データセットがアプリケーションの受け取るメッセージを代表している場合、選ばれたしきい値は 95% の信頼度で目標の適合率に達します。
+より低いしきい値なら合格するとしても、スキャンは最初に失敗したしきい値で止まります。
+これにより、多くのしきい値を検定しても信頼度が 95% に保たれます。
+
+データセットには、フラグが立てられたメッセージが十分に必要です。目標が 0.95 の場合、たとえすべてが正しくても少なくとも 59 件です。
+実際の適合率が 0.98 であれば約 120 件、0.97 であれば約 300 件のフラグが立てられたメッセージが必要です。`chosenThreshold` が
+`NaN` のままであれば、スキャンはどのしきい値も承認しなかったということです。`isYes(...)` に渡さないでください（失敗します）。
+より多くのデータにラベルを付けるか、質問を改善するか、より低い適合率を受け入れてください。
+
+[はい、いいえ、または人に尋ねる](#yes-no-or-ask-a-human)の下側のしきい値を調整するには、スパムではないメッセージについて同じスキャンを実行します。
+`answers.get(i).probability() <= 1 - threshold` のときにメッセージにフラグが立ち、それがスパムでないときに正しいとみなします。
+
+質問の作成や改善に使わなかったメッセージで評価してください。モデル、そのバージョン、または質問を変更したときは再評価し、
+ユーザーが書く言語ごとに個別に評価してください（[確率と信頼度](/tutorials/decision-models#probabilities-and-confidence)を参照）。
 
 ## レスポンスのメタデータ {#response-metadata}
 

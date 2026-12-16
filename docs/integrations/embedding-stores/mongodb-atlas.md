@@ -128,7 +128,8 @@ Boolean createIndex = true;
 
 IndexMapping indexMapping = IndexMapping.builder()
         .dimension(embeddingModel.dimension())
-        .metadataFieldNames(new HashSet<>())
+        // metadata keys that you want to use in search filters
+        .metadataFieldNames(Set.of("website"))
         .build();
 
 MongoDbEmbeddingStore embeddingStore = MongoDbEmbeddingStore.builder()
@@ -215,6 +216,28 @@ EmbeddingSearchRequest searchRequest = EmbeddingSearchRequest.builder()
         .maxResults(3)
         .build();
 ```
+
+フィルターは、Atlas Vector Search の
+[事前フィルター（pre-filter）](https://www.mongodb.com/docs/atlas/atlas-vector-search/vector-search-stage/#atlas-vector-search-pre-filter)として、ベクトル検索の内部で適用されます。
+近似ベクトル検索は最大 `maxResults` 件のドキュメントを返し、それらはすべてフィルターに一致します。
+ビルダーで `filter(Bson)` によって設定したフィルターはすべての検索に適用され、
+結果は両方のフィルターに一致します。
+これには次の要件があります。
+
+- フィルターで使用するすべてのメタデータキーは、ベクトル検索インデックスの `filter` フィールドとして
+  インデックス化されている必要があります。`MongoDbEmbeddingStore` がインデックスを作成する場合
+  （`createIndex(true)`）は、上の `website` の例のように、これらのキーを `IndexMapping.metadataFieldNames(...)` に列挙します。
+  インデックスを自分で作成する場合は、キーごとに
+  `{"type": "filter", "path": "metadata.<key>"}` フィールドを追加します。
+  キーがインデックス化されていない場合、MongoDB は検索を拒否します。
+- `IndexMapping` は、ストアが新しいインデックスを作成する場合にのみ使用されます。すでに存在する
+  インデックスは変更されません。新しいキーをフィルターで使用するには、Atlas で既存のインデックスにその `filter`
+  フィールドを追加し（または新しいインデックスを作成して `indexName(...)` で設定し）、
+  インデックスの準備ができるまで待ってから、それを使って検索してください。
+- `ContainsString` はサポートされていません。Atlas Vector Search が事前フィルターでこれをサポートしていないためです。
+  検索は `UnsupportedOperationException` をスローします。
+- MongoDB 7.0 は、UUID 値に対するフィルターと `Not` フィルターを拒否します。これらには MongoDB 8.0
+  以降を使用してください。
 
 ## RAG {#rag}
 

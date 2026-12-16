@@ -166,6 +166,16 @@ Skills は、必要な制御と信頼の度合いに応じて、2 つの異な�
 | `read_skill_resource` | 少なくとも 1 つの skill がリソースを持つ場合。LLM が個別の参照ファイルを読むために呼び出します。 |
 | Skill スコープのツール    | skill が有効化された後。                                                                 |
 
+`activate_skill` と `read_skill_resource` は skill を読むだけなので、
+[ツールヒント](/tutorials/tool-approval#approval-by-what-a-tool-does-tool-hints) `READ_ONLY` を持ちます。
+`ToolCallPolicy.requireApprovalForSideEffects()` はこれらを承認なしで実行させます。独自の `Skill` や `SkillResource` が
+アプリケーションの外部からコンテンツを読む可能性があるため、これらには `CLOSED_WORLD` ヒントがありません。そのため、
+`ToolCallPolicy.requireApprovalUnlessAll(ToolHint.NON_DESTRUCTIVE, ToolHint.CLOSED_WORLD)` のように `CLOSED_WORLD` を要求するポリシーは、
+これらに承認を要求します。信頼できない skill を読み込む場合（たとえば他者が書き込むフォルダから読み込む場合）は、
+`ToolCallPolicy.requireApprovalFor("activate_skill", "read_skill_resource")` でこれらのツールに名前で承認を要求し、
+`ToolCallPolicy.strictest(...)` で他のポリシーと組み合わせてください。これらはデフォルトの名前です。ツール名を変更した場合は、
+選んだ名前を渡してください。Skill スコープのツールは独自のヒントを持ちます。
+
 #### 仕組み {#how-it-works}
 
 1. システムメッセージが利用可能な skills（名前と説明）を列挙し、LLM が選択できるようにします。

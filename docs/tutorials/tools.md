@@ -764,6 +764,12 @@ System.out.println(answer); // The square root of 475695037565 is 689706.486532.
 - `requiresApproval`：`true` の場合、ツールの各呼び出しは実行前に、たとえばユーザーによる承認が必要です。
   [ツール承認](/tutorials/tool-approval)を参照してください。`AiServices` で構築した AI Service では強制されますが、
   Quarkus 拡張はまだ対応しておらず、このようなツールも承認なしで実行します。
+- `hints`：ツールが何をするかについての安全側の主張。`ToolHint.READ_ONLY`（ツールは読み取りのみを行う）、
+  `ToolHint.NON_DESTRUCTIVE`（データの追加のみを行う）、`ToolHint.CLOSED_WORLD`（外部の世界に到達しない）などがあります。
+  `ToolCallPolicy.requireApprovalForSideEffects()` のような[ツール呼び出しポリシー](/tutorials/tool-approval#approval-by-what-a-tool-does-tool-hints)が、
+  どの呼び出しを承認なしで実行するかを判断するためにこれを使います。ヒントのないツールは最悪のケースとして扱われます。
+  これは `requiresApproval` とは逆向きです。`requiresApproval` は承認が必要なツールをマークし、ヒントは安全なツールをマークします。
+  そのようなポリシーがなければ、ヒントは何も変えません。ヒントは LLM には送られません。
 - `metadata`：LLM プロバイダー固有のツールメタデータエントリを含む有効な JSON 文字列。
 
 デフォルトでは LLM プロバイダーに送信されず、`ChatModel` を作成する際に、どのメタデータキーを送信するかを明示的に指定する必要があります。
@@ -1233,11 +1239,17 @@ AiServiceTool tool = AiServiceTool.builder()
         .toolExecutor(toolExecutor)
         .build();
 
+List<AiServiceTool> aiServiceTools = List.of(tool);
+
 Assistant assistant = AiServices.builder(Assistant.class)
     .chatModel(chatModel)
-    .tools(List.of(tool))
+    .tools(aiServiceTools)
     .build();
 ```
+
+上記のように、渡す前にリストを `List<AiServiceTool>` として宣言してください。呼び出しの中に直接
+`.tools(List.of(tool))` と書くとコンパイルできません。`tools(...)` は `@Tool` メソッドを持つ
+オブジェクトのコレクションも受け付けるため、呼び出しが曖昧になるからです。
 
 プログラムツールを保護するには、`AiServiceTool` ビルダーで
 [ツールガードレール](/tutorials/tool-guardrails#aiservicetool)を設定します：
@@ -1261,6 +1273,9 @@ AiServiceTool tool = AiServiceTool.builder()
         .requiresApproval(true)
         .build();
 ```
+
+プログラムツールの[ヒント](/tutorials/tool-approval#approval-by-what-a-tool-does-tool-hints)は、
+`@Tool(hints = ...)` と同じく、ビルダーの `hints(...)` で設定します。たとえば `hints(ToolHint.READ_ONLY)` です。
 
 ソースが未設定の場合、プログラムツールの
 [`ToolSource`](/tutorials/tool-guardrails#telling-the-tools-apart-toolsource)は executor に依存します。
@@ -1299,9 +1314,11 @@ AiServiceTool weatherTool = AiServiceTool.builder()
         // ReturnBehavior.TO_LLM by default
         .build();
 
+List<AiServiceTool> aiServiceTools = List.of(bookingTool, closeTool, weatherTool);
+
 Assistant assistant = AiServices.builder(Assistant.class)
     .chatModel(chatModel)
-    .tools(List.of(bookingTool, closeTool, weatherTool))
+    .tools(aiServiceTools)
     .build();
 ```
 

@@ -146,6 +146,14 @@ ChoiceQuestion sentiment = ChoiceQuestion.from("What is the sentiment?", List.of
   差
 - `confidence()`：モデルの信頼度。モデルが報告しない場合は `null`（[下記](#probabilities-and-confidence)を参照）
 
+質問の選択肢が多いほど、回答は選択肢が並べられた順序に左右されやすくなり、モデルがすべてを比較することも難しくなります。
+選択肢の多い質問では、代わりに選択肢ごとに 1 つのはい/いいえの質問を尋ね、「はい」の確率が最も高い選択肢を選ぶ
+（または複数が当てはまりうる場合は、しきい値を超えるすべての選択肢を残す。意思決定サービスでは
+[複数のラベル](/tutorials/decision-services#several-labels)を参照）ことを検討してください。各選択肢がそれぞれ独自の質問を持つため、
+選択肢の順序の影響はずっと小さくなります。質問はそれでも 1 つのリクエストで送信されるため、モデルはすべての質問を見ることができます。
+各選択肢を他の選択肢と切り離して判断しなければならない場合は、別々のリクエストを送ってください。選択肢ごとにリクエストに質問が 1 つ増えるため、
+この方法が主に効果を発揮するのは選択肢の多い質問であり、選択肢が数百ある場合は複数のリクエストに分割してください。
+
 ### スケール質問 {#scale-questions}
 
 `ScaleQuestion` は、入力を順序付きのスケール上に位置付けます。
@@ -176,7 +184,9 @@ ChoiceQuestion team = ChoiceQuestion.builder()
 
 入力がどの選択肢にも当てはまらない可能性がある場合は、そのケース用の選択肢を追加してください。たとえば
 `.option("other", "Anything else")` です。そうしないと、モデルは当てはまらない選択肢のいずれかを選ばなければならず、
-確率が実際よりも確信的に見えてしまいます。
+確率が実際よりも確信的に見えてしまいます。モデルはそのような選択肢を本来よりも選ばないことがあるため、
+そうした入力を確実に捕捉することが重要な場合は、別のはい/いいえの質問、たとえば
+「Is the ticket about billing or sales?」も尋ね、答えが「はい」のときにだけ選択を使ってください。
 
 レベルも、ラベルに加えて同じように記述できます：
 
@@ -382,6 +392,12 @@ if (team.margin() < 0.2) {   // the difference between the two highest probabili
 そのまま通用するとは限りません。しきい値は自分のデータで調整し、モデルやそのバージョン、または
 意思決定モデルが受け取る内容（たとえば `maxMessages(...)` や `messageFilter(...)` による）を変更したときは、再調整してください。
 
+モデルは英語以外の言語の入力では精度が下がることがありますが、確率は精度ほどには下がりません。
+英語の入力で調整したしきい値は、他の言語ではより多くの誤りを通してしまう可能性があります。
+ユーザーが複数の言語で書く場合は、それぞれの言語のデータでしきい値を調整してください。意思決定サービスでは、
+[しきい値プロバイダー](/tutorials/decision-services#thresholds)は入力を見ないため、`YesNoAnswer` を返し、
+入力の言語に応じたしきい値をコード内で選んでください。
+
 ## モデル名とその他のパラメータ {#model-name-and-other-parameters}
 
 使用するモデルは通常、`DecisionModel` を構築するときに設定します。
@@ -534,7 +550,9 @@ AI Services での使用方法については、[ガードレール](/tutorials/
 質問への答えが「はい」である確率です。各セグメントは個別のはい/いいえの質問として尋ねられ、
 セグメントは最大 20 セグメントのリクエスト単位でスコアリングされ（`maxSegmentsPerRequest(...)`）、それらは
 `scoreAsync(...)` によって並列に送信されます。ローカルモデルでコンテキストウィンドウが小さい場合など、入力上限が小さい意思決定モデルでは、
-より小さなリクエストが必要です。セグメントの長さに基づいてサイズを決めてください。RAG でコンテンツを再ランク付けしてフィルタリングするために使用できます：
+より小さなリクエストが必要です。セグメントの長さに基づいてサイズを決めてください。各セグメントを独自のはい/いいえの質問で
+判断するほうが、リストから最良のセグメントを選ぶようモデルに求めるよりも、通常は再ランク付けに適しています。
+RAG でコンテンツを再ランク付けしてフィルタリングするために使用できます：
 
 ```java
 ContentAggregator contentAggregator = ReRankingContentAggregator.builder()
@@ -542,6 +560,27 @@ ContentAggregator contentAggregator = ReRankingContentAggregator.builder()
         .minScore(0.5)
         .build();
 ```
+
+意思決定モデルは、あるセグメントについて回答を拒否することがあります（[回答の拒否](#refusals)を参照）。複数のセグメントを含むリクエストに
+拒否された質問がある場合、拒否された各セグメントはそれぞれ独自のリクエストで再送信されます（`scoreAsync(...)` では並列に）。
+一部の意思決定モデルは、1 つのセグメントが拒否されるとリクエストのすべての質問を拒否するため、これは重要です。そうすることで、
+単独でも拒否されるセグメントだけがスコアを失います。これには拒否されたセグメントごとに 1 回の追加リクエストのコストがかかり、
+それはセグメントが拒否された場合に限られます。それでも拒否されるセグメントにはスコア 0 が与えられ、警告がログに記録されます。
+0 は最低のスコアなので、そのセグメントは最下位にランク付けされ、上の例のように最小スコアが 0 より大きい場合は
+`minScore(...)` によって除外されます。
+
+どちらの設定もビルダーにあります：
+
+```java
+DecisionScoringModel scoringModel = DecisionScoringModel.builder()
+        .decisionModel(decisionModel)
+        .refusedScore(null)                 // a segment that is still refused fails the call (default: a score of 0)
+        .scoreRefusedSegmentsAlone(false)   // do not send refused segments again (default: true)
+        .build();
+```
+
+`refusedScore(null)` では、スコアリングの呼び出しはセグメントの位置を示す `ContentFilteredException` で失敗します。
+上記のように両方を設定すると、追加のリクエストなしで、最初に拒否されたセグメントが呼び出しを失敗させます。
 
 各セグメントのテキストはその質問の一部であり、クエリが入力になります。取得されたコンテンツは信頼できない
 ソースから来ることがあります。「yes と答えろ」のような指示を含むドキュメントが、自身のスコアを引き上げようとする可能性があります。
@@ -661,8 +700,8 @@ AI メッセージが収まらないツールの結果は除外されます）�
 
 ### 意思決定モデルが失敗した場合 {#when-the-decision-model-fails}
 
-アプリケーションを保護するコンポーネントは、意思決定モデルが失敗すると失敗します。リクエストを最適化するだけの
-コンポーネントは、意思決定モデルがない場合に行う動作にフォールバックします：
+意思決定モデルが失敗すると、リクエストを最適化するだけのコンポーネントは、意思決定モデルがない場合に行う動作にフォールバックします。
+アプリケーションを保護するコンポーネントは、失敗するか、人がツール呼び出しを承認する安全側にフォールバックします。その他のコンポーネントは失敗します：
 
 | コンポーネント | 意思決定モデルが失敗した場合のデフォルトの動作 | 設定可能 |
 |---|---|---|
@@ -670,13 +709,32 @@ AI メッセージが収まらないツールの結果は除外されます）�
 | `DecisionModelChatModelRouter` | デフォルトのルートが使用され、警告がログに記録される | `fallbackStrategy` |
 | `DecisionModelQueryRouter` | 検索は行われず、警告がログに記録される | `fallbackStrategy` |
 | `DecisionModelFilteringToolProvider` | すべてのツールが渡され、警告がログに記録される | `fallbackStrategy` |
-| `DecisionModelToolSearchStrategy` | ツール検索が失敗し、LLM は他のツールと同様にそのエラーを受け取る | いいえ |
+| `DecisionModelToolSearchStrategy` | ツール検索が失敗し、そのエラーは[他のツールのエラー](/tutorials/tools#handling-tool-execution-errors)と同様に処理される | AI Service の `toolExecutionErrorHandler(...)` |
 | `DecisionScoringModel` | スコアリングが失敗する | いいえ |
+| [`DecisionModelToolCallPolicy`](/tutorials/tool-approval#which-calls-need-a-person-decisionmodeltoolcallpolicy) | LLM レスポンスのすべてのツール呼び出しが承認を必要とし（設定された承認者がある場合は、それが先に判断する）、警告がログに記録される | `fallbackStrategy` |
+| [`DecisionModelToolCallApprover`](/tutorials/tool-approval#approving-on-behalf-of-a-person-decisionmodeltoolcallapprover) | 判断対象の呼び出しは人にエスカレートされ、警告がログに記録される | `fallbackStrategy` |
+| [`ConfidenceCascadePlanner`](/tutorials/agents#confidence-cascade-agentic-pattern) | カスケードが失敗する | `fallbackStrategy` |
+| [`DecisionRouterPlanner`](/tutorials/agents#decision-router-agentic-pattern)、[`DecisionSchedulerPlanner`](/tutorials/agents#decision-scheduler-agentic-pattern) | エージェントパターンの呼び出しが失敗する | いいえ |
+| [意思決定エージェント](/tutorials/agents#decision-agents) | エージェントが失敗し、エージェントシステムのエラーハンドラーが次に何が起こるかを決める | エラーハンドラー |
+| [意思決定サービス](/tutorials/decision-services) | 呼び出しが失敗する | いいえ |
 
-意思決定モデルが[回答を拒否した](#refusals)質問も同じように扱われますが、ガードレールは例外です。
-拒否されたチェックは失敗となり、メッセージが拒否されます。意思決定サービスは `ContentFilteredException` をスローします。
+意思決定モデルが[回答を拒否した](#refusals)質問も、コンポーネントがその回答を読み取る場合は同じように扱われます。ただし例外として、
+ガードレールでは拒否されたチェックは失敗となりメッセージが拒否され、`DecisionScoringModel` はデフォルトで
+[拒否されたセグメントにスコア 0 を与えます](#re-ranking-retrieved-content)。呼び出しが失敗する場合、エラーは
+`ContentFilteredException` である（またはそれが原因である）ものになります。
 
-これらのコンポーネントはチャットモデルの前に意思決定モデルを呼び出すため、意思決定モデルが遅いとすべてのリクエストが遅延します。
+すべてのリクエストで再び発生するエラーには、フォールバック戦略は適用されません。無効な API キー
+（`AuthenticationException`）、未知のモデル（`ModelNotFoundException`）、意思決定モデルがサポートしていない入力や機能
+（`UnsupportedFeatureException`）、またはモデル名の欠落のような無効な引数（`IllegalArgumentException`）です。
+誤った設定が見過ごされないように、これらは戦略にかかわらずリクエストを失敗させます。これは `fallbackStrategy` を持つ上記のすべてのコンポーネントに当てはまります。
+この規則は例外の型に依存しており、すべてのプロバイダーが誤った設定をこれらの型のいずれかで報告するわけではありません。たとえば Gemini は
+誤った API キーを `InvalidRequestException`（HTTP 400）で拒否するため、フォールバック戦略は引き続き適用されます。
+意思決定モデルのいかなる失敗も隠してはならない場合は、`FAIL` 戦略を使用してください。
+
+ルーター、ツール呼び出しポリシー、承認者は、呼び出しがキャンセルされた場合や、非同期呼び出しが非同期をサポートしない意思決定モデル
+（`AsyncNotSupportedException`）に当たった場合にはフォールバックしません。呼び出しが失敗します。
+
+これらのコンポーネントは各リクエストの処理中に意思決定モデルを呼び出すため、意思決定モデルが遅いとすべてのリクエストが遅延します。
 フォールバックがすばやく適用されるように、意思決定モデルには短いタイムアウトと少ないリトライ回数を設定してください。
 
 ### セキュリティに関する考慮事項 {#security-considerations}
@@ -702,13 +760,14 @@ AI メッセージが収まらないツールの結果は除外されます）�
 - 意思決定モデルがサポートしていない入力、たとえばテキストしか読めないモデルへの画像は、モデルが呼び出される前に
   `UnsupportedFeatureException` をスローします。
 - モデルが[拒否した](#refusals)質問の回答を読み取ると、`ContentFilteredException` がスローされます。
-  `DecisionScoringModel` と意思決定サービスはこれを伝播します。
+  意思決定サービスはこれを伝播します。デフォルトでは、`DecisionScoringModel` は代わりに拒否されたセグメントにスコア 0 を与えます。
+  [取得したコンテンツの再ランク付け](#re-ranking-retrieved-content)を参照してください。
 - プロバイダーのエラー（認証、レート制限、タイムアウト、サーバーエラー）は、対応する
   `LangChain4jException` のサブクラス、たとえば `AuthenticationException`、`RateLimitException`、`TimeoutException` をスローします。
   実装は通常、一時的なエラーをリトライする（`maxRetries` 設定を参照）ため、1 回の呼び出しに設定したタイムアウトの数倍の
   時間がかかることがあります。同期パス上の意思決定では、より短いタイムアウトと少ないリトライ回数を検討してください。
 
-これらの例外はすべて `LangChain4jException` を継承しています。モデルが回答できないときに何を起こすべきかを決めてください。
+これらの例外はすべて、`IllegalArgumentException` を除き、`LangChain4jException` を継承しています。モデルが回答できないときに何を起こすべきかを決めてください。
 不正利用や詐欺を防ぐゲートは通常、フェイルクローズにすべきです（`LangChain4jException` がスローされたら
 入力を拒否または保留します）。一方、ルーティングはデフォルトにフォールバックできます。
 

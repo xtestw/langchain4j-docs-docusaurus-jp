@@ -106,6 +106,51 @@ LangChain4j が送信するパラメータ（`model` など）と同じ名前の
 `IllegalArgumentException` で失敗します。すべての意思決定モデルに共通のパラメータのみを持つ `DecisionRequestParameters.builder()` は、
 どのモデルでも使用できます。
 
+## Spring Boot {#spring-boot}
+
+スターターを追加します。
+
+```xml
+<dependency>
+    <groupId>dev.langchain4j</groupId>
+    <artifactId>langchain4j-ollama-spring-boot4-starter</artifactId>
+    <version>1.25.0-beta35</version>
+</dependency>
+```
+
+Spring Boot 3 では、代わりに `langchain4j-ollama-spring-boot-starter` を使用してください
+（[Spring Boot 統合](/tutorials/spring-boot-integration#supported-versions)を参照）。
+
+スターターのバージョン `1.26.0-beta36` 以降では、`application.properties` にベース URL が設定されると
+`OllamaDecisionModel` Bean が作成されます。
+
+```properties
+# Mandatory properties:
+langchain4j.ollama.decision-model.base-url=http://localhost:11434
+langchain4j.ollama.decision-model.model-name=nimble
+
+# Optional properties:
+langchain4j.ollama.decision-model.timeout=...
+langchain4j.ollama.decision-model.max-retries=...
+langchain4j.ollama.decision-model.keep-alive=...
+langchain4j.ollama.decision-model.log-requests=...
+langchain4j.ollama.decision-model.log-responses=...
+langchain4j.ollama.decision-model.custom-headers...=...
+langchain4j.ollama.decision-model.custom-parameters...=...
+```
+
+プロパティで設定したカスタムパラメータ（[カスタムパラメータ](#custom-parameters)を参照）は、常に JSON 文字列として送信されます。
+キー内のドットはネストされた JSON オブジェクトを作成します。`custom-parameters.parameter_name.key=value` は
+`"parameter_name": {"key": "value"}` として送信されます。数値やブール値を送信するには、`decision-model` プロパティを設定せず、
+意思決定モデルの Bean を自分で作成して、そのビルダーで `customParameters(...)` を設定してください。
+
+`DecisionModelListener` Bean は意思決定モデルに自動的に登録されます。
+
+スターターは、ブロッキング呼び出しを Spring の `RestClient` で、`decideAsync(...)` などのノンブロッキング呼び出しを
+Spring の `WebClient` で送信します。`WebClient` にはクラスパス上の `spring-webflux` が必要です。
+[Spring Boot 統合](/tutorials/spring-boot-integration#http-client)を参照してください。これがない場合、`decideAsync(...)` は
+`AsyncNotSupportedException` で失敗します。
+
 ## 入力 {#input}
 
 入力には次のものを指定できます。

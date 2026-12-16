@@ -8,10 +8,10 @@ sidebar_position: 0
 |---------------------------------------------------------------------|--------------------------------|-----------------------------------|-----------------------|---------------------------|------------------------------|-------------------------------------------------|-------------------------------------------|-----------------------------------------------------------------|------------------------------------------------------------------------------------|---------------------------------------------------|
 | [Google AI Gemini](/integrations/decision-models/google-ai-gemini) | `langchain4j-google-ai-gemini` | ✅/✅/✅ | ✅ |テキスト、構造化、画像、音声、動画、PDF、会話 | ✅ | ✅ | ✅ | ✅ | ❌ | 🆘 |
 | [Google Gen AI](/integrations/decision-models/google-genai) | `langchain4j-google-genai` | ✅/✅/✅ | ✅ |テキスト、構造化、画像、音声、動画、PDF、会話 | ✅ | ✅ | ✅ | | ❌ | 🆘 |
-| [Ollama](/integrations/decision-models/ollama) | `langchain4j-ollama` | ✅/✅/✅ | ✅ |テキスト、構造化、画像、会話 | ✅ | ❌ | ✅ | ✅ | ✅ | 🆘 |
+| [Ollama](/integrations/decision-models/ollama) | `langchain4j-ollama` | ✅/✅/✅ | ✅ |テキスト、構造化、画像、会話 | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ |
 | [OpenAI](/integrations/decision-models/open-ai) | `langchain4j-open-ai` | ✅/✅/✅ | ✅ |テキスト、構造化、画像、会話 | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ |
 | [OpenAI Official](/integrations/decision-models/open-ai) | `langchain4j-open-ai-official` | ✅/✅/✅ | ✅ |テキスト、構造化、画像、会話 | ✅ | ✅ | ✅ | | ❌ | ✅ |
-| [TypeSafe](/integrations/decision-models/typesafe) | `langchain4j-typesafe` | ✅/✅/✅ | ✅ |テキスト、構造化、会話 | ✅ | ❌ | ✅ | ✅ | ✅（System One API を実装する任意のサーバー。[こちら](/integrations/decision-models/typesafe#other-servers)を参照）| 🆘 |
+| [TypeSafe](/integrations/decision-models/typesafe) | `langchain4j-typesafe` | ✅/✅/✅ | ✅ |テキスト、構造化、画像、会話 | ✅ | ❌ | ✅ | ✅ | ✅（System One API を実装する任意のサーバー。[こちら](/integrations/decision-models/typesafe#other-servers)を参照）| ✅ |
 
 凡例：
 - ✅は「サポートされている」を意味します

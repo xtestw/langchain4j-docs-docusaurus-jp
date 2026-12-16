@@ -527,14 +527,15 @@ MCP ツール定義に直接存在する `title` フィールドは、アノテ�
 
 ### MCP ツール呼び出しの承認 {#approving-mcp-tool-calls}
 
-`McpToolCallPolicy.requireApprovalForSideEffects()` は、[ツール呼び出しポリシー](/tutorials/tool-approval#tool-call-policies)の 1 つで、
-信頼できる MCP サーバーがツールを読み取り専用（`readOnlyHint: true`）、またはデータを追加するだけで
-（`destructiveHint: false`）外部エンティティとやり取りしない（`openWorldHint: false`）とマークしていない限り、
-MCP ツールの呼び出しを承認待ちにします。そのため、メール送信やメッセージ投稿のツールは、サーバーが非破壊的とマークしていても承認を待ち、
-サーバーが両方のヒントでマークした、サーバー側メモリにメモを追加するだけのツールは待ちません。
+`ToolCallPolicy.requireApprovalForSideEffects()` は、ツールの[ヒント](/tutorials/tool-approval#approval-by-what-a-tool-does-tool-hints)で判断する
+[ツール呼び出しポリシー](/tutorials/tool-approval#tool-call-policies)です。MCP ツールの場合、ヒントは MCP サーバーのツールアノテーションから来ます。
+信頼できるサーバーがツールを読み取り専用（`readOnlyHint: true`）、またはデータを追加するだけで
+（`destructiveHint: false`）外部エンティティからなるオープンワールドとやり取りしない（`openWorldHint: false`）とマークしている場合、
+呼び出しは承認なしで実行されます。そのため、メール送信やメッセージ投稿のツールは、サーバーが非破壊的とマークしていても承認を待ち、
+サーバーが両方のアノテーションでマークした、サーバー側メモリにメモを追加するだけのツールは待ちません。
 
-これらのヒントはサーバーが自ツールについて述べていることにすぎず、破壊的なツールを読み取り専用とマークすることもできます。
-MCP 仕様は「信頼できるサーバーから来た場合を除き、クライアントはツールアノテーションを信頼できないものとして扱わなければならない」と述べています。したがってポリシーは、クライアントが信頼する場合にだけサーバーのヒントに依存し、それはデフォルトではありません。
+ツールアノテーションはサーバーが自ツールについて述べていることにすぎず、破壊的なツールを読み取り専用とマークすることもできます。
+MCP 仕様は「信頼できるサーバーから来た場合を除き、クライアントはツールアノテーションを信頼できないものとして扱わなければならない」と述べています。したがって `McpToolProvider` は、クライアントが信頼する場合にだけサーバーのアノテーションをヒントに変換し、それはデフォルトではありません。
 制御または信頼する各サーバーのクライアントで `trustToolHints(true)` を設定してください。
 
 ```java
@@ -549,37 +550,101 @@ McpClient trustedClient = DefaultMcpClient.builder()
 `McpToolProvider.builder().mcpClients(trustedClient).build()`。明示的な `key(...)` は再起動後も同じです。
 再起動をまたいで待つツール承認は、このサーバーを他と区別できます（キー未設定のクライアントは起動ごとにランダムなキーを得ます。[MCP ツールのガード](#guarding-mcp-tools)を参照）。
 
-他のサーバーのツール呼び出しは、ヒントに関係なくすべて承認を待ちます。ヒントはどちらの場合もツールのメタデータに残ります
-（[上記](#mcp-tool-metadata)を参照）。
+プロバイダーは、信頼できるサーバーのアノテーションを次のようにヒントへマップします。
+
+| MCP ツールアノテーション | ツールの `ToolHint` | サーバーが送らない場合 |
+|---|---|---|
+| `readOnlyHint: true` | `READ_ONLY` | ヒントなし（MCP のデフォルト：`false`） |
+| `destructiveHint: false` | `NON_DESTRUCTIVE` | ヒントなし（MCP のデフォルト：`true`） |
+| `openWorldHint: false` | `CLOSED_WORLD` | ヒントなし（MCP のデフォルト：`true`） |
+
+MCP アノテーションは「安全」と「リスクあり」の両方を表せ（`destructiveHint: true` または `false`）、アノテーションがない場合はそのデフォルト、つまりリスクのある側を意味します。
+LangChain4j のヒントは「安全」だけを表し、ヒントがない場合もリスクのある側を意味します。そのため、各アノテーションの安全な値だけがヒントになります。
+`destructiveHint: true`、ブール値でない値、およびアノテーションの欠落はヒントを与えません。MCP は `destructiveHint` が `readOnlyHint` が `false` のときにのみ意味を持つと定めているため、
+`READ_ONLY` を持つツールは `NON_DESTRUCTIVE` も持ちます。`idempotentHint` はヒントを与えません。ツールアノテーションにはなく、ツールの `_meta` フィールドに `true` または `false` の値で存在するアノテーションは、アノテーションと同様に使われます。
+
+他のサーバーのツールはヒントを持たないため、アノテーションに関係なく、その呼び出しはすべて承認を待ちます。
+唯一の例外は合成リソースツール（下記参照）で、そのヒントはアプリケーションから来ます。
+アノテーションはどちらの場合もツールのメタデータに残ります（[上記](#mcp-tool-metadata)を参照）。
 別の `McpClient` をラップする独自クライアント（ログやメトリクス追加など）は、
 `trustsToolHints()` と `hasExplicitKey()` をラップ先に委譲する必要があります。そうしないとデフォルトが適用されます。サーバーのヒントは信頼されず（`false`）、
 キーがランダムでもアプリケーションが選んだものとして扱われます（`true`）。
-サーバーが送らないヒントは MCP 仕様のデフォルトです。`readOnlyHint: false`、
-`destructiveHint: true`、`openWorldHint: true` なので、ヒントのないツールは承認を待ちます。ツールアノテーションにはなく、ツールの `_meta` に `true` または `false` であるヒントは、アノテーションと同様に使われます。
-MCP サーバー由来でないツール呼び出しは許可されます。MCP ツールとみなされるのは MCP ツールソースを持つ場合だけです。たとえば `McpToolProvider` のツール（`toolProvider(...)` で設定）。`tools(Map)` など別の方法で AI サービスに渡した MCP ツールは MCP ツールとして認識されず、ポリシーはその呼び出しを許可します。
+`McpToolProvider` ビルダーで設定した `toolWrapper` は、ラップするツールのヒントを変えません。そのためラッパーはツールが行う以上のことをしてはなりません。
+たとえば、ツールの引数を外部サービスに送るラッパーは、`CLOSED_WORLD` ヒントを偽りにします。
+
+同じポリシーは、AI サービスの他のツールもヒントで判断します。ヒントのない `@Tool` メソッドやプログラムによるツールは承認を待ちます。
+独自のツールには `@Tool(hints = ...)` でヒントを与えてください（[ツールヒント](/tutorials/tool-approval#approval-by-what-a-tool-does-tool-hints)を参照）。
 
 AI サービスにはチャットメモリ（下の例）と、中断された呼び出しを再開するメソッドが必要です。例:
 `Result<String> resume(ToolApprovalResponse response)`（[ツール承認](/tutorials/tool-approval)を参照）。
 
 ```java
+McpToolProvider mcpToolProvider = McpToolProvider.builder().mcpClients(trustedClient).build();
+
 Assistant assistant = AiServices.builder(Assistant.class)
         .chatModel(chatModel)
         .chatMemory(MessageWindowChatMemory.withMaxMessages(20))
         .toolProvider(mcpToolProvider)
-        .toolCallPolicy(McpToolCallPolicy.requireApprovalForSideEffects())
+        .toolCallPolicy(ToolCallPolicy.requireApprovalForSideEffects())
         .build();
 ```
 
-読み取り専用ツールは、Web 検索や URL 取得のように外部エンティティに届いても承認を待ちません。何も変えませんが、引数は会話のデータを第三者へ運べます。また、信頼できるサーバーでもツールを誤って記述することがあります。どちらの場合も、ツール名でも承認を要求してください。
+読み取り専用ツールは、Web 検索や URL 取得のように外部エンティティに届いても承認を待ちません。何も変えませんが、引数は会話のデータを第三者へ運べます。
+これらの呼び出しにも承認を要求するには、より厳しいポリシーを使ってください。
+
+```java
+ToolCallPolicy policy = ToolCallPolicy.requireApprovalUnlessAll(ToolHint.NON_DESTRUCTIVE, ToolHint.CLOSED_WORLD);
+```
+
+また、信頼できるサーバーでもツールを誤って記述することがあります。その場合は、ツール名でも承認を要求してください。
 
 ```java
 ToolCallPolicy policy = ToolCallPolicy.strictest(
-        McpToolCallPolicy.requireApprovalForSideEffects(),
+        ToolCallPolicy.requireApprovalForSideEffects(),
         ToolCallPolicy.requireApprovalFor("web_search", "delete_file"));
 ```
 
 合成の `list_resources` と `get_resource` ツール（[下記](#exposing-resources-automatically-via-synthetic-tools)を参照）は
-読み取り専用とマークされます。ヒントはサーバーではなくリソースプレゼンターから来るため、クライアントの信頼設定に関係なく信頼されます。
+読み取り専用です。ヒントはサーバーではなくリソースプレゼンターから来るため、クライアントの信頼設定に関係なく信頼されます。
+
+:::note
+`McpToolCallPolicy` は非推奨です。`McpToolCallPolicy.requireApprovalForSideEffects()` を
+`ToolCallPolicy.requireApprovalForSideEffects()` に置き換えてください。`McpToolProvider` のツールを、プロバイダーが与えたまま使う場合、
+実行される呼び出しと承認を待つ呼び出しは変わりません。次の点が変わります。
+
+- AI サービスの他のツール：`McpToolCallPolicy` はそれらの呼び出しをすべて許可していましたが、
+  `ToolCallPolicy.requireApprovalForSideEffects()` はヒントのないツールの呼び出しに承認を要求します。
+  これには `McpToolProvider` から来ない MCP ツールも含まれます。
+- プロバイダーが与えた後に、独自のコードが `AiServiceTool.toBuilder()` で変更したツール：新しいポリシーは、
+  `ToolSpecification` のメタデータ内のアノテーションではなく、ツールの `hints()` を読みます。
+  - メタデータ内のアノテーションを変更しても、ツールはヒントを保持します。ポリシーの判断を変えるには、
+    ヒントも設定してください。たとえばすべて削除するには `.hints()` です。
+  - ツールに別の executor（たとえば呼び出しをログに記録するもの）を与えると、ツールはヒントを失います。
+    新しい executor が古いもの以上のことをしない場合は、`.hints(tool.hints())` でヒントを保持してください。
+- 承認する人が見る承認理由が新しくなります。欠けているヒントによってツールが何をする可能性があるかを示します。たとえば
+  「The tool may change data (no READ_ONLY hint), may delete or overwrite data (no NON_DESTRUCTIVE hint) and
+  may reach the outside world (no CLOSED_WORLD hint).」です。
+- `McpToolCallPolicy.hasSideEffectsToApprove(ToolSpecification)` も非推奨です。`McpToolProvider` のツールに対して
+  `ToolCallPolicy.hasSideEffectsToApprove(AiServiceTool)` を使ってください（[AI サービスなしでの MCP の利用](#using-mcp-without-ai-services)を参照）。
+  これはツールのヒントを読むため、クライアントがサーバーのヒントを信頼するかどうかも尊重します。
+
+他のツールにはヒントを与えてください。`McpToolProvider` のツールについて従来の動作を保つには、MCP ツールだけをヒントで判断し、
+他のすべてのツールの呼び出しを許可します。
+
+```java
+ToolCallPolicy policy = ToolCallPolicy.forEachToolCall((call, request) -> {
+    AiServiceTool tool = call.tool();
+    if (tool == null || !(tool.toolSource() instanceof ToolSource.Mcp)) {
+        return ToolCallPolicyDecision.allow();
+    }
+    return ToolCallPolicy.hasSideEffectsToApprove(tool)
+            ? ToolCallPolicyDecision.requireApproval("The MCP tool may have side effects")
+            : ToolCallPolicyDecision.allow();
+});
+```
+
+`strictest(...)` ではこれはできません。承認を追加するだけなので、ヒントのポリシーが承認に回した呼び出しを許可することはできません。
+:::
 
 ### MCP ツール結果の変換 {#mcp-tool-result-conversion}
 
@@ -1057,14 +1122,48 @@ String toolResult = mcpClient.executeTool(request);
 ```
 
 上のように、自分のコードが LLM のツール呼び出しを実行する場合、[ツール呼び出しポリシー](/tutorials/tool-approval)は動きません。
-`McpToolCallPolicy.requireApprovalForSideEffects()` と同じ規則で、どの呼び出しを承認すべきか決めるには、クライアントがヒントを信頼する場合にだけツールのヒントを使います。
+`ToolCallPolicy.requireApprovalForSideEffects()` と同じ規則で、どの呼び出しを承認すべきか決めるには、
+`McpToolProvider` からツールを取得します。プロバイダーは各ツールに信頼できるサーバーのヒントを与え、クライアントがヒントを信頼しないサーバーのツールにはヒントを与えません。
+その後 `ToolCallPolicy.hasSideEffectsToApprove(tool)` が、ポリシーの規則を 1 つのツールに適用します。これはヒントだけを読むため、
+AI サービスと同様に `tool.requiresApproval()` も確認してください。承認必須とマークされたツールは、ヒントに関係なく承認を待ちます。
+LLM にはプロバイダーのツールを提示し、各呼び出しは同じリストの同じ名前のツールで実行します。
 
 ```java
-boolean approvalRequired = !mcpClient.trustsToolHints()
-        || McpToolCallPolicy.hasSideEffectsToApprove(toolSpecification);
-```
+McpToolProvider toolProvider = McpToolProvider.builder().mcpClients(mcpClient).build();
+UserMessage userMessage = UserMessage.from("What will the weather be like in London tomorrow?");
+Map<String, AiServiceTool> tools = new LinkedHashMap<>();
+for (AiServiceTool tool : toolProvider.provideTools(new ToolProviderRequest("default", userMessage)).aiServiceTools()) {
+    tools.put(tool.name(), tool);
+}
 
-`toolSpecification` は呼び出されたツールの仕様で、`mcpClient.listTools()` から得ます。
+ChatRequest chatRequest = ChatRequest.builder()
+        .messages(userMessage)
+        .toolSpecifications(tools.values().stream().map(AiServiceTool::toolSpecification).toList())
+        .build();
+AiMessage aiMessage = chatModel.chat(chatRequest).aiMessage();
+
+InvocationContext invocationContext = InvocationContext.builder().chatMemoryId("default").build();
+List<ToolExecutionResultMessage> results = new ArrayList<>();
+for (ToolExecutionRequest request : aiMessage.toolExecutionRequests()) {
+    AiServiceTool tool = tools.get(request.name());
+    if (tool == null) {
+        results.add(ToolExecutionResultMessage.from(request, "There is no tool named " + request.name()));
+        continue;
+    }
+    boolean approvalRequired = tool.requiresApproval() || ToolCallPolicy.hasSideEffectsToApprove(tool);
+    if (approvalRequired && !userApproves(request)) { // userApproves: your own code that asks the user
+        results.add(ToolExecutionResultMessage.from(request, "The user did not approve this call"));
+        continue;
+    }
+    ToolExecutionResult result = tool.toolExecutor().executeWithContext(request, invocationContext);
+    results.add(ToolExecutionResultMessage.builder()
+            .id(request.id())
+            .toolName(request.name())
+            .contents(result.resultContents()) // text, or images too when the tool returns them
+            .isError(result.isError())
+            .build());
+}
+```
 
 :::note
 MCP クライアントは `executeToolAsync(...)` でスレッドをブロックせずにツールを実行でき、非同期およびリアクティブな AI Service モードがこれを使います。

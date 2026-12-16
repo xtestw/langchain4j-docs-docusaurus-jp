@@ -11,16 +11,18 @@ TornadoVM は、モデルのカーネルを CUDA、OpenCL、または Metal 向�
 
 ## プロジェクトのセットアップ {#project-setup}
 
+これらの例は、この連携を jitLLM 3.2.0 に更新したリリースである LangChain4j 1.26.0-beta36 を対象としています。
+
 ```xml
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-jitllm</artifactId>
-    <version>1.25.0-beta35</version>
+    <version>1.26.0-beta36</version>
 </dependency>
 ```
 
 ```groovy
-implementation 'dev.langchain4j:langchain4j-jitllm:1.25.0-beta35'
+implementation 'dev.langchain4j:langchain4j-jitllm:1.26.0-beta36'
 ```
 
 ## 要件 {#requirements}
@@ -30,13 +32,24 @@ implementation 'dev.langchain4j:langchain4j-jitllm:1.25.0-beta35'
   Phi-3、IBM Granite 3.3 / 4.0、Gemma 4、DeepSeek-R1-Distill が含まれます。
   動作確認済みのモデルは [Hugging Face](https://huggingface.co/beehive-lab/collections) にまとめられています。
 * JVM オプション `--add-modules jdk.incubator.vector`。
-* GPU で実行する場合: お使いの JDK ライン（`jdk21` または `jdk22plus`）と GPU のバックエンドに対応した [TornadoVM SDK](https://www.tornadovm.org/downloads)。
+* GPU で実行する場合: お使いの JDK ライン（`jdk21` または `jdk22plus`）と GPU のバックエンドに対応した [TornadoVM SDK](https://www.tornadovm.org/downloads) 8.3.0。
   たとえば SDKMAN! でインストールできます（`sdk install tornadovm`）。
   JVM は、TornadoVM の `tornado` ランチャーを `-Duse.tornadovm=true` 付きで使って起動する必要があります。
-* 通常の JVM（TornadoVM のランチャーを使わない）で CPU 上で実行する場合: `io.github.beehive-lab:tornado-api:7.0.1-jdk22plus`
-  （JDK 21 では `7.0.1-jdk21`）を `runtime` 依存関係として追加します。TornadoVM 経由で実行する場合は、すでに提供されているため追加しないでください。
+* 通常の JVM（TornadoVM のランチャーを使わない）で CPU 上で実行する場合: `io.github.beehive-lab:tornado-api:8.3.0-jdk22plus`
+  （JDK 21 では `8.3.0-jdk21`）を `runtime` 依存関係として追加します。TornadoVM 経由で実行する場合は、すでに提供されているため追加しないでください。
 
 サポートされるのは JVM モードのみで、GraalVM ネイティブイメージはサポートされません。
+
+### 破壊的変更 {#breaking-changes}
+
+LangChain4j 1.25.0-beta35 からアップグレードする場合は、GPU 推論を開始する前に、お使いの JDK と GPU バックエンドに対応した
+TornadoVM 8.3.0 SDK をインストールしてください。CPU のみのデプロイでは、`tornado-api` の `runtime` 依存関係を、
+対応する 8.3.0 ビルドに更新してください。
+
+jitLLM は Llama 3.1 および 3.2 モデルのロングコンテキスト向け RoPE スケーリングを適用するようになったため、8,192 トークンを超える
+プロンプトに対するこれらのモデルの出力は、アップグレード後に変わります。
+個々のモデルファミリーやサンプリングのデフォルトの変更については、
+[jitLLM の変更履歴](https://github.com/beehive-lab/jitllm/blob/jitllm-v3.2.0/CHANGELOG.md)を参照してください。
 
 ### JDK 21 での実行 {#running-on-jdk-21}
 
@@ -48,7 +61,7 @@ JDK 21 では、前者を後者に置き換え、`--enable-preview` を付けて
 <dependency>
     <groupId>dev.langchain4j</groupId>
     <artifactId>langchain4j-jitllm</artifactId>
-    <version>1.25.0-beta35</version>
+    <version>1.26.0-beta36</version>
     <exclusions>
         <exclusion>
             <groupId>io.github.beehive-lab</groupId>
@@ -60,7 +73,7 @@ JDK 21 では、前者を後者に置き換え、`--enable-preview` を付けて
 <dependency>
     <groupId>io.github.beehive-lab</groupId>
     <artifactId>jitllm</artifactId>
-    <version>3.1.0-jdk21</version>
+    <version>3.2.0-jdk21</version>
 </dependency>
 ```
 

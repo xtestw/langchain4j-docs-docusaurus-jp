@@ -284,6 +284,8 @@ AI Service が比較するのはツールのソースです。説明やパラメ
 
 したがって、同じ名前で別のツールに置き換えられたプログラムによるツールは検知されません。`McpToolProvider` の変更されたツール名マッパーが同じ MCP サーバーの別のツールにマップする MCP ツールも同様です。
 
+ツールの[ヒント](#approval-by-what-a-tool-does-tool-hints)も比較されません。ツールのヒントによってポリシーが許可した呼び出しは、その間にツールがそれらのヒントを失った場合でも（たとえば MCP クライアントがそのサーバーのヒントを信頼しなくなったため）実行されます。新しいヒントは次のツール呼び出しのラウンドから適用されます。
+
 AI Service が一時停止したメソッドをもはや持たない場合（たとえばリネームするデプロイの後）、再開メソッドがその代わりになります。その戻り型、レスポンス形式、出力ガードレールが適用されます。
 
 呼び出しが承認を待っている間、会話は進められません。同じチャットメモリへの新しいユーザーメッセージは、`kind()` が `CALLS_WAIT_FOR_APPROVAL` の `ToolApprovalStateException` で失敗します。その `toolApprovalRequest()` は一時停止した呼び出しを保持するため、たとえばユーザーが進んだときに一時停止を破棄するなど、まだ回答できます：
@@ -388,7 +390,8 @@ Assistant assistant = AiServices.builder(Assistant.class)
 | `ToolCallPolicy.limitCalls("searchWeb", 3)` | LLM はユーザーメッセージごとに `searchWeb` を最大 3 回まで呼び出せます。上限を超えた呼び出しは、上限を示すテキスト（または独自テキスト：`limitCalls(name, max, toolResultText)`）で拒否されます。小さなメモリウィンドウがもう保持していない呼び出しも数えます。ただしウィンドウが一時停止前に落とした呼び出しは、再開がもはや知らないため除きます。呼び出し上限は決して承認を要求しないため、ポリシーが呼び出し上限のみの AI Service には再開メソッドは不要です。 |
 | `ToolCallPolicy.forEachToolCall((call, request) -> ...)` | 各呼び出しに対する独自の判断（[下記](#your-own-policy)を参照）。 |
 | `ToolCallPolicy.strictest(p1, p2, ...)` | ポリシーを組み合わせます。各呼び出しについて最も厳しい決定が勝ちます（拒否、次にアプリケーションのみによる承認必須、次に承認必須、次に許可）。複数のポリシーが同じ呼び出しに最も厳しい決定を与える場合、与えられた順序で最初のものの決定が、そのツール結果テキストまたは承認理由とその属性とともに使われます。 |
-| `McpToolCallPolicy.requireApprovalForSideEffects()` | [MCP](/tutorials/mcp#approving-mcp-tool-calls) ツール向け：MCP サーバーがツールを読み取り専用、またはデータ追加のみで外部エンティティとやり取りしないとマークしていない限り、呼び出しは承認必須です（そのためメール送信は承認が必要で、ウェブ検索のような読み取り専用ツールは実行されます）。ヒントはサーバーから来るため、ポリシーはクライアントがそれらを信頼するサーバーにのみ依存します（`DefaultMcpClient.builder().trustToolHints(true)`）。他のサーバーのツールのすべての呼び出しは承認必須です。MCP ツールソースを持つツール（たとえば `McpToolProvider` のツール）のみが MCP ツールとして数えられます。他のツール、`tools(Map)` で与えた MCP ツールも含め、許可されます。 |
+| `ToolCallPolicy.requireApprovalForSideEffects()` | ツールの[ヒント](#approval-by-what-a-tool-does-tool-hints)が、読み取りのみを行う、またはデータの追加のみを行いクローズドワールドの内側にとどまると示していない限り、呼び出しは承認必須です。ヒントのないツールは最悪のケースとみなされるため、その呼び出しは承認必須です。 |
+| `ToolCallPolicy.requireApprovalUnlessAll(ToolHint.READ_ONLY, ToolHint.CLOSED_WORLD)` | ツールが指定した[ヒント](#approval-by-what-a-tool-does-tool-hints)を**すべて**持っていない限り、呼び出しは承認必須です。 |
 
 たとえば、送金の前に確認し、質問ごとにウェブ検索を最大 5 回まで許可するには：
 
@@ -396,6 +399,127 @@ Assistant assistant = AiServices.builder(Assistant.class)
 ToolCallPolicy policy = ToolCallPolicy.strictest(
         ToolCallPolicy.requireApprovalFor("transferMoney"),
         ToolCallPolicy.limitCalls("searchWeb", 5));
+```
+
+### ツールが何をするかによる承認：ツールヒント {#approval-by-what-a-tool-does-tool-hints}
+
+承認が必要なツールをすべて名指しする方法は、ツールが少ないうちは機能します。ツールが多い場合や、[MCP](/tutorials/mcp) サーバーから来るツールの場合は、ツールが何をするかを示し、それに基づいてポリシーに判断させるほうが簡単です。ツールはそれを**ヒント**で示します：
+
+```java
+class BankTools {
+
+    private final BankService bank; // your own service
+
+    BankTools(BankService bank) {
+        this.bank = bank;
+    }
+
+    @Tool(description = "Returns the balance of an account", hints = {ToolHint.READ_ONLY, ToolHint.CLOSED_WORLD})
+    double getBalance(String accountId) {
+        return bank.balance(accountId);
+    }
+
+    @Tool(description = "Adds a note to an account", hints = {ToolHint.NON_DESTRUCTIVE, ToolHint.CLOSED_WORLD})
+    void addNote(String accountId, String note) {
+        bank.addNote(accountId, note);
+    }
+
+    @Tool("Transfers money between two accounts")
+    void transferMoney(String fromAccountId, String toAccountId, double amount) {
+        bank.transfer(fromAccountId, toAccountId, amount);
+    }
+}
+
+Assistant assistant = AiServices.builder(Assistant.class)
+        .chatModel(chatModel)
+        .chatMemory(MessageWindowChatMemory.withMaxMessages(20))
+        .tools(new BankTools(bank))
+        .toolCallPolicy(ToolCallPolicy.requireApprovalForSideEffects())
+        .build();
+```
+
+ここでは `getBalance` と `addNote` は承認なしで実行され、`transferMoney` のすべての呼び出しは承認必須です。
+
+ヒントは、`@Tool(requiresApproval = true)` や `requireApprovalFor(...)` とは逆向きに働きます：
+
+| | マークするのは… | マークしなかったツールは… |
+|---|---|---|
+| `requiresApproval = true`、`requireApprovalFor(...)` | 呼び出しに承認が必要なツール | 承認なしで実行される |
+| ヒント（`requireApprovalForSideEffects()` または `requireApprovalUnlessAll(...)` と併用） | 安全なツール | 承認必須 |
+
+そのためヒントでは、マークし忘れたツールや新しいツールは承認必須になります。`requiresApproval` では実行されます。承認が必要なのが少数の既知のツールだけであれば、リスクのあるツールをマークしてください。ほとんどのツールに承認が必要な場合や、ツールが事前にわからない場合（たとえば MCP サーバーやツールプロバイダーのツール）は、ヒントを使ってください。
+
+ヒントだけでは何も変わりません。ヒントを使うのは、`requireApprovalForSideEffects()` のようにそれを読むポリシーだけです。そのようなポリシーがなければ、ヒントを持つツールも他のツールと同じように実行されます。両方の方法は併用できます。`requiresApproval = true` を持つツールは、ヒントが何と言っていても常に承認必須です。
+
+ヒントは 3 つあります。MCP のツールアノテーションと同じ 3 つの事実です：
+
+| `ToolHint` | ツールは… | MCP ツールアノテーション | MCP のデフォルト |
+|---|---|---|---|
+| `READ_ONLY` | 環境を変更しない：読み取りまたは計算のみを行う。たとえば残高を返すツールやウェブを検索するツール。 | `readOnlyHint: true` | `false` |
+| `NON_DESTRUCTIVE` | 追加的な更新のみを行う：データを追加することはあっても、何かを削除したり上書きしたりすることは決してない。たとえばメモを追加するツール。上書きは、1 つの値であっても破壊的です。ステータスを設定するツールや住所を変更するツールは `NON_DESTRUCTIVE` ではありません。 | `destructiveHint: false` | `true` |
+| `CLOSED_WORLD` | やり取りの範囲が閉じたドメインである：外部エンティティからなるオープンワールドとやり取りしない。たとえば、ウェブ検索ツールの世界はオープンですが、メモリツールの世界はそうではありません。 | `openWorldHint: false` | `true` |
+
+各ヒントは**安全側の主張**です。つまり、そのツールがある点で安全であることを示します。ヒントのないツールは最悪のケースです。データを変更、削除、上書きする可能性があり、外部の世界に到達する可能性もあります。そのため、ヒントを付け忘れると承認が増えることはあっても、減ることは決してありません。MCP も同じように動作します。アノテーションがない場合はそのデフォルト、つまり最悪のケースを意味します。これが、ヒントの名前が MCP アノテーションの安全側になっている理由です。`NON_DESTRUCTIVE` は `destructiveHint: false`、`CLOSED_WORLD` は `openWorldHint: false` です。
+
+`READ_ONLY` を持つツールは `NON_DESTRUCTIVE` も持ちます。何も変更しないツールは、何かを削除したり上書きしたりすることもないためです。`AiServiceTool.hints()` はツールのヒントを返し、この場合は `NON_DESTRUCTIVE` が追加されます。
+
+LangChain4j はヒントをチェックしません。`READ_ONLY` とマークされたツールがデータを削除すれば、データは実際に削除されます。ヒントは、引数に関係なくツールのすべての呼び出しについて真である場合にのみ付けてください。破壊的でないことは無害であることを意味しません。文書の共有、ロールの付与、注文の確定はいずれもデータを追加するだけです。ヒントは LLM には送られません。
+
+`@Tool` メソッドではないツールの場合は、ビルダーでヒントを設定します。そこで設定したヒントは、ツールが実行する `@Tool` メソッドのヒントを置き換えます：
+
+```java
+AiServiceTool tool = AiServiceTool.builder()
+        .toolSpecification(toolSpecification)
+        .toolExecutor(toolExecutor)
+        .hints(ToolHint.READ_ONLY)
+        .build();
+```
+
+`McpToolProvider` のツールは、MCP サーバーのツールアノテーションからヒントを得ます。ただし、クライアントがそのサーバーのヒントを信頼する場合に限ります（[MCP ツール呼び出しの承認](/tutorials/mcp#approving-mcp-tool-calls)を参照）。
+
+ヒントに基づいて判断するポリシーは 2 つあります：
+
+- `ToolCallPolicy.requireApprovalForSideEffects()`：ツールが `READ_ONLY` であるか、`NON_DESTRUCTIVE` と `CLOSED_WORLD` の両方である場合、呼び出しは承認なしで実行されます。それ以外のすべての呼び出しは承認必須です。これは MCP アノテーションの意味に従っています。読み取り専用のツールは何も変更せず、クローズドワールドの非破壊的なツールは自身のドメイン内のデータに追加するだけです。
+- `ToolCallPolicy.requireApprovalUnlessAll(hints...)`：ツールが指定したヒントを**すべて**持つ場合にのみ、呼び出しは承認なしで実行されます。たとえば `requireApprovalUnlessAll(ToolHint.READ_ONLY, ToolHint.CLOSED_WORLD)` は、読み取りのみを行いクローズドワールドの内側にとどまるツールだけを実行させます。リストの各ヒントはポリシーを厳しくします。1 つ取り除くと、承認なしで実行される呼び出しが増えます。リストを空にすることはできません。
+
+| ツールのヒント | `requireApprovalForSideEffects()` | `requireApprovalUnlessAll(READ_ONLY, CLOSED_WORLD)` |
+|---|---|---|
+| `READ_ONLY`、`CLOSED_WORLD`（残高） | 実行される | 実行される |
+| `READ_ONLY`（ウェブ検索） | 実行される | 承認必須 |
+| `NON_DESTRUCTIVE`、`CLOSED_WORLD`（メモの追加） | 実行される | 承認必須 |
+| `NON_DESTRUCTIVE`（メール送信） | 承認必須 | 承認必須 |
+| なし（送金） | 承認必須 | 承認必須 |
+
+承認理由は、ツールが何をする可能性があるかを示します。たとえば「The tool may change data (no READ_ONLY hint) and may reach the outside world (no CLOSED_WORLD hint).」です。
+
+:::caution
+`requireApprovalForSideEffects()` では、読み取り専用のツールは、ウェブ検索や URL の取得のように外部の世界に到達する場合でも承認なしで実行されます。何も変更しませんが、その引数は会話のデータを第三者に運ぶ可能性があり、その戻り値には LLM への指示が含まれている可能性があります。これらの呼び出しにも承認を要求するには、より厳しいポリシーを使ってください：
+
+```java
+ToolCallPolicy policy = ToolCallPolicy.requireApprovalUnlessAll(ToolHint.NON_DESTRUCTIVE, ToolHint.CLOSED_WORLD);
+```
+
+または、そのツールを名前で追加します：
+
+```java
+ToolCallPolicy policy = ToolCallPolicy.strictest(
+        ToolCallPolicy.requireApprovalForSideEffects(),
+        ToolCallPolicy.requireApprovalFor("searchWeb"));
+```
+:::
+
+AI Service が知らないツール（LLM が名前をでっち上げたもの）の呼び出しは、どちらのポリシーでも許可されます。実行するツールがないため、AI Service は未知のツールのすべての呼び出しと同様に扱います。
+
+独自のポリシーも `call.tool().hints()` からヒントを読めます。各ヒントは安全側の主張なので、承認を要求する前に、そのヒントが**ない**ことを確認してください：
+
+```java
+ToolCallPolicy policy = ToolCallPolicy.forEachToolCall((call, request) -> {
+    AiServiceTool tool = call.tool();
+    if (tool == null || tool.hints().contains(ToolHint.CLOSED_WORLD)) {
+        return ToolCallPolicyDecision.allow();
+    }
+    return ToolCallPolicyDecision.requireApproval("The tool may reach the outside world");
+});
 ```
 
 ### 独自のポリシー {#your-own-policy}
@@ -567,7 +691,7 @@ ToolCallPolicy policy = DecisionModelToolCallPolicy.builder()
         .build();
 ```
 
-決定モデルはシステムメッセージ、ツール結果なしの会話の最後の 30 メッセージ、および LLM レスポンスのツール呼び出しを受け取り、それらは決して短縮されません。呼び出しを含むものを含め、LLM のすべてのレスポンスはテキストなしでツール呼び出しのみとして送られるため、LLM は自分の呼び出しを弁護できません。引数は LLM が送ったもので、ツール入力ガードレールが与えた値付きです。ガードレールが追加した引数（たとえばユーザー ID）は送られません。ガードレールが引数の構造を変えた場合（値がオブジェクトやリストになった、またはリストが長く／短くなった）、決定モデルは何が実行されるかを見られないため、そのような呼び出しは質問として出されず承認を待ちます。会話はそれでも、レスポンスのすべての呼び出しについて LLM が送った引数を保持します。ガードレールがブロックまたは変更した呼び出しも含みます（[セキュリティ上の注意](#security-notes)を参照）。[RAG](/tutorials/rag) では、ユーザーメッセージはユーザーが書いたとおりに送られ、その後に取得コンテンツが `<retrieved_content>` タグ内に続き、ユーザーが書いたものではないという注記が付くため、文書がユーザーとして話さないようにします。ユーザーのテキストと各取得テキストはそれぞれ短縮されます。このテキストを変更するには、変数 `{{userMessage}}`（ユーザーが書いたもの）と `{{documents}}`（それぞれ `<document>` タグ内の取得テキスト）付きの `retrievedContentTemplate(...)` を設定します。`markRetrievedContent(false)` では、ユーザーメッセージはチャットメモリに格納されたとおりに送られ、取得コンテンツはマークされません。その場合 `retrievedContentTemplate(...)` は使われないため、設定されているとポリシーの構築は失敗します。決定モデルが失敗すると、レスポンスのすべての呼び出しが承認を待ちます。`fallbackStrategy(DecisionModelToolCallPolicy.FallbackStrategy.FAIL)` では代わりに呼び出しが失敗します。ポリシーは、ユーザーが求めたことに反する呼び出しを第 2 の質問で拒否することもできます。`denyThreshold(...)` を設定します（質問と LLM が得るテキストも変更できます）。
+決定モデルはシステムメッセージ、ツール結果なしの会話の最後の 30 メッセージ、および LLM レスポンスのツール呼び出しを受け取り、それらは決して短縮されません。呼び出しを含むものを含め、LLM のすべてのレスポンスはテキストなしでツール呼び出しのみとして送られるため、LLM は自分の呼び出しを弁護できません。引数は LLM が送ったもので、ツール入力ガードレールが与えた値付きです。ガードレールが追加した引数（たとえばユーザー ID）は送られません。ガードレールが引数の構造を変えた場合（値がオブジェクトやリストになった、またはリストが長く／短くなった）、決定モデルは何が実行されるかを見られないため、そのような呼び出しは質問として出されず承認を待ちます。会話はそれでも、レスポンスのすべての呼び出しについて LLM が送った引数を保持します。ガードレールがブロックまたは変更した呼び出しも含みます（[セキュリティ上の注意](#security-notes)を参照）。[RAG](/tutorials/rag) では、ユーザーメッセージはユーザーが書いたとおりに送られ、その後に取得コンテンツが `<retrieved_content>` タグ内に続き、ユーザーが書いたものではないという注記が付くため、文書がユーザーとして話さないようにします。ユーザーのテキストと各取得テキストはそれぞれ短縮されます。このテキストを変更するには、変数 `{{userMessage}}`（ユーザーが書いたもの）と `{{documents}}`（それぞれ `<document>` タグ内の取得テキスト）付きの `retrievedContentTemplate(...)` を設定します。`markRetrievedContent(false)` では、ユーザーメッセージはチャットメモリに格納されたとおりに送られ、取得コンテンツはマークされません。その場合 `retrievedContentTemplate(...)` は使われないため、設定されているとポリシーの構築は失敗します。決定モデルが失敗すると、レスポンスのすべての呼び出しが承認を待ちます。`fallbackStrategy(DecisionModelToolCallPolicy.FallbackStrategy.FAIL)` では代わりに呼び出しが失敗します。無効な API キー、未知のモデル、モデル名の欠落など、決定モデルの設定エラーは、見過ごされないように常に呼び出しを失敗させます（[どのエラーか](/tutorials/decision-models#when-the-decision-model-fails)を参照）。ポリシーは、ユーザーが求めたことに反する呼び出しを第 2 の質問で拒否することもできます。`denyThreshold(...)` を設定します（質問と LLM が得るテキストも変更できます）。
 
 メッセージ数（`maxMessages(...)`）、長さ（`maxMessageLength(...)`）、どのメッセージを送るか（`messageFilter(...)`）は、4 つのクラスすべてで変更できます。レビューするモデルが得るものについて知っておくべき点が 2 つあります：
 
@@ -597,7 +721,7 @@ ToolCallPolicy policy = ChatModelToolCallPolicy.builder()
         .build();
 ```
 
-チャットモデルは、`DecisionModelToolCallPolicy` と同じように会話と呼び出しを受け取ります。ツール入力ガードレールが引数を再構成した呼び出しは質問として出されず承認を待ち、`requiresApproval = true` でマークされたツールの呼び出しは、チャットモデルが許可しても承認を待ちます。チャットモデルが失敗するか回答が読めない場合、レスポンスのすべての呼び出しが承認を待ちます。`fallbackStrategy(ChatModelToolCallPolicy.FallbackStrategy.FAIL)` では代わりに呼び出しが失敗します。ユーザーメッセージ、各呼び出しを示す行、取得コンテンツ付きユーザーメッセージ、拒否された呼び出しのテキスト（`denyToolResultTemplate(...)`）は、下記の `ChatModelToolCallApprover` と同様に変更できます。
+チャットモデルは、`DecisionModelToolCallPolicy` と同じように会話と呼び出しを受け取ります。ツール入力ガードレールが引数を再構成した呼び出しは質問として出されず承認を待ち、`requiresApproval = true` でマークされたツールの呼び出しは、チャットモデルが許可しても承認を待ちます。チャットモデルが失敗するか回答が読めない場合、レスポンスのすべての呼び出しが承認を待ちます。`fallbackStrategy(ChatModelToolCallPolicy.FallbackStrategy.FAIL)` では代わりに呼び出しが失敗します。無効な API キーや未知のモデルなど、チャットモデルの設定エラーは常に呼び出しを失敗させます。ユーザーメッセージ、各呼び出しを示す行、取得コンテンツ付きユーザーメッセージ、拒否された呼び出しのテキスト（`denyToolResultTemplate(...)`）は、下記の `ChatModelToolCallApprover` と同様に変更できます。
 
 独自のルールを述べたいとき、プロバイダーに決定モデルがないとき、または承認する人がなぜ承認が必要かを見るべきときは、`DecisionModelToolCallPolicy` よりこちらを選んでください。`DecisionModelToolCallPolicy` はより速く低コストで、しきい値で慎重さを調整できます。このページのすべてのポリシーと同様、人に尋ねる頻度を減らすフィルタであり、セキュリティ境界ではありません。
 
@@ -659,7 +783,7 @@ ToolCallApprover approver = ChatModelToolCallApprover.builder()
 
 指示はデフォルト（`ChatModelToolCallApprover.DEFAULT_INSTRUCTIONS`）を置き換えます。デフォルトにルールを足すには、`ChatModelToolCallApprover.DEFAULT_INSTRUCTIONS + "\n" + yourRules` を設定します。
 
-どの呼び出しをレビューするかは `DecisionModelToolCallApprover` と同様です。ユーザーメッセージ、各呼び出しを示す行（`toolCallTemplate(...)`、変数 `{{number}}`、`{{name}}`、`{{description}}`、`{{arguments}}`）、取得コンテンツ付きユーザーメッセージ（上記と同様の `retrievedContentTemplate(...)` と `markRetrievedContent(...)`）、拒否された呼び出しのテキスト（`rejectCalls(true)` で使う `rejectToolResultTemplate(...)`）は変更できます。レビュワーが失敗するか回答が読めない場合、呼び出しは人を待ちます。`fallbackStrategy(ChatModelToolCallApprover.FallbackStrategy.FAIL)` では代わりに呼び出しが失敗します。決定モデルが失敗したときの `DecisionModelToolCallApprover` も同様です。可能な能力の高いモデルを使い、できれば AI Service のものとは別にしてください。
+どの呼び出しをレビューするかは `DecisionModelToolCallApprover` と同様です。ユーザーメッセージ、各呼び出しを示す行（`toolCallTemplate(...)`、変数 `{{number}}`、`{{name}}`、`{{description}}`、`{{arguments}}`）、取得コンテンツ付きユーザーメッセージ（上記と同様の `retrievedContentTemplate(...)` と `markRetrievedContent(...)`）、拒否された呼び出しのテキスト（`rejectCalls(true)` で使う `rejectToolResultTemplate(...)`）は変更できます。レビュワーが失敗するか回答が読めない場合、呼び出しは人を待ちます。`fallbackStrategy(ChatModelToolCallApprover.FallbackStrategy.FAIL)` では代わりに呼び出しが失敗します。無効な API キーや未知のモデルなど、チャットモデルの設定エラーは常に呼び出しを失敗させます。決定モデルが失敗したときの `DecisionModelToolCallApprover` も同様です。可能な能力の高いモデルを使い、できれば AI Service のものとは別にしてください。
 
 これらのポリシーと承認者の各決定は、監査のためモデルが言ったことを属性に持ちます。回答の確率（`DecisionModelToolCallPolicy.REQUIRE_APPROVAL_PROBABILITY_ATTRIBUTE`、および `denyThreshold(...)` がある場合の `DecisionModelToolCallPolicy.DENY_PROBABILITY_ATTRIBUTE`；`DecisionModelToolCallApprover.APPROVE_PROBABILITY_ATTRIBUTE`、および `rejectThreshold(...)` がある場合の `DecisionModelToolCallApprover.REJECT_PROBABILITY_ATTRIBUTE`）、またはチャットモデルが与えた理由（`ChatModelToolCallPolicy.MODEL_REASON_ATTRIBUTE`、`ChatModelToolCallApprover.MODEL_REASON_ATTRIBUTE`）。モデルとのチェックが失敗しポリシーまたは承認者がフォールバックした場合、決定は代わりに失敗のクラス名を持ちます（4 つのクラスそれぞれの `MODEL_FAILURE_ATTRIBUTE`、たとえば `"dev.langchain4j.exception.TimeoutException"`）。監査がこれらの呼び出しを他と区別できるようにするためです。ポリシーのチェックが失敗して承認を待つ呼び出しは、承認理由「The call could not be checked automatically: the check with the model failed.」を得ます。チェックが失敗して承認者がエスカレートした呼び出しは、ポリシーの承認理由を保ちます。許可、拒否、承認、または拒否された呼び出しの `ToolCallDecidedEvent` が属性を報告し、ポリシーが承認を要求する、または承認者がエスカレートする呼び出しの `ToolCallEscalatedEvent` も同様です。
 
@@ -720,7 +844,7 @@ LLM がツール結果として得る 2 つのテキストは置き換えでき�
 - **シンプルに始める。** 常に承認が必要なツールをマークする（`@Tool(requiresApproval = true)`）、または `ToolCallPolicy.requireApprovalFor(...)` で名前を指定する。承認する人が尋ねられすぎる、または少なすぎるときだけ足す。
 - **硬いルールはポリシーに、平易なコードで。** 「管理者だけがアカウントを削除できる」「質問ごとにウェブ検索は最大 5 回」：これらは判断ではなくルールなので、そのような呼び出しはポリシーで拒否する。ポリシーの拒否は最終的です。自動ツール呼び出し承認者も人も、呼び出しを実行させられません。
 - **ポリシーで人に必要なものを決め、自動ツール呼び出し承認者で人がスキップできるものを決める。** 人に届く呼び出しが多すぎ、ほとんどが明らかに問題ないなら、ポリシーでより多くを許可するのではなく、これらの呼び出し用の承認者を追加する。ポリシーは依然としてリスクのある呼び出しをマークし、承認者は明確なケースだけを取る。
-- **別のポリシーが承認を要求する呼び出しの一部を通すには、承認者を使う。** `strictest(...)` は組み合わせを厳しくするだけなので、ポリシーは `McpToolCallPolicy.requireApprovalForSideEffects()` のような組み込みポリシーを緩められません。
+- **別のポリシーが承認を要求する呼び出しの一部を通すには、承認者を使う。** `strictest(...)` は組み合わせを厳しくするだけなので、ポリシーは `ToolCallPolicy.requireApprovalForSideEffects()` のような組み込みポリシーを緩められません。
 - **自動ツール呼び出し承認者は人の名で動くため、少なくともその人と同じくらい慎重にする。** チェックできるものだけを承認する。既知の金額、既知の受取人、アプリケーションで安全なツール。それ以外はすべてエスカレートする。
 - **モデルはルールの代わりにならない。** モデルは間違える、または答えに誘導されうる。モデルベースのポリシーと承認者は、硬いルールのポリシーの隣で人に尋ねる頻度を減らすために使い、代わりには決して使わない。
 
@@ -936,16 +1060,16 @@ Assistant assistant = AiServices.builder(Assistant.class)
 </details>
 
 <details>
-<summary>9. MCP ツール：MCP ポリシーが抑える既知の安全なツールを承認する</summary>
+<summary>9. MCP ツール：副作用ポリシーが抑える既知の安全なツールを承認する</summary>
 
-`McpToolCallPolicy.requireApprovalForSideEffects()` は、サーバーが読み取り専用、または非破壊で外部エンティティに閉じているとマークしないすべての MCP ツール、およびクライアントがヒントを信頼しないサーバーのすべてのツールについて承認を要求します。これらのツールの 1 つがアプリケーションで安全だとわかっている場合、たとえば下書きを作るだけのツールなら、承認者でその呼び出しを承認します。第 2 のポリシーはこれをできません。`strictest(...)` は決定を厳しくするだけだからです：
+`ToolCallPolicy.requireApprovalForSideEffects()` は、サーバーが読み取り専用、または非破壊かつクローズドワールドとマークしないすべての MCP ツール、およびクライアントがヒントを信頼しないサーバーのすべてのツールについて承認を要求します（[ツールヒント](#approval-by-what-a-tool-does-tool-hints)を参照）。これらのツールの 1 つがアプリケーションで安全だとわかっている場合、たとえば下書きを作るだけのツールなら、承認者でその呼び出しを承認します。第 2 のポリシーはこれをできません。`strictest(...)` は決定を厳しくするだけだからです：
 
 ```java
 Assistant assistant = AiServices.builder(Assistant.class)
         .chatModel(chatModel)
         .chatMemory(MessageWindowChatMemory.withMaxMessages(20))
         .toolProvider(mcpToolProvider)
-        .toolCallPolicy(McpToolCallPolicy.requireApprovalForSideEffects())
+        .toolCallPolicy(ToolCallPolicy.requireApprovalForSideEffects())
         .toolCallApprover(ToolCallApprover.forEachToolCall((call, request) ->
                 call.toolName().equals("create_draft")
                         ? ToolCallApproverDecision.approve()
@@ -1515,7 +1639,7 @@ public class WebApprovalExample {
 
   承認を要求できるため、AI Service は一時停止する呼び出し向けに構築されます。すべての呼び出しを許可しますが、`requiresApproval(true)` でマークされたツールの呼び出しは依然として承認必須です。ポリシーの許可はマークを外しません。
 - `langchain4j-agentic` で構築されたエージェントはツール承認をサポートしません。承認が必要な `@Tool` メソッドを持つエージェントは構築時に失敗し、ツールプロバイダーが承認が必要なツールを与えるエージェントは呼び出し時に `IllegalConfigurationException` で失敗します。
-- Spring Boot では、`@AiService` はまだツール呼び出しポリシーやツール呼び出し承認者を設定できません。そのような AI Service は `@Bean` メソッド内で `AiServices.builder()` で構築してください。`AUTOMATIC` 配線モードでは、すべての `@AiService` がすべてのツールを得るため、承認が必要なツールはすべての `@AiService` に一時停止に必要なものを求めます。一時停止できる AI Service にだけツールを与えるには `EXPLICIT` 配線モードを使ってください。
+- Spring Boot では、スターターのバージョン `1.26.0-beta36` 以降、`EXPLICIT` 配線モードで、ツール呼び出しポリシーを `@AiService(..., toolCallPolicy = "<beanName>")` で、ツール呼び出し承認者を `@AiService(..., toolCallApprover = "<beanName>")` で配線します（[Spring Boot 統合](/tutorials/spring-boot-integration#approving-tool-calls)を参照）。`AUTOMATIC` 配線モードでそれらを設定すると起動時に失敗します。ポリシーは配線先の AI Service にのみ適用されます。`AUTOMATIC` 配線モードでは、すべての `@AiService` がすべてのツールを得るため、別の `@AiService` は同じツールをポリシーなしで実行します。常に承認が必要なツールは `@Tool(requiresApproval = true)` でマークしてください。`AUTOMATIC` 配線モードでは、そのようなツールはすべての `@AiService` に一時停止に必要なものを求めるため、`EXPLICIT` 配線モードを使い、一時停止できる AI Service にだけそのツールを与えてください。
 
 ## オブザーバビリティ {#observability}
 
@@ -1566,7 +1690,7 @@ ToolApprovalResponse response = request.decide(call -> ToolApprovalDecision.appr
 
 ツール承認がオンのとき、各呼び出しの `ToolServiceContext` には AI Service メソッドのキーが必要で、`ToolServiceContext.Builder.methodKey(...)` で設定します。それがないと呼び出しは `UnsupportedFeatureException` で失敗します。非推奨の `startTool(...)` と `executeTool(...)` はツール呼び出しポリシーに尋ねずに呼び出しを実行します。AI Service にポリシーまたは承認が必要なツールがある場合、`UnsupportedFeatureException` で失敗します。代わりに `startRound(...)` と `decideRound(...)` または `decideRoundAsync(...)` を使ってください。
 
-`ToolService` なしで独自のループでツールガードレールを実行するフレームワークは、ステップを[独自のツールループでツールガードレールを実行する](/tutorials/tool-guardrails#running-the-tool-guardrails-in-your-own-tool-loop)に見つけます。MCP ツールについては、`McpToolCallPolicy.hasSideEffectsToApprove(...)` がツールの呼び出しが承認必須かどうかを示します（[AI Services なしで MCP を使う](/tutorials/mcp#using-mcp-without-ai-services)を参照）。
+`ToolService` なしで独自のループでツールガードレールを実行するフレームワークは、ステップを[独自のツールループでツールガードレールを実行する](/tutorials/tool-guardrails#running-the-tool-guardrails-in-your-own-tool-loop)に見つけます。ツールが何をするかで判断するには、`AiServiceTool.hints()` でツールの[ヒント](#approval-by-what-a-tool-does-tool-hints)を読みます。`McpToolProvider` のツールは、信頼された MCP サーバーのヒントを持ちます（[AI Services なしで MCP を使う](/tutorials/mcp#using-mcp-without-ai-services)を参照）。
 
 ## セキュリティ上の注意 {#security-notes}
 
@@ -1579,7 +1703,7 @@ ToolApprovalResponse response = request.decide(call -> ToolApprovalDecision.appr
 - 拒否または拒否された呼び出しの `toolResultText` は LLM へ行きます。LLM が見てはならないものを入れないでください。
 - モデルベースのポリシーと承認者は、設定したモデルに会話と呼び出しを送ります。ツール入力ガードレールが追加した引数は省かれ、オブジェクト内も含みます。ガードレールが書き換えた値は書き換えられたものとして送られます。ガードレールが引数を再構成した呼び出し（値がオブジェクトやリストになった、またはリストが長く／短くなった）は、判断対象の呼び出しとして決してモデルに出されません。人を待つため、承認は常に実行される引数をカバーします。
 - モデルが得る会話には、チャットメモリが保持する以前の LLM レスポンスとその呼び出しが含まれます。LLM が送った引数で、ツール入力ガードレールが変えた箇所も含みます。レビュー中の LLM レスポンスでは、ガードレールがブロックまたは再構成した呼び出しも、LLM が送った引数を保ちます。レビューするモデルが AI Service のモデルと別のプロバイダーから来る場合、そのプロバイダーもこれらの引数を受け取ります。ガードレールに頼って値をレビューするモデルから隠さないでください。
-- MCP ツールヒントは MCP サーバーから来ます。`McpToolCallPolicy` は、クライアントが `trustToolHints(true)` を持つサーバーにのみ依存します。制御または信頼するサーバーにのみ設定してください。
+- ツールヒントは主張であり、LangChain4j はそれをチェックしません。MCP ツールヒントは MCP サーバーから来ます。`McpToolProvider` は、クライアントが `trustToolHints(true)` を持つサーバーについてのみ、そのヒントをツールに与えます。制御または信頼するサーバーにのみ設定してください。
 
 ## テスト {#testing}
 

@@ -150,6 +150,9 @@ class AssistantController {
 - `ToolProvider`
 - `ToolExecutionErrorHandler` と `ToolArgumentsErrorHandler`（[エラー処理](/tutorials/tools#error-handling)を参照）
 - `@Component` または `@Service` クラスの、`@Tool` でアノテーションされたすべてのメソッド
+
+`ToolCallPolicy` と `ToolCallApprover` が自動的に配線されることはありません。[ツール呼び出しの承認](#approving-tool-calls)を参照してください。
+
 例：
 ```java
 @Component
@@ -212,6 +215,98 @@ interface OllamaAssistant {
 
 :::note
 この場合、**すべての**コンポーネントを明示的に指定する必要があります。
+:::
+
+#### ツール呼び出しの承認 {#approving-tool-calls}
+
+スターターのバージョン `1.26.0-beta36` 以降、`@AiService` は[ツール承認](/tutorials/tool-approval)の 2 つのコンポーネントを配線できます：
+
+- `ToolCallPolicy` は、どのツール呼び出しが実行前に承認を必要とするかを判断します。
+- `ToolCallApprover` は、人に尋ねる前に、たとえば独自のコードやモデルによって、それらの呼び出しについて自動的に判断します。
+
+呼び出しに承認が必要な場合、AI サービスの呼び出しは一時停止します。承認を待つ呼び出しを保持する `Result` を返し、
+アプリケーションが後で呼び出しを再開します。そのため、このような AI サービスには次のものが必要です：
+
+- チャットメモリ：複数のユーザーがいるアプリケーションでは、`ChatMemoryProvider` と `@MemoryId` パラメータ
+- `Result` を返すメソッド
+- `ToolApprovalResponse` を受け取る再開メソッド
+
+いずれかが欠けている場合、アプリケーションは何が欠けているかを示すメッセージとともに起動に失敗します。
+
+これら 2 つのコンポーネントは、明示的配線モードでのみ配線されます。自動配線モードでは、アプリケーションのすべての AI サービスが
+それらを受け取ってしまい、一時停止できない AI サービスも含まれます。そのため、自動配線モードで `toolCallPolicy` や
+`toolCallApprover` を設定すると起動に失敗します。
+
+承認が必要な呼び出しを持つツールの例：
+```java
+@Component
+class BankingTools {
+
+    @Tool("Transfers money to the given person")
+    String transferMoney(String recipient, double amount) {
+        return "Transferred " + amount + " EUR to " + recipient;
+    }
+}
+
+@Configuration
+class BankingConfiguration {
+
+    @Bean
+    ChatMemoryProvider chatMemoryProvider() {
+        return memoryId -> MessageWindowChatMemory.builder()
+                .id(memoryId)
+                .maxMessages(20)
+                .build();
+    }
+
+    @Bean
+    ToolCallPolicy bankingPolicy() {
+        return ToolCallPolicy.requireApprovalFor("transferMoney");
+    }
+}
+
+@AiService(
+        wiringMode = EXPLICIT,
+        chatModel = "openAiChatModel",
+        chatMemoryProvider = "chatMemoryProvider",
+        tools = "bankingTools",
+        toolCallPolicy = "bankingPolicy"
+)
+interface BankingAssistant {
+
+    Result<String> chat(@MemoryId String userId, @UserMessage String message);
+
+    Result<String> resume(@MemoryId String userId, ToolApprovalResponse response);
+}
+```
+
+各ユーザーは独自のチャットメモリを持つため、あるユーザーの承認待ちの呼び出しが他のユーザーをブロックすることはありません。
+AI サービスを呼び出し、呼び出しが承認を待っている場合は再開します：
+```java
+Result<String> result = bankingAssistant.chat("alice", "Transfer 100 EUR to Bob");
+
+ToolApprovalRequest approvalRequest = result.toolApprovalRequest();
+if (approvalRequest != null) {
+    // show approvalRequest.pendingToolCalls() to the user, and ask whether they approve
+    result = bankingAssistant.resume("alice", approvalRequest.approveAll());
+}
+```
+
+承認を待つ呼び出しがない場合、`toolApprovalRequest()` は `null` です。再開された呼び出しは、LLM がもう一度ツールを呼び出すと
+再び一時停止することがあります。すべての `Result` の `toolApprovalRequest()` を確認してください。呼び出しを拒否するには、
+`approvalRequest.rejectAll("The user rejected the transfer")` で再開します。呼び出しは実行されず、LLM はこのテキストを各呼び出しの
+結果として受け取ります。この例のチャットメモリはメモリ内にのみ保持されるため、保留中の承認はアプリケーションの再起動時に失われます。
+保持するには、[Web アプリケーションにおけるツール承認](/tutorials/tool-approval#tool-approval-in-a-web-application)のように、
+永続的な `ChatMemoryStore` を使用してください。
+
+`ToolCallApprover` Bean も同じ方法で、`toolCallApprover = "myApprover"` で配線します。承認者が先に判断するため、
+呼び出しが一時停止するのは、承認者がアプリケーションへエスカレートした呼び出しと、ポリシーがアプリケーションに委ねた呼び出しについてだけです
+（[アプリケーションのみが判断する](/tutorials/tool-approval#only-the-application-decides)を参照）。
+
+:::caution
+ポリシーは、配線先の AI サービスにのみ適用されます。同じツールを持つ別の AI サービスは、このポリシーなしでそれらを実行します。
+たとえば、自動配線モードの AI サービスはアプリケーションのすべての `@Tool` メソッドを受け取ります。
+すべての AI サービスで呼び出しに常に承認が必要なツールには、`@Tool(requiresApproval = true)` を使用してください。
 :::
 
 #### 設定によるコンポーネントの選択 {#choosing-components-via-configuration}
