@@ -37,6 +37,14 @@ and for Milvus
 
 ```implementation 'dev.langchain4j:langchain4j-hibernate-milvus:1.25.0-beta35'```
 
+## 要件 {#requirements}
+
+Hibernate 統合には、Jakarta Persistence 4.0 に基づく Hibernate ORM 8 が必要です。
+`langchain4j-hibernate` アーティファクト自体が Hibernate ORM 8 を依存関係として導入します。
+アプリケーションやフレームワークが古い Hibernate ORM（たとえば ORM 7）を管理している場合、
+統合は実行時に失敗します。その場合はアプリケーションが Hibernate ORM 8 を使用するようにしてください。
+Hibernate ORM 7 と互換性のある最後のバージョンは `1.25.0-beta35` です。
+
 ## APIs {#apis}
 
 - `HibernateEmbeddingStore`
@@ -493,7 +501,7 @@ create index if not exists my_entity_ivfflat_index
     on my_entity using ivfflat(embedding vector_cosine_ops) with (lists = 1);
 ```
 
-`SessionFactory` の設定の詳細については、[Hibernate ORM ドキュメント](https://docs.hibernate.org/orm/7.2/userguide/html_single/) を参照してください。
+`SessionFactory` の設定の詳細については、[Hibernate ORM ドキュメント](https://docs.hibernate.org/orm/8.0/userguide/html_single/) を参照してください。
 
 他のデータベースのベクトルインデックスは、構文とオプションが異なります。詳細については、各データベースプロバイダーのドキュメントを参照してください。
 
@@ -571,7 +579,7 @@ create hnsw vector index my_entity_vector_index
 それぞれに必要なものがすべて含まれています。
 
 各データベースの機能と制限、および JDBC URL の形式については、
-[Hibernate NoSQL のドキュメント](https://docs.hibernate.org/nosql/1.0/userguide/html_single/)を参照してください。
+[Hibernate NoSQL のドキュメント](https://docs.hibernate.org/nosql/1.1/userguide/html_single/)を参照してください。
 
 NoSQL データベースのデータベース種別は自動検出されないため、常に `databaseKind()`
 ビルダーメソッドに渡してください：

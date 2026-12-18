@@ -1065,8 +1065,7 @@ AI Service の構築時に `executeToolsConcurrently()` または `executeToolsC
 #### `StreamingChatModel` を使用する場合： {#when-using-streamingchatmodel}
 
 - LLM が複数のツールを呼び出すと、それらは `Executor` を使用して別々のスレッドで並行実行されます。
-各ツールは、`StreamingChatResponseHandler.onCompleteToolCall(CompleteToolCall)` が呼び出された時点で
-直ちに実行され、他のツールやレスポンスのストリーミング出力の完了を待つことはありません。
+各ツールは、他のツールや応答ストリーミングの完了を待たずに実行されます。次のツール呼び出しについて `StreamingChatResponseHandler.onCompleteToolCall(CompleteToolCall)` が呼ばれた時点で前の呼び出しを実行し、最後の呼び出しは応答が完了してから実行します。最後の呼び出しは、それまで出力トークン上限で切れる可能性があるためです（[出力トークン上限による応答の切断](#responses-cut-off-by-the-output-token-limit)を参照）。
 - LLM が単一のツールを呼び出す場合、それは `Executor` を使用して別々のスレッドで実行されます。
 この時点では LLM がいくつのツールを呼び出すかまだ不明なため、
 同じスレッド内で実行することはできません。
@@ -2153,6 +2152,22 @@ LLM 応答が `ChatMemory` に保存される前に呼び出しが終了した�
 suppressed exception に追加され、一部または全部の呼び出しに結果がないままとなり、
 次回の会話を LLM プロバイダーが拒否する可能性があります。
 
+#### 出力トークン上限による応答の切断 {#responses-cut-off-by-the-output-token-limit}
+
+LLM がツール呼び出しを要求している間に出力トークン上限で応答が切れると（終了理由 `LENGTH`）、
+引数が欠けたり不完全になったり、意図した呼び出し自体が欠けたりすることがあります。
+AI Service はその応答のツール呼び出しを実行せず、`ResponseTruncatedException` で失敗します。
+ツール呼び出しはチャットメモリに追加されません。例外は切断された応答を保持し、`chatResponse()` で取得できます。
+これを避けるには、チャットモデルの出力トークン上限（たとえば `maxOutputTokens`）を増やしてください。
+
+リアクティブモード、および `executeToolsConcurrently()` を使う `TokenStream` モードでは、終了理由が分かる前、
+応答のストリーミング中にツールが開始します。AI Service は次の呼び出しが完了するか応答が完了するまで最新の呼び出しを保留し、
+切断された呼び出しを実行しないようにします。ただし、切断前に完了した呼び出しはすでに実行されている場合があります。
+その場合、例外メッセージにその旨が示され、AI Service はツールの終了を待ってから失敗します。
+[ツールエラー時の補償](#compensating-tool-actions)が有効なら、成功し補償アクションを宣言した呼び出しも
+`RESPONSE_TRUNCATED` を理由として取り消します。以前のツール呼び出しラウンドのツールはそのままです。
+これらのツールの一つが失敗した場合、ロールバックは他のツールエラーと同様に行われます。
+
 ### 補償ツールアクション {#compensating-tool-actions}
 
 AIサービスがタスクを達成するために複数のツールを使用する場合、1つのツールの失敗によりシステムが不整合な状態になる可能性があります — 一部のツールはすでに正常に実行された一方で、他のツールは実行されていない状態です。例えば、銀行振込では、LLMが受取人の口座に先に入金し、その後、送金元の口座から残高不足で引き落としに失敗すると、受取人に余分なお金が残ることになります。
@@ -2161,6 +2176,7 @@ AIサービスがタスクを達成するために複数のツールを使用す
 ツール呼び出しが失敗した場合、または AI Service の呼び出しがキャンセルされた場合、
 その AI Service 呼び出しで成功し補償アクションを宣言しているすべてのツール呼び出しが、
 逆順で自動的に取り消されます。
+出力トークン上限で切断された応答のために実行されたツールも取り消されます（[出力トークン上限による応答の切断](#responses-cut-off-by-the-output-token-limit)を参照）。
 
 #### `@CompensateFor`による補償アクションの宣言 {#declaring-compensating-actions-with-compensatefor}
 

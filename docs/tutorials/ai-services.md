@@ -712,6 +712,24 @@ tokenStream
 futureResponse.join(); // Blocks the main thread until the streaming process (running in another thread) is complete
 ```
 
+`onError(...)` を指定すると、AI Service メソッドや `start()` から失敗はスローされず、`onError` に渡されます。
+`start()` が戻る前に渡されることもあります。モデル呼び出しの失敗（無効なリクエストを含む）だけでなく、
+モデルを呼ぶ前の失敗も対象です。たとえば入力ガードレール、コンテンツ取得、AI Service メソッドの設定の失敗や、
+`onRetrieved` コールバック、チャットリクエスト変換処理が投げた例外です。
+呼び出しを囲む `try`/`catch` ではこれらを捕捉できないため、`onError` で処理してください。
+サーバー送信イベントやリアクティブな sink を通じてクライアントに応答を送る場合は、`onError` で失敗を転送してください。
+転送しないとクライアントはタイムアウトまで待ち続けます。
+`onError` が `start()` を呼んだスレッドで `start()` の戻る前に例外を投げると、その例外は `start()` から伝播します。
+後から、または別のスレッドで投げた場合はログに記録されます。
+
+`onError(...)` の代わりに `ignoreErrors()` を呼ぶと、ストリーミング中の失敗はログに記録されるだけです。
+モデル呼び出しの失敗後は他のコールバックが呼ばれないため、`onCompleteResponse` を待つ処理
+（上の `futureResponse.join()` など）は待ち続けます。モデル呼び出し前の失敗は無視されず、
+`ignoreErrors()` を使っていても `start()` がスローします。
+
+どちらの場合も、`TokenStream` 自体の設定が不正な場合（たとえば `onError(...)` と `ignoreErrors()` の
+両方を呼ぶ、またはどちらも呼ばない場合）、`start()` は `IllegalConfigurationException` をスローします。
+
 ### ストリーミングのキャンセル {#streaming-cancellation}
 
 ストリーミングをキャンセルするには、任意のスレッドから `TokenStream` の `cancel()` を呼び出します：

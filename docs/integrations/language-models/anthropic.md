@@ -265,6 +265,7 @@ for (AnthropicServerToolResult result : results) {
 ```
 
 ChatMemory に大きなデータが保存されるのを避けるため、デフォルトでは無効です。
+`returnThinking` を有効にすると、thinking を含む応答のサーバーツール結果も `"content_blocks"` 属性に保存されます。thinking を送り返す際に必要なためです（[Thinking](#thinking) を参照）。
 
 ## Skills {#skills}
 
@@ -600,7 +601,7 @@ Assistant assistant = AiServices.builder(Assistant.class)
 `UserMessage`、`AiMessage`、`ToolExecutionResultMessage` はそれぞれ、
 `cache_control` 属性を `ephemeral` に設定することでキャッシュ対象にできます。キャッシュ制御マーカーは自動的に
 メッセージの最後のコンテンツブロックに適用されます（`ToolExecutionResultMessage` の場合は `tool_result` ブロック
-自体）。
+自体）。`AiMessage` では最後のテキストまたはツール呼び出しブロックに適用され、どちらもない場合は適用されません。
 
 `UserMessage` は可変の attributes マップを公開します：
 
@@ -610,11 +611,13 @@ userMessage.attributes().put("cache_control", "ephemeral");
 ```
 
 `AiMessage` と `ToolExecutionResultMessage` は不変の attributes マップを持つため、
-`toBuilder()` 経由で設定します。エージェントのツール実行ループのように、ターンごとに増えていく会話をキャッシュするには、メッセージをマークする必要がない[自動キャッシュ](#automatic-caching)のほうが簡単です。個々のメッセージのマークは、キャッシュブレークポイントの位置を制御する必要がある場合に便利です。
+`toBuilder()` 経由で設定します。`AiMessage` の既存の属性には送り返す必要がある [thinking ブロック](#thinking)が含まれることがあるため、コピーしてください。エージェントのツール実行ループのように、ターンごとに増えていく会話をキャッシュするには、メッセージをマークする必要がない[自動キャッシュ](#automatic-caching)のほうが簡単です。個々のメッセージのマークは、キャッシュブレークポイントの位置を制御する必要がある場合に便利です。
 
 ```java
+Map<String, Object> attributes = new HashMap<>(someAiMessage.attributes());
+attributes.put("cache_control", "ephemeral");
 AiMessage aiMessage = someAiMessage.toBuilder()
-        .attributes(Map.of("cache_control", "ephemeral"))
+        .attributes(attributes)
         .build();
 
 ToolExecutionResultMessage toolExecutionResultMessage = someToolExecutionResultMessage.toBuilder()
@@ -693,9 +696,36 @@ if (diagnostics != null && diagnostics.cacheMissReasonType() != null) {
   詳細は [こちら](https://docs.anthropic.com/en/docs/build-with-claude/extended-thinking)。
 - `thinkingDisplay`：API が thinking シグネチャと並べて読み取り可能な thinking テキストを返すかどうかを制御します。有効な値は `"summarized"`（thinking ブロックに推論の読み取り可能な要約が含まれる）と `"omitted"`（thinking ブロックの thinking テキストは空で、暗号化されたシグネチャのみが返される）です。未設定の場合、API はモデルに応じたデフォルトを選びます。最近の Claude モデルのデフォルトは `"omitted"`、古いモデルは `"summarized"` です。[Anthropic のドキュメント](https://platform.claude.com/docs/en/build-with-claude/thinking)を参照してください。thinking テキスト自体が必要な場合（たとえばエンドユーザーに表示する場合）は、常に `"summarized"` に設定してください。どちらの場合も、モデルの思考方法と課金は同じで、変わるのは thinking テキストの可視性のみです。
 - `returnThinking`：利用可能な場合に `AiMessage.thinking()` 内で thinking を返すか、
-  `AnthropicStreamingChatModel` 使用時に `StreamingChatResponseHandler.onPartialThinking()` と `TokenStream.onPartialThinking()` のコールバックを呼び出すかも制御します。デフォルトでは無効です。有効にすると、thinking シグネチャも保存され `AiMessage.attributes()` 内に返されます。API が thinking テキストを返さない場合、`AiMessage.thinking()` は空のままである点に注意してください。上記の `thinkingDisplay` を参照してください。
+  `AnthropicStreamingChatModel` 使用時に `StreamingChatResponseHandler.onPartialThinking()` と `TokenStream.onPartialThinking()` のコールバックを呼び出すかも制御します。デフォルトでは無効です。有効にすると、thinking を送り返すために必要なコンテンツブロックも `AiMessage.attributes()` に保存されます（下記参照）。API が thinking テキストを返さない場合、`AiMessage.thinking()` は空のままである点に注意してください。上記の `thinkingDisplay` を参照してください。
 - `sendThinking`：後続リクエストで `AiMessage` に保存された thinking とシグネチャを LLM に送るかを制御。
 デフォルト有効。
+
+応答には、たとえばウェブ検索の前後に複数の thinking ブロックが含まれることがあります。
+Anthropic API では、thinking を含む各アシスタントメッセージを、同じブロック、順序、内容のまま送り返す必要があります。
+`returnThinking` が有効で応答に thinking が含まれる場合、すべてのブロックがプレーンなマップのリストとして
+`AiMessage.attributes()` の `"content_blocks"` キーに保存されます。これによりチャットメモリのシリアライズ後も保持されます。
+署名付き thinking、暗号化データを持つ非公開 thinking、引用付きテキスト、ツール呼び出し、
+ウェブ検索などのサーバーツール呼び出しとその結果が含まれます。
+特にウェブ検索結果があると、チャットメモリの使用量が増えます。
+サーバーツール結果は、thinking の送信に必要なため、`returnServerToolResults` が無効でも保存されます。
+
+`sendThinking` が有効な場合、`"content_blocks"` 属性を持つメッセージは、テキスト、thinking、ツール呼び出しが
+変更されていなければ、保存時のまま送り返されます。応答の受信後にいずれかを変更した場合
+（たとえば保存前にテキストを書き換えた場合）、現在のテキストとツール呼び出しだけを送り、thinking と
+サーバーツールブロックは送りません。保存された thinking ブロックに署名がない場合も同様です。
+`"content_blocks"` 属性がないメッセージ（たとえば別のプロバイダーからのもの）では、Anthropic API が署名のない
+thinking を拒否するため、`AiMessage.thinking()` は `"thinking_signature"` 属性の署名とともにのみ送信されます。
+
+各 thinking 署名は、それ以前の会話全体、つまりシステムメッセージ、ツール、先行メッセージも対象とします。
+先行メッセージを変更または削除すると、後続メッセージの thinking は無効になります。
+モデルによっては API が HTTP 400 を返すか、リクエストを受け入れて不一致を無視します。
+詳細は [Anthropic のドキュメント](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/prefix-checks)を参照してください。
+
+保存前などに thinking を完全に取り除くには、`thinking` と `"content_blocks"`、`"thinking_signature"`、
+`"redacted_thinking"` 属性を含めずにメッセージを作成してください。
+
+応答に複数のテキストブロックがある場合（引用を挟んで回答が分かれる場合など）、`AiMessage.text()` は
+連続するテキストブロックを区切りなしで連結し、間に thinking やウェブ検索などの別のブロックがある場合は改行で連結します。
 
 `effort` パラメータを設定するには、モデル構築時に `customParameters` を設定します：
 ```java
@@ -887,6 +917,8 @@ List<ChatMessage> messages = List.of(...);
 
 int tokenCount = tokenCountEstimator.estimateTokenCountInMessages(messages);
 ```
+
+[thinking](#thinking) を含む `AiMessage` は、チャットモデルのデフォルトの `sendThinking(true)` と同じ方法で、保存された thinking ブロックやウェブ検索結果などを含めて数えられます。`sendThinking(false)` の場合、見積もりは実際の送信量より多くなります。
 
 ## Quarkus {#quarkus}
 

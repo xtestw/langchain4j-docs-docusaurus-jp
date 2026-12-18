@@ -92,6 +92,7 @@ InputGuardrailResult validate(InputGuardrailRequest params);
 - コミュニティの [Prompt Repetition](/integrations/prompt-repetition/) モジュールで、対象となる単一テキスト入力を書き換える
 
 入力ガードレールは、操作が同期でも非同期/ストリーミングでも使用できます。
+AI Service メソッドが `TokenStream` を返す場合、`InputGuardrailException` はメソッド呼び出しからはスローされず、`start()` 時に `TokenStream` の `onError` コールバックへ渡されます（`ignoreErrors()` 使用時は `start()` がスローします）。`CompletableFuture` または `Flow.Publisher` を返す場合は、返された future または publisher がこの例外で失敗します。
 
 ### 入力ガードレールの結果 {#input-guardrail-outcomes}
 
@@ -101,8 +102,8 @@ InputGuardrailResult validate(InputGuardrailRequest params);
 |:------------------------------------|:--------------------------------------------------|:---------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | **_success_**                       | `success()`                                       | - 入力は有効です。<br/> - チェーン内の次のガードレールが実行されます。<br/> - 最後のガードレールが通過すれば LLM が呼び出されます。<br/> - チェーン内の前のガードレールがユーザーメッセージを書き換えた場合、**_success_** は _書き換えられた_ ユーザーメッセージが有効であることを意味します。書き換えは維持されます。[チェーン内の書き換えガードレール](#rewriting-guardrails-in-a-chain)を参照してください。                                           |
 | **_success with alternate result_** | `successWith(String)`                             | - **_success_** と似ていますが、次のステップ（チェーン内の次のガードレールまたは LLM の呼び出し）に進む前にユーザーメッセージが変更されます。<br/> - ガードレールによる書き換えは、チェーン内の前のガードレールによる書き換えを上書きします。                           |
-| **_failure_**                       | `failure(String)` または `failure(String, Throwable)` | - 入力は無効ですが、考えられるすべての検証問題を蓄積するため、チェーン内の後続ガードレールは引き続き実行されます。<br/> - LLM は呼び出されません。<br/> - `Throwable` が渡された場合、呼び出し側は `InputGuardrailException` をキャッチして `cause` を確認できます。ここに渡された `Throwable` になります。 |
-| **_fatal_**                         | `fatal(String)` または `fatal(String, Throwable)`     | - 入力は無効であり、`InputGuardrailException` で実行が中断されます。<br/> - LLM は呼び出されません。<br/> - `Throwable` が渡された場合、呼び出し側は `InputGuardrailException` をキャッチして `cause` を確認できます。ここに渡された `Throwable` になります。                                                        |
+| **_failure_**                       | `failure(String)` または `failure(String, Throwable)` | - 入力は無効ですが、考えられるすべての検証問題を蓄積するため、チェーン内の後続ガードレールは引き続き実行されます。<br/> - LLM は呼び出されません。<br/> - `Throwable` が渡された場合、それが `InputGuardrailException` の `cause` になります。 |
+| **_fatal_**                         | `fatal(String)` または `fatal(String, Throwable)`     | - 入力は無効であり、`InputGuardrailException` で実行が中断されます。<br/> - LLM は呼び出されません。<br/> - `Throwable` が渡された場合、それが `InputGuardrailException` の `cause` になります。                                                        |
 
 ### 入力ガードレールの宣言 {#declaring-input-guardrails}
 

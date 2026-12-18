@@ -179,6 +179,12 @@ future または publisher は、コンポーネント名と不足している�
 `AsyncNotSupportedException` は `UnsupportedFeatureException` の一種であるため、1 つの catch 節で、どちらの
 「サポートされない」ケースも捕捉でき、再試行されることはありません。
 
+非同期メソッドは、サポートされない `Flow.Publisher` の要素型の場合を除き、失敗を直接スローしません。
+無効なリクエスト、AI Service メソッドの設定エラー、`AssertionError` などの `Error` でも、返された future が例外で完了するか、
+subscriber の `onError` に届きます。`OutOfMemoryError` などの `VirtualMachineError` はスローされます。
+要素型をサポートしない場合は publisher を構築できないため、呼び出しが `IllegalConfigurationException` をスローします。
+呼び出しを囲む `try`/`catch` ではなく、future の `exceptionally(...)` や `whenComplete(...)`、または `onError` でエラーを処理してください。
+
 ## 避けられないブロッキングコード {#blocking-code-you-cannot-avoid}
 
 ツールは典型的なケースです。データベースやブロッキングする HTTP API を呼び出すツールを、ノンブロッキングにすることはできません。そのような
@@ -219,7 +225,7 @@ RAG では、`retrieveAsync` を実装していないリトリーバーは、黙
 | 複数のツール呼び出し | **順次**実行される | **並行して**実行される |
 | ツールの**実行**エラー | LLM に返される | **呼び出しを失敗させる**（例外が `ToolErrorVisibleToLlm` を実装している場合を除く） |
 | ツールの**引数の解析**エラー | **呼び出しを失敗させる** | LLM に返される |
-| `@Moderate` | サポートされる | AI Service の作成時に拒否される |
+| `@Moderate` | サポートされる | 非対応。呼び出しが `IllegalConfigurationException` で失敗する |
 
 ### ツールのエラー {#tool-errors}
 
@@ -251,8 +257,8 @@ AiServices.builder(Assistant.class)
 
 ### イベントの順序 {#event-ordering}
 
-リアクティブなパスでは、ツールは `CompleteToolCallEvent` が発行されるとすぐに開始されるため、ラウンドの残りの部分と
-重なります。そのため、あるラウンドの `BeforeToolExecutionEvent` / `AfterToolExecutionEvent` が、そのラウンドの
+リアクティブ経路では、次のツール呼び出しの `CompleteToolCallEvent` が発行されると、前のツールが実行を開始します。最後のツールはラウンドの応答が完了してから開始します。それまでは出力トークン上限で最後の呼び出しが切れる可能性があるためです。
+そのため、あるラウンドの `BeforeToolExecutionEvent` / `AfterToolExecutionEvent` が、そのラウンドの
 `IntermediateResponseEvent` より**前に**届くことがあります。`IntermediateResponseEvent` はラウンドごとのマーカーとして扱い、
 そのラウンドのすべてのツールイベントがそれより前に来ることを保証するバリアとは考えないでください。コールバックベースの `TokenStream` は、常に
 中間レスポンスを最初に報告します。
