@@ -402,6 +402,8 @@ List<EveningPlan> plans = eveningPlannerAgent.plan("romantic");
 
 ここで `EveningPlannerAgent` に定義した `AgenticScope` の `output` 関数により、2 つのサブエージェントの出力を組み立て、指定されたムードに合う映画と食事を組み合わせた `EveningPlan` オブジェクトのリストを作成できます。`output` メソッドは並列ワークフローで特に重要ですが、単に `AgenticScope` の値を返す代わりに、サブエージェントの出力を単一の結果へ結合する方法を定義するため、実際には任意のワークフローパターンで使用できます。`executor` メソッドでは、サブエージェントの並列実行に使用する `Executor` を任意で提供できます。指定しない場合、デフォルトで内部キャッシュスレッドプールが使用されます。
 
+並列実行中のサブエージェントは同じ `AgenticScope` を使います。ネストしたワークフローも同様です。専用の入力コピーはなく、各エージェントは呼び出された時点のスコープの値を読みます。その間に別のサブエージェントが値を書き直すと、ネストした側は新しい値を読み、完了後もその値は残ります。
+
 ### 並列マッパーワークフロー {#parallel-mapper-workflow}
 
 並列マッパーワークフローは、コレクション内の各項目に対して同じサブエージェントを 1 回ずつ並列に複数回実行する、並列ワークフローの変種です。言い換えると、リストのすべての項目をマッピングし、同じサブエージェントを複数回呼び出して各項目を独立して処理します。同じ操作を入力のバッチに同時適用する必要がある場合に便利です。
@@ -770,9 +772,10 @@ String fix = result.agenticScope().readState("fix", ""); // waits for the remedi
 
 次の点にも注意してください。
 
-- 非同期エージェントは LangChain4j のデフォルトのエグゼキューター上で実行されるため、JVM が終了すると、保留中の処理は失われます。
-- 一部の非同期エージェントがまだ実行中のうちにルート呼び出しが終了した場合、`AgenticScope` はそれらの出力キーをデバッグレベルでログに記録します。これにより、ルート呼び出しが非同期エージェントによってブロックされたのか、待たずに戻ったのかを判断できます。
-- ルートエージェントの `output` 関数または出力キーは、他のエージェントと同様に `AgenticScope` を読み取ります。結果を読み取る非同期エージェントは、上記の夜の予定プランナーの例のように、ルート呼び出しが戻る前に待機されます。
+- 非同期エージェントは LangChain4j の既定の executor で動き、JVM 終了時に未完了の処理は失われます。永続化された `AgenticScope` では再実行されます。スコープはシステム内のどこにいても実行中の各エージェントを記録し、ストアから読み込んだ後のルート呼び出しで未完了のものを再度呼びます。[回復可能性](#agenticscope-and-agentic-systems-recoverability)を参照してください。
+- 型なしエージェントや独自インターフェイスのないネストしたワークフローは状態全体を入力マップとして受け取ります。実行中の非同期エージェントの結果は、型なしエージェントが入力として宣言した場合を除き含まれません。宣言した場合は型付きの場合と同様に待機します。
+- 非同期エージェントが実行中にルート呼び出しが終了すると、`AgenticScope` はその出力キーをデバッグレベルで記録します。これでルートが待機したかどうか分かります。
+- ルートの `output` 関数や出力キーも `AgenticScope` を読みます。非同期エージェントの結果を読む場合はルートが戻る前に完了を待ちます。
 
 ## ストリーミングエージェント {#streaming-agents}
 
@@ -1043,6 +1046,7 @@ public interface AgentListener {
 
     default void afterAgenticScopeCreated(AgenticScope agenticScope) { }
     default void beforeAgenticScopeDestroyed(AgenticScope agenticScope) { }
+    default void afterAgenticScopeRolledBack(AgenticScope agenticScope, AgenticScopeCheckpoint checkpoint) { }
 
     default void onAgenticSystemSuspended(AgenticScope agenticScope) { }
 
@@ -1134,7 +1138,7 @@ public void onPlannerModelResponse(PlannerModelResponse response) {
 このメソッドはモデル呼び出しごとに、パターンを実行しているスレッド上で、モデルが返した直後かつパターンがその応答に基づいて動く前に呼び出されるため、その後パターンの呼び出しが失敗しても通知されます。[カスタムパターン](#custom-agentic-patterns)がモデルを呼ぶ場合も、同じ方法で応答を報告します。
 
 `AgentListener` には次の 2 つの重要な性質があります。
-- **合成可能**：`listener` メソッドを複数回呼び出すことで同じエージェントに複数のリスナーを登録できます。インターセプターのように入れ子になります。`beforeAgentInvocation`、`beforeAgentToolExecution`、`afterAgenticScopeCreated`、およびそれらと対応するコールバックの間に通知されるイベントは登録順に通知され、`afterAgentInvocation`、`onAgentInvocationError`、`afterAgentToolExecution`、`beforeAgenticScopeDestroyed`、`onAgenticSystemSuspended` は逆順に通知されます。そのため、エージェント開始時にコンテキストを設定し終了時に以前のものを復元するリスナーは、その後に登録されたリスナーにも両方のコールバックでそのコンテキストを与えます。親エージェントから継承されたリスナーは、エージェント自身のリスナーより先に登録されたものとして扱われます。
+- **合成可能**：`listener` メソッドを複数回呼び出すことで同じエージェントに複数のリスナーを登録できます。インターセプターのように入れ子になります。`beforeAgentInvocation`、`beforeAgentToolExecution`、`afterAgenticScopeCreated`、`afterAgenticScopeRolledBack`、およびそれらと対応するコールバックの間に通知されるイベントは登録順に通知され、`afterAgentInvocation`、`onAgentInvocationError`、`afterAgentToolExecution`、`beforeAgenticScopeDestroyed`、`onAgenticSystemSuspended` は逆順に通知されます。そのため、エージェント開始時にコンテキストを設定し終了時に以前のものを復元するリスナーは、その後に登録されたリスナーにも両方のコールバックでそのコンテキストを与えます。親エージェントから継承されたリスナーは、エージェント自身のリスナーより先に登録されたものとして扱われます。
 - **任意で階層的**：デフォルトでは直接登録されたエージェントに対してのみローカルですが、`inheritedBySubagents` メソッドが `true` を返すようにするだけで、すべてのサブエージェントに継承させることもできます。この場合、トップレベルエージェントに登録したリスナーは、任意のレベルにあるすべてのサブエージェントの呼び出しについても通知を受け、それらのサブエージェントが独自に登録している可能性のあるすべてのリスナーと合成されます。
 
 ### モニタリング {#monitoring}
@@ -1260,6 +1264,8 @@ if (execution != null && execution.suspended()) {
 
 再開後に続行されない呼び出し（条件が変わったルーター分岐など）は未完了のままになり、実行はルートエージェントとともに終了します。ルート呼び出しが返った後に非同期エージェントがシステムを中断した場合、元の実行は完了として記録され、再開時のルート呼び出しは新しい実行になります。中断後に作られたモニター（クラッシュ後の再起動など）も以前の記録がないため、再開を新しい実行として記録します。
 
+中断した `AgenticScope` をチェックポイントに[ロールバック](#checkpoints-rollback-and-fork)すると、スコープを退避したときと同様にモニターは中断中の実行を忘れます。スコープはその実行を待たなくなるため、同じメモリ ID の次のルート呼び出しは新しい実行として記録されます。
+
 デフォルトでは `AgentMonitor` は結果ごと（成功と失敗は別々）に、完了した最大 100 セッション（異なるメモリー ID）を保持します。超過すると古いセッションを削除するため、長寿命のシングルトンエージェントでも完了済みセッションによる無制限なメモリー増加を防げます。この上限は進行中の実行には適用されません。再開されない中断中の実行は、`evictAgenticScope` でスコープを削除するまで保持されます。その後、同じメモリー ID への呼び出しは新しい実行として始まります。
 
 保持上限は `setMaxRetainedSessions` を介していつでも変更できます。新しい上限が現在保持しているセッション数より少ない場合、超過したエントリは即座に削除されます。
@@ -1355,6 +1361,7 @@ List<EveningPlan> plans = eveningPlannerAgent.plan("romantic");
 | `@ExitCondition`         | `LoopAgent` でのみ利用でき、ループの終了述語を定義します。`boolean` を返す必要があります。                            |
 | `@ParallelExecutor`      | `ParallelAgent` および `ParallelMapperAgent` でのみ利用でき、サブエージェントの並列実行に使用する executor を指定します。   |
 | `@AgentListenerSupplier` | このエージェント型パターンに登録された `AgentListener` を返します。                                                                   |
+| `@AgenticScopeStoreSupplier` | このパターンの `AgenticScope` を永続化する [`AgenticScopeStore`](#agenticscope-registry-and-persistence) を返します。 |
 | `@PlannerSupplier`       | このエージェント型パターンが使用する `Planner` 実装を返します。                                                                |
 | `@SupervisorRequest`     | `SupervisorAgent` でのみ利用でき、スーパーバイザーに送信するリクエストを定義します。                                |
 
@@ -1860,6 +1867,11 @@ AgenticServices.supervisorBuilder()
 ```
 
 スーパーバイザーのプランナーに提示されるエージェントは、次のエージェントを選択するよう求められた時点で[アクティベーション条件](#activation-conditions)が成立しているものだけです。それでもスーパーバイザーが、アクティベーション条件がもはや成立していない、または任意でありながら引数が欠けているためにスキップされるエージェントを呼び出した場合、スーパーバイザーのプランナーは、古い出力ではなく、そのエージェントがスキップされたことと理由を伝えるメッセージを最後のレスポンスとして受け取り、次に何をするかを判断できます。
+
+スーパーバイザーは各サブエージェントの呼び出しごとにチャットモデルを一度呼び、`maxAgentsInvocations` に達しない限り、最後に要求の完了を判断するためもう一度呼びます。最終回答に応答がある場合、`SCORED` 戦略は二つの候補を採点するために一度追加で呼びます。要約ベースのコンテキスト戦略は要約対象がある各ステップの前に一度呼びます。すべて[リスナー](#observability)の `onPlannerModelResponse` に通知され、`AgentMonitor` はそのトークンをサブエージェントと分けてスーパーバイザーの呼び出しに計上します。[モニタリング](#monitoring)を参照してください。
+
+スーパーバイザーを[再開](#agenticscope-and-agentic-systems-recoverability)するとき、モデルが選択済みでまだ完了していないエージェントは、モデルに再度尋ねずに呼び出します。それまでの処理はプランナーのチャットメモリにあり、既定のメモリは JVM 終了時に失われます。そのため既定メモリを使うスーパーバイザーはコンテキスト生成方式にかかわらず各ステップで会話を実行状態とともに保存し、再開時にメモリが空なら保存済み会話から始めます。実行中または中断中は `AgenticScope` とストアに計画の会話があり、呼び出し終了時に実行状態とともに削除されます。チェックポイントを保持するストアがチャットメモリを拒否する場合は会話も保存されず、再起動後の再開には以前の会話がありません。
+`chatMemoryProvider` を設定した場合、会話を実行状態とともに保存せず、プロバイダーがメッセージを保持します。ただし[チェックポイント](#checkpoints-rollback-and-fork)を保持するストアは、チャットメモリを拒否しない限り各チェックポイントに会話を記録します。再起動後に再開するには永続的な `ChatMemoryStore` を使うプロバイダーを指定します。メッセージが失われても選択済みエージェントは呼ばれますが、その後モデルに以前の会話は渡りません。
 
 スーパーバイザ エージェントのその他のカスタマイズ ポイントは、最終的には実装され、将来的に利用可能になる可能性があります。
 
@@ -2417,6 +2429,8 @@ P2P パターンは、準備ができているすべてのエージェントを�
 
 P2P と同様に、エージェントは、すべての引数がスコープ内に存在する場合に暗黙的にアクティブ化されます。主な違いは、ステップごとに 1 つのエージェントのみが起動し、複数のエージェントの準備ができている場合、`ConflictResolutionStrategy` によってどのエージェントが優先されるかが決定されることです。戦略が指定されていない場合は、`subAgents` メソッドの宣言順序がデフォルトのタイブレーカーとして使用されます。
 
+同じ `AgenticScope` で黒板エージェントを再度呼ぶと（会話の次の要求など）、前回出力キーに書かれた結果が、目標を満たしたものも含め残っています。新しい呼び出しは開始前にそれらを削除して再計算します。そうしないと前回の結果をそのまま返すためです。削除するのは自身のエージェントが出力キーに書いた結果だけで、ネストしたワークフローのものも含みます。`writeState` で別のキーに書いた値は残ります。その後 `writeState` や `state()` のマップでキーが書き直された場合、新しい入力、`beforeCall`、ネストした黒板より前のエージェントの値などは保持します。元の計算値を保持するには `writeState` で書き直してください。同じオブジェクトをマップに入れても変わりません。中断からの再開では何も削除せず、計算済みの状態から続けます。値の名前は状態とは別にスコープとともに保存されます。
+
 `BlackboardPlanner` は、目標述語が満たされるか、エージェントが起動できない (静止) 場合に正常に終了します。目標が満たされる前に呼び出しの最大数に達すると、`IllegalStateException` がスローされます。デフォルトでは、目標述語はプランナーの `outputKey` がスコープ内に存在するかどうかをチェックします。これは最も一般的な終了条件です。
 
 ```java
@@ -2859,6 +2873,8 @@ public record Desire(String name, int priority,
 すべての欲求が満たされるか、何も達成できない場合、実行は正常に終了します。プランナーは、2 つの不正な動作のシナリオで `IllegalStateException` をスローします。 1 つは、ディザイアのインテント全体が完了したが、ディザイアが満たされないままの場合 (満たされた述語が期待するキーをエージェントが書き込まない場合)、または、満たされていないディザイアがまだ保留中の状態で、構成可能な最大呼び出し回数に達した場合です。
 
 クラッシュからの回復時に、プランナーは最初から再検討します。満たされた欲求はスキップされますが、選択された欲求の意図は最初のエージェントから再開されます。クラッシュ前にすでに完了していたエージェントは再度実行されるため、インテンション エージェントは冪等である必要があります。
+
+同じ `AgenticScope` 上の新しい呼び出し（会話の次の要求など）は最初から始まります。前回出力キーに書いた結果はネストしたワークフローのものも含めすべての欲求を満たしたままにするため、プランナーは熟考前にそれらを削除して欲求を再び追求します。[黒板](#blackboard-agentic-pattern)と同様、その後ほかの処理が書き直した値、新しい呼び出しの入力などは残します。
 
 このパターンを説明するために、5 つの AI エージェントと 1 つの非 AI エージェントを備えた自律取引システムを考えてみましょう。 `MarketRecommendationAgent` は `MarketRecommendation` 列挙型を返し、ヘッジは推奨事項が `SELL` または `STRONG_SELL` の場合にのみトリガーされます。 `HedgingStrategyDefaulter` は、`hedgingStrategy` が常にスコープ内に存在することを保証する非 AI エージェント (ヘッジがスキップされた場合のデフォルトは `"None"`) であるため、`RebalancingAgent` は常にそれを入力として受け取ることができます。
 
@@ -3758,7 +3774,7 @@ UntypedAgent transfers = AgenticServices.sequenceBuilder()
 
 決定エージェントの呼び出しごとに、決定モデルへのブロッキング呼び出しが 1 回行われます。回答とその確率、モデル名、トークン使用量を含むそのレスポンスは、AI エージェントが報告するチャットリクエストおよびレスポンスと並んで、`AgentResponse` の `decisionResponse()` メソッドを通じてリスナーに報告され、`AgentMonitor` によって記録されます。`AgentInvocation` の `decisionResponse()`、`tokenUsage()`、`modelName()` メソッドがそれを返すため、決定エージェントのトークンは LLM 呼び出しのトークンと同様に[モニタリング](#monitoring)レポートに計上され、HTML レポートでは決定エージェントが「Decision」バッジとともに表示され、その出力のツールチップに回答と確率が表示されます。決定エージェントにはチャットメモリ、ツール、検索、ガードレール、ストリーミングはありません。質問に答えるものであり、会話するものではありません。
 
-決定エージェントの回答は、[回復可能性](#agenticscope-and-agentic-systems-recoverability)のセクションで説明した `AgenticScope` の JSON シリアライズでも保持されます。`YesNoAnswer`、`Choice`、`Scale` の値は、スコープの保存時に永続化可能な形式に変換され、読み込み時に復元されます。一方、`DecisionResult` は `TokenStream` と同様に永続化されず、これら 3 つの型のフィールドで複数の質問に答えるレコードやオブジェクトも、そのフィールドをその場で変換できないため永続化されません。したがって、回復可能なシステムは `DecisionResult` を返すべきではなく、複数の質問に答えるレコードは `boolean` と列挙型のフィールドを持つべきです。
+決定エージェントの回答は[回復可能性](#agenticscope-and-agentic-systems-recoverability)節の `AgenticScope` JSON シリアル化で保持できます。`YesNoAnswer`、`Choice`、`Scale` は保存時に永続化可能な形式に変換され、読み込み時に復元されます。`DecisionResult` は `TokenStream` や `Flow.Publisher` と同様に永続化されません。これら三種類をフィールドに持って複数の質問に答えるレコードやオブジェクトも、フィールドをその場で変換できないため対象外です。回復可能なシステムでは `DecisionResult` を返さず、複数質問のレコードには `boolean` と列挙型を使ってください。
 
 ### 宣言型の決定エージェント {#declarative-decision-agents}
 
@@ -3826,7 +3842,7 @@ MedicalExpertWithMemory medicalExpert = AgenticServices
 一般に、単一のエージェントを単独で使用する場合はこれで十分ですが、エージェント システムに参加するエージェントの場合は制限となる可能性があります。技術専門家と法律専門家にもメモリが提供され、`ExpertRouterAgent` もそれを持つように再定義されていると仮定します。
 
 ```java
-public interface ExpertRouterAgentWithMemory {
+public interface ExpertRouterAgentWithMemory extends AgenticScopeAccess {
 
     @Agent
     String ask(@MemoryId String memoryId, @V("request") String request);
@@ -3939,17 +3955,28 @@ DI コンテナ管理の store も利用できます。Service Provider の stor
 store はシステムを直接呼んだ時に使われます。同じシステムを別システムのサブエージェントとして実行すると、
 ルートシステムの `AgenticScope` 上で動き、そのルートの store が使われるため、自身の builder の store は使いません。
 
-宣言的システムでは、[ヘルパーオブジェクト](#helper-objects)で説明した `AgentConfigurator` の
-`configurator` から設定します。全ワークフロー、スーパーバイザー、planner エージェントに呼ばれるため、
-次の例は同じ store を全員へ設定し、ルートのものが使用されます：
+宣言型エージェントシステムでは `@AgenticScopeStoreSupplier` を付けた静的メソッドがストアを返します。
 
 ```java
 public interface StoryCreatorWithMemory {
 
+    AgenticScopeStore STORE = new MyAgenticScopeStore();
+
     @SequenceAgent(outputKey = "story", subAgents = { CreativeWriter.class, AudienceEditor.class })
     String write(@MemoryId String memoryId, @V("topic") String topic, @V("audience") String audience);
-}
 
+    @AgenticScopeStoreSupplier
+    static AgenticScopeStore store() {
+        return STORE;
+    }
+}
+```
+
+システム作成時に毎回このメソッドを呼ぶため、上の例のように共有ストアを返してください。毎回新しいストアを作ると、再作成したシステムは前の `AgenticScope` を見つけられません。`null` を返すとグローバルストアを使います。他のヘルパーと同様に[ヘルパーオブジェクト](#helper-objects)のインスタンスメソッドにもでき、`SupplierParameterResolver` で依存性注入コンテナ管理のストアなどを引数に渡せます。AI エージェントなどサブエージェントを調整しないものは所属システムの `AgenticScope` を使うため、このメソッドは拒否されます。
+
+複数の宣言型システムに同じストアを設定するには `AgentConfigurator` の `configurator` を使います。各ワークフロー、スーパーバイザー、プランナーに呼ばれ、以下では同じストアを設定し、ルートのものが使われます。ヘルパーメソッドの後に適用されるため `@AgenticScopeStoreSupplier` のストアを置き換えます。
+
+```java
 AgenticScopeStore store = new MyAgenticScopeStore();
 
 AgentConfigurator configurator = new AgentConfigurator(context -> {
@@ -3965,6 +3992,19 @@ StoryCreatorWithMemory storyCreator = AgenticServices
 store はシステムのルートエージェント型と memory ID の組で `AgenticScope` を識別します。
 同じインターフェースから別のサブエージェント構成で作った二つのシステムは、共有 store から区別できません。
 同じ ID の scope を混在させてはいけない場合は別々の store または別 ID を使います。
+
+モジュールは `AgenticScope` を JSON として JVM メモリに保持する `InMemoryAgenticScopeStore` も提供します。
+
+```java
+ExpertRouterAgentWithMemory expertRouterAgent = AgenticServices
+        .sequenceBuilder(ExpertRouterAgentWithMemory.class)
+        .subAgents(routerAgent, expertsAgent)
+        .outputKey("response")
+        .agenticScopeStore(new InMemoryAgenticScopeStore())
+        .build();
+```
+
+JVM 終了時に内容が失われるため再起動には対応しません。各 `AgenticScope` は[退避](#agenticscope-registry-and-persistence)まで保持されます。テストやストアが必要な機能の試用向けで、スコープに[チェックポイント](#checkpoints-rollback-and-fork)を持たせる簡単な方法です。JSON から読み戻すため、エージェントが書いたドメインオブジェクトは次節のとおり登録してください。
 
 ### AgenticScope JSON シリアル化 {#agenticscope-json-serialization}
 
@@ -3984,6 +4024,8 @@ AgenticScopeSerializer.allowDeserializationPackagePrefix("com.acme.myapp.");
 
 未登録の型を逆シリアル化しようとすると、`UnserializableAgenticScopeException` がスローされ、そのメッセージは拒否されたクラスを指定し、その登録方法を提案します。
 
+`AgenticScope` がコンテキストとチェックポイントの[チャットメモリ](#chat-memories)に保持するメッセージには、モデル提供元の属性が含まれる場合があり、その型が登録済みとは限りません。読み戻せない属性は警告とともにスコープ内のコピーから除かれます。エージェントのチャットメモリにはロールバックでコピーを書き戻すまで残ります。型を登録すると両方に保持できます。
+
 ### AgenticScope とエージェント システムの回復可能性 {#agenticscope-and-agentic-systems-recoverability}
 
 `AgenticScopeStore` が構成されている場合、`langchain4j-agentic` モジュールは組み込みの回復可能性サポートを提供し、エージェント システムがクラッシュまたはプロセスの再起動後に中断したところから実行を再開できるようにします。これは、プロセスが意図的に停止され、後で再起動される可能性がある人間参加型のステップを含む、長時間実行されるエージェント システムにとって特に有益です。
@@ -3991,6 +4033,9 @@ AgenticScopeSerializer.allowDeserializationPackagePrefix("com.acme.myapp.");
 回復可能性は、**ステップごとのチェックポイント** と **プランナー実行状態の永続性** という 2 つのメカニズムが連携して機能することに基づいています。
 
 エージェントが呼び出されるたびに、現在の `AgenticScope` が構成されたストアに自動的にチェックポイントされます。これは、エージェントによって (`writeState` 経由で) 書き込まれたすべての中間状態が永続的に保持されることを意味します。さらに、実行ループはプランナの内部位置 (シーケンス内のどのエージェントに到達したかなど) を保存するため、回復時にワークフローが最初から再開するのではなく、正しいステップから再開されます。
+
+ルートシステムの各エージェントが完了、スキップ、または中断すると、毎回 `AgenticScope` 全体をストアに渡します。ネストしたシステムもその一つなので完了時に保存され、途中で中断するとそのシステムの最初から実行します。例えば執筆者にレビューのループが続く styled writer は、執筆後とループ全体の後に保存され、2 回目の反復で中断するとループの最初から再開します。
+[チェックポイント](#checkpoints-rollback-and-fork)を保持するストアは、任意の深さのネストしたシステムの各エージェント後にも呼ばれ、自身と周囲のプランナーの位置を保存します。同じ例で2回目の採点直後に中断した場合、その回の編集者だけを呼んで再開します。各階層の各エージェントで書き込みが一回増えるため、他のストアには要求しません。
 
 `Planner` インターフェイスの実装は、オプションで次の 2 つの方法を通じてこのメカニズムに参加できます。
 
@@ -4006,13 +4051,8 @@ default void restoreExecutionState(Map<String, Object> state) { }
 `ParallelPlanner` のような stateless planner は既定の no-op を使い、カスタム `Planner` も上書きできます。
 実行ループも planner の状態と並べて次を保存します：
 
-- 実行中 action の完了済みサブエージェント。再開時は未完了だけを再ディスパッチします。
-  後の action で同じサブエージェントを再度呼ぶ場合は全員が動きます。
-- 最後のサブエージェント完了後の planner の完了状態と結果。そこから再開すると、
-  planner に再度尋ねず、サブエージェントも呼ばずに結果を返します。結果が scope に保存されない場合
-  （`TokenStream`、人間待ち、未登録型など）は記録せず、再開時に planner を再度呼びます。
-- まだ実行中だった非同期サブエージェント。保留結果は保存 scope にないため、読み込み時に再提出します。
-  対象は呼び出されたシステムの直接のサブエージェントだけです。
+- 実行中の action で完了したサブエージェント。再開時は未完了のものだけを再提出します。その action のみが対象で、後の action で同じエージェントを呼ぶと全員が動きます。
+- 最後のサブエージェント完了後のプランナーの完了状態と結果。その時点のスコープから再開すると、プランナーやサブエージェントを呼ばずに結果を返します。最後のエージェントが `TokenStream` や `Flow.Publisher` を返す、人間を待つなど結果がスコープに保存されない場合や、`AgenticScopeSerializer` に未登録の型など結果を読み戻せない場合は記録せず、再開時にプランナーに再度尋ねます。
 
 再度呼ばれた planner が全サブエージェント完了済みと判断し、`VotingPlanner` のように自ら結果を計算する場合、
 `firstAction` は `done(result)` を返す必要があります。
@@ -4024,11 +4064,7 @@ scope を読むエージェントには見えますが、untyped エージェン
 補償対象のツール呼び出しはメモリ内だけにあり、再起動前のものは補償されません。
 完了済みサブエージェントは再実行されません。
 
-アプリケーションの複数のインスタンスがストアを共有する場合、たとえばメッセージが再配信された後などに、2 つのインスタンスが同じ呼び出しを同時に再開することがあります。
-ストアは、`AgenticScopeStore.checksVersion()` から `true` を返し、`save(key, scope, expectedVersion)` を実装することでこれを防げます。
-この実装では、保持しているコピーがまだ `expectedVersion` である場合にのみ scope を保存し、そうでない場合は `false` を返します。
-するとレジストリは各 scope をバージョン付きで保存し、最初に保存したインスタンスが処理を続け、もう一方のインスタンスの呼び出しは `AgenticScopeConflictException` で失敗します。
-デフォルトでは、ストアはバージョンをチェックしません。従来どおり最後の保存が優先され、保存された scope はバージョンを持ちません。
+複数のアプリインスタンスがストアを共有すると、再配信されたメッセージなどで同じ呼び出しを同時に再開し得ます。`AgenticScopeStore.checksVersion()` で `true` を返し `save(key, scope, expectedVersion)` を実装すれば、保存済みの版が `expectedVersion` の場合だけ保存し、それ以外は `false` を返せます。先に保存したインスタンスは続行し、他方は `AgenticScopeConflictException` で失敗します。ネストしたシステムのステップを保存できない場合も同様で、エージェントの失敗ではないため[エラーハンドラー](#error-handling)には渡されません。既定では版を確認せず、最後の保存が有効になり、保存スコープに版はありません。
 
 | パターン | 再開時 |
 |---|---|
@@ -4044,10 +4080,21 @@ scope を読むエージェントには見えますが、untyped エージェン
 | BDI | 再熟考し、選択した欲求の意図を続行。 |
 | 決定ルーター、信頼度カスケード、決定スケジューラー | 決定モデルに再度尋ねず、既存の決定から続行。 |
 
-モデルを呼ぶパターンは中断なしの場合と後続判断が異なり得るため、再開はリプレイではありません。
-非同期エージェントが再提出されるのは呼び出されたシステムの直接サブエージェントの場合だけです。
-ネストしたシステムや並列マッパーの非同期インスタンスは再提出されません。
-再提出されたエージェントは再開時の `AgenticScope` から引数を読み、後で書き換わっていれば新しい値を使います。
+モデルを呼ぶパターンは後続の判断が中断なしの場合と異なり得るため、再開はリプレイではありません。ピアツーピアで複数のサブエージェントの実行中に中断し、完了したものの入力が別のエージェントに書き直されていた場合は、プランナーが進めず再開に失敗します。
+
+保存スコープには[非同期エージェント](#asynchronous-agents)の保留結果がないため、`AgenticScope` は提出から完了または失敗まで実行中の各エージェントとその引数を記録します。記録はスコープとともに保存され、ネストしたシステム、項目ごとの並列マッパー、出力キーのないエージェント、ループなど同じエージェントの同時呼び出しも含みます。出力キーのあるエージェントを完了前に再度呼ぶと、スコープが結果を待つ最後の呼び出しのみ記録します。ストアから読み込んだスコープのルート呼び出しは、プランナーに尋ねる前に記録済みエージェントを再度呼びます。
+
+- 中断した呼び出しの再開では、これらが動く間も処理を続け、結果を読むエージェントは通常どおり待ちます。
+- 他のエージェントが書いた値を読む場合があるため、元の提出順に呼びます。
+- 前回の呼び出しが実行中に終了していた場合、新しい呼び出しは一つずつ実行して待機してから自身の入力を書きます。各エージェントは元の入力を参照できます。`AgentMonitor` はそれぞれを独立した実行として記録し、失敗時は[エラーハンドラー](#error-handling)の後、完了時に終了します。失敗はログに記録して処理を続けます。システムを中断するものは保留応答をスコープに残し、新しい呼び出しがそれを見つけます。その実行は記録しません。
+- 出力キーに既に値がある場合、別の処理が提出後に書いた値なので再度呼ばず記録を破棄します。結果は破棄されるためです。
+- 型付きメソッドには値が後で書き直されても最初の引数を渡します。型なしエージェントや `AgenticScope` 関数など状態全体を受け取るものは再呼び出し時の状態を読みます。失敗を[エラーハンドラー](#error-handling)が再試行するときは修正できるようスコープから引数を読みます。並列マッパーのインスタンスは自身の項目を保持します。
+- システムから削除された、条件が成立せずスキップされた、開始前に失敗したなど再度呼べないものは、名前を含む警告を記録して破棄し、処理を続けます。
+- 失敗した呼び出しのツールが[補償](#cross-agent-compensation)されたエージェントは、その操作が取り消されたため再度呼びません。
+
+保存スコープからはエージェントが失われたのか、別インスタンスで動いているのか分かりません。ストアが版を確認しても、二つ目のインスタンスで呼ぶと再実行します。同じメモリ ID の呼び出しは一度に一つのインスタンスへ送り、最初がなくなってから別のものに送ってください。
+
+同じ JVM 内で中断スコープを再開する場合、非同期エージェントの応答が残っているため再度呼びません。
 
 再開されるのはクラッシュ・再起動で中断、または[一時停止](#human-in-the-loop)した呼び出しだけです。
 例外で失敗した呼び出しは終了しており、補償が有効なら実行済みで、planner の位置は破棄されます。
@@ -4056,9 +4103,7 @@ scope を読むエージェントには見えますが、untyped エージェン
 クラッシュ後は同じ memory ID の次回呼び出しが、引数にかかわらず中断呼び出しを再開します。
 新しく始めたい場合は scope を[削除](#agenticscope-registry-and-persistence)するか別 ID を使います。
 
-LangChain4j 1.25.0 で保存状態の形式が変わったため、アップグレード前に中断した呼び出しは
-アップグレード後に再開できない場合があります。進行中の呼び出しを完了させるか、
-中断した scope を削除して最初から開始させてください。
+LangChain4j 更新前に中断した呼び出しは更新後に再開できない場合があり、旧版の `AgenticScope` を新版が読み込める保証もありません。例えば 1.25.0 が非同期エージェントの実行中に保存したスコープには名前だけがあり、引数はありません。再開時には再度呼ばず、結果のないものを警告に示します。更新前に進行中の呼び出しを完了させるか、中断した `AgenticScope` を[退避](#agenticscope-registry-and-persistence)して最初から始めてください。
 
 これがどのように機能するかを示す実際の例として、大量の注文を履行する前に人間がレビューする必要がある注文処理ワークフローを考えてみましょう。ワークフローには、注文を検証し、人間の承認を待ち、注文を発送するという 3 つのステップがあります。
 
@@ -4111,6 +4156,13 @@ try {
     // Store the scope/pendingIds for your UI / REST API to present to the human
 }
 ```
+
+人間が回答したら、以下の例のように応答を完了し、同じメモリ ID でメソッドを再度呼ぶと、回答から続行します。質問は一度だけです。回答前に再度呼ぶと、質問を繰り返さず再び中断します。応答の完了だけが回答です。人工ステップと同名の出力キーを引数で渡しても回答とは見なされず、先に応答を完了するよう示す `IllegalStateException` で失敗します。
+
+人間参加ステップは次の位置にも置けます。
+- ワークフローの最後。承認自体が結果の場合などです。
+- 人間が満足するまで続くループ内。終了条件は再開時に評価されるため回答を読めます。
+- 並列ワークフローの分岐内。他の分岐で実行中のエージェントは完了しますが、再開までは新しいものを起動しません。他の分岐が実行中に回答が届けば、待つ回答がなくなるため中断で終了せず、分岐の完了後に回答から続けて後続エージェントを呼びます。
 
 `SuspendedResponse` の代わりに、人間参加者は `PendingResponse` クラスのインスタンスを返し、人間の応答が提供されるまで呼び出しスレッドをブロックできます。本質的には:
 
@@ -4171,6 +4223,339 @@ String result = workflow.processOrder("order-12345", "1000 widgets");
 `completePendingResponse` は、メモリ内のフューチャーを完了する (待機中のスレッドのブロックを解除する) ことと、状態マップ エントリを解決された値に置き換える (シリアル化が存続する) ことの両方に注意してください。遅延応答が 1 つだけ存在しない場合、単一引数のオーバーロードは `IllegalStateException` をスローします。
 
 中断時から監視していた `AgentMonitor` は、再開後も元の呼び出し記録を継続します。詳細は[モニタリング](#monitoring)を参照してください。再起動後などに作られたモニターは、再開した呼び出しを新しい実行として記録します。
+
+### チェックポイント、ロールバック、フォーク {#checkpoints-rollback-and-fork}
+
+前節のとおり、各エージェントの後に保存される `AgenticScope` のコピーは次のコピーで置き換えられ、`AgenticScopeStore` は最新のものだけを保持します。`AgenticScopeCheckpointStore` も実装したストアは、各コピーを保持し、ネストしたシステムの各エージェントの後にもコピーを受け取ります。各コピーはスコープの**チェックポイント**です。これらが `AgenticScope` の履歴を構成し、次の五つの操作が使えます。
+
+- `history()` は古い順にすべてを列挙し、スコープに起きたことを示します。
+- `checkpoints()` は現在の内容につながるものを新しい順に列挙し、戻れる位置を示します。
+- `checkpoint(name)` はフレームワークの保存に加え、明示的に保存します。
+- `rollback(checkpointId)` はその時点の内容に戻し、次の呼び出しをそこから続けます。
+- `fork(checkpointId, newMemoryId)` は同じシステムに新しいメモリ ID の `AgenticScope` を作り、元のスコープをそのまま残します。
+
+`InMemoryAgenticScopeStore` はこの種のストアで、システムのルートエージェントに設定するだけです。本節では、物語を書き、スタイルが十分になるまで採点と編集を繰り返すライターを例にします。[最初の節](#sequential-workflow)の `CreativeWriter`、`StyleScorer`、`StyleEditor` に名前を付けて構成し、インターフェースには `@MemoryId` 引数を設けます。メモリ ID のあるスコープだけが保存されるためです。
+
+```java
+public interface StyledWriter extends AgenticScopeAccess {
+
+    @Agent
+    String writeStoryWithStyle(@MemoryId String memoryId, @V("topic") String topic, @V("style") String style);
+}
+
+CreativeWriter writer = AgenticServices.agentBuilder(CreativeWriter.class)
+        .chatModel(BASE_MODEL)
+        .name("writer")
+        .outputKey("story")
+        .build();
+StyleScorer scorer = AgenticServices.agentBuilder(StyleScorer.class)
+        .chatModel(BASE_MODEL)
+        .name("scorer")
+        .outputKey("score")
+        .build();
+StyleEditor editor = AgenticServices.agentBuilder(StyleEditor.class)
+        .chatModel(BASE_MODEL)
+        .name("editor")
+        .outputKey("story")
+        .build();
+
+UntypedAgent review = AgenticServices.loopBuilder()
+        .subAgents(scorer, editor)
+        .maxIterations(3)
+        .exitCondition(scope -> scope.readState("score", 0.0) >= 0.8)
+        .build();
+
+StyledWriter styledWriter = AgenticServices.sequenceBuilder(StyledWriter.class)
+        .subAgents(writer, review)
+        .outputKey("story")
+        .agenticScopeStore(new InMemoryAgenticScopeStore())
+        .build();
+```
+
+このようなスコープだけが履歴を持ちます。履歴がない場合やストアがチェックポイントを保持しない場合、`history()` と `checkpoints()` は空のリストを返し、残りの三つの操作は `IllegalStateException` をスローします。
+
+#### AgenticScope の履歴 {#the-history-of-an-agenticscope}
+
+呼び出し後、スコープの履歴で起きたことを順に確認できます。
+
+```java
+String story = styledWriter.writeStoryWithStyle("story-1", "dragons and wizards", "comedy");
+
+AgenticScope scope = styledWriter.getAgenticScope("story-1");
+for (AgenticScopeCheckpoint checkpoint : scope.history()) {
+    System.out.println(checkpoint.id() + " " + checkpoint.event() + " " + checkpoint.agentName());
+}
+```
+
+```
+1 CREATED null
+2 AGENT_COMPLETED writer
+3 AGENT_COMPLETED scorer
+4 AGENT_COMPLETED editor
+5 AGENT_COMPLETED scorer
+6 AGENT_COMPLETED Loop
+7 CALL_ENDED null
+```
+
+各 `AgenticScopeCheckpoint` は `id`（保存ごとに 1 から増加し、再起動後も再利用しません）、保存理由の `event`、該当する場合の `agentName` と `agentId`、名前付きの `name`、ロールバックやフォークの `source`、ツールを[補償した](#rolling-back-time-travel)呼び出し終了時の `compensatedSince`、作成時刻 `createdAt` を持ちます。イベントは次のとおりです。
+
+| イベント | 保存時点 |
+|---|---|
+| `CREATED` | メモリ ID を指定した最初の呼び出しで作成された時点。まだ空です。 |
+| `AGENT_COMPLETED` | 任意の深さのエージェントが完了した後。上の `Loop` のようなネストしたシステムも完了時に記録されます。非同期エージェントは結果が未確定のまま投入された時点で記録されます。 |
+| `AGENT_SKIPPED` | 引数が不足するか、起動条件が偽でスキップされた後。 |
+| `SUSPENDED` | 人間の判断を待つステップなどが `SuspendedResponse` を返してシステムを中断した後。待機中の応答を保持します。 |
+| `CALL_ENDED`, `CALL_FAILED` | ルートエージェントの呼び出しが結果を返した時、または失敗した時。 |
+| `ASYNC_COMPLETED` | 呼び出し元が戻った後に非同期エージェントやストリーミングエージェントが完了した時。 |
+| `NAMED` | `checkpoint(name)` が呼ばれた時。 |
+| `ROLLED_BACK` | ロールバック後。 |
+| `FORKED` | フォークにより作成された時。 |
+
+履歴にはコストがかかります。各チェックポイントは全エージェントの呼び出しとコンテキストを含むスコープ全体のコピーで、各ステップで保存されます。そのため `InMemoryAgenticScopeStore` は各スコープにつき最大 100 個、またはコンストラクターやビルダーで指定した数を保持します。上限を超えると、まず最も古いエージェントのチェックポイント（`AGENT_COMPLETED`、`AGENT_SKIPPED`、`ASYNC_COMPLETED`）を破棄し、なくなったら呼び出しまたはスコープ自体の最も古いもの（`CREATED`、`SUSPENDED`、`CALL_ENDED`、`CALL_FAILED`、`ROLLED_BACK`、`FORKED`）を破棄します。名前付きのものは最後です。ロールバックが破棄したステップが一つでも残る間は `ROLLED_BACK` を保持し、`checkpoints()` に再表示されないようにします。ツールの[補償](#rolling-back-time-travel)のため戻れないチェックポイントが残る間は、その呼び出しの `CALL_ENDED` または `CALL_FAILED` も保持します。戻り先のチェックポイントは最後まで保持します。破棄したものは一覧に出ません。`evictAgenticScope` はスコープとともにチェックポイントを削除します。
+
+チェックポイントを永続化するには、`AgenticScopeStore` のメソッドに三つを追加する `AgenticScopeCheckpointStore` を実装します。
+
+```java
+public interface AgenticScopeCheckpointStore extends AgenticScopeStore {
+
+    void saveCheckpoint(AgenticScopeKey key, AgenticScopeCheckpoint checkpoint, DefaultAgenticScope agenticScope);
+
+    List<AgenticScopeCheckpoint> checkpoints(AgenticScopeKey key);
+
+    Optional<DefaultAgenticScope> loadCheckpoint(AgenticScopeKey key, long checkpointId);
+}
+```
+
+メモリ ID のあるスコープでは `save` の代わりに `saveCheckpoint` を呼びます。メモリ ID がなく呼び出し終了時に削除されるスコープは `save` で保存します。ストアは `load` がそのスコープを返すようにし、チェックポイントとしても保持する必要があります。呼び出し後もスコープは変化するため、`AgenticScopeSerializer.toJson` の JSON などのコピーを保存し、`loadCheckpoint` はそこから新しいインスタンスを読み出します。保持数と期間はストア次第ですが、戻り先や保存中の `ROLLED_BACK` の `source` を破棄してはいけません。また、破棄されたステップより前の `ROLLED_BACK` を消すと `checkpoints()` がそのステップを再表示します。`compensatedSince()` を持つ呼び出し終了チェックポイントも、指しているチェックポイント以降のものより先に消すと、拒否されていたものが再び使えてしまいます。`delete` はスコープとともに削除します。`checkpoints` の順序は任意で、スコープの `history()` と `checkpoints()` が ID 順に並べます。ストアは保存したデータから一覧のチェックポイントを再作成します。
+
+```java
+AgenticScopeCheckpoint checkpoint = AgenticScopeCheckpoint.builder()
+        .id(row.getLong("id"))
+        .event(AgenticScopeCheckpoint.Event.valueOf(row.getString("event")))
+        .agentName(row.getString("agent_name"))
+        .agentId(row.getString("agent_id"))
+        .name(row.getString("name"))
+        .source(sourceOf(row)) // AgenticScopeCheckpoint.Source.from(memoryId, checkpointId), or null
+        .compensatedSince(row.getObject("compensated_since", Long.class))
+        .createdAt(row.getTimestamp("created_at").toInstant())
+        .build();
+```
+
+ID はスコープの各インスタンスが数えます。アプリケーションの二つのインスタンスが同じスコープを同時に扱うと、ストアがバージョンを確認しない限り、別のチェックポイントに同じ ID を付ける可能性があります。
+
+複数のアプリケーションインスタンスが共有するストアは `checksVersion()` で `true` を返し、保存するスコープの[バージョンを確認](#agenticscope-and-agentic-systems-recoverability)できます。チェックポイントを保持するストアは `saveCheckpoint(key, checkpoint, scope, expectedVersion)` にも確認を実装してください。このメソッドは三引数版に代わり、保存済みコピーがまだ `expectedVersion` の場合だけスコープとチェックポイントを保存し、それ以外は `save(key, scope, expectedVersion)` と同様に `false` を返します。確認を有効にして未実装の場合、最初の保存で `UnsupportedOperationException` が発生します。保存を拒否されたインスタンスの呼び出しは `AgenticScopeConflictException`  で失敗し、履歴には追加しません。ロールバックは戻り先のバージョンにかかわらず次のバージョンとして保存され、フォークは独自のバージョン列を開始します。
+
+#### ロールバック：時間を戻す {#rolling-back-time-travel}
+
+ロールバックはスコープをチェックポイントの内容に戻します。同じメモリ ID での次の呼び出しは、そこでクラッシュして[再開](#agenticscope-and-agentic-systems-recoverability)した場合と同じように続きます。完了済みのエージェントは再実行せず、残りは再実行します。ロールバックと呼び出しの間にスコープを編集できます。次の例では、呼び出し元が物語に不満なので下書き後のチェックポイントに戻り、手書きの下書きに置き換えてレビューします。
+
+```java
+AgenticScopeCheckpoint afterTheDraft = scope.checkpoints().stream()
+        .filter(checkpoint -> "writer".equals(checkpoint.agentName()))
+        .findFirst().orElseThrow();
+
+scope.rollback(afterTheDraft.id());
+scope.writeState("story", "Ember the dragon filed a formal complaint with the wizards' guild: "
+        + "the wizard next door kept borrowing her fire to toast marshmallows, and never once offered her one.");
+
+String reviewed = styledWriter.writeStoryWithStyle("story-1", "dragons and wizards", "comedy");
+```
+
+二度目の呼び出しはライターを呼ばず、シーケンス内のレビューのループから再開して新しい下書きを採点します。履歴は削除されません。ロールバックと二度目の呼び出しのステップが記録され、破棄したステップも残るため、直前のチェックポイント（ここでは 7）に戻ってロールバックを取り消せます。
+
+```
+...
+7 CALL_ENDED null
+8 ROLLED_BACK null
+9 AGENT_COMPLETED scorer
+10 AGENT_COMPLETED Loop
+11 CALL_ENDED null
+```
+
+`checkpoints()` は上の例のように戻り先を選ぶ一覧です。最新のものから始まるため、条件に最初に一致するものが直近の出来事です。複数回の呼び出しで物語を書いた場合も最新の下書きが得られます。破棄したステップは除くため、ここでは現在の物語につながる 11、10、9、8、2、1 を列挙します。7 に戻ると 3 から 7 が再び表示され、8 から 11 は表示されません。破棄したステップにも `history()` の ID を使って戻れます。
+
+ロールバック後の呼び出しはチェックポイントによって異なります。
+
+- エージェントのように呼び出しの途中で保存したものは、次の呼び出しでその処理を再開します。各パターンの動作は[復元可能性](#agenticscope-and-agentic-systems-recoverability)の表を参照してください。どの深さでも同じで、レビューのループ内に戻ると同じ反復の途中から再開します。
+- 呼び出し終了時やスコープ作成時のものには再開する処理がないため、次は新しい呼び出しです。下の例ではこれを使って会話の最後の回答を再生成します。
+- `SUSPENDED` は再び応答待ちにします。応答が完了すると、次の呼び出しはその後のステップに進みます。
+
+ロールバック後に `writeState` で書いた値は次のエージェントが読み、次のチェックポイントで保存されます。`checkpoint(name)` ならすぐに保存できます。呼び出しは引数をスコープに書くため、ルートの引数は呼び出しに別の値を渡して変更してください。またルートの `beforeCall` があれば再実行されるため、それが初期化するキーはこの方法では編集できません。
+
+ルートの呼び出しがスコープで実行中なら `IllegalStateException` で拒否されます。エージェントは自分が処理中のスコープを戻せません。ID が存在しない、破棄された、または記録された結果のツールが補償済みなら `IllegalArgumentException` になります。前回の非同期エージェントが実行中なら完了を待つため、それらからも戻してはいけません。チェックポイント時に実行中だったものは次の呼び出しで再実行されます。非同期エージェント自身のスレッドからの要求は拒否されますが、`executeToolsConcurrently` の executor で動くツールなど別スレッドの処理は識別できず、ツールを待つエージェントをロールバックが永久に待つことがあります。同じスコープで同時に始めた呼び出しとロールバック（または退避）は排他ではありません。`rollback` が戻ってから次の呼び出しを開始してください。以前返された開いたままの `TokenStream` は待ちません。ストリーム完了時にはロールバック後でも回答がチャットメモリに追加されるため、先にストリームを消費してください。
+
+ロールバックは破棄したステップが `AgenticScope` の外で行ったことを取り消しません。ツールの効果は残り、[補償アクション](#cross-agent-compensation)も実行されません。A2A などのリモートエージェントがサーバーに記憶した内容も変更されません。
+
+失敗した呼び出しにも注意が必要です。そのチェックポイントは履歴に残り、そこに戻れば最後の成功ステップから再試行できます。ただし `compensateOnError(true)` の場合、その呼び出しのツールの補償は実行済みです。該当エージェントの後のチェックポイントには結果が残り、再開時に再実行されません。引き落としが補償された送金が入金だけで再開されることになるため、そのようなチェックポイントへのロールバックとフォークは `IllegalArgumentException` で拒否されます。`CALL_FAILED` の `compensatedSince()` は最初の補償対象ツールの呼び出し前に保存した最後の ID です。補償がなければ `null` で拒否もありません。ストアが履歴を保持する前に最後に保存された場合は 0 となり、その呼び出しの全チェックポイントが拒否されます。ストアに到達できず `CALL_FAILED` を保存できない場合、履歴を読む・使う前と次の呼び出し前に保存を試み、それが成功するまで処理も失敗します。それ以前にアプリが停止するとストアには補償の痕跡が残りません。`checkpoints()` は拒否されたものを除くため、失敗後の先頭は補償の有無にかかわらず最後の成功ステップです。
+
+```java
+AgenticScopeCheckpoint lastGoodStep = scope.checkpoints().stream()
+        .dropWhile(checkpoint -> checkpoint.event() != AgenticScopeCheckpoint.Event.CALL_FAILED)
+        .skip(1) // the failure
+        .findFirst().orElseThrow();
+scope.rollback(lastGoodStep.id());
+```
+
+失敗した呼び出しから何も保持できない場合は、前の呼び出しの終了かスコープ作成時点に戻り、次の呼び出しは新規になります。
+
+結果を返して終了した呼び出しも同様に保護されます。ツール失敗を LLM に送るかエラーハンドラーが回復して呼び出しが続いた場合も、ツールは補償されます。その `CALL_ENDED` にも `compensatedSince()` があり、間のチェックポイントは拒否され、保存できない場合は後で保存します。補償した呼び出しの実行中もスコープはそれらを拒否し、`checkpoints()` から除外します。結果や失敗を通知されたリスナーからのフォークも拒否されます。
+
+ツール補償後に[中断](#human-in-the-loop)した呼び出しは保護されません。呼び出し元に戻る際に補償は保存されないため、中断中も再開後もそのチェックポイントは拒否されません。
+
+ロールバックしたスコープは、チャットメモリを書き戻す前に `ROLLED_BACK` として保存されます。保存失敗や最新コピーを持たないインスタンスへの拒否では例外となり、スコープ、ストアのコピー、チャットメモリは変わりません。その後 `ChatMemoryStore` に到達できず書き込みが失敗した場合などは、スコープは保存済みで、書けなかったメモリだけが破棄されたメッセージを保持します。同じチェックポイントに再度戻ると再度書き込みます。
+
+#### チャットメモリ {#chat-memories}
+
+ロールバックでチャットメモリをそのままにすると、過去の状態から再開したエージェントが破棄したステップを覚えています。そのため履歴を持つ `AgenticScope` は各 AI エージェントの呼び出し完了時と、[スーパーバイザー](#pure-agentic-ai)のプランナーが次の動作を決めるたびにチャットメモリを記録します。メッセージは各チェックポイントに保存され、エージェントの `ChatMemoryStore` が削除した後もチェックポイントの保持期間中は残ります。戻す際は各 `ChatMemory` に当時のメッセージを書き、対応する `ChatMemoryStore` にも反映します。当時メモリがなかったエージェントのものは消去・退避し、再起動後にストアだけが保持している場合も同様です。
+
+同じ `ChatMemoryStore` を渡されたエージェントはスコープのメモリ ID で一つの会話を共有し、ロールバックでは最後に記録したものが使われます。
+
+これで会話の最後の回答を再生成できます。[メモリ](#memory-and-context-engineering)節の `ExpertRouterAgentWithMemory` は各専門家がチャットメモリを持ち、`InMemoryAgenticScopeStore` を使います。
+
+```java
+expertRouterAgent.ask("Mario", "I broke my leg, what should I do?");
+expertRouterAgent.ask("Mario", "Should I sue my neighbor who caused this damage?");
+
+// back to the end of the previous turn: the last one never happened
+AgenticScope scope = expertRouterAgent.getAgenticScope("Mario");
+AgenticScopeCheckpoint endOfThePreviousTurn = scope.checkpoints().stream()
+        .filter(checkpoint -> checkpoint.event() == AgenticScopeCheckpoint.Event.CALL_ENDED)
+        .skip(1) // the end of the last turn
+        .findFirst().orElseThrow();
+scope.rollback(endOfThePreviousTurn.id());
+
+String answer = expertRouterAgent.ask("Mario", "How long does it usually take for the bone to heal?");
+```
+
+医療の専門家が最後の質問でモデルに送るリクエストには最初のやり取りだけが含まれ、二番目は含まれません。法律の専門家には Mario のチャットメモリがなくなります。スーパーバイザーも同様に、プランナーは最初のターン終了時の会話から判断します。
+
+すべてのチャットメモリがロールバックに従うわけではありません。
+
+- エージェントのメソッドにスコープの ID を受け取る `@MemoryId` 引数があり、`chatMemoryProvider` がある場合にチャットメモリが `AgenticScope` に結び付きます。引数がない、または単一の `chatMemory` を設定したエージェントは全スコープで共有します。そのメモリは記録されず、破棄したステップのメッセージが残ります。システムのスコープを初めて戻すかフォークした際、エージェント名を含む警告が出ます。
+- 記録はストアがチェックポイントを保持するときだけ行われ、他のストアの動作は変わりません。履歴のないストアで作ったスコープを後から履歴対応ストアで保存しても、以前の会話は分かりません。戻す際は記録のないメモリをそのままにして警告します。
+- 個人データの規則などにより、ストアは `recordsChatMemories()` で `false` を返して記録を拒否できます。`InMemoryAgenticScopeStore.builder().recordsChatMemories(false).build()` がこの動作です。ロールバックは全メモリをそのままにし、フォークのエージェントは会話なしで開始します。[スーパーバイザー](#pure-agentic-ai)の計画会話も保存されず、デフォルトメモリのものは再起動後に会話なしで再開します。スコープの状態、呼び出し、コンテキストと入出力は保存されます。
+- チャットメモリはシステム内の位置を示すエージェント ID で記録されます。別のシステムに同じエージェントやそれを含むワークフローを追加すると、最初のシステムでの ID も変わります。以前のチェックポイントには新 ID の記録がなく、戻すとそのメモリが消え、途中で中断したワークフローが再実行されます。履歴を保持するシステムごとに別のエージェントインスタンスを作成してください。
+- ストリーミングエージェントのメモリはストリーム完了時に記録します。呼び出しが既に戻っていれば `ASYNC_COMPLETED` として再保存します。
+- エージェントの呼び出し途中で失敗した場合、そのエージェントが最後に完了した時点のメモリを記録します。
+- スコープ作成時に `ChatMemoryStore` が同じ ID で保持していた会話は最初のチェックポイントに含まれず、`CREATED` に戻ると削除されます。`evictAgenticScope` は会話を残すので、ID を別用途に再利用する場合は [`deleteAgenticScope`](#agenticscope-registry-and-persistence) を使ってください。
+
+#### 判断に戻る {#going-back-to-a-decision}
+
+中断もチェックポイントなので、人間の判断をやり直せます。次のワークフローは[復元可能性](#agenticscope-and-agentic-systems-recoverability)節の `OrderWorkflow` を実装します。`assessor` が注文を評価し、マネージャーの判断を待ち、`fulfilment` が確認するか `rejection` が拒否します。
+
+```java
+HumanInTheLoop manager = AgenticServices.humanInTheLoopBuilder()
+        .description("Asks a manager whether the order is approved")
+        .outputKey("decision")
+        .responseProvider(scope -> new SuspendedResponse<>("decision-of-the-manager"))
+        .build();
+
+UntypedAgent outcome = AgenticServices.conditionalBuilder()
+        .subAgents(scope -> "approved".equals(scope.readState("decision")), fulfilment)
+        .subAgents(scope -> !"approved".equals(scope.readState("decision")), rejection)
+        .build();
+
+OrderWorkflow orders = AgenticServices.sequenceBuilder(OrderWorkflow.class)
+        .subAgents(assessor, manager, outcome)
+        .outputKey("letter")
+        .agenticScopeStore(new InMemoryAgenticScopeStore())
+        .build();
+```
+
+最初の呼び出しでワークフローが中断します。マネージャーが承認すると、次の呼び出しが顧客への確認を返します。
+
+```java
+String order = "200 office chairs, delivered by Friday";
+try {
+    orders.processOrder("order-42", order);
+} catch (AgenticSystemSuspendedException e) {
+    // waiting for the manager
+}
+
+AgenticScope scope = orders.getAgenticScope("order-42");
+scope.completePendingResponse("approved");
+String confirmationLetter = orders.processOrder("order-42", order);
+```
+
+承認が覆されたら、中断時のチェックポイントに戻し、再び判断を待ちます。
+
+```java
+AgenticScopeCheckpoint suspension = scope.checkpoints().stream()
+        .filter(checkpoint -> checkpoint.event() == AgenticScopeCheckpoint.Event.SUSPENDED)
+        .findFirst().orElseThrow();
+scope.rollback(suspension.id());
+
+scope.pendingResponseIds();                  // → ["decision-of-the-manager"]
+scope.completePendingResponse("rejected");
+String rejectionLetter = orders.processOrder("order-42", order);
+```
+
+中断前の評価は繰り返しません。`history()` は二つの判断を示し、最初は `ROLLED_BACK` より前にあります。`checkpoints()` は二番目だけを示します。
+
+#### 名前付きチェックポイント {#named-checkpoints}
+
+`checkpoint(name)` はスコープをすぐ保存し、そのコピーを `NAMED` として保持して返します。呼び出しの間に編集を保存したり、戻り先を記録したりできます。
+
+```java
+scope.writeState("story", editedStory);
+AgenticScopeCheckpoint edited = scope.checkpoint("edited by hand");
+```
+
+エージェントの実行中にも呼べます。その時点では完了していないため、戻ると再実行されます。名前が同じでも ID で区別でき、`null` や空白の名前は `IllegalArgumentException` で拒否されます。`InMemoryAgenticScopeStore` は名前付きのものを最後に破棄します。
+
+#### フォーク：別の入力なら {#forking-what-if}
+
+フォークは実際の履歴を残したまま、別の入力ならどうなったかを調べます。チェックポイントの内容から新しい `AgenticScope` を作り、指定したメモリ ID で登録するため、その ID の呼び出しはそこから続きます。次の例では喜劇を書いて編集した後、下書き直後から三つに分岐し、別のスタイルで並行編集します。下書きは一度だけ書きます。
+
+```java
+String comedy = styledWriter.writeStoryWithStyle("comedy", "dragons and wizards", "comedy");
+
+AgenticScope origin = styledWriter.getAgenticScope("comedy");
+AgenticScopeCheckpoint afterTheDraft = origin.checkpoints().stream()
+        .filter(checkpoint -> "writer".equals(checkpoint.agentName()))
+        .findFirst().orElseThrow();
+
+List<CompletableFuture<String>> stories = Stream.of("horror", "noir", "fairy tale")
+        .map(style -> CompletableFuture.supplyAsync(() -> {
+            origin.fork(afterTheDraft.id(), style);
+            return styledWriter.writeStoryWithStyle(style, "dragons and wizards", style);
+        }))
+        .toList();
+
+List<String> otherStyles = stories.stream().map(CompletableFuture::join).toList();
+```
+
+フォークには次が含まれます。
+
+- チェックポイントの状態、エージェント呼び出し、コンテキスト。呼び出しが書いたメモリ ID は新しい ID に置き換えます。
+- 記録されたチャットメモリ。新しい ID で書き込むので、以後は元とフォークで別の会話になります。
+- 独自の履歴。`FORKED` から始まり、`source` が元とチェックポイントを示します。さらに戻ったり分岐したりできます。
+- 独自の待機中の応答。中断したスコープのフォークで応答を完了しても、元は中断したままです。
+
+元のスコープと履歴は変わりません。フォークはストアからチェックポイントを読むため、元で呼び出しが実行中でも構いません。後で元を退避してもフォークは残ります。チェックポイント時に動いていた非同期エージェントはフォークの最初の呼び出しで再実行され、引数のメモリ ID は新しいものになります。新 ID がメモリやストアに既にある、チェックポイントがない、または[ツール補償](#rolling-back-time-travel)のため戻れない場合、`IllegalArgumentException` で拒否されます。新 ID は各エージェントのチャットストアでも未使用にしてください。そこでは確認されず、`evictAgenticScope` が残したものなど既存のメッセージは置換または削除されます。失敗したフォークは残りません。先にスコープを保存するので、その保存が失敗すれば新 ID のメモリは残りません。メモリの書き込みが失敗した場合はフォークをストアから取り除き、到達できる限り書き込み済みメモリを消してから例外を返します。他のインスタンスやスレッドが `fork` の戻る前に新 ID を使うと、チャットメモリのないスコープを見る可能性があります。戻ってから使用してください。
+
+ロールバックと同じく、`AgenticScope` の外はコピーされません。ツールの効果、全スコープで使うチャットメモリ、リモートエージェントの状態は元と共有します。A2A タスク待ちのスコープをフォークしても、同じリモートタスクに応答します。
+
+#### ロールバックとフォークの通知 {#listening-to-rollbacks-and-forks}
+
+`AgentListener` は `afterAgenticScopeRolledBack` で通知を受け、現在の内容のスコープと記録した `ROLLED_BACK` チェックポイントを受け取ります。スコープ保存後、チャットメモリ書き戻し前に通知されるため、その後の書き込みが失敗しても通知されます。フォークは新しいスコープなので `afterAgenticScopeCreated` で通知します。
+
+```java
+StyledWriter styledWriter = AgenticServices.sequenceBuilder(StyledWriter.class)
+        .subAgents(writer, review)
+        .outputKey("story")
+        .agenticScopeStore(new InMemoryAgenticScopeStore())
+        .listener(new AgentListener() {
+            @Override
+            public void afterAgenticScopeRolledBack(AgenticScope agenticScope, AgenticScopeCheckpoint checkpoint) {
+                System.out.println("The scope " + agenticScope.memoryId()
+                        + " was rolled back to its checkpoint " + checkpoint.source().checkpointId());
+            }
+        })
+        .build();
+```
+
+[モニタリング](#monitoring)節のとおり、`AgentMonitor` はロールバック後の呼び出しを新しい実行として記録します。
 
 ## エージェントレジストリ {#agents-registry}
 

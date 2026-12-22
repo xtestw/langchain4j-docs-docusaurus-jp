@@ -781,20 +781,17 @@ ChatResponse response = gemini.chat(
 `GoogleAiGeminiChatModel`と`GoogleAiGeminiStreamingChatModel`の両方が
 [thinking](https://ai.google.dev/gemini-api/docs/thinking)をサポートします。
 
-次のパラメータもthinkingの動作を制御します：
-- `GeminiThinkingConfig.includeThoughts`と`thinkingBudget`：thinkingを有効にします。詳細は[こちら](https://ai.google.dev/gemini-api/docs/thinking)。
-- `returnThinking`：利用可能な場合に`AiMessage.thinking()`内でthinkingを返すかどうか、
-  および`GoogleAiGeminiStreamingChatModel`使用時に`StreamingChatResponseHandler.onPartialThinking()`と`TokenStream.onPartialThinking()`の
-  コールバックを呼び出すかどうか。
-  デフォルトでは無効です。有効にすると、thinkingシグネチャも`AiMessage.attributes()`内に保存および返されます。
-- `sendThinking`：`AiMessage`に保存されたthinkingとシグネチャを後続リクエストでLLMに送信するかどうかを制御します。
-- デフォルトでは無効です。
+次のパラメータも思考の動作を制御します。
+- `GeminiThinkingConfig.includeThoughts` と `thinkingBudget`：思考を有効にします。詳しくは[こちら](https://ai.google.dev/gemini-api/docs/thinking)を参照してください。
+- `returnThinking`：`AiMessage.thinking()` に思考テキストを返すか、ストリーミングモデルの `StreamingChatResponseHandler.onPartialThinking()` と `TokenStream.onPartialThinking()` を呼ぶかを制御します。デフォルトでは未設定です。
+- `sendThinking`：以前の思考テキストを後続リクエストでモデルに返すかを制御します。デフォルトは無効です。
+
+どちらの設定も[思考署名](https://ai.google.dev/gemini-api/docs/thought-signatures)の受け渡しには不要です。 Gemini は暗号化された[思考署名](https://ai.google.dev/gemini-api/docs/thought-signatures)を応答に含め、ツール呼び出しを伴う会話の継続などでは後続リクエストで受け取る必要があります。設定は不要です。応答の一部に署名がある場合、すべての部分が順番どおり `AiMessage` の `content_parts` 属性（`AiMessage.attributes()` を参照）に保持され、同じ順序で送り返されます。各署名は元の部分に残ります。属性は Gemini API のフィールド名を使うマップのリストです。テキスト、ツール呼び出しと引数、コード実行結果、生成メディアを含む応答全体を保持するため、保存メッセージが大きくなります。
+
+この仕組みには `AiMessage` を返されたまま、例えば `ChatMemory` に保持してください。`ChatMessageSerializer` でメッセージを直列化するチャットメモリストアは属性を保持します。`content_parts_fingerprint` 属性はテキストと思考のハッシュを保持し、後で変更を検出します。テキスト、思考、ツール呼び出しを変更すると変更後の内容が送信され、一部の署名が失われる場合があります。両モジュールは二つの属性を同じ形式で保存するため、どちらも Gemini Developer API を呼ぶ場合はモジュールを切り替えて会話を続けられます。 旧版の LangChain4j が作成したメッセージには `content_parts` 属性がありません。その場合は従来どおり `sendThinking` が `true` のときだけ署名を返します。
 
 :::note
-`returnThinking`が設定されていない（`null`）かつ`thinkingConfig`が設定されている場合、
-thinkingテキストは`AiMessage.text()`フィールド内の実際のレスポンスの前に付加され、
-`StreamingChatResponseHandler.onPartialResponse()`が呼び出されることに注意してください。
-`StreamingChatResponseHandler.onPartialThinking()`の代わりに呼び出されることに注意してください。
+`returnThinking` が未設定（`null`）で `thinkingConfig` が設定されている場合、思考テキストは `AiMessage.text()` の応答の先頭に付き、`StreamingChatResponseHandler.onPartialThinking()` の代わりに `StreamingChatResponseHandler.onPartialResponse()` が呼ばれます。思考テキストは回答の一部となり、`sendThinking` が `false` でも後続リクエストに含まれます。`AiMessage.text()` から分離するには `returnThinking` を `true` または `false` に設定します。
 :::
 
 thinkingを設定する例は次のとおりです：
@@ -819,21 +816,18 @@ Gemini 3 Proでは、thinking設定に_thinking level_が導入され、`"low"`�
 thinking設定内でレベルを設定できます：
 ```java
 GoogleAiGeminiChatModel modelHigh = GoogleAiGeminiChatModel.builder()
-        .modelName("gemini-3-pro-preview")
+        .modelName("gemini-3.1-pro-preview")
         .apiKey(System.getenv("GOOGLE_AI_GEMINI_API_KEY"))
         .thinkingConfig(GeminiThinkingConfig.builder()
                 .thinkingLevel(LOW) // or HIGH
                 .build())
-        .sendThinking(true)
-        .returnThinking(true)
         .build();
 ```
 
 文字列`"high"` / `"low"`、または`GeminiThinkingConfig.GeminiThinkingLevel.HIGH`
 / `GeminiThinkingConfig.GeminiThinkingLevel.LOW`列挙値を渡せます。
 
-Gemini 3 Pro を使用する場合は、`sendThinking()`と`returnThinking()`を`true`に設定することが必須です。
-これにより、[thought signatures](https://ai.google.dev/gemini-api/docs/thought-signatures)がモデルに正しく受け渡されます。
+Gemini 3 モデルは後続リクエストで[思考署名](https://ai.google.dev/gemini-api/docs/thought-signatures)を受け取る必要があります。上記のとおり追加設定は不要です。
 
 ## Gemini Files API {#gemini-files-api}
 

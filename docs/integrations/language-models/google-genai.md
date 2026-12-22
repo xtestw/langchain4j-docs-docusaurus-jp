@@ -567,8 +567,11 @@ ChatModel gemini = GoogleGenAiChatModel.builder()
 > [!NOTE]
 > 以前は、thinking はトークンベースの `thinkingBudget` を使用して設定されていました。`thinkingBudget` パラメータは現在レガシーと見なされていますが、引き続きサポートされています。`thinkingLevel` と `thinkingBudget` の両方を同時に指定することはできません。
 
-> [!TIP]
-> LangChain4j の `google-genai` 統合は、thinking モデルを使用したマルチターンのツール実行に必要な複雑な状態をシームレスに管理します。会話ターン間で必要な隠し `thought_signature` トークンを自動的に永続化および注入し、堅牢で中断のないエージェントワークフローを保証します！
+### 思考署名 {#thought-signatures}
+
+Gemini は暗号化された[思考署名](https://ai.google.dev/gemini-api/docs/thought-signatures)を応答に含め、ツール呼び出しを伴う会話の継続などでは後続リクエストで受け取る必要があります。設定は不要です。応答の一部に署名がある場合、すべての部分が順番どおり `AiMessage` の `content_parts` 属性（`AiMessage.attributes()` を参照）に保持され、同じ順序で送り返されます。各署名は元の部分に残ります。属性は Gemini API のフィールド名を使うマップのリストです。テキスト、ツール呼び出しと引数、コード実行結果、生成メディアを含む応答全体を保持するため、保存メッセージが大きくなります。
+
+この仕組みには `AiMessage` を返されたまま、例えば `ChatMemory` に保持してください。`ChatMessageSerializer` でメッセージを直列化するチャットメモリストアは属性を保持します。`content_parts_fingerprint` 属性はテキストと思考のハッシュを保持し、後で変更を検出します。テキスト、思考、ツール呼び出しを変更すると変更後の内容が送信され、一部の署名が失われる場合があります。両モジュールは二つの属性を同じ形式で保存するため、どちらも Gemini Developer API を呼ぶ場合はモジュールを切り替えて会話を続けられます。
 
 ### 思考の要約（Thought summaries） {#thought-summaries}
 
@@ -594,13 +597,11 @@ String answer = response.aiMessage().text();
 ストリーミング時、思考の要約は `StreamingChatResponseHandler.onPartialThinking()` を通じて配信され、
 回答は引き続き `onPartialResponse()` を通じて届きます。
 
-後続のリクエストで思考の要約をモデルに送り返すには、`sendThinking(true)` を設定します。マルチターンのツール実行に必要な
-`thought_signature` トークンは独立して処理され、この設定に関係なく
-常に保持されます。
+後続のリクエストで思考の要約をモデルに送り返すには `sendThinking(true)` を設定します。思考署名（上記参照）は `returnThinking` と `sendThinking` に関係なく常に保持され、送り返されます。
 
 > [!NOTE]
 > `returnThinking` はデフォルトで無効です。その場合、モデルが返した思考の要約は破棄され、
-> `AiMessage.text()` には現れません。
+> `AiMessage.text()` や `content_parts` 属性には現れません。
 
 <a id="token-usage"></a>
 ## トークン使用量と自動継続（Token Usage & Automatic Continuation） {#token-usage--automatic-continuation}

@@ -1212,6 +1212,30 @@ McpClient mcpClient = new DefaultMcpClient.Builder()
 定義コピー中に 500 段を超えて入れ子になったツールも除外します。
 この 2 つの制限は固定です。ツールがどちらかに達すると警告がそう述べ、スキーマはサーバー側で簡略化する必要があります。
 
+## ページ分割リストの上限 {#limits-on-paginated-lists}
+
+MCP サーバーはツール、リソース、リソーステンプレート、プロンプトの長いリストをページ単位で返せます。サーバーがカーソルを返す間、`DefaultMcpClient` は次のページを要求し、全ページを一つのリストに集めます。無限にページを返すサーバーやメモリ容量を超えるデータから保護するため、各一覧操作には二つの上限があります。
+- 最大 1,000 ページ（`maxListPages`）
+- 全ページ合計で最大 50,000,000 文字（`maxListSize`）
+
+同じカーソルが二度返る場合も、一覧が終わらないため停止します。これらの場合は `IllegalResponseException` で一覧操作が失敗します。全ページの取得はタイムアウト内に完了する必要があります。ツール一覧は `toolExecutionTimeout`、リソースとテンプレートは `resourcesTimeout`、プロンプトは `promptsTimeout` を使い、デフォルトは各 60 秒です。信頼できるサーバーの一覧が長い場合は上限を増やせます。
+
+The client also stops when the server returns the same cursor twice, because such a list would never end.
+In all these cases, the list operation fails with an `IllegalResponseException`.
+A list operation must also finish within its timeout, all pages together:
+`toolExecutionTimeout` for the tool list, `resourcesTimeout` for resources and resource templates,
+and `promptsTimeout` for prompts (60 seconds each by default).
+If a server you trust has a very long list, you can raise the limits:
+
+```java
+McpClient mcpClient = new DefaultMcpClient.Builder()
+    .key("MyMCPClient")
+    .transport(transport)
+    .maxListPages(5_000)
+    .maxListSize(200_000_000)
+    .build();
+```
+
 ## MCP レジストリクライアント {#mcp-registry-client}
 
 LangChain4j は、

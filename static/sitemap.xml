@@ -272,7 +272,7 @@
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/integrations/document-parsers/apache-poi</loc>
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -302,7 +302,7 @@
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/integrations/document-parsers/yaml</loc>
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -830,13 +830,13 @@
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/integrations/language-models/google-ai-gemini</loc>
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/integrations/language-models/google-genai</loc>
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -1058,7 +1058,7 @@
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/tutorials/agents</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -1166,13 +1166,13 @@
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/tutorials/mcp</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://docs-jp.langchain4j.info/tutorials/mcp-stdio-server</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
