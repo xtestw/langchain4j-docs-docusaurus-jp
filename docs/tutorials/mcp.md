@@ -114,13 +114,9 @@ JDK、OkHttp、Apache のクライアントはサポートしています。Spri
 
 独自の HTTP クライアントを使用する場合に知っておくべきこと：
 
-- **TLS、HTTP バージョン、リダイレクト**は HTTP クライアントで設定します。トランスポートのオプション
-  `sslContext(...)`、`setHttpVersion1_1()`、`followRedirects(true)` は、デフォルトの
-  JDK クライアントでのみ機能します。これらを `httpClientBuilder(...)`、`httpClient(...)`、または上記の規則で選ばれた別のクライアントと組み合わせると、トランスポートの構築時に失敗します。
-- **リダイレクト：** トランスポートはデフォルトではリダイレクトに従いませんが、OkHttp と Apache は従います。
-  リダイレクト時に、カスタムヘッダー（たとえば API キー）やリクエスト本文を
-  別のホストに送信してしまう可能性があります。リダイレクトが不要な場合は、クライアントで無効にしてください。たとえば
-  `OkHttpClient.builder().okHttpClientBuilder(new okhttp3.OkHttpClient.Builder().followRedirects(false))` です。
+- **TLS と HTTP バージョン**は HTTP クライアントで設定します。トランスポートの `sslContext(...)` と `setHttpVersion1_1()` は既定の JDK クライアントでのみ機能します。`httpClientBuilder(...)`、`httpClient(...)`、または上記の規則で選ばれた別のクライアントと組み合わせると構築時に失敗します。
+- **リダイレクト：** 既定ではトランスポートは追従しません。上記の方法で OkHttp や Apache を選んだ場合も同様です。これらのクライアント自体は既定で追従します。`followRedirects(true)` で有効にします。別ホストへの要求にカスタムヘッダー（API キーなど）が含まれ、`307`、`308` では本文も送られる場合があります。信頼できる MCP サーバーでのみ有効にしてください。
+  `httpClientBuilder(...)` または `httpClient(...)` を使う場合はクライアント側で設定します（トランスポートの `followRedirects(true)` とは併用できません）。渡したビルダーの設定は変更されないため、既定で追従する OkHttp と Apache では、たとえば `OkHttpClient.builder().followRedirects(false)` で無効にします。
 - **タイムアウト：** トランスポートの `timeout(...)` は接続タイムアウトです。`httpClientBuilder(...)` を使う場合、
   渡したビルダーに設定されます。使わない場合、クライアントは独自の接続タイムアウトを保持します。
   トランスポートは読み取りタイムアウトを設定しないため、クライアント自身の読み取りタイムアウトが適用されます。MCP のレスポンスや
@@ -1256,7 +1252,7 @@ McpRegistryClient client = DefaultMcpRegistryClient.builder()
         .build();
 ```
 
-ベース URL が指定されない場合、公式レジストリ（https://registry.modelcontextprotocol.io）がデフォルトとして使用されます。
+ベース URL が指定されない場合、公式レジストリ（https://registry.modelcontextprotocol.io）がデフォルトとして使用されます。 クライアントは既定では HTTP リダイレクトに従いません。必要な場合はビルダーで `followRedirects(true)` を呼び、信頼できるレジストリでのみ有効にしてください。他のホストにも追従し、カスタムヘッダーを送信します。
 その後、MCP サーバーを検索するには、`registry.listServers(McpServerListRequest)` メソッドを使用します。`McpServerListRequest`
 オブジェクトは `McpServerListRequest.Builder` クラスを使って構築できます。LangChain4j の Java API は、
 公式の [MCP Registry Reference](https://registry.modelcontextprotocol.io/docs) に記載されている

@@ -41,6 +41,19 @@ builder を明示的に渡すと、検出とこのシステムプロパティは
 
 MCP Streamable HTTP トランスポートには別の規則があります。[カスタム HTTP クライアント](./mcp.md#custom-http-client)を参照してください。
 
+## リダイレクト {#redirects}
+
+HTTP リダイレクト（3xx 応答）の既定動作はクライアントごとに異なります。JDK は追従せず、OkHttp と Apache は追従します。ビルダーで `followRedirects(...)` を呼んで選択できます。
+
+```java
+OkHttpClientBuilder okHttpClientBuilder = OkHttpClient.builder()
+        .followRedirects(false); // return 3xx responses instead of following them
+```
+
+追従時には、追加したヘッダー（API キーなど）が新しい場所への要求に含まれる場合があります。`307` と `308` では要求本文も含まれ、別のホストにも送られ得ます。信頼できるサーバーでのみ追従を有効にしてください。
+
+JDK、OkHttp、Apache のビルダーは `followRedirects(...)` をサポートします。非対応のビルダーは `UnsupportedFeatureException` を投げます。
+
 ## JDKの`HttpClient`のカスタマイズ {#customizing-jdks-httpclient}
 
 ```java

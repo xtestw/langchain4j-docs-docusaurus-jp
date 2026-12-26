@@ -194,7 +194,7 @@ public interface UntypedAgent {
 }
 ```
 
-その入力マップ内の値は `AgenticScope` の共有変数へコピーされるため、サブエージェントからアクセスできます。`novelCreator` エージェントの出力も、物語の作成・編集ワークフローの実行中に他のすべてのエージェントによって書き換えられた、`"story"` という名前の `AgenticScope` 共有変数から取得されます。
+その入力マップ内の値は `AgenticScope` の共有変数へコピーされるため、サブエージェントからアクセスできます。`novelCreator` エージェントの出力も、物語の作成・編集ワークフローの実行中に他のすべてのエージェントによって書き換えられた、`"story"` という名前の `AgenticScope` 共有変数から取得されます。 入力マップは型なしエージェントへのメモリ ID の受け渡しにも使います。[型なしエージェントのメモリ ID](#memory-id-of-an-untyped-agent)を参照してください。
 
 なお、型付きインターフェースを提供せず、単一のエージェントも `UntypedAgent` インスタンスとして定義できます。たとえば、`CreativeWriter` エージェントは次のように定義することも可能でした。
 
@@ -3913,6 +3913,55 @@ LegalExpertWithMemory legalExpert = AgenticServices
 
 この場合、内部的には、前述の `ContextSummarizer` エージェントのものと同様の要約プロンプトを、それが定義されているエージェントと同じモデルに送信します。これは `StreamingChatModel` で構成されたエージェントでも動作します。その場合、要約はそのストリーミングモデルで生成されますが、エージェントが自身のリクエストを送信する前に完全に収集されます。どちらの場合も、要約はエージェントが回答を始める前に行われる、追加のブロッキング LLM 呼び出しです。このメソッドに、コンテキストを要約すべきエージェントの名前を可変長引数で追加することもできます。そうすると、エージェント型システムで使用されるすべてのエージェントではなく、それらのエージェントのみが要約されます。
 
+### 型なしエージェントのメモリ ID {#memory-id-of-an-untyped-agent}
+
+`UntypedAgent` には `@MemoryId` を付けるメソッド引数がないため、入力マップの `UntypedAgent.MEMORY_ID_KEY` からメモリ ID を取得します。インターフェイスなしで構築したワークフローなどの型なしシステムでは、この項目が型付きシステムの `@MemoryId` 引数と同じ役割を果たします。
+
+```java
+UntypedAgent expertRouterAgent = AgenticServices.sequenceBuilder()
+        .subAgents(routerAgent, expertsAgent)
+        .outputKey("response")
+        .build();
+
+Object response1 = expertRouterAgent.invoke(Map.of(
+        UntypedAgent.MEMORY_ID_KEY, "1",
+        "request", "I broke my leg, what should I do?"));
+
+Object legalResponse1 = expertRouterAgent.invoke(Map.of(
+        UntypedAgent.MEMORY_ID_KEY, "1",
+        "request", "Should I sue my neighbor who caused this damage?"));
+```
+
+二つの呼び出しは ID "1" の同じ `AgenticScope` を使い、この ID は `@MemoryId` 引数のあるサブエージェントにも渡されます。項目はほかの入力とともにスコープに書き込まれます。項目がない呼び出しはステートレスで、終了時にスコープを破棄します。スコープを `AgenticScopeStore` に保存する場合、型なしシステムには独自の名前も必要です。[スコープの登録と永続化](#agenticscope-registry-and-persistence)を参照してください。
+
+メモリ ID はユーザーの `AgenticScope` とチャットメモリを選択します。認証済みユーザーから取得するなど、コード側で設定し、ユーザーが送ったデータをそのまま使わないでください。要求から入力マップを作る場合は、呼び出し前に `UntypedAgent.MEMORY_ID_KEY` を削除または上書きします。値が `null` の項目は、`@MemoryId` の null 引数と同様に `IllegalArgumentException` で拒否されます。ID を失った呼び出しが ID なしの呼び出しのスコープやチャットメモリに入ることを防ぎます。ステートレスな呼び出しでは項目を省略してください。
+
+単独の `UntypedAgent` に `chatMemoryProvider` を設定すると、この項目をチャットメモリの ID として使います。
+
+```java
+UntypedAgent medicalExpert = AgenticServices.agentBuilder()
+        .chatModel(BASE_MODEL)
+        .userMessage("""
+            You are a medical expert.
+            Analyze the following user request under a medical point of view and provide the best possible answer.
+            The user request is {{request}}.
+            """)
+        .inputKey(String.class, "request")
+        .chatMemoryProvider(memoryId -> MessageWindowChatMemory.withMaxMessages(10))
+        .outputKey("response")
+        .build();
+
+// the two invocations share the chat memory of the user "1"
+medicalExpert.invoke(Map.of(UntypedAgent.MEMORY_ID_KEY, "1", "request", "I broke my leg, what should I do?"));
+medicalExpert.invoke(Map.of(UntypedAgent.MEMORY_ID_KEY, "1", "request", "How long will it take to heal?"));
+```
+
+このエージェントがシステムのサブエージェントの場合、フレームワークは `AgenticScope` のメモリ ID を入力マップに設定します。ルートが自身の入力マップ、任意の名前の `@MemoryId` 引数、連携のどれから ID を得たかは問いません。エージェントはスコープごとに一つのチャットメモリを持ち、スコープの同名キーに値を書いても ID は変わりません。ステートレスな呼び出しでは項目を省き、ID なしの全呼び出しで共有する一つのメモリを使います。
+
+`chatMemoryProvider` のない型なしエージェントに項目を渡してもエラーにはなりません。単一の `chatMemory` を設定したエージェントは ID に関係なくそれを使い、`systemMessageProvider` には ID が渡されます。
+
+トップレベルのシステムの API には、引き続き `@MemoryId` 引数を持つ型付きインターフェイスを推奨します。入力マップの項目は、そのようなインターフェイスなしで構築したシステムやエージェント向けです。
+
 ### AgenticScope レジストリと永続性 {#agenticscope-registry-and-persistence}
 
 `AgenticScope` は、エージェント システムの実行中に作成および使用される一時的なデータ構造です。エージェント システムごとにユーザーごとに 1 つの `AgenticScope` があります。ステートレス実行の場合、メモリが使用されていない場合、`AgenticScope` は実行の終了時に自動的に破棄され、その状態はどこにも保持されません。
@@ -3989,9 +4038,20 @@ StoryCreatorWithMemory storyCreator = AgenticServices
         .createAgenticSystem(StoryCreatorWithMemory.class, BASE_MODEL, configurator);
 ```
 
-store はシステムのルートエージェント型と memory ID の組で `AgenticScope` を識別します。
-同じインターフェースから別のサブエージェント構成で作った二つのシステムは、共有 store から区別できません。
-同じ ID の scope を混在させてはいけない場合は別々の store または別 ID を使います。
+システムの `AgenticScope` はルートエージェントのインターフェイス型とメモリ ID でストア内で識別されます。型なしシステムには独自のインターフェイスがないため、ビルダーの `name` で名前を指定して識別します。
+
+```java
+UntypedAgent expertRouterAgent = AgenticServices.sequenceBuilder()
+        .name("expertRouter")
+        .subAgents(routerAgent, expertsAgent)
+        .outputKey("response")
+        .agenticScopeStore(new MyAgenticScopeStore())
+        .build();
+```
+
+指定しない場合、すべての未命名のシーケンスが `Sequential` など種類の名前を使います。その状態で[メモリ ID](#memory-id-of-an-untyped-agent)とストアを使うと、グローバルでも独自でも `AgenticSystemConfigurationException` になります。同名の型なしシステムは共有ストアのスコープを共有し、再起動後もその名前で見つけます。ステートレスな呼び出しやストアなしのメモリ ID 呼び出しには名前は不要です。
+
+同じインターフェイスで構築したシステム（サブエージェントが異なる場合など）や同じ名前の型なしシステムは、共有ストアでは区別できません。同じ memory ID のスコープを混ぜないためには、別々のストアまたは異なる ID を使ってください。
 
 モジュールは `AgenticScope` を JSON として JVM メモリに保持する `InMemoryAgenticScopeStore` も提供します。
 
@@ -4114,7 +4174,7 @@ public interface OrderWorkflow extends AgenticScopeAccess {
 }
 ```
 
-`@MemoryId` アノテーションは必須です。これは、回復可能性に必要な永続スコープをアクティブ化します。ワークフローを 3 つのエージェントのシーケンスとして構築します。
+型付きシステムでは `@MemoryId` が永続スコープを有効にし、回復可能性に必要です。型なしシステムは [`UntypedAgent.MEMORY_ID_KEY` 入力項目](#memory-id-of-an-untyped-agent)から ID を取得し、独自の名前も必要です。ワークフローを三つのエージェントのシーケンスとして構築します。
 
 ```java
 // Step 1: Validate the order and write results to shared state
@@ -4431,7 +4491,7 @@ String answer = expertRouterAgent.ask("Mario", "How long does it usually take fo
 
 すべてのチャットメモリがロールバックに従うわけではありません。
 
-- エージェントのメソッドにスコープの ID を受け取る `@MemoryId` 引数があり、`chatMemoryProvider` がある場合にチャットメモリが `AgenticScope` に結び付きます。引数がない、または単一の `chatMemory` を設定したエージェントは全スコープで共有します。そのメモリは記録されず、破棄したステップのメッセージが残ります。システムのスコープを初めて戻すかフォークした際、エージェント名を含む警告が出ます。
+- エージェントにスコープの memory ID が渡され、`chatMemoryProvider` がある場合、チャットメモリは `AgenticScope` に結び付きます。型付きは `@MemoryId` 引数、[型なし](#memory-id-of-an-untyped-agent)は入力で受け取ります。その引数のない型付きエージェントや単一の `chatMemory` を設定したエージェントは全スコープで共有します。このメモリは記録されず、破棄したステップのメッセージが残ります。最初のロールバックまたはフォーク時に名前を含む警告が出ます。
 - 記録はストアがチェックポイントを保持するときだけ行われ、他のストアの動作は変わりません。履歴のないストアで作ったスコープを後から履歴対応ストアで保存しても、以前の会話は分かりません。戻す際は記録のないメモリをそのままにして警告します。
 - 個人データの規則などにより、ストアは `recordsChatMemories()` で `false` を返して記録を拒否できます。`InMemoryAgenticScopeStore.builder().recordsChatMemories(false).build()` がこの動作です。ロールバックは全メモリをそのままにし、フォークのエージェントは会話なしで開始します。[スーパーバイザー](#pure-agentic-ai)の計画会話も保存されず、デフォルトメモリのものは再起動後に会話なしで再開します。スコープの状態、呼び出し、コンテキストと入出力は保存されます。
 - チャットメモリはシステム内の位置を示すエージェント ID で記録されます。別のシステムに同じエージェントやそれを含むワークフローを追加すると、最初のシステムでの ID も変わります。以前のチェックポイントには新 ID の記録がなく、戻すとそのメモリが消え、途中で中断したワークフローが再実行されます。履歴を保持するシステムごとに別のエージェントインスタンスを作成してください。
